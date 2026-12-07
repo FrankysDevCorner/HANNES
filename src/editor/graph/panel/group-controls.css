@@ -1,0 +1,139 @@
+/* Group interface and exposed controls. */
+#group-boundaries:not([hidden]) {
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid #465469;
+  border-radius: 8px;
+  background: #171e29;
+}
+#group-boundaries h4 {
+  margin: 10px 0 5px;
+}
+#group-boundaries p {
+  font-size: 12px;
+  color: #aab5c3;
+}
+.boundary-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+.boundary-row span {
+  min-width: 100px;
+}
+.boundary-row select {
+  min-width: 180px;
+  max-width: 320px;
+}
+.boundary-node {
+  border: 2px solid #78b7cb;
+  background: #19323d;
+  width: 215px;
+}
+.boundary-node .node-head {
+  background: #244d5b;
+}
+.boundary-node > button {
+  margin: 8px;
+}
+#node-properties .parameter-expose {
+  align-self: center;
+  flex: 0 0 30px;
+  width: 30px;
+  min-width: 30px;
+  height: 29px;
+  padding: 2px 6px;
+  font-weight: 700;
+  border: 1px solid #5e8196;
+  background: #253b4a;
+  color: #c5e5f5;
+  border-radius: 5px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+#node-properties .parameter-expose.is-exposed {
+  background: #215744;
+  border-color: #68c69c;
+  color: #bdf6d4;
+}
+.interface-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 5px 0;
+  flex-wrap: wrap;
+}
+.interface-entry input {
+  min-width: 140px;
+  max-width: 230px;
+}
+.interface-entry span {
+  font-size: 11px;
+  color: #aab5c3;
+  min-width: 110px;
+}
+.expose-port {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  border: 1px solid #71849b;
+  border-radius: 5px;
+  background: #243b4b;
+  color: #b7e6f5;
+  font-size: 14px;
+  line-height: 18px;
+  padding: 0;
+  cursor: pointer;
+}
+.expose-port.is-exposed {
+  background: #215744;
+  border-color: #68c69c;
+  color: #bdf6d4;
+}
+.expose-port:hover {
+  border-color: #fff;
+}
+.library-panel {
+  margin: 10px 0;
+  padding: 12px;
+  background: #192330;
+  border: 1px solid #42556c;
+  border-radius: 9px;
+}
+.library-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.library-heading span {
+  color: #aab5c3;
+  font-size: 11px;
+}
+.library-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.library-entry {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #384658;
+  padding: 8px 0;
+  flex-wrap: wrap;
+}
+.library-entry small {
+  color: #aab5c3;
+}
+.library-entry .library-actions {
+  margin: 0;
+}
+#node-library-items > p {
+  color: #aab5c3;
+  font-size: 12px;
+}

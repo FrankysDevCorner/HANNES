@@ -1,0 +1,20 @@
+<aside class="panel analysis-panel" id="cross-section-view" aria-label="Terrain Cross-Section">
+  <div class="analysis-panel-header">
+    <h2 class="dock-handle" draggable="true">⠿ Terrain Cross-Section</h2>
+    <button type="button" data-expand="cross-section" aria-pressed="false" class="tf-expand-control" aria-label="Expand Terrain Cross-Section" title="Expand Terrain Cross-Section"></button>
+    <button type="button" data-hide="cross-section" aria-label="Hide Terrain Cross-Section" title="Hide Terrain Cross-Section">×</button>
+  </div>
+  <div class="analysis-scroll-body">
+        <div class="cross-section-body">
+          <div class="cross-section-controls">
+            <span id="cross-section-instruction">Click the start point</span>
+            <button id="cross-section-reset" type="button">Reset line</button>
+          </div>
+          <div class="cross-section-grid">
+            <canvas id="cross-section-map" width="256" height="256" aria-label="Click two points to define a cross-section"></canvas>
+            <canvas id="cross-section-profile" width="256" height="160" aria-label="Terrain elevation profile"></canvas>
+          </div>
+          <div id="cross-section-status" role="status">Select a terrain output to inspect.</div>
+        </div>
+        </div>
+</aside>

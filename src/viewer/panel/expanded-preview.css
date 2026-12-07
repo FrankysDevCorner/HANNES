@@ -1,0 +1,209 @@
+/* Preview expands within main, never covers the HANNES header or graph toolbar. */
+#preview-panel.terrain-expanded {
+  position: static !important;
+  inset: auto !important;
+  z-index: auto !important;
+  box-shadow: none !important;
+  max-height: none !important;
+  width: auto !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 14px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  overflow-y: auto !important;
+}
+#preview-panel.terrain-expanded > #terrain-view {
+  flex: 1 1 auto;
+  min-height: 200px;
+}
+#preview-panel.terrain-expanded > #terrain-view > #three {
+  min-height: 160px;
+}
+/* Keep comparison state intact while giving the expanded 3D viewport all available space. */
+main.preview-maximized #preview-panel #terrain-timeline-view,
+main.preview-maximized #preview-panel #compare-view,
+main.preview-maximized #preview-panel #cross-section-view {
+  display: none !important;
+}
+#preview-panel #compare-view,
+#preview-panel #terrain-timeline-view,
+#preview-panel #cross-section-view {
+  flex: 0 0 auto;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #17232e;
+}
+#preview-panel #compare-view > summary,
+#preview-panel #terrain-timeline-view > summary,
+#preview-panel #cross-section-view > summary {
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+}
+#preview-panel #compare-view[open] > summary,
+#preview-panel #terrain-timeline-view[open] > summary,
+#preview-panel #cross-section-view[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+#preview-panel #compare-view .compare-controls,
+#preview-panel #compare-view .compare-grid {
+  margin: 10px;
+}
+#preview-panel #compare-view .compare-grid {
+  margin-bottom: 12px;
+}
+.graph-node {
+  width: 250px;
+  overflow: visible;
+}
+.node-inline-properties {
+  border-top: 1px solid #4b6071;
+  background: #1b2733;
+  padding: 0 10px 10px;
+}
+.node-inline-properties > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 9px 0 2px;
+  font-size: 11px;
+  font-weight: 650;
+  color: #cbdce8;
+  user-select: none;
+}
+.node-inline-properties > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 7px;
+  color: #7db6c8;
+}
+.node-inline-properties[open] > summary::before {
+  content: "▾";
+}
+.node-inline-properties .property {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #c7d5df;
+}
+.node-inline-properties .property input,
+.node-inline-properties .property select {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 5px 7px;
+  font-size: 12px;
+}
+.node-inline-properties .property input[type="checkbox"] {
+  width: auto;
+  align-self: flex-start;
+}
+.node-inline-properties button.danger {
+  margin-top: 10px;
+  padding: 6px;
+  font-size: 11px;
+}
+.node-inline-properties > p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.node-inline-properties .parameter-expose {
+  padding: 3px 6px;
+  font-size: 11px;
+}
+@media (max-width: 950px) {
+  main,
+  main.dock-swapped,
+  main.props-hidden,
+  main.preview-hidden {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(250px, auto);
+    overflow: auto;
+  }
+  main > #split-preview {
+    display: none !important;
+  }
+  main > #preview-panel {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 300px;
+    max-height: none;
+  }
+  main > section:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 440px;
+  }
+  main.editor-maximized,
+  main.preview-maximized {
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  main.preview-maximized > #preview-panel {
+    grid-row: 1 !important;
+  }
+}
+
+/* Keep global graph/project toolbar visible even with the 3D panel expanded. */
+main.preview-maximized {
+  grid-template-rows: auto minmax(0, 1fr) !important;
+}
+main.preview-maximized > section:first-child {
+  display: block !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+main.preview-maximized > section:first-child > .panel {
+  height: auto !important;
+  overflow: visible !important;
+  padding: 8px 14px !important;
+}
+main.preview-maximized .graph-panel-header,
+main.preview-maximized .editor-work-area {
+  display: none !important;
+}
+main.preview-maximized .graph-tools {
+  margin: 0 !important;
+}
+main.preview-maximized > #preview-panel {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  min-height: 0 !important;
+}
+main.preview-maximized #three {
+  min-height: 160px;
+}
+
+/* 0.40.1: focused 3D view without graph-only controls. */
+main.preview-maximized {
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+main.preview-maximized > section:first-child {
+  display: none !important;
+}
+main.preview-maximized > #preview-panel {
+  grid-row: 1 !important;
+}
+
+/* Measure the expanded viewport independently of the WebGL drawing buffer. */
+#preview-panel.terrain-expanded #three {
+  position: relative;
+}
+#preview-panel.terrain-expanded #three canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 1250px), (max-height: 619px) {
+  main.preview-maximized #preview-panel.terrain-expanded .preview-scroll-body > #terrain-view > #three {
+    min-height: clamp(220px, 52dvh, 540px);
+  }
+}

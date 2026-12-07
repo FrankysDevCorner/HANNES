@@ -1,0 +1,34 @@
+<aside class="panel analysis-panel" id="terrain-timeline-view" aria-label="Terrain Time Machine">
+  <div class="analysis-panel-header">
+    <h2 class="dock-handle" draggable="true">⠿ Terrain Time Machine</h2>
+    <button type="button" data-expand="timeline" aria-pressed="false" class="tf-expand-control" aria-label="Expand Terrain Time Machine" title="Expand Terrain Time Machine"></button>
+    <button type="button" data-hide="timeline" aria-label="Hide Terrain Time Machine" title="Hide Terrain Time Machine">×</button>
+  </div>
+  <div class="analysis-scroll-body">
+        <div class="terrain-timeline-body">
+          <div class="terrain-timeline-controls">
+            <label>Simulation <select id="timeline-node"></select></label>
+            <label>Captured states <select id="timeline-count">
+              <option value="6">6</option>
+              <option value="12" selected>12</option>
+              <option value="24">24</option>
+              <option value="48">48</option>
+            </select></label>
+            <button type="button" id="timeline-capture">Capture timeline</button>
+            <button type="button" id="timeline-restore" disabled>Return to live terrain</button>
+          </div>
+          <label class="terrain-timeline-scrub">Captured iteration <output id="timeline-step">—</output><input id="timeline-slider" type="range" min="0" max="0" value="0" disabled></label>
+          <div class="terrain-timeline-compare compare-grid">
+            <div>
+              <canvas id="timeline-before-map" width="256" height="256" aria-label="Terrain before simulation"></canvas>
+              <span id="timeline-before-status">Before · capture a timeline</span>
+            </div>
+            <div>
+              <canvas id="timeline-after-map" width="256" height="256" aria-label="Terrain at selected iteration"></canvas>
+              <span id="timeline-after-status">After · select an iteration</span>
+            </div>
+          </div>
+          <div id="timeline-status" role="status">Select a simulation node and capture its timeline.</div>
+        </div>
+        </div>
+</aside>

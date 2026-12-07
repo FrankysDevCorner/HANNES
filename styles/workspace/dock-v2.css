@@ -1,0 +1,89 @@
+/* One viewport, one coordinate system. The root's zoom already expands the
+   available layout width; do not divide the body width by the scale again. */
+html { overflow: hidden; }
+body { display: flex; flex-direction: column; width: 100%; height: calc(100dvh / var(--tf-ui-scale)); min-height: 0; overflow: hidden; }
+body > header { flex: 0 0 auto; }
+body > main.tf-dock-v2 { display: block !important; position: relative !important; flex: 1 1 0; min-height: 0; height: auto; width: 100%; max-width: none; margin: 0; overflow: hidden; }
+main.tf-dock-v2 > .splitter { display: none !important; }
+main.tf-dock-v2 > :is(#props-panel, #preview-panel, #cross-section-view, #terrain-timeline-view, #compare-view, section[data-dock-panel]) {
+  position: absolute !important; inset: auto !important; left: var(--dock-left) !important; top: var(--dock-top) !important;
+  width: var(--dock-width) !important; height: var(--dock-height) !important;
+  min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important;
+  margin: 0 !important; display: flex !important; flex-direction: column; overflow: hidden !important;
+}
+main.tf-dock-v2 > :is(#props-panel, #preview-panel, #cross-section-view, #terrain-timeline-view, #compare-view, section[data-dock-panel])[hidden] { display: none !important; }
+main.tf-dock-v2 > [data-dock-panel="editor"] > .panel { height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+main.tf-dock-v2 .editor-work-area { min-height: 0; flex: 1 1 0; }
+main.tf-dock-v2 #graph-stage { height: auto; min-height: 120px; flex: 1 1 0; }
+main.tf-dock-v2 #preview-panel .preview-scroll-body > #terrain-view { display: flex; flex-direction: column; flex: 1 0 auto; }
+main.tf-dock-v2 #preview-panel #three { flex: 1 1 auto; height: auto; min-height: 160px; position: relative; }
+main.tf-dock-v2 #preview-panel #three canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+main.tf-dock-v2 #preview-panel .terrain-controls, main.tf-dock-v2 #preview-panel .status { flex-shrink: 0; }
+.analysis-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.analysis-panel-header { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: var(--tf-heading-height); padding: 0 0 10px; margin: 0 0 10px; border-bottom: 1px solid var(--line); }
+.analysis-panel-header h2 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.analysis-panel-header button { flex: 0 0 auto; height: var(--tf-control-height); padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+.analysis-scroll-body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; scrollbar-gutter: stable; scrollbar-width: thin; }
+.analysis-scroll-body .cross-section-body, #terrain-timeline-view .terrain-timeline-body { padding: 0 4px 4px 0; gap: 8px; }
+.analysis-scroll-body .compare-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.analysis-scroll-body .compare-controls label, .analysis-scroll-body .terrain-timeline-controls label { flex: 1 1 100px; min-width: 0; display: grid; gap: 4px; }
+.analysis-scroll-body select { width: 100%; min-width: 0; max-width: 100%; }
+.analysis-scroll-body .compare-grid, #terrain-timeline-view .terrain-timeline-compare { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 0; }
+.analysis-scroll-body .compare-grid canvas { display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain; background: #0b1015; border: 1px solid var(--line); border-radius: 6px; }
+.analysis-scroll-body .compare-grid span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.analysis-scroll-body .cross-section-controls { flex-wrap: wrap; }
+main.tf-dock-v2.tf-dock-stacked { display: flex !important; flex-direction: column; overflow-y: auto; }
+main.tf-dock-v2.tf-dock-stacked > :is(#props-panel, #preview-panel, #cross-section-view, #terrain-timeline-view, #compare-view, section[data-dock-panel]):not([hidden]) { position: relative !important; inset: auto !important; width: 100% !important; height: 360px !important; flex: 0 0 auto; margin: 0 0 8px !important; }
+main.tf-dock-v2.tf-dock-stacked > [data-dock-panel="editor"]:not([hidden]) { height: 540px !important; }
+main.tf-dock-v2 > .tf-dock-resizer { display: block !important; }
+
+/* Keep the displayed image and the hit-test rectangle identical at every size. */
+.analysis-panel-header .dock-handle { border: 0; padding: 0; min-height: 0; height: auto; }
+.analysis-scroll-body .cross-section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.analysis-scroll-body .cross-section-grid canvas, .analysis-scroll-body .compare-grid canvas, #terrain-timeline-view .terrain-timeline-compare canvas {
+  width: 100%; max-width: 260px; height: auto; max-height: none; margin-inline: auto;
+}
+main.tf-single-dock .analysis-scroll-body .cross-section-grid canvas,
+main.tf-single-dock .analysis-scroll-body .compare-grid canvas,
+main.tf-single-dock #terrain-timeline-view .terrain-timeline-compare canvas { max-width: 640px; }
+
+/* Build 09: reserve real space for both classic and overlay scrollbars.
+   Do not extend the scrollport into the controls with negative margins. */
+main.tf-dock-v2 #props-panel > #node-properties,
+main.tf-dock-v2 #preview-panel > .preview-scroll-body,
+main.tf-dock-v2 .analysis-scroll-body,
+main.tf-dock-v2 #editor-library-rail > #node-palette,
+main.tf-dock-v2 .editor-canvas-column > .performance-details {
+  box-sizing: border-box; min-width: 0; margin-right: 0; padding-right: 12px;
+  scrollbar-gutter: stable; scrollbar-width: thin;
+}
+main.tf-dock-v2 #preview-panel.terrain-expanded .preview-scroll-body > #terrain-view {
+  overflow: hidden; scrollbar-gutter: auto; flex: 1 0 auto;
+}
+main.tf-dock-v2 > [data-dock-panel="editor"] > .panel {
+  scrollbar-gutter: stable; scrollbar-width: thin; padding-right: 14px;
+}
+main.tf-dock-v2 #editor-library-rail #node-palette-categories { padding-right: 0; }
+/* Docked and floating panels share the exact same mounted DOM and canvas. */
+main.tf-dock-v2 > [data-dock-panel] { z-index: 0; }
+main.tf-dock-v2 > [data-dock-panel].tf-floating-panel {
+  z-index: var(--tf-float-z); border: 1px solid #6b879e; border-radius: 10px;
+  box-shadow: 0 12px 36px #0009, 0 0 0 1px #101318; background: var(--panel);
+}
+main.tf-dock-v2 > [data-dock-panel].tf-dock-target { z-index: 800; }
+main.tf-dock-v2 .tf-floating-panel .dock-handle { cursor: move; touch-action: none; }
+main.tf-dock-v2 :is(.graph-panel-header,.analysis-panel-header,.preview-panel-header) { gap: 6px; }
+main.tf-dock-v2 :is(.graph-panel-header,.analysis-panel-header,.preview-panel-header) > .dock-handle {
+  flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tf-float-resize { position: absolute; z-index: 210; touch-action: none; }
+.tf-float-resize[hidden] { display: none !important; }
+.tf-float-n,.tf-float-s { left: 10px; right: 10px; height: 7px; cursor: ns-resize; }
+.tf-float-n { top: 0; } .tf-float-s { bottom: 0; }
+.tf-float-e,.tf-float-w { top: 10px; bottom: 10px; width: 7px; cursor: ew-resize; }
+.tf-float-e { right: 0; } .tf-float-w { left: 0; }
+.tf-float-ne,.tf-float-nw,.tf-float-se,.tf-float-sw { width: 12px; height: 12px; }
+.tf-float-ne { top: 0; right: 0; cursor: nesw-resize; }
+.tf-float-nw { top: 0; left: 0; cursor: nwse-resize; }
+.tf-float-se { bottom: 0; right: 0; cursor: nwse-resize; background: linear-gradient(135deg, transparent 55%, #6b879e 56%, #6b879e 65%, transparent 66%, transparent 75%, #6b879e 76%, #6b879e 85%, transparent 86%); }
+.tf-float-sw { bottom: 0; left: 0; cursor: nesw-resize; }

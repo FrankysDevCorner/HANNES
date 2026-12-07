@@ -1,0 +1,81 @@
+# HANNES 1.0 — Quick Start
+
+**Working resolution:** Settings → App → Terrain → Default terrain resolution is 256 × 256 initially. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
+
+**Build 42.1.0.22 · English interface**
+
+Create procedural landscapes with a visual graph. Start with a ready-made terrain, change a few parameters, and export a heightmap. You do not need to learn every node first.
+
+## 1. Start HANNES
+
+Extract the entire ZIP into a folder you can write to. Keep the directory structure intact.
+
+### Windows
+
+Install Python 3 and ensure `python` is available on your PATH. Double-click `start-hannes.bat` to start the local server and open the browser. Alternatively, open a terminal in the extracted folder and run:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+### Linux and macOS
+
+Open a terminal in the extracted folder (the directory containing `index.html`). Check that Python 3 is installed with `python3 --version`. If it is missing, install Python 3 using your distribution's package manager or the Python website on macOS. Run:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+### All platforms
+
+Open `http://localhost:8000` in a modern desktop browser with WebGL enabled. Keep the server terminal open while working; press Ctrl+C to stop it. The local server binds to loopback only and is not intended for public hosting. If port 8000 is occupied, stop the other service or choose another port and use the matching browser URL. Browser-local data is specific to the origin, including the port.
+
+If you already have a static web server, serve the extracted directory and open its URL instead. No launcher or Python installation is needed in that case. Do not open the editor directly via `file://`.
+
+On the welcome screen, click **Enter Editor** when you are ready. **Explore Academy** opens the offline lessons in a separate tab. The editor never starts automatically. The showcase slides automatically between three groups of landscapes. With reduced motion enabled, all landscapes are displayed without animation. See the [local-first privacy guide](PRIVACY.html).
+
+HANNES includes its Three.js renderer. No npm installation is required to run the application. Browser zoom should be 100%; the initial HANNES UI scale is 80%.
+
+## 2. Make your first terrain
+
+- Click **Library → Templates**, select **Beginner**, and search for **Emerald Valley**.
+- Choose **+ Insert nodes** or **Insert as nodes** (depending on the template's default insertion mode). This gives you an editable graph rather than a single group. Click **Fit** if necessary.
+- Select a node and change one parameter in **Properties**. Try the Noise seed, then compare the result in **3D Preview**. Use Undo if you prefer the previous result.
+- In the 3D view, drag to orbit, scroll to zoom, and right-drag to pan. Select **Reset camera** to return to the default view.
+
+## 3. Understand the workspace
+
+| Area | Purpose |
+| --- | --- |
+| Graph (left) | Add nodes from the Nodes palette, connect compatible output and input ports, and organize the terrain workflow. |
+| 3D Preview (right, top) | Inspect the active terrain output. Enable Cutaway for an illustrative closed terrain block. |
+| Properties (right, bottom) | Edit the selected node and its parameters. |
+
+A fresh project starts with an empty graph. To build one manually, add **Noise** and **Terrain Output (Simple)** from the palette, connect the Noise heightmap output to the terrain output heightmap input, and select the output in the preview if needed.
+
+Drag the divider to give a panel more room. Use the **Float** icon (↗) to detach a panel, drag its header to move it, resize its edges, and use the **Dock** icon (↙) to return it to the workspace. The **Expand** icon enlarges a panel; the **Restore** icon or Escape restores it. Hover over the icon for its action. **Workspace → Reset layout** restores the factory workspace (79% Graph, 21% right column, analysis panels hidden). Your layout is saved in your browser.
+
+## 4. Learn as you go
+
+Click **Academy** in the Graph toolbar for 16 practical tutorials. Start with **Your First Terrain** and **Thinking in Nodes**. Each lesson links to its practice templates and Node Handbook entries. Completion is marked manually and saved in this browser. You can also open the [complete offline Academy guide](ACADEMY.html) directly from the extracted folder.
+
+Click **Node Handbook** in the Graph toolbar to see node purposes, ports, parameters and related templates. You can also right-click a node and choose **Node Handbook** to open its entry, or open it from Hannes. The toolbar works independently of the companion. Use its search and category filters to explore other nodes. Try a technical showcase such as **Topographic Atlas** when you want to explore contours, or **PBR Map Production** for surface maps.
+
+When you need more tools, enable **Terrain Cross-Section**, **Terrain Time Machine**, or **Before / After** from **Workspace**. These panels are hidden initially. Hannes starts visible and quiet, with walking and voice disabled. Customize the companion and display under **Project → HANNES Settings**.
+
+## 5. Save and export
+
+- **Project → Save Project** downloads the editable project JSON. Use **Open Project** to load it again.
+- For a project that references imported textures or PBR assets, use **Export Portable Project** and **Import Portable Project** to transfer referenced assets with the graph. Keep backups of original assets and any custom library entries.
+- Right-click a connected **Terrain Output (Simple)** and choose **Export**. In **Terrain Export (Simple)** select **Heightmap**, choose PNG or RAW, and click **Export** once evaluation finishes. The heightmap is 16-bit. A color texture is available when the appropriate material is connected. The ZIP includes a manifest.
+- Other output types have their own export options. A **Contour Lines** node exports color map PNGs and 16-bit masks.
+
+## 6. Good to know
+
+Settings, layout, custom library data and imported assets are browser-local. Use the same browser profile and URL (including port) to access them. Clearing site data removes local preferences and stored assets. Export important work before changing browser or computer. Project JSON alone is not a complete asset backup.
+
+Script Nodes execute JavaScript in a worker; this is not a security sandbox. Approve only scripts and projects from sources you trust. Large terrain resolutions and simulations can take longer and use substantial memory. Start with a small resolution and increase it when ready to export.
+
+If the app does not load, check that the server is running, that the port is free, and that WebGL is available. If a panel is too narrow, resize or expand it. If the interface is too small or large, adjust **App → UI scale** in HANNES Settings rather than combining two independent zoom settings.
+
+Next: see the [User Guide](USER-GUIDE.md) for task-oriented workflows, or open **Node Handbook** for individual node reference.

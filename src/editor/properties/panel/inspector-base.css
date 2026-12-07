@@ -1,0 +1,66 @@
+/* Base inspector and preview styles. */
+#node-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+}
+#node-properties h3 {
+  color: #e8edf2;
+  margin: 0 0 6px;
+}
+.property {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.property input,
+.property select {
+  width: 100%;
+}
+.preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.view h2 {
+  padding: 12px 14px 0;
+}
+.canvas-wrap {
+  padding: 10px;
+}
+#map {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  aspect-ratio: 1;
+  background: #080b10;
+}
+#three {
+  height: 330px;
+}
+#three canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.status {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+  .preview {
+    grid-template-columns: 1fr;
+  }
+}

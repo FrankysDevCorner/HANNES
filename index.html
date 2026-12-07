@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <title>HANNES v1.0.0 · Stable · Build 42.1.0.22</title>
+    <link rel="stylesheet" href="styles/foundation/base.css">
+    <link rel="stylesheet" href="src/editor/graph/panel/canvas-and-nodes.css">
+    <link rel="stylesheet" href="src/editor/properties/panel/inspector-base.css">
+    <link rel="stylesheet" href="src/editor/graph/panel/group-controls.css">
+    <link rel="stylesheet" href="src/viewer/panel/terrain-controls.css">
+    <link rel="stylesheet" href="src/editor/graph/panel/group-port-alignment.css">
+    <link rel="stylesheet" href="./styles/mascot/mascot.css">
+    <link rel="stylesheet" href="./styles/mascot/node-handbook.css">
+    <link rel="stylesheet" href="./styles/mascot/academy.css">
+    <link rel="stylesheet" href="styles/workspace/workspace-layout.css">
+    <link rel="stylesheet" href="styles/workspace/grid.css">
+    <link rel="stylesheet" href="styles/workspace/panel-visibility.css">
+    <link rel="stylesheet" href="styles/workspace/panel-order.css">
+    <link rel="stylesheet" href="styles/workspace/desktop-scroll.css">
+    <link rel="stylesheet" href="src/editor/graph/panel/palette-library.css">
+    <link rel="stylesheet" href="src/editor/graph/panel/toolbar.css">
+    <link rel="stylesheet" href="src/editor/shared/menus/dropdown.css">
+    <link rel="stylesheet" href="src/editor/project/menu/project-menu.css">
+    <link rel="stylesheet" href="src/editor/graph/context-menu/context-menu.css">
+    <link rel="stylesheet" href="src/editor/project/dialogs/settings/settings.css">
+    <link rel="stylesheet" href="src/viewer/panel/preview-panel.css">
+    <link rel="stylesheet" href="src/viewer/panel/preview-workspace.css">
+    <link rel="stylesheet" href="src/viewer/panel/expanded-preview.css">
+    <link rel="stylesheet" href="src/editor/app/workspace/menu/workspace-menu.css">
+    <link rel="stylesheet" href="src/editor/graph/panel/graph-wires.css">
+    <link rel="stylesheet" href="styles/inspector/materials/dialogs/material-studio.css">
+    <link rel="stylesheet" href="src/editor/properties/panel/inspector.css">
+    <link rel="stylesheet" href="src/editor/properties/panel/parameter-rows.css">
+    <link rel="stylesheet" href="styles/inspector/library-and-field-refinements.css">
+    <link rel="stylesheet" href="styles/inspector/material-cards.css">
+    <link rel="stylesheet" href="styles/workspace/refinements.css">
+    <link rel="stylesheet" href="src/editor/project/dialogs/snapshots/snapshots.css">
+    <link rel="stylesheet" href="styles/foundation/busy-indicators.css">
+    <link rel="stylesheet" href="styles/foundation/startup.css">
+    <link rel="stylesheet" href="src/viewer/cross-section/cross-section.css">
+    <link rel="stylesheet" href="src/viewer/panel/terrain-timeline.css">
+    <link rel="stylesheet" href="styles/workspace/workspace-visibility.css">
+    <link rel="stylesheet" href="styles/workspace/dock-ui.css">
+    <link rel="stylesheet" href="src/editor/app/panels/panel-tabs.css">
+    <link rel="stylesheet" href="./styles/export/dialogs/export-dialog.css" />
+    <link rel="stylesheet" href="./styles/performance/performance-scrollbar.css" />
+    <link rel="stylesheet" href="./styles/inspector/node-inspector.css" />
+    <link rel="stylesheet" href="styles/shared/dialogs/dialog-actions.css">
+    <link rel="stylesheet" href="styles/workspace/dock-v2.css">
+    <link rel="stylesheet" href="styles/shared/expand-control.css">
+  </head>
+
+  <body>
+    <section id="tf-startup" aria-labelledby="tf-startup-title">
+      <div class="tf-welcome-shell">
+        <div class="tf-welcome-top">
+          <span class="tf-welcome-mark">◈ HANNES <span> / </span> Heightmap Advanced Node Network Editing System</span>
+          <span class="tf-welcome-version">Version 1.0.0 · Build 42.1.0.22</span>
+        </div>
+        <div class="tf-welcome-layout">
+          <div class="tf-startup-inner">
+            <div class="tf-welcome-eyebrow"><span></span> PROCEDURAL TERRAIN STUDIO</div>
+            <h1 id="tf-startup-title">Create without<br><em>boundaries.</em></h1>
+            <p class="tf-welcome-intro">Shape mountains, carve rivers and build entire worlds. Explore terrain creation, one node at a time.</p>
+            <div class="tf-welcome-actions">
+              <button id="tf-startup-enter" type="button" disabled>Enter Editor <span aria-hidden="true">→</span></button>
+              <a class="tf-welcome-academy" href="docs/ACADEMY.html" target="_blank" rel="noopener">Explore Academy <span aria-hidden="true">↗</span></a>
+            </div>
+            <div id="tf-startup-loading" hidden>
+              <progress id="tf-startup-progress" class="tf-startup-progress" max="4" aria-label="Startup progress"></progress>
+              <span id="tf-startup-status" role="status" aria-live="polite" tabindex="-1"></span>
+            </div>
+            <div id="tf-startup-error" role="alert" hidden></div>
+            <button id="tf-startup-retry" type="button" hidden>Reload HANNES</button>
+            <noscript><p>JavaScript is required to start the editor. You can still read the Academy.</p></noscript>
+            <aside class="tf-welcome-local" aria-label="Local-first privacy">
+              <strong>◈ Your terrain. Your data.</strong>
+              <p>All built-in terrain processing happens in your browser. No cloud account, no automatic uploads, no remote telemetry.</p>
+              <p>Save projects and exports as local files. Libraries and preferences stay in this browser. <a href="docs/PRIVACY.html" target="_blank" rel="noopener">How local storage works ↗</a></p>
+            </aside>
+          </div>
+          <div class="tf-welcome-showcase" aria-label="Terrain showcase">
+            <div class="tf-welcome-viewport">
+              <div id="tf-showcase-track" class="tf-welcome-track">
+                <div class="tf-welcome-gallery" id="tf-showcase-page-0">
+            <figure class="tf-welcome-tile">
+              <img src="assets/startup-showcase/emerald-valley.webp" width="700" height="520" alt="Green mountain ridges on a floating terrain tile" decoding="async">
+              <figcaption><span>MOUNTAINS</span><strong>Emerald Valley</strong></figcaption>
+            </figure>
+            <figure class="tf-welcome-tile">
+              <img src="assets/startup-showcase/frozen-kingdom.webp" width="700" height="520" alt="Snowy peaks and a deep blue fjord" decoding="async">
+              <figcaption><span>FJORDS</span><strong>Frozen Kingdom</strong></figcaption>
+            </figure>
+            <figure class="tf-welcome-tile">
+              <img src="assets/startup-showcase/painted-canyon.webp" width="700" height="520" alt="Layered sandstone mesas and eroded canyon walls" decoding="async">
+              <figcaption><span>BADLANDS</span><strong>The Painted Canyon</strong></figcaption>
+            </figure>
+            <figure class="tf-welcome-tile">
+              <img src="assets/startup-showcase/forgotten-paradise.webp" width="700" height="520" alt="Green atolls surrounded by turquoise ocean relief" decoding="async">
+              <figcaption><span>ISLANDS</span><strong>Forgotten Paradise</strong></figcaption>
+            </figure>
+                </div>
+                <div class="tf-welcome-gallery" id="tf-showcase-page-1" aria-hidden="true">
+                  <figure class="tf-welcome-tile">
+                    <img src="assets/startup-showcase/river-mouth.webp" width="700" height="520" alt="River valleys and branching waterways" decoding="async">
+                    <figcaption><span>RIVERS</span><strong>Where Rivers Meet</strong></figcaption>
+                  </figure>
+                  <figure class="tf-welcome-tile">
+                    <img src="assets/startup-showcase/inferno.webp" width="700" height="520" alt="Dark volcanic terrain with fiery colors" decoding="async">
+                    <figcaption><span>VOLCANIC</span><strong>Inferno</strong></figcaption>
+                  </figure>
+                  <figure class="tf-welcome-tile">
+                    <img src="assets/startup-showcase/lunar-basin.webp" width="700" height="520" alt="Gray lunar craters and ridges" decoding="async">
+                    <figcaption><span>CRATERS</span><strong>Lunar Basin</strong></figcaption>
+                  </figure>
+                  <figure class="tf-welcome-tile">
+                    <img src="assets/startup-showcase/terraced-kingdom.webp" width="700" height="520" alt="Layered green and ochre terraces" decoding="async">
+                    <figcaption><span>TERRACES</span><strong>Terraced Kingdom</strong></figcaption>
+                  </figure>
+                </div>
+                <div class="tf-welcome-gallery" id="tf-showcase-page-2" aria-hidden="true">
+                  <figure class="tf-welcome-tile">
+                    <img src="assets/startup-showcase/crystal-frontier.webp" width="700" height="520" alt="Sharp blue and violet crystalline peaks" decoding="async">
+                    <figcaption><span>CRYSTALLINE</span><strong>Crystal Frontier</strong></figcaption>
+                  </figure>
+                  <figure class="tf-welcome-tile">
+                    <img src="assets/startup-showcase/silk-sea.webp" width="700" height="520" alt="Golden rippling sand ridges" decoding="async">
+                    <figcaption><span>DUNES</span><strong>Silk Sea</strong></figcaption>
+                  </figure>
+                  <figure class="tf-welcome-tile">
+                    <img src="assets/startup-showcase/ancient-civilization.webp" width="700" height="520" alt="Geometric sandstone structures on a green terrain base" decoding="async">
+                    <figcaption><span>STRUCTURES</span><strong>Ancient Civilization</strong></figcaption>
+                  </figure>
+                  <figure class="tf-welcome-tile">
+                    <img src="assets/startup-showcase/autumn-frontier.webp" width="700" height="520" alt="Copper and amber mountain ridges" decoding="async">
+                    <figcaption><span>HIGHLANDS</span><strong>Autumn Frontier</strong></figcaption>
+                  </figure>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tf-welcome-bottom">
+          <span>Easy to learn. Powerful by design. <span class="tf-welcome-license">· MIT License</span></span>
+          <div class="tf-welcome-gallery-note"><span>Built-in template geometry · Illustrative colors and lighting</span></div>
+        </div>
+      </div>
+    </section>
+    <header inert>
+      <strong>◈ HANNES 1.0</strong>
+      <span>HANNES v1.0.0 · Stable · Build 42.1.0.22</span>
+      <span class="product-tagline">Heightmap Advanced Node Network Editing System</span>
+    </header>
+
+    <main inert>
+      <template data-panel-slot="graph"></template>
+      <div class="splitter" id="split-props" role="separator" aria-label="Resize properties panel" aria-orientation="vertical" tabindex="0"></div>
+      <template data-panel-slot="properties"></template>
+      <div class="splitter" id="split-preview" role="separator" aria-label="Resize preview panel" aria-orientation="vertical" tabindex="0"></div>
+      <template data-panel-slot="preview"></template>
+      <template data-panel-slot="cross-section"></template>
+      <template data-panel-slot="timeline"></template>
+      <template data-panel-slot="compare"></template>
+    </main>
+
+    <template data-fragment-slot="project-settings-modal"></template>
+    <template data-fragment-slot="snapshot-modal"></template>
+    <template data-fragment-slot="tf-library-modal"></template>
+    <template data-fragment-slot="tf-template-modal"></template>
+    <template data-fragment-slot="node-context-menu"></template>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

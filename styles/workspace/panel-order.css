@@ -1,0 +1,167 @@
+/* 0.26: reversible docking order without moving WebGL DOM nodes */
+main {
+  --left-dock-width: var(--props-width);
+  --right-dock-width: var(--preview-width);
+  grid-template-columns:
+    minmax(320px, 1fr) 8px minmax(0, var(--left-dock-width))
+    8px minmax(0, var(--right-dock-width));
+}
+main > #split-props {
+  order: 1;
+}
+main > #props-panel {
+  order: 2;
+}
+main > #split-preview {
+  order: 3;
+}
+main > #preview-panel {
+  order: 4;
+}
+main > .graph-panel,
+main > section:first-child {
+  order: 0;
+}
+main.dock-swapped > #split-preview {
+  order: 1;
+}
+main.dock-swapped > #preview-panel {
+  order: 2;
+}
+main.dock-swapped > #split-props {
+  order: 3;
+}
+main.dock-swapped > #props-panel {
+  order: 4;
+}
+main.dock-swapped.props-hidden {
+  grid-template-columns: minmax(320px, 1fr) 8px minmax(0, var(--preview-width));
+}
+main.dock-swapped.preview-hidden {
+  grid-template-columns: minmax(320px, 1fr) 8px minmax(0, var(--props-width));
+}
+.dock-handle {
+  cursor: grab;
+  user-select: none;
+}
+.dock-handle:active {
+  cursor: grabbing;
+}
+.dock-handle.dock-target {
+  outline: 2px dashed #70d6e6;
+  outline-offset: 4px;
+}
+@media (max-width: 1250px) {
+  main,
+  main.dock-swapped {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, var(--props-width));
+  }
+  main > .preview,
+  main.dock-swapped > .preview {
+    grid-column: 1 / -1;
+  }
+  main.props-hidden,
+  main.dock-swapped.props-hidden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main.preview-hidden,
+  main.dock-swapped.preview-hidden {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, var(--props-width));
+  }
+  main.props-hidden.preview-hidden,
+  main.dock-swapped.props-hidden.preview-hidden,
+  main.editor-maximized {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  main,
+  main.dock-swapped,
+  main.preview-hidden,
+  main.dock-swapped.preview-hidden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main > .preview,
+  main.dock-swapped > .preview {
+    grid-column: 1;
+  }
+}
+#compare-view {
+  padding: 10px 12px;
+}
+#compare-view h2 {
+  margin: 0 0 10px;
+}
+.compare-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.compare-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.compare-controls select {
+  min-width: 0;
+  width: 100%;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.compare-grid > div {
+  min-width: 0;
+}
+.compare-grid canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #0d1620;
+}
+.compare-grid span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.performance-details {
+  margin: 8px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.performance-details summary {
+  cursor: pointer;
+  color: var(--text);
+}
+#performance-results {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+.performance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.performance-table th,
+.performance-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.performance-table th:last-child,
+.performance-table td:last-child {
+  text-align: right;
+}

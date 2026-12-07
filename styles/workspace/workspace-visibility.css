@@ -1,0 +1,32 @@
+/* Stage 52.1: visibility states must win over legacy panel display rules. */
+main.props-hidden:not(.editor-maximized):not(.preview-maximized) > #props-panel,
+main.props-hidden:not(.editor-maximized):not(.preview-maximized) > #split-props,
+main.preview-hidden:not(.editor-maximized):not(.preview-maximized) > #preview-panel,
+main.preview-hidden:not(.editor-maximized):not(.preview-maximized) > #split-preview {
+  display: none !important;
+}
+/* Keep the graph in the first track; remove unused tracks when docks are hidden. */
+@media (min-width: 1151px) {
+  main.props-hidden:not(.preview-hidden):not(.editor-maximized):not(.preview-maximized),
+  main.preview-hidden:not(.props-hidden):not(.editor-maximized):not(.preview-maximized) {
+    grid-template-columns: minmax(0, 1fr) 8px minmax(300px, var(--preview-width)) !important;
+  }
+  main.preview-hidden:not(.props-hidden):not(.editor-maximized):not(.preview-maximized) {
+    grid-template-columns: minmax(0, 1fr) 8px minmax(260px, var(--props-width)) !important;
+  }
+  main.props-hidden.preview-hidden:not(.editor-maximized):not(.preview-maximized) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  main.props-hidden:not(.preview-hidden) > #split-preview,
+  main.preview-hidden:not(.props-hidden) > #split-props { grid-column: 2 !important; }
+  main.props-hidden:not(.preview-hidden) > #preview-panel,
+  main.preview-hidden:not(.props-hidden) > #props-panel { grid-column: 3 !important; }
+}
+@media (min-width: 701px) and (max-width: 1150px) {
+  main.props-hidden:not(.preview-hidden):not(.editor-maximized):not(.preview-maximized),
+  main.preview-hidden:not(.props-hidden):not(.editor-maximized):not(.preview-maximized),
+  main.props-hidden.preview-hidden:not(.editor-maximized):not(.preview-maximized) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  main.preview-hidden:not(.props-hidden) > #props-panel { grid-column: 1 !important; grid-row: 2 !important; }
+}

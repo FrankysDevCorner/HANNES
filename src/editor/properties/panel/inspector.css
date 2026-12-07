@@ -1,0 +1,129 @@
+/* Selected-node inspector, compact parameter rows and library entry layout. */
+/* 0.63.0: dedicated selected-node inspector; nodes remain compact. */
+main,
+main.dock-swapped,
+main.props-hidden,
+main.preview-hidden,
+main.dock-swapped.props-hidden,
+main.dock-swapped.preview-hidden {
+  display: grid;
+  grid-template-columns:
+    minmax(300px, 1fr) 8px minmax(260px, var(--props-width))
+    8px minmax(300px, var(--preview-width));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+main > #props-panel {
+  display: block !important;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  grid-row: 1;
+}
+main > #split-props {
+  display: block !important;
+  grid-row: 1;
+}
+main > #split-preview {
+  display: block !important;
+  grid-row: 1;
+}
+main > #preview-panel {
+  display: flex !important;
+  grid-row: 1;
+  min-width: 0;
+}
+main > section:first-child {
+  grid-row: 1;
+  min-width: 0;
+}
+#node-properties {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#node-properties .property {
+  min-width: 0;
+}
+#node-properties .property input[type="range"] {
+  width: 100%;
+  max-width: 100%;
+}
+main.editor-maximized {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+main.editor-maximized > #props-panel,
+main.editor-maximized > #split-props,
+main.editor-maximized > #split-preview,
+main.editor-maximized > #preview-panel {
+  display: none !important;
+}
+main.preview-maximized {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+main.preview-maximized > #props-panel,
+main.preview-maximized > #split-props,
+main.preview-maximized > #split-preview {
+  display: none !important;
+}
+@media (max-width: 1150px) {
+  main,
+  main.dock-swapped,
+  main.props-hidden,
+  main.preview-hidden,
+  main.dock-swapped.props-hidden,
+  main.dock-swapped.preview-hidden {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
+    grid-template-rows: minmax(440px, 1fr) minmax(260px, auto);
+  }
+  main > #split-props,
+  main > #split-preview {
+    display: none !important;
+  }
+  main > section:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  main > #props-panel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  main > #preview-panel {
+    grid-column: 1/-1;
+    grid-row: 2;
+    min-height: 320px;
+  }
+  main.preview-maximized > #preview-panel {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+}
+@media (max-width: 700px) {
+  main,
+  main.dock-swapped,
+  main.props-hidden,
+  main.preview-hidden,
+  main.dock-swapped.props-hidden,
+  main.dock-swapped.preview-hidden {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  main > section:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  main > #props-panel {
+    grid-column: 1;
+    grid-row: 2;
+    max-height: 450px;
+  }
+  main > #preview-panel {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  main.preview-maximized > #preview-panel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}

@@ -1,0 +1,65 @@
+<section>
+  <div class="panel">
+    <div class="graph-panel-header">
+      <h2 class="panel-heading dock-handle" draggable="true">⠿ Graph</h2>
+      <button id="maximize-editor" type="button" aria-pressed="false" class="tf-expand-control" aria-label="Expand Graph" title="Expand Graph"></button>
+    </div>
+    <div class="toolbar graph-tools" role="toolbar" aria-label="Graph tools">
+      <div class="toolbar-actions" role="group" aria-label="Application actions">
+        <template data-fragment-slot="project-actions-menu"></template>
+        <button id="toggle-node-palette" type="button" aria-expanded="true" aria-controls="tf-library-modal">Library</button>
+        <template data-fragment-slot="workspace-actions-menu"></template>
+        <button id="node-handbook-open" type="button" aria-haspopup="dialog" aria-controls="tf-node-handbook" title="Open Node Handbook">Node Handbook</button>
+        <button id="academy-open" type="button" aria-expanded="false" aria-controls="tf-academy" title="Open HANNES Academy">Academy</button>
+        <button id="task-monitor-open" type="button" title="Open Performance Monitor">Performance ↗</button>
+        <small id="task-monitor-status" role="status" hidden></small>
+      </div>
+      <div class="toolbar-actions graph-editing-actions" role="group" aria-label="Graph editing actions">
+        <button id="undo-action" type="button" disabled title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button id="redo-action" type="button" disabled title="Redo (Ctrl+Y / Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+        <button id="create-group" disabled title="Group selected nodes" hidden aria-hidden="true" tabindex="-1">Group</button>
+        <button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+        <span id="zoom-level">100%</span>
+        <button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        <input id="toggle-frames" type="checkbox" checked hidden>
+        <input id="toggle-minimap" type="checkbox" checked hidden>
+        <button id="fit-graph" title="Fit all nodes into view">Fit</button>
+        <button id="auto-arrange" title="Arrange selected nodes, or all nodes when none are selected">Auto Arrange</button>
+        <span id="selection-count">0 selected</span>
+      </div>
+    </div>
+    <div class="editor-work-area">
+      <aside id="editor-library-rail" aria-label="Node palette">
+        <div class="library-rail-heading">
+          <strong>Nodes</strong>
+          <button id="collapse-library-rail" type="button" title="Collapse node palette">‹</button>
+        </div>
+        <div id="node-palette" class="node-palette">
+          <div class="node-palette-head">
+            <strong>Node palette</strong>
+            <input id="node-palette-search" type="search" placeholder="Search nodes" aria-label="Search nodes">
+          </div>
+          <div id="node-palette-categories"></div>
+        </div>
+      </aside>
+      <div class="editor-canvas-column">
+        <nav id="group-navigation" aria-label="Graph hierarchy">
+          <button id="back-to-graph" type="button" disabled title="Go up one level" aria-label="Go up one level">↑</button>
+          <div id="group-breadcrumb"></div>
+        </nav>
+        <div id="group-boundaries" hidden></div>
+        <div id="graph-stage">
+          <div id="graph-content">
+            <div id="frames-layer"></div>
+            <svg id="wires" aria-hidden="true"></svg>
+            <div id="nodes-layer"></div>
+            <svg id="wires-overlay" aria-hidden="true"></svg>
+            <svg id="wires-focus-overlay" aria-hidden="true"></svg>
+          </div>
+          <canvas id="graph-minimap" aria-label="Graph minimap: click or drag to navigate" title="Click or drag to navigate"></canvas>
+        </div>
+        <div id="graph-status" role="status"></div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,54 @@
+.snapshot-dialog {
+  width: min(680px, 96vw);
+}
+.snapshot-body {
+  padding: 16px 20px;
+  overflow: auto;
+}
+.snapshot-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.snapshot-form label {
+  display: grid;
+  gap: 4px;
+}
+.snapshot-form textarea {
+  resize: vertical;
+}
+.snapshot-entry {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-top: 1px solid #405669;
+}
+.snapshot-entry img {
+  width: 72px;
+  height: 72px;
+  border-radius: 4px;
+}
+.snapshot-entry > div:nth-last-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.snapshot-entry small {
+  display: block;
+  color: #a0b1c1;
+  margin-top: 3px;
+}
+.snapshot-entry p {
+  white-space: pre-wrap;
+  margin: 5px 0;
+}
+.snapshot-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.snapshot-status {
+  font-size: 12px;
+  color: #a0b1c1;
+}

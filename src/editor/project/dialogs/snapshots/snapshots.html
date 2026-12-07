@@ -1,0 +1,18 @@
+<div id="snapshot-modal" class="tf-library-overlay" hidden>
+  <section class="tf-library-dialog snapshot-dialog" role="dialog" aria-modal="true" aria-labelledby="snapshot-title">
+    <header>
+      <strong id="snapshot-title">Project Snapshots</strong>
+      <button id="snapshot-close" aria-label="Close snapshots">✕</button>
+    </header>
+    <div class="snapshot-body">
+      <form id="snapshot-form" class="snapshot-form">
+        <label>Name<input id="snapshot-name" required maxlength="80" placeholder="Mountain experiment"></label>
+        <label>Description<textarea id="snapshot-description" maxlength="500" rows="2"></textarea></label>
+        <button id="snapshot-create" type="submit">Create snapshot</button>
+        <div id="snapshot-status" class="snapshot-status" role="status">Snapshots are stored when you save the project.</div>
+      </form>
+      <div id="snapshot-count" class="snapshot-status"></div>
+      <div id="snapshot-list"></div>
+    </div>
+  </section>
+</div>

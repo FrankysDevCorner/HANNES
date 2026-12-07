@@ -1,0 +1,157 @@
+.node-context-menu {
+  position: fixed;
+  z-index: 1500;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+  padding: 10px;
+  background: #192631;
+  border: 1px solid #6a8798;
+  border-radius: 10px;
+  box-shadow: 0 15px 50px #000b;
+}
+.node-context-menu > input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.node-context-menu .node-category-items {
+  grid-template-columns: 1fr 1fr;
+}
+
+#node-context-menu {
+  position: fixed;
+}
+#node-context-menu[hidden] {
+  display: none;
+}
+
+/* v11: Keep port-picker search visible while only results scroll. */
+#node-context-menu.port-selection-menu:not([hidden]) { display:flex; flex-direction:column; overflow:hidden; }
+#node-context-menu.port-selection-menu > #node-context-search { flex:0 0 auto; }
+#node-context-menu.port-selection-menu > #node-context-categories { flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; }
+
+#node-context-actions:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+#node-context-actions button {
+  text-align: left;
+  font-size: 12px;
+  padding: 7px 9px;
+}
+#node-context-actions .node-menu-divider {
+  border-top: 1px solid var(--line);
+  margin: 5px 0 2px;
+}
+#node-context-actions .context-submenu {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+#node-context-actions .context-submenu > summary {
+  cursor: pointer;
+  padding: 8px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#node-context-actions .context-submenu > summary::-webkit-details-marker {
+  display: none;
+}
+#node-context-actions .context-submenu > summary::after {
+  content: "▸";
+  color: var(--muted);
+}
+#node-context-actions .context-submenu[open] > summary::after {
+  content: "▾";
+}
+#node-context-actions .context-submenu > summary:hover {
+  background: #263b49;
+}
+#node-context-actions .context-submenu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border-top: 1px solid var(--line);
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+/* Expanded submenus use the context menu's scrollbar. */
+#node-context-menu:has(.context-submenu[open]) {
+  max-height: calc(100dvh - 16px);
+  overscroll-behavior: contain;
+}
+#node-context-actions .context-submenu[open] > .context-submenu-items {
+  max-height: none;
+  overflow: visible;
+}
+#node-context-actions .context-submenu-items button {
+  font-size: 11px;
+  padding: 6px 8px;
+}
+#node-context-actions .node-delete-divider {
+  border-top: 1px solid #92515a;
+  margin: 5px 0 2px;
+}
+#node-context-actions button.node-delete-action {
+  color: #ff9292;
+  border-color: #78434a;
+}
+#node-context-actions button.node-delete-action:hover {
+  background: #582a32;
+  color: #fff;
+}
+#node-context-menu.node-target-menu {
+  width: min(250px, calc(100vw - 16px));
+}
+#node-context-menu.node-target-menu > input,
+#node-context-menu.node-target-menu > #node-context-categories {
+  display: none;
+}
+
+/* The compatible node picker is shown only when opened from a port. */
+#node-context-menu:not(.port-selection-menu) > input,
+#node-context-menu:not(.port-selection-menu) > #node-context-categories { display: none; }
+#node-context-menu.port-selection-menu #node-context-actions { display: none; }
+#node-context-menu .compatible-node-choice { display: block; width: 100%; text-align: left; margin: 3px 0; }
+
+/* v30.69: quiet, aligned context actions; icons do not intercept clicks. */
+#node-context-menu { padding: 6px; border-color: #526273; border-radius: 8px; background: #222d38; }
+#node-context-actions:not([hidden]) { gap: 2px; padding: 0; margin: 0; border: 0; }
+#node-context-actions button,
+#node-context-actions .context-submenu > summary,
+#node-context-menu .compatible-node-choice {
+  display: flex; align-items: center; justify-content: flex-start; gap: 9px;
+  min-height: 30px; padding: 6px 9px; text-align: left;
+  border: 1px solid transparent; border-radius: 4px; background: transparent;
+}
+#node-context-menu .context-action-icon { width: 16px; height: 16px; flex: 0 0 16px; color: #a8bacb; pointer-events: none; }
+#node-context-actions button:hover,
+#node-context-actions .context-submenu > summary:hover,
+#node-context-menu .compatible-node-choice:hover { background: #314453; border-color: #43596a; }
+#node-context-menu button:focus-visible, #node-context-menu summary:focus-visible { outline: 2px solid #a8bacb; outline-offset: -2px; }
+#node-context-actions .node-menu-divider, #node-context-actions .node-delete-divider { margin: 4px 5px; border-color: #43515e; }
+#node-context-actions .node-delete-action .context-action-icon { color: inherit; }
+#node-context-actions button.node-delete-action { border-color: transparent; }
+#node-context-actions button.node-delete-action:hover { background: #582a32; border-color: #78434a; }
+#node-context-actions .context-submenu > summary::after { margin-left: auto; }
+
+#node-context-actions .context-shortcut { margin-left: auto; padding-left: 16px; color: #9aabba; font-size: 11px; white-space: nowrap; }
+#node-context-actions button:disabled { opacity: .45; cursor: default; background: transparent; border-color: transparent; }
+#node-context-actions .context-submenu-items button:disabled {opacity:.45;cursor:not-allowed;}
+
+.node-context-menu .node-category-items {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

@@ -1,0 +1,132 @@
+/* 0.38.5: a compact action toolbar; panel management is preserved but not shown. */
+.workspace-controls-hidden[hidden] {
+  display: none !important;
+}
+.graph-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 35px;
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.graph-panel-header > .panel-heading {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.graph-tools {
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: thin;
+}
+/* 0.40.1: Keep group functionality wired for context menus, not in the toolbar. */
+.graph-tools #create-group[hidden] {
+  display: none !important;
+}
+/* Menus must escape both the toolbar and its parent panel scroll clipping. */
+.graph-tools {
+  position: relative;
+  z-index: 40;
+  overflow: visible !important;
+  flex-wrap: wrap;
+}
+main > section > .panel {
+  overflow: visible !important;
+}
+.toolbar-dropdown {
+  position: relative;
+  z-index: 1;
+}
+.toolbar-dropdown[open] {
+  z-index: 90;
+}
+.toolbar-dropdown-content {
+  left: 0;
+  right: auto;
+  top: calc(100% + 5px);
+  z-index: 100;
+}
+/* The graph workspace takes the entire grid when expanded, without an implicit second row. */
+main.editor-maximized {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+main.editor-maximized > section:first-child {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  min-width: 0;
+  min-height: 0;
+}
+main.editor-maximized > #props-panel,
+main.editor-maximized > #preview-panel,
+main.editor-maximized > #split-props,
+main.editor-maximized > #split-preview {
+  display: none !important;
+}
+
+/* 0.40.1: two-panel workspace; legacy properties DOM remains available for internal actions. */
+main,
+main.dock-swapped,
+main.props-hidden,
+main.preview-hidden,
+main.dock-swapped.props-hidden,
+main.dock-swapped.preview-hidden {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8px minmax(320px, var(--preview-width));
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
+main > #props-panel,
+main > #split-props {
+  display: none !important;
+}
+main > #split-preview {
+  display: block;
+  order: 1;
+  grid-column: 2;
+  grid-row: 1;
+}
+main > #preview-panel {
+  display: flex !important;
+  order: 2;
+  grid-column: 3;
+  grid-row: 1;
+  min-height: 0;
+  max-height: none;
+  position: static;
+  overflow-y: auto;
+}
+main > section:first-child {
+  order: 0;
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+}
+main.editor-maximized,
+main.preview-maximized {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+main.editor-maximized > #split-preview,
+main.editor-maximized > #preview-panel {
+  display: none !important;
+}
+main.preview-maximized > section:first-child,
+main.preview-maximized > #split-preview {
+  display: none !important;
+}
+main.preview-maximized > #preview-panel {
+  display: flex !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 100%;
+  min-height: 0;
+}

@@ -1,0 +1,22 @@
+/* Group port controls share a fixed center axis, independent of label length. */
+.group-expose-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  position: relative;
+  column-gap: 10px;
+}
+.group-expose-row::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid #52627366;
+  pointer-events: none;
+}
+.group-expose-row .port-cell { width: 100%; min-width: 0; }
+.group-expose-row .port-cell span { min-width: 0; overflow-wrap: anywhere; }
+.group-expose-row .input .expose-port { margin-left: auto; }
+.group-expose-row .output .expose-port { margin-right: auto; }
+
+.template-thumbnail { float: left; width: 96px; height: 96px; object-fit: cover; border-radius: 5px; margin: 0 12px 5px 0; }

@@ -1,0 +1,1230 @@
+[
+  {
+    "order": 1,
+    "recipe": {
+      "id": "frozen-kingdom",
+      "name": "Frozen Kingdom",
+      "description": "Deep fjord valleys beneath rocky alpine ridges.",
+      "category": "Mountains",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "fjord",
+          {
+            "seed": 91,
+            "branches": 3,
+            "depth": 0.35
+          }
+        ],
+        [
+          "coastal-erosion",
+          {
+            "strength": 0.35
+          }
+        ],
+        [
+          "height-material-layers",
+          {
+            "height1": 0.25,
+            "height2": 0.4,
+            "height3": 0.58,
+            "height4": 0.78
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 5,
+    "recipe": {
+      "id": "living-highlands",
+      "name": "Living Highlands",
+      "description": "Alpine ridges with separate grass, exposed rock and high-altitude snow materials.",
+      "category": "Mountains",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 91,
+            "scale": 4.2
+          }
+        ],
+        [
+          "thermal-erosion",
+          {
+            "iterations": 10,
+            "strength": 0.4
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Grass",
+            "color": "#42693f"
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Rock",
+            "color": "#82766b"
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Snow",
+            "color": "#edf2f5"
+          }
+        ],
+        [
+          "slope-mask",
+          {}
+        ],
+        [
+          "height-band-mask",
+          {
+            "low": 0.65,
+            "high": 1
+          }
+        ],
+        [
+          "advanced-biome-designer",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          3,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          4,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          5,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          6,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          7,
+          "heightmap"
+        ],
+        [
+          2,
+          "material",
+          7,
+          "base"
+        ],
+        [
+          3,
+          "material",
+          7,
+          "material1"
+        ],
+        [
+          4,
+          "material",
+          7,
+          "material2"
+        ],
+        [
+          5,
+          "heightmap",
+          7,
+          "mask1"
+        ],
+        [
+          6,
+          "heightmap",
+          7,
+          "mask2"
+        ]
+      ],
+      "last": 7,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 6,
+    "recipe": {
+      "id": "green-horizons",
+      "name": "Green Horizons",
+      "description": "Soft rolling hills with grassy slopes and exposed stone.",
+      "category": "Mountains",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "noise",
+          {
+            "seed": 123,
+            "scale": 3,
+            "octaves": 3,
+            "roughness": 0.35
+          }
+        ],
+        [
+          "gaussian-blur",
+          {
+            "radius": 3
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Meadow",
+            "color": "#789451"
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 9,
+    "recipe": {
+      "id": "ancient-earth",
+      "name": "The Ancient Earth",
+      "description": "Folded and faulted uplands carved by water and gravity.",
+      "category": "Mountains",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "tectonic-plates",
+          {
+            "seed": 19,
+            "plates": 7
+          }
+        ],
+        [
+          "geological-forces",
+          {
+            "strength": 0.28
+          }
+        ],
+        [
+          "fault-lines",
+          {
+            "seed": 62,
+            "count": 4
+          }
+        ],
+        [
+          "hydraulic-erosion",
+          {
+            "iterations": 15
+          }
+        ],
+        [
+          "river-network",
+          {
+            "depth": 0.06
+          }
+        ],
+        [
+          "thermal-erosion",
+          {
+            "iterations": 8
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "heightmap"
+        ],
+        [
+          4,
+          "heightmap",
+          5,
+          "heightmap"
+        ],
+        [
+          5,
+          "heightmap",
+          6,
+          "heightmap"
+        ]
+      ],
+      "last": 6,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 12,
+    "recipe": {
+      "id": "terraced-kingdom",
+      "name": "Terraced Kingdom",
+      "description": "Stepped uplands with softened edges and a winding passage.",
+      "category": "Mountains",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 18,
+            "scale": 3
+          }
+        ],
+        [
+          "plateau",
+          {
+            "level": 0.65
+          }
+        ],
+        [
+          "terrace",
+          {
+            "steps": 9,
+            "softness": 0.3
+          }
+        ],
+        [
+          "path-carver",
+          {
+            "depth": 0.09
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "heightmap"
+        ]
+      ],
+      "last": 4,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 17,
+    "recipe": {
+      "id": "great-divide",
+      "name": "The Great Divide",
+      "description": "Uplifted ridges weathered through successive geological ages.",
+      "category": "Mountains",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 218,
+            "scale": 3.8
+          }
+        ],
+        [
+          "geological-evolution",
+          {
+            "steps": 3,
+            "forceStrength": 0.12,
+            "erosionIterations": 6
+          }
+        ],
+        [
+          "terrain-ecosystem",
+          {
+            "cycles": 2,
+            "iterations": 8
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ]
+      ],
+      "last": 3,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 19,
+    "recipe": {
+      "id": "frozen-wasteland",
+      "name": "Frozen Wasteland",
+      "description": "Glacial channels cut into a wind-polished ice sheet.",
+      "category": "Mountains",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 141,
+            "scale": 3
+          }
+        ],
+        [
+          "glacier-carver",
+          {
+            "angle": 65,
+            "depth": 0.24
+          }
+        ],
+        [
+          "spatial-transform",
+          {
+            "rotation": 25,
+            "zoom": 1.2,
+            "boundary": "Mirror"
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Glacial ice",
+            "color": "#a9d3df",
+            "roughness": 0.28
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ]
+      ],
+      "last": 3,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 26,
+    "recipe": {
+      "id": "atlas-of-stone",
+      "name": "Atlas of Stone",
+      "description": "A spherical noise field shaped into branching stone ridges.",
+      "category": "Mountains",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "spherical-map",
+          {
+            "seed": 123,
+            "scale": 5
+          }
+        ],
+        [
+          "inverse-erosion",
+          {
+            "strength": 0.45,
+            "spread": 5
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 29,
+    "recipe": {
+      "id": "sunlit-ridges",
+      "name": "Sunlit Ridges",
+      "description": "Rock faces colored by their orientation and exposed slopes.",
+      "category": "Mountains",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 133,
+            "scale": 5
+          }
+        ],
+        [
+          "terrain-aspect",
+          {}
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Cool shale",
+            "color": "#46576a"
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Warm sandstone",
+            "color": "#c59b69"
+          }
+        ],
+        [
+          "material-merge",
+          { "blend": 1 }
+        ],
+        [
+          "material-apply",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          3,
+          "heightmap"
+        ],
+        [
+          2,
+          "material",
+          4,
+          "a"
+        ],
+        [
+          3,
+          "material",
+          4,
+          "b"
+        ],
+        [
+          1,
+          "heightmap",
+          4,
+          "mask"
+        ],
+        [
+          0,
+          "heightmap",
+          5,
+          "heightmap"
+        ],
+        [
+          4,
+          "material",
+          5,
+          "material"
+        ]
+      ],
+      "last": 5,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 34,
+    "recipe": {
+      "id": "basalt-and-snow",
+      "name": "Basalt and Snow",
+      "description": "Steep volcanic ridges meet softer snow-covered uplands.",
+      "category": "Mountains",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 64,
+            "scale": 5
+          }
+        ],
+        [
+          "noise",
+          {
+            "seed": 64,
+            "scale": 4
+          }
+        ],
+        [
+          "slope-blend",
+          {
+            "threshold": 0.35
+          }
+        ],
+        [
+          "height-select",
+          {
+            "threshold": 0.5
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          2,
+          "a"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "b"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "a"
+        ],
+        [
+          0,
+          "heightmap",
+          3,
+          "b"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "heightmap"
+        ]
+      ],
+      "last": 4,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 36,
+    "recipe": {
+      "id": "hidden-cirque",
+      "name": "Hidden Cirque",
+      "description": "A close view of glacial ridges and a sheltered basin.",
+      "category": "Mountains",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 184,
+            "scale": 5
+          }
+        ],
+        [
+          "glacier-carver",
+          {
+            "depth": 0.19,
+            "angle": 25
+          }
+        ],
+        [
+          "crop",
+          {
+            "startX": 0.15,
+            "startY": 0.18,
+            "cropWidth": 0.7,
+            "cropHeight": 0.7
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ]
+      ],
+      "last": 3,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 43,
+    "recipe": {
+      "id": "sculpted-sanctuary",
+      "name": "Sculpted Sanctuary",
+      "description": "Hand-shaped mountain basin with a central lake and surrounding ridges.",
+      "category": "Mountains",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "noise",
+          {
+            "seed": 712,
+            "scale": 4,
+            "octaves": 4
+          }
+        ],
+        [
+          "sculpt-layer",
+          {
+            "strokes": [
+              {
+                "x": 0.5,
+                "y": 0.5,
+                "radius": 0.25,
+                "strength": 0.48,
+                "mode": "lower"
+              },
+              {
+                "x": 0.81,
+                "y": 0.5,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              },
+              {
+                "x": 0.7374737773668831,
+                "y": 0.6992641590028272,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              },
+              {
+                "x": 0.5538309350767484,
+                "y": 0.8052904034337844,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              },
+              {
+                "x": 0.3450000000000001,
+                "y": 0.7684678751731759,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              },
+              {
+                "x": 0.2086952875563684,
+                "y": 0.6060262444309573,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              },
+              {
+                "x": 0.2086952875563684,
+                "y": 0.3939737555690427,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              },
+              {
+                "x": 0.34499999999999986,
+                "y": 0.23153212482682406,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              },
+              {
+                "x": 0.5538309350767483,
+                "y": 0.1947095965662155,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              },
+              {
+                "x": 0.7374737773668831,
+                "y": 0.30073584099717277,
+                "radius": 0.15,
+                "strength": 0.22,
+                "mode": "raise"
+              }
+            ]
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 46,
+    "recipe": {
+      "id": "watershed-atlas",
+      "name": "Watershed Atlas",
+      "description": "Eroded alpine watershed with separately exportable sediment and flow channels.",
+      "category": "Mountains",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 624,
+            "scale": 4
+          }
+        ],
+        [
+          "hydraulic-erosion",
+          {
+            "iterations": 18
+          }
+        ],
+        [
+          "reroute-vector-field",
+          {}
+        ],
+        [
+          "height-material-layers",
+          {}
+        ],
+        [
+          "multi-channel-output",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "flow",
+          2,
+          "in"
+        ],
+        [
+          1,
+          "heightmap",
+          3,
+          "heightmap"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "terrain"
+        ],
+        [
+          1,
+          "sediment",
+          4,
+          "sediment"
+        ],
+        [
+          1,
+          "erosion",
+          4,
+          "erosion"
+        ],
+        [
+          2,
+          "out",
+          4,
+          "flow"
+        ]
+      ],
+      "last": 4,
+      "output": "terrain",
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 51,
+    "recipe": {
+      "id": "quiet-ridges",
+      "name": "Quiet Ridges",
+      "description": "Soft mountain ridges with a simple heightmap output.",
+      "category": "Mountains",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 422,
+            "scale": 3
+          }
+        ],
+        [
+          "gaussian-blur",
+          {
+            "radius": 2
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 52,
+    "recipe": {
+      "id": "continental-crossroads",
+      "name": "Continental Crossroads",
+      "description": "Four painted world tiles joining mountains, dunes, mesas and hills.",
+      "category": "Mountains",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 24
+          }
+        ],
+        [
+          "dunes",
+          {
+            "seed": 38
+          }
+        ],
+        [
+          "mesa",
+          {
+            "seed": 52
+          }
+        ],
+        [
+          "noise",
+          {
+            "seed": 62
+          }
+        ],
+        [
+          "world",
+          {
+            "worldGrid": "2",
+            "worldBlend": 30,
+            "worldLayout": "{\"0,0\":{\"node\":\"step-1\",\"output\":\"heightmap\"},\"1,0\":{\"node\":\"step-2\",\"output\":\"heightmap\"},\"0,1\":{\"node\":\"step-3\",\"output\":\"heightmap\"},\"1,1\":{\"node\":\"step-4\",\"output\":\"heightmap\"}}"
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          4,
+          "heightmap",
+          5,
+          "heightmap"
+        ]
+      ],
+      "last": 5,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 53,
+    "recipe": {
+      "id": "endless-highlands",
+      "name": "Endless Highlands",
+      "description": "A repeating ridge landscape with a wrapped terrain modifier and simple output.",
+      "category": "Mountains",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 832,
+            "scale": 3.5
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ]
+      ],
+      "last": 1,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "seamlessModifier": {
+          "gridSize": 1,
+          "wrapOuterEdges": true
+        },
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  }
+]

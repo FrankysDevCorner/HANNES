@@ -1,0 +1,21 @@
+// Materials: definitions and execution live in each node folder.
+import { definition as d0 } from "../../materials/height-material-layers/definition.js";
+import { execute as e0 } from "../../materials/height-material-layers/implementation.js";
+import { definition as d1 } from "../../materials/procedural-material-distribution/definition.js";
+import { execute as e1 } from "../../materials/procedural-material-distribution/implementation.js";
+import { definition as d2 } from "../../materials/material-extract/definition.js";
+import { execute as e2 } from "../../materials/material-extract/implementation.js";
+import { definition as d3 } from "../../materials/material-apply/definition.js";
+import { execute as e3 } from "../../materials/material-apply/implementation.js";
+import { definition as d4 } from "../../materials/material-merge/definition.js";
+import { execute as e4 } from "../../materials/material-merge/implementation.js";
+import { definition as d5 } from "../../materials/texture-projection/definition.js";
+import { execute as e5 } from "../../materials/texture-projection/implementation.js";
+import { definition as d6 } from "../../materials/pbr-material/definition.js";
+import { execute as e6 } from "../../materials/pbr-material/implementation.js";
+import { definition as d7 } from "../../materials/biome-material-blend/definition.js";
+import { execute as e7 } from "../../materials/biome-material-blend/implementation.js";
+import { definition as d8 } from "../../materials/pbr-material-layers/definition.js";
+import { execute as e8 } from "../../materials/pbr-material-layers/implementation.js";
+export const definitions = [d0,d1,d2,d3,d4,d5,d6,d7,d8];
+export const executors = {"height-material-layers":e0,"procedural-material-distribution":e1,"material-extract":e2,"material-apply":e3,"material-merge":e4,"texture-projection":e5,"pbr-material":e6,"biome-material-blend":e7,"pbr-material-layers":e8};

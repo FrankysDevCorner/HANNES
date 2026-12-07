@@ -1,0 +1,117 @@
+# HANNES 1.0 — User Guide
+
+**Working resolution:** Settings → App → Terrain → Default terrain resolution is 256 × 256 initially. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
+
+**Build 42.1.0.20 · English interface**
+
+HANNES is designed to be explored one workflow at a time. This guide explains how to combine tools; the in-app **Node Handbook** is the reference for individual node parameters, ports and examples. Start with the [Quick Start](QUICK-START.md) if you have never used HANNES before.
+
+The welcome screen showcases built-in template landscapes in three slowly sliding sets. Click **Enter Editor** to initialize the workspace, or **Explore Academy** to read the offline lessons without entering the editor. The showcase colors, lighting and cutaway bases are illustrative. There are no slideshow controls; system reduced-motion preferences display a static gallery. The local-first information explains browser storage and local file saving; see [Privacy](PRIVACY.html).
+
+## Find the right workflow
+
+| I want to… | Start here |
+| --- | --- |
+| Make a first landscape | [Build a terrain](#1-build-a-terrain) |
+| Learn a node or reuse a graph | [Learn and organize](#2-learn-and-organize) |
+| Change the appearance of a terrain | [Materials and assets](#3-materials-and-assets) |
+| Inspect erosion or elevation | [Analysis](#4-analyze-a-terrain) |
+| Make contour maps or tiles | [Maps and export](#5-maps-and-export) |
+| Transfer a project to another machine | [Save and transfer](#6-save-and-transfer) |
+| Adjust the UI or solve a problem | [Workspace and troubleshooting](#7-workspace-and-troubleshooting) |
+
+## 1. Build a terrain
+
+The Graph is a data-flow diagram, not a sequence of commands. Each node produces data for the next node. Changing an upstream parameter can affect every connected downstream result.
+
+**A minimal terrain:**
+
+1. In the Nodes palette, search for **Noise** and **Terrain Output (Simple)** and add them to the Graph.
+2. Connect the Noise heightmap output to the terrain output heightmap input. The output node gives the preview and export workflow a destination.
+3. Select Noise and change its seed in Properties. Compare the result in 3D Preview. Undo if needed.
+4. Add a filter or erosion node between the generator and output to transform the terrain. Use the Handbook to check its required inputs and compatible outputs.
+
+A heightmap is a scalar raster. Some nodes use the same port type for masks or image-bearing fields; matching port types does not guarantee that two fields have the same meaning. Vector fields describe directions, and material ports carry surface data. Read the relevant Handbook entry before connecting unfamiliar nodes.
+
+Use the preview's **Output** selector when a graph contains several terrain outputs. Orbit with a drag, zoom with the wheel, pan with a right-drag and use **Reset camera** if you lose sight of the terrain. Preview height and lighting controls are for inspection; do not assume they change exported elevation values.
+
+## 2. Learn and organize
+
+Open **Academy** from the Graph toolbar for step-by-step lessons. Its movable reader stays available while you work; template links open the Library rather than inserting or replacing nodes automatically. The [complete offline guide](ACADEMY.html) contains the same 16 lessons, with template previews and expandable wiring tables. Node Handbook links to relevant lessons.
+
+Open **Library → Templates** and filter by learning level or category. Choose **Emerald Valley** for a first landscape. Insert as nodes to see the wiring; insert as a group when you want a reusable, compact graph. **Fit** brings the graph into view.
+
+Click **Node Handbook** in the Graph toolbar at any time, even when Hannes is disabled. If a node is selected, its reference opens automatically. Search or filter by category to find other nodes. The Handbook describes ports, defaults, ranges and practical uses, and links to matching templates. Use **Browse all … matching templates** to find examples in the Library. Right-clicking a node and choosing **Node Handbook** opens that node directly.
+
+For larger graphs, use the context menu to create frames and sticky notes, or select several nodes and use **Create Group**. **Auto Arrange** arranges selected nodes, or the whole graph when none are selected. Right-click a group and use **Open Node Editor** to inspect its contents; use the breadcrumb to navigate back. **Save as Custom Node** stores a group in the Library. Updates to linked library groups are explicit: **Publish to Library** and **Update from Library** are not automatic synchronization.
+
+## 3. Materials and assets
+
+Terrain shape and surface appearance are separate concerns. Start with **Rock & Grass Material Transition** or **PBR Elevation Layer Workshop** from the Templates library.
+
+1. Select the **Height Material Layers** node in an appropriate material graph and open Material Studio from its Properties.
+2. Add a layer (or load an existing material setup). Configure the layer and choose textures or a PBR Set from the Library. Repeat for other layers as needed.
+3. Inspect the draft previews. Click **Apply** to update the terrain, or **Cancel** to discard unapplied edits.
+4. Use **Save setup** to save the complete layer configuration as a reusable Material Preset.
+
+**Library → Assets → Add Assets** is the place to import image files and assemble PBR Sets. The asset catalog distinguishes individual textures, PBR Sets and Material Presets. Selecting a texture or PBR Set assigns it to the active layer; loading a Material Preset replaces the draft layer stack. Material Preset ZIP packages are portable and contain separate image files. Keep the original assets and use portable project exports for transfers.
+
+Try **PBR Map Production** to explore generated normal, bump and roughness maps, or **Biome Mask Workshop** and **Advanced Biome Distribution** to learn material distribution. The built-in showcase graphs can be explored without importing external textures.
+
+## 4. Analyze a terrain
+
+Analysis panels are hidden in the factory workspace. Enable them from **Workspace** when you need them. Each panel can be docked, floated, resized or expanded independently.
+
+| Panel | Workflow |
+| --- | --- |
+| Terrain Cross-Section | Select a terrain output. Click two points on the map to define a line and inspect the elevation profile. **Reset line** starts a new measurement. The displayed height is normalized. |
+| Terrain Time Machine | Add an eligible Hydraulic Erosion or Geological Evolution node. Choose the simulation and number of captured states, click **Capture timeline**, and scrub the slider. Use **Return to live terrain** when finished. Capture again if the graph changes. |
+| Before / After | Choose two suitable graph nodes using the **Before** and **After** selectors to compare their terrain maps. |
+
+Try **Terrain Diagnostics** for comparisons and **Watershed Channel Workshop** or **Seasonal Erosion Workshop** to explore simulation and drainage. Start with small resolutions and fewer captured states before increasing the workload.
+
+## 5. Maps and export
+
+The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export** to package its available output ports. Terrain Output nodes retain their specialized dialogs; **Export All Outputs (ZIP)** additionally exports the evaluated terrain and its attached data. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
+
+- **Heightmap:** connect a **Terrain Output (Simple)**, right-click it, select **Export**, choose Heightmap and PNG or RAW. The exported heightmap is 16-bit. Use the target application's import settings to interpret its dimensions and elevation range correctly.
+- **Contour maps:** insert **Topographic Atlas** and select **Contour Lines**. Inspect the contour-line and elevation-band previews. Export the node for color map PNGs and 16-bit masks. **Heightmap to Layer Map** and **Layer Map to Heightmap** are separate color-conversion tools; try **Hypsometric Round Trip** to learn them.
+- **Material maps:** use **PBR Map Production** to learn surface map outputs. A material-layer node can export its evaluated layer masks and a separate portable Material Preset using **Export Material Preset**; a terrain output's available maps depend on the material data supplied to it.
+- **Tiles:** use **Four-Tile Composition Workshop** and **Continuous Tile Export** for examples of composition and continuous tile workflows. Right-click Seamless Terrain Output, Seamless Terrain, Terrain Composer or World and choose Export. The package includes the final mosaic and individual tiles when the result contains a valid multi-tile layout. Seamless tiles share a border; Composer and World tiles do not. Check actual output resolution and manifest.
+
+ZIP exports contain a `manifest.json` describing the category, asset type and exported files. Do not confuse an exported terrain raster with an editable HANNES project. Save the project separately.
+
+## 6. Save and transfer
+
+**Project → Save Project** downloads the editable JSON; **Open Project** loads it again. **Snapshots** lets you name and describe graph states for later comparison or recovery; snapshots are stored when you save the project. They are not a replacement for independent backups.
+
+For a project with imported textures or PBR definitions, use **Export Portable Project** and **Import Portable Project**. The portable ZIP includes referenced original assets and definitions; it does not automatically back up the entire Library. Keep original files and separate backups of custom nodes, presets and scripts. The portable importer supports stored ZIP packages up to 512 MiB. Legacy PBR assignments may need reassignment to record asset provenance.
+
+Preferences and browser-local assets depend on the browser profile and URL (scheme, hostname and port). Changing from `localhost` to another hostname, switching ports or clearing site data can make saved settings and assets unavailable. Export important work before changing installation or browser profile.
+
+Script Nodes execute JavaScript in a worker, not a security sandbox. Approve only trusted scripts and projects.
+
+## 7. Workspace and troubleshooting
+
+The initial workspace is deliberately small: Graph left, 3D Preview above Properties on the right, and analysis panels hidden. Drag dividers to change the split. The **Float** icon (↗) detaches a panel; drag its title to move it and its edges to resize it. The **Dock** icon (↙) restores its docked position, or drag the Dock control to a highlighted dock zone. The **Expand** icon enlarges a panel; the **Restore** icon or Escape restores it. Hover over the icon for its action. **Workspace → Reset layout** restores the factory arrangement without resetting the project.
+
+Open **Project → HANNES Settings** to adjust the UI scale (80%, 90%, 100%), performance cache budget and Hannes. Browser zoom should normally stay at 100%. Hannes starts visible and quiet, with walking and voice off. The Handbook is independent of these preferences.
+
+| Symptom | Check |
+| --- | --- |
+| The app does not load | Serve the entire extracted folder via HTTP; do not open index.html directly. Check that the server is running, the port is free and the browser supports WebGL. Use the optional Windows launcher only if you do not already have a server. |
+| No terrain in the preview | Check that the graph has a connected terrain output and that the correct output is selected. Verify required ports in the Handbook. |
+| A panel is too narrow or missing | Resize, expand or enable it from Workspace. Reset layout if necessary. |
+| A material edit is not visible | Apply the Material Studio draft; check that the material is connected to the appropriate output and that the preview material mode is suitable. |
+| A project is missing textures | Use the original browser origin or import a portable project containing the referenced assets. |
+| Evaluation is slow | Reduce the working resolution or simulation iterations, use the Performance monitor, and increase resolution only for final output. The cache budget is not a limit on all application memory. |
+
+## Keep learning
+
+The 68 built-in templates and the searchable 116-node Handbook are the main reference and practice collection. This guide is intentionally not an exhaustive manual for every node, export format or simulation algorithm. Use the Handbook's related examples to learn one new capability at a time.
+
+See also [MIT License](../LICENSE) and [Third-party notices](../THIRD-PARTY-NOTICES.md).
+
+## Optional terrain cutaway
+
+In **3D Preview**, enable **Cutaway** beside Wireframe and Auto-rotate to display four closed side walls and a bottom under the active planar terrain. The colored strata are illustrative, not geological simulation results. The block follows the surface edge, Height slider and rotation. Disable Cutaway to return to the original surface. It starts off in each session and is unavailable for spherical, empty, degenerate or flat Field Painter mask/material-weight previews. Sculpting continues to target the original surface. No graph, material, project or exported data is modified.

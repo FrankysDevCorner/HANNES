@@ -1,0 +1,130 @@
+/* Graph toolbar and its action groups. */
+.graph-tools,
+.graph-tools > .toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.graph-tools > .toolbar-actions {
+  gap: 6px;
+}
+.graph-editing-actions {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 8px;
+}
+@media (max-width: 1450px) {
+  .graph-tools #selection-count {
+    display: none;
+  }
+}
+/* 0.38: compact toolbar with overflow menus; no floating buttons over the canvas */
+.graph-tools {
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 6px;
+  background: #141d25;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.graph-tools .toolbar-actions > button {
+  padding: 5px 9px;
+  min-height: 30px;
+}
+.graph-tools #zoom-level {
+  min-width: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.graph-tools #selection-count {
+  font-size: 11px;
+  color: var(--muted);
+  margin-inline-start: 4px;
+}
+.toolbar-add-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+/* 0.38.3: one visual language for headers, toolbar and preview controls. */
+:root {
+  --tf-control-height: 30px;
+  --tf-control-radius: 6px;
+  --tf-heading-height: 35px;
+}
+.panel-heading,
+.dock-handle {
+  min-height: var(--tf-heading-height);
+  display: flex;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 0 2px 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.preview-dock-heading {
+  margin-bottom: 0;
+}
+.graph-tools {
+  gap: 6px;
+  align-items: center;
+}
+.graph-tools button,
+.graph-tools .toolbar-dropdown > summary,
+.graph-tools .workspace-toolbar button {
+  min-height: var(--tf-control-height);
+  height: var(--tf-control-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tf-control-radius);
+  font-size: 12px;
+  line-height: 1.1;
+  padding: 5px 9px;
+}
+.graph-tools #zoom-level {
+  font-size: 12px;
+  min-width: 36px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#terrain-view .terrain-heading {
+  min-height: 40px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 5px 10px;
+  background: transparent;
+}
+#terrain-view.terrain-expanded .terrain-heading {
+  background: #192631;
+  border-bottom: 1px solid var(--line);
+}
+#terrain-view .terrain-controls button {
+  min-height: 30px;
+}
+
+/* v11: The workspace toggle obeys the native hidden attribute. */
+#toggle-hannes[hidden] { display:none !important; }
+
+/* Compact group navigation. */
+#back-to-graph .context-action-icon { width: 16px; height: 16px; flex: 0 0 16px; color: #a8bacb; pointer-events: none; }
+#back-to-graph:focus-visible { outline: 2px solid #a8bacb; outline-offset: -2px; }
+#back-to-graph { display: inline-flex; align-items: center; gap: 6px; }
+#group-navigation[hidden] { display: none !important; }
+
+#group-navigation { display:flex; align-items:center; gap:6px; padding:4px 7px; background:#15202b; border:1px solid #42556c; border-radius:9px; min-width:0; }
+#group-breadcrumb, #back-to-graph { box-sizing:border-box; height:var(--tf-control-height); min-height:var(--tf-control-height); border-radius:var(--tf-control-radius); }
+#group-breadcrumb { display:flex; align-items:center; gap:5px; flex:1; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; border:1px solid #344554; padding:2px 3px; background:#22303d; color:#8294a6; }
+#group-breadcrumb button { white-space:nowrap; flex:none; border:0; background:transparent; color:#a8bacb; padding:2px 8px; font-size:12px; line-height:1.1; height:100%; border-radius:var(--tf-control-radius); }
+#group-breadcrumb button:hover, #group-breadcrumb button[aria-current] { background:#354351; color:#fff; }
+#back-to-graph { flex:none; width:var(--tf-control-height); padding:0; font-size:14px; line-height:1; justify-content:center; background:#22303d; border:1px solid #344554; }
+#back-to-graph:disabled { opacity:.45; cursor:default; border-color:#42505e; }
+#task-monitor-open, #node-handbook-open { white-space: nowrap; }
+.graph-tools #task-monitor-open[hidden],
+.graph-tools #task-monitor-status[hidden] { display: none !important; }

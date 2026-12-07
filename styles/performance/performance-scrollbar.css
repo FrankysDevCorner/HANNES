@@ -1,0 +1,42 @@
+/* Shared Library and Performance scrollbar appearance. */
+#tf-library-results {
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+#tf-library-results::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+:where(#editor-library-rail, #editor-library-rail #node-palette,
+       #editor-library-rail #node-palette-categories,
+       #tf-library-results, .performance-details, #performance-results)::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+:where(#editor-library-rail, #editor-library-rail #node-palette,
+       #editor-library-rail #node-palette-categories,
+       #tf-library-results, .performance-details, #performance-results)::-webkit-scrollbar-track {
+  background: #192631;
+  border-radius: 6px;
+}
+:where(#editor-library-rail, #editor-library-rail #node-palette,
+       #editor-library-rail #node-palette-categories,
+       #tf-library-results, .performance-details, #performance-results)::-webkit-scrollbar-thumb {
+  background: #526b7e;
+  border-radius: 6px;
+  border: 1px solid #192631;
+}
+:where(#editor-library-rail, #editor-library-rail #node-palette,
+       #editor-library-rail #node-palette-categories,
+       #tf-library-results, .performance-details, #performance-results)::-webkit-scrollbar-thumb:hover {
+  background: #7896a9;
+}
+/* Preserve the existing viewer diagnostics typography. */
+.performance-viewer-stats {
+  margin: 8px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #394653;
+  color: #9aa8b7;
+  font-size: 12px;
+  white-space: pre-line;
+}

@@ -1,0 +1,26 @@
+.workspace-tab-list {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  overflow-x: auto;
+  margin-bottom: 8px;
+}
+
+.workspace-tab-list button {
+  flex: 0 0 auto;
+}
+
+.workspace-tab-list button[aria-selected="true"] {
+  border-color: var(--accent);
+}
+
+.workspace-extension-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.workspace-tab-panel[hidden] {
+  display: none !important;
+}

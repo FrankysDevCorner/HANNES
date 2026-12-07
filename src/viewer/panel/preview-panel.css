@@ -1,0 +1,154 @@
+/* 3D preview panel, expanded view and two-panel workspace. */
+/* 0.38.3: align the 3D preview action with its panel title. The action
+   stays inside #terrain-view so expanded/restore mode keeps working. */
+#preview-panel {
+  position: relative;
+}
+#preview-panel > .preview-dock-heading {
+  box-sizing: border-box;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 100px 10px 14px;
+  display: flex;
+  align-items: center;
+  background: #192631;
+  border-bottom: 1px solid var(--line);
+  border-radius: 8px 8px 0 0;
+}
+#preview-panel #terrain-view:not(.terrain-expanded) {
+  position: static;
+}
+#preview-panel #terrain-view:not(.terrain-expanded) > .terrain-heading {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  z-index: 2;
+  height: 48px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: 0;
+}
+#preview-panel #terrain-view:not(.terrain-expanded) > .terrain-heading button {
+  height: 30px;
+  min-height: 30px;
+}
+#preview-panel #terrain-view.terrain-expanded > .terrain-heading {
+  position: relative;
+  top: auto;
+  right: auto;
+  z-index: auto;
+  min-height: 42px;
+  justify-content: flex-end;
+  padding: 5px 10px;
+  background: #192631;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 0.38.5: the 3D viewport lives inside the same padded panel as Properties.
+   Header and Expand are true siblings; no absolute overlay or second heading. */
+#main-output-controls[hidden] {
+  display: none !important;
+}
+#main-output-select {
+  max-width: 100%;
+  min-width: 140px;
+}
+#preview-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+#preview-panel > .preview-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 35px;
+  flex: 0 0 auto;
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+#preview-panel .preview-panel-header > .preview-dock-heading {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+}
+#preview-panel > #terrain-view {
+  position: static;
+  flex: 1 0 auto;
+  min-height: 0;
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #111b25;
+}
+#preview-panel > #terrain-view > #three {
+  min-height: 220px;
+}
+/* Expand the whole panel so the same header/button remain available to restore. */
+#preview-panel.terrain-expanded {
+  position: fixed !important;
+  inset: 12px !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: auto !important;
+  max-height: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 14px !important;
+  background: var(--panel) !important;
+  border: 1px solid #6b879e !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 0 0 100vmax rgba(0, 0, 0, 0.78),
+    0 20px 60px #000 !important;
+  overflow: hidden !important;
+}
+#preview-panel.terrain-expanded > .preview-panel-header {
+  flex: 0 0 auto;
+}
+#preview-panel.terrain-expanded > #terrain-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+#preview-panel.terrain-expanded > #terrain-view > #three {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 100px;
+}
+#preview-panel.terrain-expanded .terrain-controls,
+#preview-panel.terrain-expanded .status {
+  flex: 0 0 auto;
+}
+@media (max-width: 600px) {
+  #preview-panel.terrain-expanded {
+    inset: 4px !important;
+    padding: 8px !important;
+  }
+}

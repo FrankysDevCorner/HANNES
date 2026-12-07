@@ -1,0 +1,177 @@
+/** 3D sculpt brush: pointer-to-terrain picking, brush cursor and the sculpt toolbar. */
+import { get3DSculptAvailability, craterPlacementRadius, craterPlacementTarget } from "../editor/editor.js";
+import { $ } from "../shared/dom.js";
+import { editorState } from "../editor/app/state.js";
+import { sculptPointer, sculptRaycaster, view } from "./state.js";
+import * as THREE from "../../vendor/three-0.160.0/three.module.js";
+
+export function terrainPoint(event) {
+  if (!view.mesh || !view.heightmap) return null;
+  const rect = view.renderer.domElement.getBoundingClientRect();
+  sculptPointer.set(
+    ((event.clientX - rect.left) / rect.width) * 2 - 1,
+    -((event.clientY - rect.top) / rect.height) * 2 + 1,
+  );
+  sculptRaycaster.setFromCamera(sculptPointer, view.camera);
+  const hit = sculptRaycaster.intersectObject(view.mesh, false)[0];
+  if (!hit) return null;
+  if (view.mesh.userData.planetMaterial && hit.uv) {
+    return { x: ((hit.uv.x % 1) + 1) % 1, y: 1 - hit.uv.y, world: hit.point };
+  }
+  const local = view.mesh.worldToLocal(hit.point.clone());
+  return {
+    x: Math.max(0, Math.min(1, (local.x + 1) / 2)),
+    y: Math.max(0, Math.min(1, (local.z + 1) / 2)),
+    world: hit.point,
+  };
+}
+
+// Keep the 3D toolbar contextual; the Library and node properties remain unchanged.
+export function syncCraterToolbar() {
+  const node = editorState.graph.nodes.find(n => n.id === editorState.selected && n.type === "crater-stamp");
+  const available = Boolean(node && !editorState.activeGroupId);
+  $("terrain-crater-controls").hidden = !available;
+  $("terrain-crater-controls").dataset.nodeId = available ? node.id : "";
+  $("terrain-crater-enable").checked = available && craterPlacementTarget() === node.id;
+  $("terrain-crater-enable").title = "Click terrain repeatedly to reposition the crater; uncheck or press Escape to finish.";
+}
+
+export function syncSculptToolbar(state = get3DSculptAvailability()) {
+  syncCraterToolbar();
+  const controls = $("terrain-sculpt-controls");
+  controls.hidden = !state.available;
+  if (!state.available) {
+    $("terrain-sculpt-enable").checked = false;
+    if (view.brushCursor) view.brushCursor.visible = false;
+  }
+  if (view.renderer) {
+    view.renderer.domElement.style.cursor =
+      state.available && $("terrain-sculpt-enable").checked ? "crosshair" : "grab";
+  }
+  const checkbox = $("terrain-sculpt-enable");
+  checkbox.title =
+    state.count > 1 && !state.selectedId
+      ? "Select a Sculpt Layer node to choose which layer to paint."
+      : "Paint directly onto the terrain using the active Sculpt Layer.";
+}
+
+export function sculptSettings() {
+  return {
+    mode: $("terrain-sculpt-mode").value,
+    radius: Number($("terrain-sculpt-radius").value),
+    strength: Number($("terrain-sculpt-strength").value),
+  };
+}
+
+export function updateBrushCursor(point) {
+  if (!point || !$("terrain-sculpt-enable").checked || !view.mesh) {
+    if (view.brushCursor) view.brushCursor.visible = false;
+    return;
+  }
+  const r = Math.max(0.005, Math.min(0.5, sculptSettings().radius || 0.055));
+  if (view.mesh.userData.planetMaterial) {
+    const verts = [];
+    const count = 64;
+    // Use the actual raycast hit for the cursor orientation. Reconstructing the
+    // center from UV coordinates can drift on displaced spherical geometry.
+    const center = view.mesh.worldToLocal(point.world.clone()).normalize();
+    const reference = Math.abs(center.y) > 0.95
+      ? new THREE.Vector3(1, 0, 0)
+      : new THREE.Vector3(0, 1, 0);
+    const east = new THREE.Vector3().crossVectors(reference, center).normalize();
+    const north = new THREE.Vector3().crossVectors(center, east).normalize();
+    const angleRadius = Math.min(Math.PI / 2, r * Math.PI);
+    const { width, height, data } = view.heightmap;
+    for (let i = 0; i <= count; i++) {
+      const angle = (i / count) * Math.PI * 2;
+      const tangent = east.clone().multiplyScalar(Math.cos(angle))
+        .addScaledVector(north, Math.sin(angle));
+      const direction = center.clone().multiplyScalar(Math.cos(angleRadius))
+        .addScaledVector(tangent, Math.sin(angleRadius)).normalize();
+      const u = ((Math.atan2(-direction.x, direction.z) / (2 * Math.PI)) + 1) % 1;
+      const v = Math.acos(Math.max(-1, Math.min(1, direction.y))) / Math.PI;
+      const ix = Math.min(width - 1, Math.round(u * (width - 1)));
+      const iy = Math.min(height - 1, Math.round(v * (height - 1)));
+      const z = data[iy * width + ix];
+      const { relief = 0.16, seaLevel = 0.45, ocean = true } = view.mesh.userData.planetSettings || {};
+      const surface = 1 + ((ocean ? Math.max(z, seaLevel) : z) - 0.5) * relief + 0.012;
+      verts.push(direction.multiplyScalar(surface));
+    }
+    replaceBrushCursor(verts);
+    return;
+  }
+  const verts = [];
+  const count = 48;
+  for (let i = 0; i <= count; i++) {
+    const angle = (i / count) * Math.PI * 2;
+    const x = Math.max(0, Math.min(1, point.x + Math.cos(angle) * r));
+    const y = Math.max(0, Math.min(1, point.y + Math.sin(angle) * r));
+    const px = x * (view.heightmap.width - 1),
+      py = y * (view.heightmap.height - 1);
+    const ix = Math.round(px),
+      iy = Math.round(py);
+    const h = view.heightmap.data[iy * view.heightmap.width + ix];
+    verts.push(
+      new THREE.Vector3(
+        x * 2 - 1,
+        (h - 0.5) * Number($("amplitude").value) * 0.8 + 0.012,
+        y * 2 - 1,
+      ),
+    );
+  }
+  replaceBrushCursor(verts);
+
+}
+
+
+function replaceBrushCursor(verts) {
+  if (view.brushCursor) {
+    view.scene.remove(view.brushCursor);
+    view.brushCursor.geometry.dispose();
+    view.brushCursor.material.dispose();
+  }
+  view.brushCursor = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(verts),
+    new THREE.LineBasicMaterial({ color: 0xffd27b, depthTest: false }),
+  );
+  view.brushCursor.renderOrder = 5;
+  view.brushCursor.rotation.copy(view.mesh.rotation);
+  view.brushCursor.visible = true;
+  view.scene.add(view.brushCursor);
+}
+
+export function bindSculptBrush() {
+  window.addEventListener("terraforge:sculpt-availability", (event) =>
+    syncSculptToolbar(event.detail),
+  );
+  window.addEventListener("terraforge:crater-placement", syncCraterToolbar);
+}
+
+/** Independent crater placement ring; no heightmap mutation. */
+export function updateCraterCursor(point) {
+  if (view.craterCursor) {
+    view.scene.remove(view.craterCursor);
+    view.craterCursor.geometry.dispose();
+    view.craterCursor.material.dispose();
+    view.craterCursor = null;
+  }
+  if (!point || !view.mesh || !view.heightmap) return;
+  const radius = Math.max(0.01, Math.min(1, Number(craterPlacementRadius())));
+  const verts = [];
+  for (let i = 0; i <= 64; i++) {
+    const angle = (i / 64) * Math.PI * 2;
+    const x = point.x + Math.cos(angle) * radius;
+    const y = point.y + Math.sin(angle) * radius;
+    const cx = Math.max(0, Math.min(view.heightmap.width - 1, Math.round(x * (view.heightmap.width - 1))));
+    const cy = Math.max(0, Math.min(view.heightmap.height - 1, Math.round(y * (view.heightmap.height - 1))));
+    const h = view.heightmap.data[cy * view.heightmap.width + cx];
+    verts.push(new THREE.Vector3(x * 2 - 1, (h - 0.5) * Number($("amplitude").value) * 0.8 + 0.014, y * 2 - 1));
+  }
+  view.craterCursor = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(verts),
+    new THREE.LineBasicMaterial({ color: 0x66e0ff, depthTest: false }),
+  );
+  view.craterCursor.renderOrder = 6;
+  view.craterCursor.rotation.copy(view.mesh.rotation);
+  view.scene.add(view.craterCursor);
+}

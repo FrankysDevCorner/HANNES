@@ -1,0 +1,110 @@
+[
+  {
+    "id": "emerald-valley",
+    "name": "Emerald Valley",
+    "template": "terraforge-starter-emerald-valley",
+    "width": 256,
+    "height": 256,
+    "image": "emerald-valley.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "frozen-kingdom",
+    "name": "Frozen Kingdom",
+    "template": "terraforge-starter-frozen-kingdom",
+    "width": 256,
+    "height": 256,
+    "image": "frozen-kingdom.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "painted-canyon",
+    "name": "The Painted Canyon",
+    "template": "terraforge-starter-painted-canyon",
+    "width": 256,
+    "height": 256,
+    "image": "painted-canyon.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "forgotten-paradise",
+    "name": "Forgotten Paradise",
+    "template": "terraforge-starter-forgotten-paradise",
+    "width": 256,
+    "height": 256,
+    "image": "forgotten-paradise.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "river-mouth",
+    "name": "Where Rivers Meet",
+    "template": "terraforge-starter-river-mouth",
+    "width": 256,
+    "height": 256,
+    "image": "river-mouth.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "inferno",
+    "name": "Inferno",
+    "template": "terraforge-starter-inferno",
+    "width": 256,
+    "height": 256,
+    "image": "inferno.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "lunar-basin",
+    "name": "Lunar Basin",
+    "template": "terraforge-starter-lunar-basin",
+    "width": 256,
+    "height": 256,
+    "image": "lunar-basin.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "terraced-kingdom",
+    "name": "Terraced Kingdom",
+    "template": "terraforge-starter-terraced-kingdom",
+    "width": 256,
+    "height": 256,
+    "image": "terraced-kingdom.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "crystal-frontier",
+    "name": "Crystal Frontier",
+    "template": "terraforge-starter-crystal-frontier",
+    "width": 256,
+    "height": 256,
+    "image": "crystal-frontier.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "silk-sea",
+    "name": "Silk Sea",
+    "template": "terraforge-starter-silk-sea",
+    "width": 256,
+    "height": 256,
+    "image": "silk-sea.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "ancient-civilization",
+    "name": "Ancient Civilization",
+    "template": "terraforge-starter-ancient-civilization",
+    "width": 256,
+    "height": 256,
+    "image": "ancient-civilization.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  },
+  {
+    "id": "autumn-frontier",
+    "name": "Autumn Frontier",
+    "template": "terraforge-starter-autumn-frontier",
+    "width": 256,
+    "height": 256,
+    "image": "autumn-frontier.webp",
+    "presentation": "Engine-derived height geometry; illustrative color, relief scale, lighting and cutaway base."
+  }
+]

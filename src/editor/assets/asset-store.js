@@ -1,0 +1,72 @@
+import {makePbrAsset,pbrUsesImage} from './pbr-asset.js';
+import {assetMetadata} from './asset-visual.js';
+// Content-addressed local assets. Original bytes are never resampled.
+export const textureTypes = ['image/png','image/jpeg','image/webp'];
+export async function prepareTexture(file, decode = async blob => {
+  const bitmap = await createImageBitmap(blob);
+  try { return {width:bitmap.width,height:bitmap.height}; } finally { bitmap.close(); }
+}) {
+  if (!textureTypes.includes(file.type) || !file.size) throw new Error('Select a non-empty PNG, JPEG or WebP image.');
+  const bytes = await file.arrayBuffer();
+  const signature = new Uint8Array(bytes);
+  const ascii = (start,end) => String.fromCharCode(...signature.slice(start,end));
+  const valid = file.type === 'image/png' ? signature.slice(0,8).join(',') === '137,80,78,71,13,10,26,10' : file.type === 'image/jpeg' ? signature[0]===255 && signature[1]===216 && signature[2]===255 : ascii(0,4)==='RIFF' && ascii(8,12)==='WEBP';
+  if (!valid) throw new Error('Image signature does not match its format.');
+  const blob = new Blob([bytes], {type:file.type});
+  const {width,height} = await decode(blob);
+  if (!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1) throw new Error('Invalid image dimensions.');
+  const hash = await crypto.subtle.digest('SHA-256',bytes);
+  const id = 'sha256:'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+  return {id,kind:'texture',name:file.name||'Texture',mime:file.type,width,height,size:blob.size,createdAt:Date.now(),blob};
+}
+export function openAssetStore(factory = globalThis.indexedDB) {
+  return new Promise((resolve,reject)=>{
+    if (!factory) return reject(new Error('IndexedDB is unavailable.'));
+    const request = factory.open('terraforge-assets',2);
+    request.onupgradeneeded = ()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains('assets'))db.createObjectStore('assets',{keyPath:'id'});
+      if(!db.objectStoreNames.contains('collections'))db.createObjectStore('collections',{keyPath:'id'});
+    };
+    request.onerror = ()=>reject(request.error);
+    request.onblocked = ()=>reject(new Error('Asset database upgrade blocked. Close other HANNES tabs.'));
+    request.onsuccess = ()=>{
+      const db=request.result;
+      db.onversionchange=()=>db.close();
+      const run=(mode,operation,storeName='assets')=>new Promise((ok,fail)=>{
+        const tx=db.transaction(storeName,mode), store=tx.objectStore(storeName);
+        let result;
+        tx.oncomplete=()=>ok(result);
+        tx.onabort=()=>fail(tx.error||new Error('Asset transaction aborted.'));
+        operation(store,value=>{result=value;});
+      });
+      resolve({
+        list:()=>run('readonly',(s,done)=>{const r=s.getAll();r.onsuccess=()=>done(r.result.map(({blob,...meta})=>meta));}),
+        get:id=>run('readonly',(s,done)=>{const r=s.get(id);r.onsuccess=()=>done(r.result);}),
+        addPortable:assets=>run('readwrite',(s,done)=>{for(const asset of assets)s.add(asset);done(true);}),
+        add:asset=>run('readwrite',(s,done)=>{const r=s.get(asset.id);r.onsuccess=()=>{if(r.result)done(false);else {s.add(asset);done(true);}};}),
+        updateMetadata:(id,metadata)=>run('readwrite',(s,done)=>{const r=s.get(id);r.onsuccess=()=>{if(!r.result)return done(false);s.put({...r.result,...assetMetadata(metadata)});done(true);};}),
+        setThumbnail:(id,thumbnail)=>run('readwrite',(s,done)=>{const r=s.get(id);r.onsuccess=()=>{if(!r.result)return done(false);s.put({...r.result,thumbnail});done(true);};}),
+        savePbr:(values,previous=null)=>run('readwrite',(s,done)=>{const r=s.getAll();r.onsuccess=()=>{try{if(previous&&!r.result.some(a=>a.id===previous.id&&a.kind==='pbr'))throw Error('Material no longer exists.');const asset=makePbrAsset(values,r.result,previous);s.put(asset);done({asset});}catch(e){done({error:e.message});}};}),
+        saveMaterialPreset:(name,layers)=>run('readwrite',(s,done)=>{const now=Date.now(),asset={id:`preset:${crypto.randomUUID()}`,kind:'preset',name:String(name).trim(),layers:structuredClone(layers),previewColor:layers[0]?.color||'#303b43',createdAt:now,updatedAt:now};if(!asset.name){done({error:'Enter a preset name.'});return;}if(!asset.layers.length){done({error:'Add a material layer before saving a preset.'});return;}s.add(asset);done({asset});}),
+        saveMaterialPresetBundle:(name,layers,assets=[])=>run('readwrite',(s,done)=>{
+          const title=String(name).trim();if(!title){done({error:'Enter a preset name.'});return;}if(!Array.isArray(layers)||!layers.length){done({error:'Add a material layer before saving a preset.'});return;}
+          const request=s.getAll();request.onsuccess=()=>{
+            try{
+              const existing=new Map(request.result.map(item=>[item.id,item]));let addedAssets=0;
+              for(const image of assets){if(image?.kind!=='texture'||!image.id||!image.blob)throw Error('Invalid texture in material package.');const old=existing.get(image.id);if(old&&old.kind!=='texture')throw Error(`Asset conflict: ${image.id}`);}
+              for(const image of assets)if(!existing.has(image.id)){s.add(image);existing.set(image.id,image);addedAssets++;}
+              const now=Date.now(),asset={id:`preset:${crypto.randomUUID()}`,kind:'preset',name:title,layers:structuredClone(layers),previewColor:layers[0]?.color||'#303b43',createdAt:now,updatedAt:now};
+              s.add(asset);done({asset,addedAssets});
+            }catch(error){done({error:error.message});}
+          };
+        }),
+        remove:id=>run('readwrite',(s,done)=>{const r=s.getAll();r.onsuccess=()=>{if(pbrUsesImage(r.result,id)){done(false);return;}s.delete(id);done(true);};}),
+        listCollections:()=>run('readonly',(s,done)=>{const r=s.getAll();r.onsuccess=()=>done(r.result);},'collections'),
+        saveCollection:collection=>run('readwrite',(s,done)=>{s.put(collection);done(collection);},'collections'),
+        removeCollection:id=>run('readwrite',(s,done)=>{s.delete(id);done(true);},'collections'),
+        close:()=>db.close()
+      });
+    };
+  });
+}

@@ -1,0 +1,576 @@
+/* Material Studio dialog and material controls. */
+/* 0.63.8: Material Studio uses the same compact visual scale as the node inspector. */
+.material-studio-overlay {
+  padding: 12px;
+}
+.material-studio-dialog {
+  width: min(800px, 96vw);
+  max-height: 92vh;
+  font-size: 12px;
+  line-height: 1.4;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+.material-studio-header {
+  padding: 9px 13px;
+  gap: 10px;
+}
+.material-studio-header strong {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.material-studio-library-button {
+  flex:0 0 auto;
+  margin-left:auto;
+  padding:6px 10px !important;
+  border:1px solid #688197;
+  background:#263744;
+  color:#e8edf2;
+}
+.material-studio-save-preset { flex:0 0 auto; }
+.asset-intake { padding:20px; width:min(460px,90vw); }
+.asset-intake > p { margin:10px 0; }
+.asset-intake > button { margin:5px 6px 5px 0; }
+.asset-intake [role="status"] { min-height:1.5em; overflow-wrap:anywhere; }
+.material-studio-save-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 13px; border-bottom:1px solid #405565; background:#1b2933; }
+.material-studio-save-row label { display:flex; align-items:center; gap:8px; margin-right:auto; color:#dce7ef; }
+.material-studio-save-row input { width:min(260px,40vw); }
+.material-studio-save-row button { flex:0 0 auto; }
+.material-studio-asset-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:6px; }
+.material-studio-asset-row .material-texture-slot { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.material-studio-asset-row > button { min-height:31px; }
+.material-studio-asset-row > button[aria-label^="Remove"] { min-width:28px; padding:4px!important; }
+.material-studio-header span {
+  font-size: 11px;
+}
+.material-studio-layout {
+  grid-template-columns: 175px minmax(0, 1fr);
+  gap: 13px;
+  padding: 13px;
+}
+.material-studio-list {
+  gap: 5px;
+}
+.material-studio-dialog button,
+.material-studio-dialog input,
+.material-studio-dialog select {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 7px;
+  border-radius: 5px;
+}
+.material-studio-list button {
+  gap: 7px;
+  padding: 6px 7px;
+}
+.material-studio-chip {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.material-studio-fields {
+  gap: 9px;
+}
+.material-studio-fields > label {
+  gap: 3px;
+  font-size: 11px;
+}
+.material-studio-subheading {
+  display:block;
+  margin-top:5px;
+  padding-bottom:4px;
+  border-bottom:1px solid #405565;
+  color:#dce7ef;
+  font-size:11px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.material-studio-fields .hint {
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 2px 0;
+}
+.material-studio-preview {
+  width: 192px;
+  border-radius: 6px;
+}
+.material-studio-number {
+  grid-template-columns: minmax(125px, 1fr) minmax(75px, 1.2fr) 68px 28px;
+  gap: 6px;
+  font-size: 11px;
+}
+.material-studio-number input {
+  padding: 4px 5px;
+}
+.material-studio-number input[type="range"] {
+  padding: 0;
+  min-width: 45px;
+}
+.material-studio-number button {
+  padding: 3px 5px;
+}
+.material-studio-fields input[type="color"] {
+  height: 29px;
+  padding: 3px;
+  width: 100%;
+}
+.material-studio-fields input[type="file"] {
+  max-width: 100%;
+  font-size: 11px;
+}
+@media (max-width: 650px) {
+  .material-studio-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .material-studio-list {
+    max-height: 110px;
+    overflow: auto;
+  }
+  .material-studio-number {
+    grid-template-columns: minmax(0, 1fr) 68px 28px;
+  }
+  .material-studio-number label {
+    grid-column: 1/-1;
+  }
+}
+
+/* Material Studio dialog chrome and independently scrolling panes. */
+.material-studio-dialog.with-assets {
+  display:flex;
+  flex-direction:column;
+  max-height:92vh;
+  overflow:hidden;
+}
+.material-studio-dialog.with-assets > .material-studio-header {
+  position:relative;
+  z-index:2;
+  flex:0 0 auto;
+  background:#19232e;
+}
+.material-studio-close {
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  min-height:32px;
+  padding:0 !important;
+  margin-left:auto;
+  border:1px solid #526273;
+  border-radius:5px;
+  background:#303c48;
+  color:#e8edf2;
+  font-size:21px !important;
+  line-height:1;
+}
+.material-studio-dialog.with-assets > .material-studio-layout {
+  flex:1 1 auto;
+  min-height:0;
+  overflow:hidden;
+}
+.material-studio-dialog.with-assets > .studio-dialog-actions {
+  flex:0 0 auto;
+  min-height:53px;
+  background:#19232e;
+}
+.material-studio-dialog.with-assets .material-studio-layout > * {
+  min-height:0;
+}
+.material-studio-dialog.with-assets .studio-asset-browser {
+  max-height:none;
+  min-height:0;
+  overflow:hidden;
+  padding:0 0 0 12px;
+  border-left:0;
+}
+.studio-asset-browser > .asset-browser {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  gap:7px;
+}
+.asset-browser-toolbar {
+  display:flex;
+  flex:0 0 auto;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+}
+.asset-browser-toolbar > input[type="search"] {
+  flex:1 1 100%;
+  width:100%;
+  box-sizing:border-box;
+}
+.asset-browser-toolbar > select {
+  flex:1 1 100%;
+  width:100%;
+}
+.asset-browser-toolbar > button {
+  flex:1 1 auto;
+  min-width:0;
+  padding:4px 5px !important;
+  font-size:10px !important;
+}
+.studio-asset-browser .asset-filters {
+  display:flex;
+  flex:0 0 auto;
+  flex-wrap:wrap;
+  gap:5px;
+  min-width:0;
+}
+.studio-asset-browser .asset-filters select { flex:1 1 90px; }
+.studio-asset-browser .asset-grid {
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  align-content:start;
+  grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+  padding:0 7px 5px 0;
+  scrollbar-gutter:stable;
+  direction:ltr;
+}
+.studio-asset-browser .asset-card { min-width:0; }
+.studio-asset-browser .asset-preview { min-width:0; }
+.asset-collection-dialog { padding:0; }
+.asset-collection-dialog > header { display:flex; align-items:center; justify-content:space-between; }
+.asset-collection-dialog .asset-collection-close { min-width:32px; padding:3px !important; font-size:19px !important; }
+.asset-collection-picker {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  max-height:48vh;
+  min-height:100px;
+  overflow:auto;
+  padding:7px;
+  border:1px solid #405565;
+  border-radius:6px;
+}
+.asset-collection-option {
+  display:grid !important;
+  grid-template-columns:18px minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px !important;
+  padding:5px 6px;
+  border-radius:4px;
+  background:#151e27;
+}
+.asset-collection-option span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.asset-collection-option small { color:#9aabb8; }
+@media (max-width:650px) {
+  .material-studio-dialog.with-assets { max-height:94vh; }
+  .material-studio-dialog.with-assets > .material-studio-layout { overflow:auto; }
+  .material-studio-dialog.with-assets .studio-asset-browser { padding:12px 0; }
+  .studio-asset-browser > .asset-browser { min-height:280px; }
+  .studio-asset-browser .asset-grid { min-height:160px; }
+}
+
+/* 0.63.8: Place material properties beside the live previews to shorten mouse travel. */
+.material-studio-dialog {
+  width: min(1080px, 97vw);
+}
+.material-studio-layout {
+  grid-template-columns: 145px 200px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.material-studio-previews {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.material-studio-previews .material-studio-preview {
+  width: min(192px, 100%);
+}
+.material-studio-previews .hint {
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 0 0 5px;
+}
+.material-studio-fields {
+  min-width: 0;
+}
+@media (max-width: 850px) {
+  .material-studio-layout {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+  .material-studio-previews {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .material-studio-previews .material-studio-preview {
+    width: min(160px, 45%);
+  }
+  .material-studio-fields {
+    grid-column: 2;
+  }
+}
+@media (max-width: 650px) {
+  .material-studio-layout {
+    grid-template-columns: 1fr;
+  }
+  .material-studio-list,
+  .material-studio-previews,
+  .material-studio-fields {
+    grid-column: 1;
+  }
+  .material-studio-previews .material-studio-preview {
+    width: min(160px, 45%);
+  }
+}
+
+/* 0.63.0: keep each divider immediately before its own panel, even after dock swaps. */
+@media (min-width: 1151px) {
+  main:not(.dock-swapped) > #split-props {
+    grid-column: 2;
+  }
+  main:not(.dock-swapped) > #props-panel {
+    grid-column: 3;
+  }
+  main:not(.dock-swapped) > #split-preview {
+    grid-column: 4;
+  }
+  main:not(.dock-swapped) > #preview-panel {
+    grid-column: 5;
+  }
+  main.dock-swapped > #split-preview {
+    grid-column: 2;
+  }
+  main.dock-swapped > #preview-panel {
+    grid-column: 3;
+  }
+  main.dock-swapped > #split-props {
+    grid-column: 4;
+  }
+  main.dock-swapped > #props-panel {
+    grid-column: 5;
+  }
+}
+
+/* Terrain Layout Studio shares the Material Studio shell and controls. */
+.terrain-layout-body { padding: 13px; display: grid; gap: 10px; }
+.terrain-layout-body .hint { margin: 0; }
+.terrain-layout-grid { display: grid; grid-template-columns: repeat(var(--tile-columns), minmax(0,1fr)); gap: 5px; width: min(100%, 62vh); margin: auto; }
+.terrain-layout-dialog .terrain-layout-tile { display: grid; gap: 3px; min-width: 0; padding: 4px; text-align: center; cursor: grab; }
+.terrain-layout-tile.active { border-color: #8dc7a3; background: #2d4b43; }
+.terrain-layout-position,.terrain-layout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+.terrain-layout-thumbnail { aspect-ratio: 1; background: #111a22; display: grid; place-items: center; overflow: hidden; font-size: 9px; overflow-wrap: anywhere; }
+.terrain-layout-thumbnail canvas { width: 100%; height: 100%; display: block; }
+.terrain-layout-footer { display: flex; justify-content: space-between; gap: 8px; }
+
+/* Terrain Layout Studio: fixed spatial grid, independently scrolling tiles. */
+.material-studio-dialog.terrain-layout-dialog { width: min(1390px, calc(100vw - 32px)); }
+.terrain-layout-workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(150px,256px); gap: 12px; align-items: start; }
+.terrain-layout-scroll { overflow: auto; max-height: 68vh; min-width: 0; }
+.terrain-layout-grid { grid-template-columns: repeat(8,128px); width: max-content; margin: 0; }
+.terrain-layout-dialog .terrain-layout-tile.inactive { opacity: .32; cursor: default; }
+.terrain-layout-quick { display: grid; gap: 8px; min-width: 0; }
+.terrain-layout-quick canvas { width: 100%; aspect-ratio: 1; background: #111a22; border: 1px solid #43515c; }
+@media(max-width: 650px) { .terrain-layout-workspace { grid-template-columns: minmax(0,1fr); } .terrain-layout-quick { max-width: 200px; } }
+/* Adaptive square tiles: reserve room for dialog chrome and settings. */
+.terrain-layout-scroll { overflow: visible; max-height: none; }
+.terrain-layout-grid { width: min(100%, 1059px, calc(90vh - 150px)); grid-template-columns: repeat(var(--tile-columns,4),minmax(0,1fr)); margin: auto; }
+.terrain-layout-dialog .terrain-layout-tile { aspect-ratio: 1; position: relative; display: block; padding: 2px; overflow: hidden; }
+.terrain-layout-thumbnail { width: 100%; height: 100%; }
+.terrain-layout-position,.terrain-layout-name { position: absolute; left: 2px; right: 2px; background: #111a22c9; pointer-events: none; }
+.terrain-layout-position { top: 2px; }.terrain-layout-name { bottom: 2px; }
+.terrain-layout-settings { display: grid; gap: 5px; }
+.terrain-layout-setting { display: grid; grid-template-columns: minmax(0,1fr) 70px 26px; gap: 3px; align-items: center; }
+.terrain-layout-setting input,.terrain-layout-setting select { min-width: 0; width: 100%; box-sizing: border-box; }
+.terrain-layout-setting input[type=range] { grid-column: 1 / 3; grid-row: 2; padding: 0; }
+.terrain-layout-setting button { grid-column: 3; grid-row: 1; padding: 2px; }
+@media(max-width:650px) { .terrain-layout-grid { width: 100%; } }
+.world-studio-dialog {width:min(1100px,96vw);}
+.world-studio-body {display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,3fr) minmax(160px,1fr);gap:16px;padding:16px;align-items:start;}
+.world-studio-body aside,.world-studio-center {display:flex;flex-direction:column;gap:10px;min-width:0;}
+.world-studio-center canvas {width:min(100%,65vh);height:auto;aspect-ratio:1;align-self:center;border:1px solid #526b7e;}
+.world-studio-body select {width:100%;}
+@media(max-width:700px){.world-studio-body{grid-template-columns:1fr;}}
+.world-brush-library{display:flex;flex-direction:column;gap:5px;max-height:48vh;overflow:auto}.world-brush-item{text-align:left;overflow-wrap:anywhere;white-space:normal}.world-brush-item.active,.world-paint-tools .active{outline:1px solid #9bb8c8;background:#354b5b}.world-paint-tools{display:flex;gap:5px;flex-wrap:wrap}.world-studio-center canvas{cursor:crosshair;touch-action:none}
+/* World Studio: compact three-column workspace, shared dialog styling. */
+.world-studio-dialog{width:min(1280px,96vw)}
+.world-studio-body{grid-template-columns:minmax(190px,1fr) minmax(0,2.5fr) minmax(210px,1fr);gap:12px;padding:12px}
+.world-studio-body aside{background:#192631;border:1px solid #354957;border-radius:5px;padding:10px;max-height:70vh;overflow:auto}
+.world-studio-center canvas{width:min(100%,60vh);height:auto;aspect-ratio:1}
+.world-studio-center canvas[hidden],.world-paint-tools[hidden]{display:none}
+.world-section,.world-parameter-list,.world-random-sources{display:flex;flex-direction:column;gap:8px}
+.world-section{border-top:1px solid #405565;padding-top:10px}
+.world-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.world-field input,.world-field select{width:100%;min-width:0;box-sizing:border-box}
+.world-field-row,.world-source-name{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.world-source-name{justify-content:flex-start;overflow-wrap:anywhere}
+.world-source-entry,.world-parameter-card{border:1px solid #405565;border-radius:4px;padding:7px;display:flex;flex-direction:column;gap:6px}
+.world-studio-footer{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #405565}
+.world-studio-footer button{min-width:76px}
+.world-paint-tools .world-field{flex:1;min-width:90px}
+@media(max-width:760px){.world-studio-body{grid-template-columns:1fr}.world-studio-body aside{max-height:none}}
+/* World Studio: shared control sizing and visible terrain swatches. */
+.world-studio-dialog button {box-sizing:border-box;min-height:var(--tf-control-height);height:var(--tf-control-height);padding:5px 9px;border-radius:var(--tf-control-radius);line-height:1.1;flex-shrink:0}
+.world-studio-dialog .world-brush-item {height:auto;display:flex;align-items:center;gap:8px;border-left:5px solid var(--brush-color);background:color-mix(in srgb,var(--brush-color) 24%,#222c36)}
+.world-studio-dialog .world-brush-item.active {background:color-mix(in srgb,var(--brush-color) 48%,#222c36);outline:1px solid var(--brush-color)}
+.world-source-entry {border-left:5px solid var(--brush-color)}
+.world-paint-tools,.world-generation-tools {align-items:center;display:flex;flex-wrap:wrap;gap:6px}
+.world-generation-tools {border-top:1px solid #405565;padding-top:6px}
+.world-generation-tools[hidden] {display:none}
+.world-fill-option {display:inline-flex;align-items:center;gap:5px}
+.world-paint-tools .world-field {flex-direction:row;align-items:center;min-width:120px}
+.world-studio-center canvas {display:block;pointer-events:auto}
+.world-studio-center canvas[hidden] {display:none}
+/* Unified terrain source cards: independent brush selection and random inclusion. */
+.world-studio-body{grid-template-columns:minmax(240px,1.2fr) minmax(0,2.5fr) minmax(210px,1fr)}
+.world-brush-library{max-height:none;overflow:visible;gap:7px}
+.world-node-card{border:1px solid var(--node-color);border-radius:4px;overflow:hidden;flex-shrink:0}
+.world-node-heading{display:block;padding:7px 9px;background:color-mix(in srgb,var(--node-color) 70%,#192631);overflow-wrap:anywhere}
+.world-output-row{display:grid;grid-template-columns:20px minmax(0,1fr) 48px;align-items:center;gap:5px;padding:3px 5px}
+.world-studio-dialog .world-output-port{width:14px;height:14px;min-height:14px;padding:0;border:2px solid var(--brush-color);border-radius:50%;background:transparent;justify-self:center}
+.world-studio-dialog .world-output-port[aria-pressed=true]{background:var(--brush-color)}
+.world-studio-dialog .world-output-name{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:1px solid transparent;padding:4px}
+.world-studio-dialog .world-output-name.active{background:color-mix(in srgb,var(--brush-color) 30%,#192631);border-color:var(--brush-color)}
+.world-output-row input{width:100%;min-width:0;box-sizing:border-box}
+.world-output-row input[hidden],.world-studio-center [hidden]{display:none}
+@media(max-width:760px){.world-studio-body{grid-template-columns:1fr}}
+
+.world-variation > summary {cursor:pointer;font-weight:600}
+.world-variation[open] > summary {margin-bottom:8px}
+.material-asset-name { display: block; min-width: 0; overflow-wrap: anywhere; font-size: 12px; opacity: .85; }
+.material-studio-dialog.with-assets{width:min(1120px,94vw)}
+.material-studio-dialog.with-assets .material-studio-layout{grid-template-columns:minmax(140px,.78fr) minmax(300px,1.4fr) minmax(230px,1fr)}
+.studio-asset-browser{min-width:0;max-height:68vh;overflow:auto;display:flex;flex-direction:column;gap:8px;border-left:1px solid #405565;padding-left:10px}
+.studio-asset-browser .asset-grid{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.studio-asset-browser input,.studio-asset-browser select{max-width:100%;min-width:0}
+@media(max-width:900px){.material-studio-dialog.with-assets .material-studio-layout{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-asset-browser{max-height:45vh}}
+.library-form-dialog{margin:auto;color:var(--text);background:#20252b;border:1px solid #526b7e;max-width:90vw;width:440px;max-height:90vh;overflow:auto}
+.library-form-dialog::backdrop{background:#0009}
+.library-form-dialog:not([open]){display:none}
+.asset-picker{width:min(620px,90vw);max-height:85vh;margin:auto;padding:16px;border-radius:10px;background:#192631;color:var(--text)}
+.asset-picker header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.asset-picker::backdrop{background:#0009}
+.material-texture-slot {display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:32px;line-height:1.3;padding:6px 8px;border:1px solid #354654;border-radius:5px;background:#17232c;color:#e8edf2;}
+.material-permanent-assets .asset-card.assigned {border-color:#8dc7a3;background:#2d4b43;}
+.material-permanent-assets .asset-card {cursor:pointer;}
+.material-permanent-assets .asset-card.assigned {outline:1px solid #8dc7a3;}
+
+/* Material Studio follows the editing flow: layers, assets, parameters, preview. */
+.material-studio-dialog.with-assets .material-studio-layout {
+  grid-template-columns: minmax(132px, .72fr) minmax(320px, 1.5fr) minmax(195px, .88fr);
+  gap: 0;
+  align-items: stretch;
+  padding: 10px;
+}
+.material-studio-dialog.with-assets .material-studio-layout.is-empty { display:block; padding:20px; }
+.material-studio-empty { min-height:280px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; color:#dce7ef; }
+.material-studio-empty > strong { font-size:16px; }
+.material-studio-empty > p { max-width:420px; margin:0; color:#aebdca; }
+.material-studio-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:4px; }
+.asset-save-material { display:flex; align-items:center; gap:8px; padding:10px; border:1px solid #405565; border-radius:6px; background:#1d2a34; }
+.asset-save-material > strong { margin-right:auto; color:#dce7ef; font-size:12px; }
+.asset-save-material > input { width:min(240px,35vw); min-width:120px; }
+.asset-save-material > button { flex:0 0 auto; }
+.material-studio-dialog.with-assets .material-studio-layout > * {
+  min-width: 0;
+  padding: 0 9px;
+}
+.material-studio-dialog.with-assets .material-studio-layout > :first-child {
+  padding-left: 0;
+}
+.material-studio-dialog.with-assets .material-studio-layout > :not(:first-child) {
+  border-left: 1px solid #405565;
+}
+.material-studio-section-title {
+  display: block;
+  margin: 0 0 7px;
+  color: #dce7ef;
+  font-size: 12px;
+  letter-spacing: .025em;
+}
+.material-studio-list {
+  max-height: 68vh;
+  overflow: auto;
+  align-items: stretch;
+}
+.material-studio-list > .material-studio-section-title {
+  flex: 0 0 auto;
+}
+.material-studio-fields {
+  max-height: 68vh;
+  overflow: auto;
+}
+.material-studio-previews {
+  align-items: stretch;
+}
+.material-studio-previews .material-studio-section-title {
+  align-self: stretch;
+}
+.material-studio-previews .material-studio-preview {
+  width: min(100%, 195px);
+  align-self: center;
+}
+@media (max-width: 900px) {
+  .material-studio-dialog.with-assets .material-studio-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 0;
+  }
+  .material-studio-dialog.with-assets .material-studio-layout > :nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .material-studio-dialog.with-assets .material-studio-layout > :nth-child(even) {
+    padding-right: 0;
+    border-left: 1px solid #405565;
+  }
+  .material-studio-dialog.with-assets .material-studio-layout > :nth-child(n+3) {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #405565;
+  }
+  .material-studio-dialog.with-assets .material-studio-layout > :nth-child(3) {
+    border-left: 0;
+  }
+  .material-studio-dialog.with-assets .material-studio-layout > * {
+    grid-column: auto;
+  }
+  .material-studio-list,
+  .material-studio-fields,
+  .studio-asset-browser {
+    max-height: 45vh;
+  }
+}
+@media (max-width: 650px) {
+  .material-studio-dialog.with-assets .material-studio-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .material-studio-dialog.with-assets .material-studio-layout > * {
+    padding: 12px 0;
+    border-left: 0;
+  }
+  .material-studio-dialog.with-assets .material-studio-layout > :first-child {
+    padding-top: 0;
+  }
+  .material-studio-dialog.with-assets .material-studio-layout > :not(:first-child) {
+    border-top: 1px solid #405565;
+    border-left: 0;
+  }
+  .material-studio-list,
+  .material-studio-fields,
+  .studio-asset-browser {
+    max-height: none;
+  }
+  .material-studio-previews {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .material-studio-previews .material-studio-section-title {
+    flex-basis: 100%;
+  }
+  .material-studio-previews .material-studio-preview {
+    width: min(45%, 180px);
+  }
+}

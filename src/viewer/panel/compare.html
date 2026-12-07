@@ -1,0 +1,23 @@
+<aside class="panel analysis-panel" id="compare-view" aria-label="Before / After">
+  <div class="analysis-panel-header">
+    <h2 class="dock-handle" draggable="true">⠿ Before / After</h2>
+    <button type="button" data-expand="compare" aria-pressed="false" class="tf-expand-control" aria-label="Expand Before / After" title="Expand Before / After"></button>
+    <button type="button" data-hide="compare" aria-label="Hide Before / After" title="Hide Before / After">×</button>
+  </div>
+  <div class="analysis-scroll-body">
+        <div class="compare-controls">
+          <label>Before <select id="compare-before"></select></label>
+          <label>After <select id="compare-after"></select></label>
+        </div>
+        <div class="compare-grid">
+          <div>
+            <canvas id="compare-before-map" width="256" height="256"></canvas>
+            <span id="compare-before-status">Select a node</span>
+          </div>
+          <div>
+            <canvas id="compare-after-map" width="256" height="256"></canvas>
+            <span id="compare-after-status">Select a node</span>
+          </div>
+        </div>
+        </div>
+</aside>

@@ -1,0 +1,107 @@
+/* 0.24.1: graph | properties | previews — short pointer travel to settings. */
+main {
+  grid-template-columns: minmax(440px, 1fr) minmax(240px, 290px) minmax(320px, 390px);
+  max-width: none;
+  align-items: start;
+  gap: 12px;
+}
+main > section {
+  min-width: 0;
+}
+main > .preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  min-width: 0;
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+main > .preview > .view {
+  flex: none;
+  min-width: 0;
+}
+main > aside {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  min-width: 0;
+}
+#graph-stage {
+  height: max(520px, calc(100vh - 290px));
+  min-height: 520px;
+}
+#map {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 250px;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+#three {
+  height: 300px;
+  min-height: 220px;
+}
+main > .preview .terrain-controls {
+  gap: 7px;
+}
+main > .preview .terrain-controls input[type="range"] {
+  width: 70px;
+}
+#terrain-view.terrain-expanded {
+  max-height: none;
+  overflow: hidden;
+}
+#terrain-view.terrain-expanded #three {
+  height: auto;
+  min-height: 100px;
+}
+@media (max-width: 1250px) {
+  main {
+    grid-template-columns: minmax(380px, 1fr) minmax(240px, 290px);
+  }
+  main > .preview {
+    grid-column: 1 / -1;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main > aside {
+    grid-column: auto;
+    position: static;
+    max-height: none;
+  }
+  main > .preview {
+    grid-column: auto;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #graph-stage {
+    height: 480px;
+    min-height: 0;
+  }
+}
+@media (max-width: 600px) {
+  main > .preview {
+    display: flex;
+    flex-direction: column;
+  }
+  #three {
+    height: 320px;
+  }
+}

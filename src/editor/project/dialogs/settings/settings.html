@@ -1,0 +1,90 @@
+<dialog id="project-settings-modal" class="tf-library-dialog project-settings-dialog" aria-labelledby="project-settings-title">
+    <header>
+      <strong id="project-settings-title">HANNES Settings</strong>
+      <button type="button" id="project-settings-close" aria-label="Close settings">✕</button>
+    </header>
+    <div class="project-settings-form">
+      <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+        <button type="button" id="settings-tab-project" role="tab" aria-controls="settings-panel-project" aria-selected="true">Project</button>
+        <button type="button" id="settings-tab-app" role="tab" aria-controls="settings-panel-app" aria-selected="false" tabindex="-1">App</button>
+        <button type="button" id="settings-tab-hannes" role="tab" aria-controls="settings-panel-hannes" aria-selected="false" tabindex="-1">Hannes</button>
+      </div>
+
+      <section id="settings-panel-project" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-project">
+        <fieldset>
+          <legend>Preview</legend>
+          <label><span>Default material view</span><select id="project-settings-preview"></select></label>
+          <small>Saved with this project. More preview controls are available in the 3D viewer. Export options appear in the terrain export flow.</small>
+        </fieldset>
+      </section>
+
+      <section id="settings-panel-app" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-app" hidden>
+        <fieldset>
+          <legend>Display</legend>
+          <label><span>UI scale</span><select id="app-ui-scale">
+            <option value="0.8">80%</option>
+            <option value="0.9">90%</option>
+            <option value="1">100%</option>
+          </select></label>
+          <small>Saved on this device. Set your browser zoom to 100% when using this scale.</small>
+        </fieldset>
+        <fieldset>
+          <legend>Terrain</legend>
+          <label><span>Default terrain resolution</span><select id="app-terrain-resolution"></select></label>
+          <small>Used for new generators, built-in templates and resolution resets. Existing nodes and saved projects keep their values. Larger sizes increase evaluation time and memory. World and spherical maps retain their own dimension rules.</small>
+        </fieldset>
+        <fieldset>
+          <legend>Performance</legend>
+          <label><span>Show Performance button</span><input id="task-monitor-enabled" type="checkbox" checked></label>
+          <label><span>Evaluation cache memory budget</span><select id="evaluation-cache-budget">
+            <option value="64">64 MiB</option>
+            <option value="128">128 MiB</option>
+            <option value="256">256 MiB</option>
+            <option value="512">512 MiB</option>
+            <option value="1024">1024 MiB</option>
+            <option value="2048">2048 MiB</option>
+          </select></label>
+          <small>Applies on the next evaluation. World tile cache has a separate 16 MiB limit. Saved on this device; does not change project files.</small>
+        </fieldset>
+      </section>
+
+      <section id="settings-panel-hannes" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-hannes" hidden>
+        <fieldset>
+          <legend>Companion</legend>
+          <label><span>Show Hannes mascot</span><input id="project-settings-mascot-enabled" type="checkbox"></label>
+          <label><span>Enable walking animations</span><input id="hannes-walking-enabled" type="checkbox"></label>
+          <fieldset class="settings-subfieldset">
+            <legend>Node help</legend>
+            <label><span>Help behavior</span><select id="hannes-help-mode">
+              <option value="manual">On request</option>
+              <option value="auto">Automatic</option>
+            </select></label>
+          </fieldset>
+          <small>Saved on this device; does not change project files.</small>
+        </fieldset>
+        <fieldset>
+          <legend>Voice</legend>
+          <label><span>Enable voice</span><input id="hannes-voice-enabled" type="checkbox"></label>
+          <label><span>Voice</span><select id="hannes-voice-select"></select></label>
+          <label><span>Volume</span><input id="hannes-voice-volume" type="range" min="0" max="1" step="0.05"></label>
+          <label><span>Speech rate</span><input id="hannes-voice-rate" type="range" min="0.5" max="2" step="0.05"></label>
+          <label><span>Pitch</span><input id="hannes-voice-pitch" type="range" min="0.5" max="2" step="0.05"></label>
+          <button type="button" id="hannes-voice-test">Test voice</button>
+          <small id="hannes-voice-status" role="status"></small>
+        </fieldset>
+        <fieldset>
+          <legend>Personality</legend>
+          <label><span>Enable spontaneous comments</span><input id="hannes-comments-enabled" type="checkbox"></label>
+          <label><span>Comment frequency</span><select id="hannes-comments-frequency">
+            <option value="quiet">Quiet</option>
+            <option value="normal">Balanced</option>
+            <option value="chatty">Chatty</option>
+            <option value="foreman">Foreman</option>
+          </select></label>
+          <label><span>Cheekiness</span><input id="hannes-comments-cheekiness" type="range" min="0" max="100" step="5"></label>
+          <small>Comments are optional and independent of voice.</small>
+        </fieldset>
+      </section>
+      <footer><button type="button" id="project-settings-cancel">Close</button></footer>
+    </div>
+</dialog>

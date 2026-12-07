@@ -1,0 +1,41 @@
+<div class="preview" id="preview-panel" aria-label="3D terrain preview">
+  <div class="preview-panel-header">
+    <h2 class="dock-handle preview-dock-heading" draggable="true" title="Drag to dock this panel">⠿ 3D Preview</h2>
+    <button id="terrain-expand" type="button" aria-pressed="false" aria-controls="preview-panel" class="tf-expand-control" aria-label="Expand 3D Preview" title="Expand 3D Preview"></button>
+  </div>
+  <div class="preview-scroll-body" id="preview-panel-content">
+    <div class="view" id="terrain-view">
+      <div id="three">
+        <p class="preview-guidance" id="preview-guidance" role="status" hidden></p>
+      </div>
+      <div class="terrain-controls">
+        <label id="main-output-controls">Output <select id="main-output-select" aria-label="3D preview output"></select></label>
+        <label>Material <select id="terrain-material"></select></label>
+        <span id="terrain-channel-status" hidden role="status"></span>
+        <label><input id="terrain-wireframe" type="checkbox"> Wireframe</label>
+        <label title="Illustrative closed terrain block; preview only"><input id="terrain-cutaway" type="checkbox" disabled> Cutaway</label>
+        <label><input id="terrain-spin" type="checkbox"> Auto-rotate</label>
+        <button id="terrain-reset">Reset camera</button>
+      </div>
+      <div class="terrain-controls" id="terrain-crater-controls" hidden>
+        <label><input id="terrain-crater-enable" type="checkbox"> Place Crater in 3D</label>
+      </div>
+      <div class="terrain-controls" id="terrain-sculpt-controls" hidden>
+        <label><input id="terrain-sculpt-enable" type="checkbox"> Sculpt in 3D</label>
+        <label>Brush <select id="terrain-sculpt-mode">
+          <option value="raise">Raise</option>
+          <option value="lower">Lower</option>
+          <option value="flatten">Flatten</option>
+          <option value="smooth">Smooth</option>
+        </select></label>
+        <label>Radius <input id="terrain-sculpt-radius" type="number" min="0.005" max="0.5" step="0.005" value="0.055" style="width:65px"></label>
+        <label>Strength <input id="terrain-sculpt-strength" type="number" min="0.001" max="1" step="0.005" value="0.045" style="width:65px"></label>
+      </div>
+      <div class="terrain-controls">
+        <label>Height <input id="amplitude" type="range" min=".2" max="2" step=".1" value="1"></label>
+        <label>Sun <input id="terrain-sun" type="range" min="0" max="4" step=".1" value="2.2"></label>
+      </div>
+      <div class="status">Drag to orbit · Wheel to zoom · Right-drag to pan · Sculpt tools appear when a Sculpt Layer feeds the selected Preview · Live graph preview</div>
+    </div>
+  </div>
+</div>

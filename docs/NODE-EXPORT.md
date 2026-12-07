@@ -1,0 +1,22 @@
+# Node output export — HANNES 1.0.0
+
+Right-click a node and choose **Export**. All available declared ports are evaluated and exported into one ZIP. A node with no produced data cannot be exported; optional missing ports are recorded as `no-data`. The three conventional Terrain Output dialogs retain their existing formats and settings; use **Export All Outputs (ZIP)** for the evaluated terrain with attached maps and metadata. Seamless Terrain Output uses the direct ZIP route. The separate **Export Material Preset** action on Height Material Layers and PBR Material Layers preserves the existing Library-compatible preset workflow.
+
+## Package contents
+
+- `manifest.json`: source node, port status, file paths, encoding, dimensions, tile layout and warnings. Paths begin with the numbered port ID; files are not interchangeable between ports.
+- `result.json` per port: the evaluated result structure, with typed arrays replaced by references to binary files. Array type, length and little-endian byte order are recorded. Original arrays are not normalized. Rows are top-to-bottom, row-major. Non-finite JSON numbers are represented explicitly.
+- Scalar fields (including heightmaps and masks): PNG16 grayscale (0–1, clamped), plus original sample data (normally IEEE 754 Float32 little-endian `.f32`). Use the binary file for signed or out-of-range values and exact precision. PNG16 is quantized, not float-lossless.
+- Vector fields: original X/Y arrays, magnitude PNG16 and RGBA8 visualization (R signed X, G signed Y, B magnitude, normalized by the recorded peak magnitude). Preview images are not the original vector data.
+- Material layers: layer definitions, original evaluated weights, 16-bit masks, RGBA splatmaps with layer-index mapping, embedded original texture images when present. If an elevation-based raster lacks matching weights, the exporter derives them from the layer definitions and elevation and records this in the manifest. PBR bundles include the actual generated maps and layer definitions where present. This is not a target-engine shader or a new triplanar bake.
+- Color and surface maps: original byte RGBA PNGs for available source color, map previews (including contours), normal, bump, roughness and PBR maps. Their dimensions may differ from the heightmap. No map is invented when a node does not produce it.
+- Terrain tiles: final mosaic PNG16 and raw data, plus individual PNG16 tiles if a valid multi-tile layout is present. Seamless tiles repeat their shared boundary sample; World and Terrain Composer tiles use non-overlapping crops. Tiles use zero-based row/column in the manifest and one-based names. The full original numeric mosaic can be used to recover exact tile samples.
+
+## Limits and safety
+
+The direct ZIP is an output-data package, not an editable project or a Library material preset. Save the project separately. The stored ZIP has a 512 MiB payload budget; reduce resolution or grid size if necessary. Large outputs may require substantially more temporary memory. A dedicated module worker handles ordinary direct exports; Script Nodes use the existing explicit permission and script-worker path. Multi-tile seamless graphs containing Script Nodes are not supported by this direct exporter; bake the script result to a heightmap first. Disabled reroutes and bypassed generators may have no output. The package records unavailable optional channels rather than fabricating them.
+
+The 116 built-in node types currently expose raster, material and vector results; there are no mesh-output or CSV-analysis-output node types in this registry. The 3D viewer mesh and independent Analysis Panels are not node outputs. Existing project/asset export dialogs are separate features.
+
+## Verification
+

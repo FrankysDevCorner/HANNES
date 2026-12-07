@@ -1,0 +1,467 @@
+[
+  {
+    "id": "first-terrain",
+    "title": "Your First Terrain",
+    "level": "Beginner",
+    "minutes": 10,
+    "goal": "Create a valley, change its shape, inspect it in 3D and save an editable project. No previous node experience is needed.",
+    "templates": [
+      "emerald-valley"
+    ],
+    "nodes": [
+      "noise",
+      "river-carving",
+      "remap",
+      "height-material-layers",
+      "terrain-output-simple"
+    ],
+    "steps": [
+      "Save any current work with Project → Save Project. For this lesson use an empty root graph. Project → Reset Graph clears the graph; use it only after saving work you want to keep.",
+      "Open the Emerald Valley example using Open template below, or Library → Templates and search for Emerald Valley. Click + Insert nodes, not Insert as group. Click Fit in the Graph toolbar.",
+      "Select Noise. In Properties change Seed from 204 to 205. Wait for the preview to update. The seed changes the pattern, not the number of pixels. Undo with the toolbar arrow, then Redo.",
+      "Select River Carving and compare its output with the original Noise node. The following Remap controls the elevation range; Height Material Layers supplies surface appearance. Follow the wires to Terrain Output (Simple).",
+      "In 3D Preview drag to orbit, wheel to zoom, right-drag to pan and click Reset camera to recover the view. If the panel is narrow, drag its divider left or use Expand and Escape.",
+      "Use Project → Save Project and keep the downloaded JSON. Open Project can restore the editable graph; the JSON is not a heightmap image."
+    ],
+    "check": "You can reproduce the valley, change its seed and save a graph that opens again.",
+    "challenge": "Try a different Seed and Feature scale; keep the version you prefer as a second project file.",
+    "troubleshooting": "If the preview is empty, choose the connected Terrain Output (Simple) in the Output selector. If the graph is off screen, click Fit."
+  },
+  {
+    "id": "thinking-in-nodes",
+    "title": "Thinking in Nodes",
+    "level": "Beginner",
+    "minutes": 15,
+    "goal": "Build a tiny graph from scratch and understand data flow, ports, branching, bypass and undo.",
+    "templates": [
+      "green-horizons"
+    ],
+    "nodes": [
+      "noise",
+      "gaussian-blur",
+      "terrain-output-simple",
+      "remap"
+    ],
+    "steps": [
+      "Start with a saved, empty root graph. Search Noise in the Nodes palette and add it; add Terrain Output (Simple) the same way. Drag from Noise’s Heightmap output to the output node’s Heightmap input.",
+      "Select Noise. Check Resolution against Settings → App → Terrain (256 by default). Try 128 temporarily, set Seed to 123 and Feature scale to 3. Observe the preview. Resolution changes the sample count; Feature scale changes the size and frequency of terrain features.",
+      "Add Gaussian Blur. Connect Noise → Gaussian Blur (Heightmap), then Gaussian Blur (Smoothed terrain) → Terrain Output (Simple) (Heightmap), replacing the direct connection. Set Radius to 3 and Strength to 1.",
+      "Right-click Gaussian Blur and choose Bypass node, then Enable node. Compare the relief. The original Noise is still upstream; the filter does not permanently overwrite it.",
+      "Add a second Terrain Output (Simple) and connect Noise directly to it. Use the 3D Preview Output selector to switch between the original and smoothed branches. A single output can feed more than one downstream node.",
+      "Open Node Handbook with Gaussian Blur selected. Read Inputs & outputs and Parameters. Save the graph. The Green Horizons template is a related, ready-made example with an additional material node."
+    ],
+    "check": "Both outputs show the same base terrain, but the filtered branch has softer detail. You can trace which node caused the difference.",
+    "challenge": "Add Remap after Gaussian Blur and try Output Start 0.2 and Output End 0.8. Compare with the unmodified branch.",
+    "troubleshooting": "If a connection is rejected, check the exact port types and required inputs in Node Handbook. Heightmap ports may also carry masks or image-bearing fields; matching types alone do not guarantee matching meaning."
+  },
+  {
+    "id": "mountains",
+    "title": "Shaping Mountains",
+    "level": "Beginner",
+    "minutes": 15,
+    "goal": "Create sharp mountain ridges and control relief without adding simulation cost.",
+    "templates": [
+      "quiet-ridges",
+      "frozen-wasteland"
+    ],
+    "nodes": [
+      "ridged-mountains",
+      "gaussian-blur",
+      "height-material-layers",
+      "remap",
+      "glacier-carver"
+    ],
+    "steps": [
+      "Insert Quiet Ridges as nodes in a clean graph and click Fit. The first node is Ridged Mountains, followed by Gaussian Blur and Height Material Layers.",
+      "Select Ridged Mountains. Change Mountain scale from 3 to 5; then compare Ridge sharpness 1 and 4, changing only one parameter at a time. Return to the value you prefer.",
+      "Select Gaussian Blur and compare Radius 0, 2 and 5. Higher values smooth more local detail. Do not confuse smoothing with reducing the overall elevation range.",
+      "Insert a Remap between Gaussian Blur and Height Material Layers. Connect the smoothed terrain to Remap, then Remap to the layer node. Try Output Start 0.2 and Output End 0.8.",
+      "Use Before / After from Workspace to compare Ridged Mountains and Remap. In 3D Preview keep Height unchanged during comparisons: it is a display control.",
+      "Open Frozen Wasteland in a separate practice graph to see Glacier Carver and Spatial Transform combined with mountain generation."
+    ],
+    "check": "You can independently control ridge shape, small-scale smoothing and overall elevation range.",
+    "challenge": "Make two variants: rounded hills and sharp alpine ridges, using the same seed.",
+    "troubleshooting": "If a change appears exaggerated, check both Remap and the preview Height control. Compare at the same camera and display settings."
+  },
+  {
+    "id": "erosion",
+    "title": "The Power of Erosion",
+    "level": "Intermediate",
+    "minutes": 20,
+    "goal": "Turn a mountain field into a drainage landscape and understand the difference between terrain and simulation channels.",
+    "templates": [
+      "watershed-channel-workshop",
+      "seasonal-erosion-workshop",
+      "ancient-earth"
+    ],
+    "nodes": [
+      "hydraulic-erosion",
+      "river-network",
+      "multi-channel-output",
+      "terrain-ecosystem",
+      "thermal-erosion"
+    ],
+    "steps": [
+      "Insert Watershed Channel Workshop as nodes. The example uses the default terrain resolution (256 × 256 initially) for its mountain field, Hydraulic Erosion, River Network and Multi-Channel Output.",
+      "Select Hydraulic Erosion. Compare Iterations 10 and 30 with Strength held at 0.65. Wait for each evaluation. Higher iteration counts can cost substantially more time.",
+      "Enable Before / After in Workspace. Choose Ridged Mountains as Before and Hydraulic Erosion as After. Look for changes in drainage paths and local elevation rather than expecting every pixel to move.",
+      "Select River Network. Compare River threshold 0.48 and 0.65, then restore 0.48 and try Carving depth 0.02 and 0.08. The threshold affects where channels form; depth changes their incision.",
+      "Follow the River mask, Sediment, Net erosion and Water flow wires to Multi-Channel Output. Right-click Multi-Channel Output → Export. Inspect the ZIP: scalar channels have PNG16 and original sample data; water flow has signed X and Y components and a vector preview. Unconnected channels are listed as no-data in manifest.json.",
+      "In a separate graph try Seasonal Erosion Workshop for Terrain Ecosystem, or The Ancient Earth for a chain including tectonics, hydraulic and thermal erosion."
+    ],
+    "check": "You can identify the carved terrain, the river mask and simulation fields separately, and explain which settings affect drainage.",
+    "challenge": "Find a threshold that leaves only the most prominent channels, then export Multi-Channel Output and inspect the River mask in the ZIP.",
+    "troubleshooting": "If evaluation is slow, return to 128 resolution and fewer iterations. Do not start a second large simulation while the first is running."
+  },
+  {
+    "id": "materials",
+    "title": "Bringing Terrain to Life",
+    "level": "Intermediate",
+    "minutes": 25,
+    "goal": "Build reusable elevation-based surface layers, assign assets and learn the distinction between shape and appearance.",
+    "templates": [
+      "emerald-valley",
+      "pbr-elevation-layers",
+      "material-transition"
+    ],
+    "nodes": [
+      "height-material-layers",
+      "pbr-material-layers",
+      "material-definition",
+      "material-blend",
+      "material-apply"
+    ],
+    "steps": [
+      "Insert Emerald Valley as nodes. Select Height Material Layers and click Open Material Studio in Properties. Enlarge Properties if needed.",
+      "Inspect the existing layers. Select one layer and change its color and elevation settings. Watch the draft preview; Cancel should discard the unapplied draft. Reopen, make the change again and click Apply.",
+      "Use Save setup in Material Studio to store the complete layer stack as a Material Preset. This is different from saving a single image or PBR Set.",
+      "Optional: use Library → Assets → Add Assets to import your own licensed texture images and create a PBR Set. Return to the active material layer and choose a texture or PBR Set. Use the existing colors if you have no external files. Apply to commit the layer changes.",
+      "In a separate graph insert PBR Elevation Layer Workshop. Follow PBR Material Layers → Material Extract → Material Apply. The original heightmap also feeds Material Apply. This demonstrates that material data and elevation can travel separately.",
+      "Try Rock & Grass Material Transition next. Slope Mask controls the Material Blend between Grass and Rock; Material Apply combines the result with the original terrain. Change Slope start from 0.24 to 0.45 and compare the rock coverage."
+    ],
+    "check": "You can change surface appearance without rebuilding the terrain, cancel a draft and save a reusable material setup.",
+    "challenge": "Create a desert or alpine palette using the same terrain. If you imported images, save a portable project as described in the project-transfer lesson.",
+    "troubleshooting": "If colors do not appear, check the active Output and Material mode in 3D Preview, the material wiring, and whether Apply was clicked."
+  },
+  {
+    "id": "analysis",
+    "title": "Understanding Your Terrain",
+    "level": "Intermediate",
+    "minutes": 20,
+    "goal": "Use all three Analysis Panels to inspect elevation, compare processing stages and examine simulation history.",
+    "templates": [
+      "watershed-channel-workshop",
+      "terrain-diagnostics",
+      "great-divide"
+    ],
+    "nodes": [
+      "hydraulic-erosion",
+      "geological-evolution",
+      "slope",
+      "curvature-analysis",
+      "terrain-cavity",
+      "terrain-aspect"
+    ],
+    "steps": [
+      "Insert Watershed Channel Workshop as nodes and wait for its terrain. From Workspace enable Terrain Cross-Section, Terrain Time Machine and Before / After. Resize or float them as needed; they are hidden by default.",
+      "In Terrain Cross-Section click two points on the map across a valley. Inspect the elevation profile. Click Reset line and choose a second line along the valley. The profile uses normalized heights, not surveyed metres.",
+      "In Before / After choose Ridged Mountains and Hydraulic Erosion. Compare the two maps; then compare Hydraulic Erosion and River Network to isolate the carving step.",
+      "In Terrain Time Machine select Hydraulic Erosion, choose 6 Captured states and click Capture timeline. Wait for the capture to finish. Scrub Captured iteration and compare the before and after maps.",
+      "Click Return to live terrain. If you edit the simulation or its inputs, capture a new timeline rather than interpreting stale states as the current graph.",
+      "In a clean graph insert Terrain Diagnostics. Inspect Slope, Curvature Analysis, Terrain Cavity and Terrain Aspect as separate fields branching from Ridged Mountains. These describe terrain properties; they are not interchangeable elevation maps."
+    ],
+    "check": "You can explain a profile, compare two processing stages and inspect the progression of a simulation without changing the saved terrain.",
+    "challenge": "Try The Great Divide and capture Geological Evolution. Compare a different cross-section before and after a simulation change.",
+    "troubleshooting": "If the timeline has no eligible simulation, check that the graph contains a connected Hydraulic Erosion or Geological Evolution node. If the map is blank, choose a valid preview output."
+  },
+  {
+    "id": "cartography",
+    "title": "Creating Topographic Maps",
+    "level": "Intermediate",
+    "minutes": 20,
+    "goal": "Produce readable contour maps, colored elevation bands and reusable 16-bit masks.",
+    "templates": [
+      "topographic-atlas",
+      "hypsometric-roundtrip"
+    ],
+    "nodes": [
+      "contour-lines",
+      "remap",
+      "heightmap-to-layer-map",
+      "layer-map-to-heightmap"
+    ],
+    "steps": [
+      "Insert Topographic Atlas as nodes. The terrain is Noise → Remap. Remap also feeds Contour Lines as a separate branch; the terrain output uses the elevation field rather than the line mask.",
+      "Select Contour Lines. Its first output is Contour lines; Elevation bands is a separate output. Compare Contour levels 6 and 12; then set Line thickness to 0.05 and 0.15. More levels add lines; thicker lines occupy more of the map. Use the export in the next step to inspect both color maps.",
+      "Right-click Contour Lines → Export. Export the available color map PNGs and 16-bit masks. Open the exported files in an image viewer and inspect the manifest. The dark-on-light line map and colored band map are presentation images; masks are scalar data.",
+      "For an editable terrain, export Terrain Output (Simple) separately as a heightmap. Do not use the line mask as elevation unless you deliberately want ridges in the shape of the lines.",
+      "In a separate graph insert Hypsometric Round Trip. Inspect Heightmap to Layer Map and Layer Map to Heightmap. These convert between height and a color-coded layer map; the Contour Lines workflow does not require either node.",
+      "Compare the original and reconstructed heights. Treat the color mapping as a conversion with its own precision limits, not as a substitute for preserving the original 16-bit elevation data."
+    ],
+    "check": "You have a contour map, an elevation-band map and the original heightmap as distinct artifacts.",
+    "challenge": "Create a sparse overview map and a dense detail map from the same terrain; name the exports so they cannot be confused.",
+    "troubleshooting": "If the 3D terrain resembles contour ridges, check that the terrain output is connected to the original heightmap rather than the Contour lines output."
+  },
+  {
+    "id": "worlds",
+    "title": "Building Entire Worlds",
+    "level": "Advanced",
+    "minutes": 25,
+    "goal": "Compose multiple terrain fields, inspect continuous terrain grids and export a composed heightmap for downstream tiling.",
+    "templates": [
+      "tile-composition-workshop",
+      "continuous-tile-workshop",
+      "continental-crossroads"
+    ],
+    "nodes": [
+      "terrain-composer",
+      "resolution-resample",
+      "seamless-terrain-output",
+      "world",
+      "seamless-terrain"
+    ],
+    "steps": [
+      "Insert Four-Tile Composition Workshop as nodes. Locate the four source terrains at the app default resolution (256 initially) and trace them to Terrain Composer inputs R1 C1, R1 C2, R2 C1 and R2 C2.",
+      "Select Terrain Composer. Inspect Grid Size 2, Tile Resolution matching the app default (256 initially) and Blend Width (%) 18. Open Terrain Layout Studio to inspect the arrangement. Try Blend Width 5 and 25 and compare the transitions.",
+      "Inspect Resolution Resample after Terrain Composer. It resamples the assembled raster to the app default (256 initially; the 2 × 2 composition is 512 × 512 at that setting). Resampling changes the raster grid, not the number of independent source terrains.",
+      "In a clean graph insert Continuous Tile Export. Select Seamless Terrain Output. Check Tile Grid Size 2, Tile Mode Continuous and Wrap Outer Edges off. Select that output in 3D Preview and inspect the continuous grid. Continuous mode evaluates a larger terrain field; wrapping outer edges is a separate option.",
+      "Right-click Seamless Terrain Output → Export. Open the ZIP: at the factory default, the mosaic is 511 × 511 and the four 256 × 256 tiles share their border samples. For tile size N the mosaic is (2N − 1) × (2N − 1). Check tile row and column in manifest.json. The tiles are cropped from the final mosaic, not separately regenerated.",
+      "For larger world layouts, open Continental Crossroads in a separate graph. Select World → Open World Studio. Inspect the connected terrain sources and painted regions. Experiment with a small supported map size and tile size before applying a larger world."
+    ],
+    "check": "You can distinguish a composed heightmap, a continuous-grid preview and the painted World Studio layout, and export a continuous mosaic as a 16-bit raster.",
+    "challenge": "Make a four-region map with two mountain and two noise sources, check the transitions, then export the composed raster before increasing resolution.",
+    "troubleshooting": "Large world grids can consume substantial memory. Use the Performance monitor, keep the first tests small, and verify dimensions in the export manifest."
+  },
+  {
+    "id": "custom-nodes",
+    "title": "Creating Your Own Nodes",
+    "level": "Advanced",
+    "minutes": 25,
+    "goal": "Reuse a graph as a custom node, then extend terrain generation with a small trusted JavaScript node.",
+    "templates": [
+      "green-horizons",
+      "clockwork-moon"
+    ],
+    "nodes": [
+      "noise",
+      "gaussian-blur",
+      "script-heightmap",
+      "terrain-output-simple"
+    ],
+    "steps": [
+      "Insert Green Horizons as nodes. Ctrl-click (Cmd-click on macOS) the Noise and Gaussian Blur nodes to select both. Right-click a selected node → Create Group (2). Keep the material and terrain output outside the group.",
+      "Right-click the group → Open Node Editor. Inspect its boundary ports and internal wiring. Change a Noise parameter and return via the graph breadcrumb. The group is a reusable subgraph, not a new engine operation.",
+      "Right-click the group → Save as Custom Node. Name it Soft Terrain and save it in the Library. Open Library → Custom Nodes and insert a second group. Linked library updates are explicit (Publish to Library / Update from Library); they do not silently replace all instances.",
+      "In a separate clean graph open Library → Scripts, find the built-in Gradient example and click + Insert node. Connect its Heightmap to Terrain Output (Simple). Approve execution only for trusted scripts. A worker is not a security sandbox.",
+      "Select Script Node. Its JavaScript returns a finite height value per sample. The Gradient example returns x. Try replacing the source with return 0.5 + 0.2 * Math.sin(x * Math.PI * 12); and compare the parallel waves. x and y are normalized coordinates.",
+      "Explore the Script Node controls, inputs and outputs in Properties and Node Handbook. For a multi-output example insert Ridges & Valleys as a new script node from the Library rather than replacing only its source. Clockwork Moon demonstrates a script in a larger graph."
+    ],
+    "check": "You have a reusable custom group and a script-generated terrain. You know why trusted code and explicit library updates matter.",
+    "challenge": "Create a reusable group with one filter and an exposed output, or modify the wave frequency from 12 to 6. Keep loops bounded.",
+    "troubleshooting": "If a script produces no terrain, check the execution approval, connected inputs, matching dimensions and finite return values. Never approve unknown scripts merely to make a project load."
+  },
+  {
+    "id": "export",
+    "title": "From HANNES to Game Engines",
+    "level": "Intermediate",
+    "minutes": 20,
+    "goal": "Export a 16-bit elevation raster and optional surface maps with enough metadata to import them correctly.",
+    "templates": [
+      "emerald-valley",
+      "pbr-map-workflow"
+    ],
+    "nodes": [
+      "terrain-output-simple",
+      "terrain-output-material",
+      "normal-map-generator",
+      "bump-map-generator",
+      "roughness-map-generator",
+      "pbr-material"
+    ],
+    "steps": [
+      "Insert Emerald Valley as nodes. Select Noise and check Resolution (256 at the factory default). Set it to 256 if you want to reproduce the sample byte count below. Wait for evaluation and save the editable project separately.",
+      "Right-click Terrain Output (Simple) → Export. In Terrain Export (Simple) choose Heightmap, PNG and Export. Repeat with RAW. Extract the packages and inspect manifest.json, dimensions and file names.",
+      "Use a viewer or target engine that supports 16-bit grayscale PNG or RAW16. HANNES’s RAW16 encoder writes unsigned little-endian samples, two bytes per pixel, in row-major order. Use the manifest for width and height; for 256 × 256 RAW16 the payload is 131,072 bytes. Do not convert through an 8-bit image editor.",
+      "In your target engine create a terrain using an accepted sample size. If the target requires a different resolution, use its documented import requirements and a suitable resampling workflow. Set the intended world size and vertical range; HANNES preview Height is not a real-world metre scale.",
+      "In a clean graph insert PBR Map Production. Ridged Mountains feeds the material and normal, bump and roughness generators. PBR Material collects their maps; Terrain Output (Material) receives the heightmap and PBR material.",
+      "Right-click the material output → Export. In Project Export choose the intended source for each channel (including the generated normal, bump and roughness nodes), select only the maps you need and export. Inspect the manifest and files. Import color as color data and height, roughness and normal as the target’s appropriate data/normal formats. Check normal-map orientation and reuse the same terrain extent for all maps."
+    ],
+    "check": "You have an editable project plus a separate 16-bit terrain package, and can identify the maps required by a target renderer.",
+    "challenge": "Test one small terrain in your chosen engine before exporting production-size data. Record its import dimensions and height scale.",
+    "troubleshooting": "If relief looks terraced, check for accidental 8-bit conversion. If RAW looks scrambled, check dimensions and byte order. Engine-specific menus and supported resolutions vary by version; this lesson does not assume a particular engine."
+  },
+  {
+    "id": "masks",
+    "title": "Masks, Splines & Vector Fields",
+    "level": "Intermediate",
+    "minutes": 20,
+    "goal": "Use control fields to change only part of a terrain and vector fields to distort terrain directionally.",
+    "templates": [
+      "spline-corridor",
+      "vector-field-workshop",
+      "painted-oasis"
+    ],
+    "nodes": [
+      "spline",
+      "plateau",
+      "masked-blend",
+      "curl-field",
+      "vector-magnitude",
+      "vector-warp",
+      "mask-painter",
+      "field-painter"
+    ],
+    "steps": [
+      "Insert Spline Corridor Workshop as nodes. Noise feeds Spline as reference terrain and Plateau as an alternative terrain. Masked Blend receives Noise as A, Plateau as B and the Spline Profile mask as Mask.",
+      "Select Spline. In its Properties canvas drag an existing point to change the route. Use Refresh terrain if needed. Change Width from 0.14 to 0.08 and compare the corridor.",
+      "Select Masked Blend and toggle Invert mask, then restore it. A mask chooses where A or B contributes; it does not represent elevation merely because the port type is heightmap.",
+      "In a clean graph insert Vector Field Workshop. Noise feeds Curl Field; its Vector Field output feeds Vector Warp and Vector Magnitude. Ridged Mountains supplies the terrain being warped.",
+      "Select Vector Warp and compare Displacement (pixels) 0 and 18. The magnitude branch converts vector strength to a scalar field; it is not the vector direction itself.",
+      "Explore Painted Oasis in a separate graph. Select Field Painter or Mask Painter and add a small stroke in Properties. Inspect the mask-controlled blend rather than treating every painted field as terrain height."
+    ],
+    "check": "You can make a controlled corridor and a directional warp and distinguish masks, scalars and vectors.",
+    "challenge": "Create a wider corridor with soft edges or use a different Noise seed to change the vector pattern.",
+    "troubleshooting": "If the blend changes the wrong region, inspect mask polarity and the A/B wiring. If a vector connection fails, use the actual vector output, not the magnitude heightmap."
+  },
+  {
+    "id": "biomes",
+    "title": "Designing Biomes",
+    "level": "Intermediate",
+    "minutes": 20,
+    "goal": "Use elevation and slope masks to distribute lowlands, cliffs and snow independently of terrain shape.",
+    "templates": [
+      "biome-mask-workshop",
+      "biome-distribution-workshop"
+    ],
+    "nodes": [
+      "biome-designer",
+      "advanced-biome-designer",
+      "height-band-mask",
+      "slope-mask",
+      "material-definition"
+    ],
+    "steps": [
+      "Insert Biome Mask Workshop as nodes. Ridged Mountains feeds two Height Band Mask nodes and Slope Mask. The masks feed the three biome inputs of Biome Designer.",
+      "Select the lowland Height Band Mask and compare Band end 0.4 and 0.55. Soft edge controls the transition. Inspect the mask separately from the heightmap.",
+      "Select Biome Designer → Open Biome Editor. Inspect the existing biome definitions and their masks. Change a color or transition setting and apply the edit. The Colored terrain output and individual biome masks serve different purposes.",
+      "In a clean graph insert Advanced Biome Distribution. Meadow is the base material; Cliffs and Snow have independent material and mask connections. Inspect the Material data output.",
+      "Select Advanced Biome Designer and compare the available Overlap mode and Transition options. Change Biome 1 weight, then restore it and change the snow band start from 0.62 to 0.75.",
+      "Inspect the resulting surface and mask previews. Save the project. Right-click the biome node → Export to obtain each available mask as PNG16 and its original samples."
+    ],
+    "check": "You can change where biomes appear without changing the base mountain field, and explain what happens where masks overlap.",
+    "challenge": "Make a higher snow line and broader cliff coverage while keeping the same seed.",
+    "troubleshooting": "If the entire terrain becomes one biome, inspect the input masks and overlap settings. Ensure the intended material is connected to the corresponding biome input."
+  },
+  {
+    "id": "sculpting",
+    "title": "Sculpting & Image-Guided Terrain",
+    "level": "Intermediate",
+    "minutes": 20,
+    "goal": "Combine procedural generation with hand-painted changes or a reference image.",
+    "templates": [
+      "sculpted-sanctuary",
+      "atlas-inlay",
+      "cartographers-isle"
+    ],
+    "nodes": [
+      "sculpt-layer",
+      "image-to-heightmap",
+      "texture-projection",
+      "image-guided-terrain",
+      "color-region-extractor"
+    ],
+    "steps": [
+      "Insert Sculpted Sanctuary as nodes. Select Sculpt Layer. Its saved strokes modify the incoming Noise terrain, while Height Material Layers adds appearance downstream.",
+      "In Properties choose Raise, a Radius near 0.055 and Strength near 0.045. Paint a short stroke on the canvas. Switch to Lower and make a second stroke. Undo if needed; the strokes are part of the editable project.",
+      "If the selected preview exposes Sculpt in 3D, enable it, use a small brush and paint on the terrain. Disable the checkbox when finished so ordinary orbiting is not interpreted as sculpting.",
+      "In a clean graph insert Atlas Inlay. Inspect Image to Heightmap and Texture Projection. The example includes a source image. Compare Conversion options or toggle Invert, then restore the setting.",
+      "Optional: load a small image you have rights to use through Source image in Image to Heightmap. Luminance conversion interprets image brightness as elevation; a colored reference map is not automatically accurate geographic data.",
+      "Explore Cartographer’s Isle separately for Image Guided Terrain and Color Region Extractor. Inspect the region mask and terrain branch before changing their parameters."
+    ],
+    "check": "You can add a local sculpted feature and understand how a reference image becomes a height field or a control mask.",
+    "challenge": "Create a small crater or plateau by hand, or import a simple black-to-white gradient and verify the direction of elevation.",
+    "troubleshooting": "If painting is unavailable in 3D, select an output fed by a Sculpt Layer, or use the Properties painter. Keep original images and verify rights before sharing."
+  },
+  {
+    "id": "workspace",
+    "title": "Make the Workspace Yours",
+    "level": "Beginner",
+    "minutes": 10,
+    "goal": "Keep the interface simple while discovering analysis panels, floating windows and Hannes at your own pace.",
+    "templates": [
+      "emerald-valley"
+    ],
+    "nodes": [
+      "noise",
+      "terrain-output-simple"
+    ],
+    "steps": [
+      "Open an example terrain. The factory layout is Graph on the left, 3D Preview above Properties on the right, with analysis panels hidden. Drag the divider to give the right column more room.",
+      "Open Workspace and enable Terrain Cross-Section. Use the Float icon (↗) on its header; drag the title to move it, resize at an edge, then use the Dock icon (↙) to restore it. The Expand icon and Escape allow temporary full-size inspection. Hover over the icons for their actions.",
+      "Enable Before / After and dock it at a different location using the dock control and highlighted zones. Hide analysis panels when you no longer need them.",
+      "Open Project → HANNES Settings → App → UI scale. Try 90% or 100% with browser zoom at 100%, then choose the scale you prefer. Node graph zoom is independent.",
+      "In Hannes settings explore mascot, walking, help behavior, voice and comment frequency. The factory companion is visible and quiet; voice and walking are off. Node Handbook and Academy work even when Hannes is hidden. Drag the lower-right resize grip on either reader to adjust its size.",
+      "Choose Workspace → Reset layout if you want to restore the factory arrangement. This resets the layout, not the graph. Layout and preferences are browser-local."
+    ],
+    "check": "You can recover the standard layout, adjust your own workspace and find learning tools without enabling extra panels permanently.",
+    "challenge": "Arrange a workspace for cartography or erosion analysis, then return to the minimal factory layout.",
+    "troubleshooting": "If a panel is missing, enable it from Workspace. If the interface is too crowded, reset layout or close floating windows and adjust the UI scale."
+  },
+  {
+    "id": "projects",
+    "title": "Save, Share & Recover Projects",
+    "level": "Intermediate",
+    "minutes": 15,
+    "goal": "Preserve editable graphs, referenced assets and reusable library entries without confusing them with exports.",
+    "templates": [
+      "pbr-elevation-layers",
+      "emerald-valley"
+    ],
+    "nodes": [
+      "height-material-layers",
+      "pbr-material-layers",
+      "terrain-output-simple"
+    ],
+    "steps": [
+      "Insert a practice template. Use Project → Save Project and keep the JSON. Change a seed or layer, save another copy and reopen the first file with Open Project.",
+      "Open Project → Snapshots. Create a named snapshot of a graph state, change a parameter and create a second snapshot. Use the snapshot controls to inspect or restore a state. Save the project to preserve snapshots; keep independent backups too.",
+      "If you use external images, import them through Library → Assets and assign them to a material layer. Apply the Material Studio changes. Keep the original image files and any reusable Material Preset.",
+      "Use Project → Export Portable Project to package the graph and referenced original assets. In a separate browser profile or test origin use Import Portable Project and inspect the material and graph. Do not clear the original profile to test portability.",
+      "Export custom nodes, script presets and material presets separately when needed. A portable project contains referenced assets, not every unrelated Library item.",
+      "Keep the same browser profile and URL (scheme, hostname and port) for browser-local preferences and assets. When using the optional launcher, use localhost consistently. Back up work before switching server or clearing site data."
+    ],
+    "check": "You have a restorable editable graph and know when a portable ZIP is necessary. You can distinguish project, snapshot, asset library and raster export.",
+    "challenge": "Transfer a small project with one known texture to a test browser profile and verify it renders without the original library.",
+    "troubleshooting": "If a texture is missing, check the original browser origin and asset provenance. Legacy PBR assignments may need reassignment before portable export. The portable importer supports stored ZIP packages up to 512 MiB."
+  },
+  {
+    "id": "pbr",
+    "title": "Producing Surface Maps",
+    "level": "Advanced",
+    "minutes": 20,
+    "goal": "Build a PBR map bundle from elevation and understand the role of each channel before export.",
+    "templates": [
+      "pbr-map-workflow",
+      "pbr-elevation-layers",
+      "silver-tides"
+    ],
+    "nodes": [
+      "normal-map-generator",
+      "bump-map-generator",
+      "roughness-map-generator",
+      "pbr-material",
+      "terrain-output-material"
+    ],
+    "steps": [
+      "Insert PBR Map Production as nodes. Ridged Mountains feeds Material Definition, Normal Map Generator, Bump Map Generator and Roughness Map Generator in parallel.",
+      "Select Normal Map Generator. Compare Normal strength 1 and 3. Inspect the normal preview; the color encodes directions, not surface paint. Restore the original strength or choose your preferred value.",
+      "Select Bump Map Generator and compare its output with the normal map. Bump is scalar relief detail; normal is directional. Inspect Roughness Map Generator and change its minimum or maximum roughness within the supported range.",
+      "Follow the Albedo, Normal Map, Bump Map and Roughness Map connections into PBR Material. Its Material output connects to Terrain Output (Material), alongside the original heightmap.",
+      "Inspect the 3D Preview Material options. Right-click the material output → Export; in Project Export choose the matching normal, bump, roughness and albedo sources and select the channels you need. Check the manifest and actual files. Available maps depend on the connected inputs; not every PBR workflow supplies every possible channel.",
+      "Compare with PBR Elevation Layer Workshop, which uses a layer stack instead of assembling generated maps. Silver Tides is another landscape example with generated surface maps."
+    ],
+    "check": "You can identify the separate map channels and their role in the material output, without mistaking any of them for the original terrain elevation.",
+    "challenge": "Create two material variants on the same heightmap, one rough and one smoother. Keep the normal strength fixed while comparing roughness.",
+    "troubleshooting": "If the preview is unexpectedly flat or colored, verify the terrain output’s Heightmap input and PBR material input separately. Normal-map orientation must match the target renderer."
+  }
+]

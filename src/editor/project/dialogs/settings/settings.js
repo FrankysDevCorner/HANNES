@@ -1,0 +1,102 @@
+import { TERRAIN_RESOLUTIONS, readTerrainResolution, writeTerrainResolution } from "../../terrain-resolution.js";
+import { applyUiScale, readUiScale } from "../../../../shared/ui-scale.js";
+import { MASCOT_KEY as mascotKey, mascotEnabled } from "../../../../mascot/preferences.js";
+import { bindPersonalitySettings } from '../../../../mascot/personality.js';
+import { bindVoiceSettings } from '../../../../mascot/voice.js';
+import { $ } from "../../../../shared/dom.js";
+
+export function bindSettingsDialog() {
+  const dialog = $("project-settings-modal");
+  let focusBeforeOpen = null;
+  dialog.addEventListener("close", () => {
+    const target = focusBeforeOpen;
+    focusBeforeOpen = null;
+    queueMicrotask(() => { if (target?.isConnected) target.focus(); });
+  });
+  bindVoiceSettings();
+  bindPersonalitySettings();
+  const uiScale = $("app-ui-scale");
+  if (uiScale) {
+    uiScale.value = readUiScale();
+    uiScale.addEventListener("change", () => applyUiScale(uiScale.value));
+  }
+  const terrainResolution = $("app-terrain-resolution");
+  if (terrainResolution) {
+    terrainResolution.replaceChildren(...TERRAIN_RESOLUTIONS.map(n => new Option(`${n} × ${n}`, String(n))));
+    terrainResolution.value = String(readTerrainResolution());
+    terrainResolution.addEventListener("change", () => {
+      terrainResolution.value = String(writeTerrainResolution(terrainResolution.value));
+      document.dispatchEvent(new Event("terraforge:terrain-resolution-changed"));
+    });
+  }
+  const tabs = [...dialog.querySelectorAll('[role="tab"]')];
+  const panels = [...dialog.querySelectorAll('[role="tabpanel"]')];
+  function activateTab(tab) {
+    for (const item of tabs) {
+      const active = item === tab;
+      item.setAttribute('aria-selected', String(active));
+      item.tabIndex = active ? 0 : -1;
+    }
+    for (const panel of panels) panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+      tabs[next].focus();
+      activateTab(tabs[next]);
+    });
+  });
+  const previewSelect = $('project-settings-preview');
+  const previewControl = $('terrain-material');
+  if (previewSelect && previewControl) {
+    previewSelect.replaceChildren(...[...previewControl.options].map(option => option.cloneNode(true)));
+    previewSelect.value = previewControl.value;
+    previewSelect.addEventListener('change', () => {
+      previewControl.value = previewSelect.value;
+      previewControl.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    previewControl.addEventListener('change', () => { previewSelect.value = previewControl.value; });
+  }
+  const helpMode = $('hannes-help-mode');
+  const helpModeKey = 'terraforge-hannes-node-help-mode-v1';
+  function readHelpMode() {
+    try { return localStorage.getItem(helpModeKey) === 'auto' ? 'auto' : 'manual'; } catch { return 'manual'; }
+  }
+  if (helpMode) {
+    helpMode.value = readHelpMode();
+    helpMode.addEventListener('change', () => {
+      try { localStorage.setItem(helpModeKey, helpMode.value); } catch {}
+      document.dispatchEvent(new CustomEvent('hannes-node-help-mode-changed', { detail: { mode: helpMode.value } }));
+    });
+  }
+  // Mascot is a device-wide UI preference, deliberately excluded from project serialization.
+  const mascotToggle = $("project-settings-mascot-enabled");
+  const readMascotPreference = () => mascotEnabled();
+  if (mascotToggle) {
+    mascotToggle.checked = readMascotPreference();
+    mascotToggle.addEventListener("change", () => {
+      document.dispatchEvent(new CustomEvent("hannes-mascot-set-enabled", { detail: { enabled: mascotToggle.checked } }));
+      try { localStorage.setItem(mascotKey, String(mascotToggle.checked)); } catch {}
+    });
+    document.addEventListener("hannes-mascot-visibility-changed", event => {
+      mascotToggle.checked = Boolean(event.detail?.enabled);
+    });
+  }
+  $("project-settings-action").onclick = () => {
+    if (terrainResolution) terrainResolution.value = String(readTerrainResolution());
+    if (mascotToggle) mascotToggle.checked = readMascotPreference();
+    if (helpMode) helpMode.value = readHelpMode();
+    if (previewSelect && previewControl) previewSelect.value = previewControl.value;
+    activateTab(tabs[0]);
+    if (!dialog.open) {
+      focusBeforeOpen = $("project-actions-menu")?.querySelector("summary") ?? $("project-settings-action");
+      dialog.showModal();
+    }
+  };
+  $("project-settings-close").onclick = () => { if (dialog.open) dialog.close(); };
+  $("project-settings-cancel").onclick = () => { if (dialog.open) dialog.close(); };
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+}

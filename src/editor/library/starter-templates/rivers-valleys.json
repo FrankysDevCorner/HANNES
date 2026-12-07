@@ -1,0 +1,365 @@
+[
+  {
+    "order": 4,
+    "recipe": {
+      "id": "river-mouth",
+      "name": "Where Rivers Meet",
+      "description": "Branching delta channels and soft sediment banks.",
+      "category": "Rivers & Valleys",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "river-delta",
+          {
+            "seed": 56,
+            "branches": 7,
+            "depth": 0.3
+          }
+        ],
+        [
+          "sediment-deposition",
+          {
+            "amount": 0.08,
+            "strength": 0.5
+          }
+        ],
+        [
+          "height-material-layers",
+          {
+            "height1": 0.2,
+            "height2": 0.42,
+            "height3": 0.8,
+            "height4": 0.98
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 10,
+    "recipe": {
+      "id": "karst-country",
+      "name": "Karst Country",
+      "description": "Limestone uplands punctuated by sinkholes and a winding valley.",
+      "category": "Rivers & Valleys",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "noise",
+          {
+            "seed": 91,
+            "scale": 4
+          }
+        ],
+        [
+          "karst-sinkholes",
+          {
+            "seed": 31,
+            "count": 15
+          }
+        ],
+        [
+          "glacier-carver",
+          {
+            "angle": 40,
+            "depth": 0.14
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Limestone",
+            "color": "#aaa38b"
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ]
+      ],
+      "last": 3,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 16,
+    "recipe": {
+      "id": "emerald-valley",
+      "name": "Emerald Valley",
+      "description": "Soft uplands with branching watercourses and green riverbanks.",
+      "category": "Rivers & Valleys",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "noise",
+          {
+            "seed": 204,
+            "scale": 4,
+            "octaves": 4
+          }
+        ],
+        [
+          "river-carving",
+          {
+            "depth": 0.16,
+            "threshold": 0.35
+          }
+        ],
+        [
+          "remap",
+          {
+            "outputStart": 0.15,
+            "outputEnd": 0.85
+          }
+        ],
+        [
+          "height-material-layers",
+          {
+            "height1": 0.24,
+            "height2": 0.42,
+            "height3": 0.72,
+            "height4": 0.94
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ]
+      ],
+      "last": 3,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 31,
+    "recipe": {
+      "id": "wild-waters",
+      "name": "Wild Waters",
+      "description": "River-cut mountains with procedural slope and river material distribution.",
+      "category": "Rivers & Valleys",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 55,
+            "scale": 4
+          }
+        ],
+        [
+          "river-network",
+          {
+            "depth": 0.12
+          }
+        ],
+        [
+          "slope",
+          {
+            "strength": 5
+          }
+        ],
+        [
+          "noise",
+          {
+            "seed": 99,
+            "scale": 12
+          }
+        ],
+        [
+          "procedural-material-distribution",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          4,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          4,
+          "slope"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "noise"
+        ]
+      ],
+      "last": 4,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 38,
+    "recipe": {
+      "id": "autumn-frontier",
+      "name": "Autumn Frontier",
+      "description": "Painted climate regions across rolling uplands.",
+      "category": "Rivers & Valleys",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "noise",
+          {
+            "seed": 183,
+            "scale": 4
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ],
+        [
+          "radial-mask",
+          {
+            "radius": 0.35,
+            "softness": 0.25
+          }
+        ],
+        [
+          "slope-mask",
+          {}
+        ],
+        [
+          "biome-designer",
+          {}
+        ],
+        [
+          "reroute-heightmap",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          3,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          4,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          4,
+          "mask1"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "mask2"
+        ],
+        [
+          4,
+          "terrain",
+          5,
+          "in"
+        ]
+      ],
+      "last": 5,
+      "output": "out",
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  }
+]

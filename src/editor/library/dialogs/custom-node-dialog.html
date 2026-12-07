@@ -1,0 +1,23 @@
+<div id="tf-template-modal" class="tf-library-overlay" hidden>
+  <section class="tf-library-dialog tf-template-dialog" role="dialog" aria-modal="true" aria-labelledby="tf-template-title">
+    <header>
+      <strong id="tf-template-title">Save Graph as Custom Node</strong>
+      <button id="tf-template-close" type="button" aria-label="Close template dialog">✕</button>
+    </header>
+    <form id="tf-template-form" class="tf-template-form">
+      <label>Custom node name<input id="tf-template-name" required maxlength="80" placeholder="My Custom Node"></label>
+      <label>Description<textarea id="tf-template-description" maxlength="500" rows="3" placeholder="Describe this workflow"></textarea></label>
+      <label>Library category<select id="tf-template-category"></select></label>
+      <label class="tf-template-visibility"><input id="tf-template-visible" type="checkbox" checked><span>Show in Node Library</span></label>
+      <p class="tf-template-visibility-help">Hidden custom nodes remain saved and editable in the Custom Nodes Library, but are not shown in the left node palette.</p>
+      <label>Default insertion mode<select id="tf-template-mode">
+        <option value="nodes">Insert as individual nodes</option>
+        <option value="group">Insert as nodegroup</option>
+      </select></label>
+      <div class="tf-template-actions">
+        <button type="button" id="tf-template-cancel">Cancel</button>
+        <button type="submit" class="tf-action-primary">Save Custom Node</button>
+      </div>
+    </form>
+  </section>
+</div>

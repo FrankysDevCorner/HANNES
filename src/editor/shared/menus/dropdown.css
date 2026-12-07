@@ -1,0 +1,40 @@
+.toolbar-dropdown {
+  position: relative;
+}
+.toolbar-dropdown > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 5px 9px;
+  border: 1px solid #42505e;
+  border-radius: 6px;
+  background: #222c36;
+  min-height: 30px;
+  user-select: none;
+}
+.toolbar-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+.toolbar-dropdown[open] > summary,
+.toolbar-dropdown > summary:hover {
+  border-color: var(--accent);
+}
+.toolbar-dropdown-content {
+  position: absolute;
+  z-index: 1200;
+  right: 0;
+  top: calc(100% + 5px);
+  width: 220px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: #192631;
+  border: 1px solid #607789;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px #000a;
+}
+.toolbar-dropdown-content > * {
+  width: 100%;
+}
+.toolbar-menu-divider { border-top:1px solid var(--line, #384553); margin:5px 3px; }
+.menu-section-title { color: #9aabba; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px 2px; pointer-events: none; }

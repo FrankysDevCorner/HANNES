@@ -1,0 +1,710 @@
+[
+  {
+    "order": 0,
+    "recipe": {
+      "id": "painted-canyon",
+      "name": "The Painted Canyon",
+      "description": "Layered sandstone mesas with carved gullies and deposited sediment.",
+      "category": "Desert & Badlands",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "mesa",
+          {
+            "seed": 83,
+            "count": 4,
+            "radius": 0.36
+          }
+        ],
+        [
+          "badlands",
+          {
+            "seed": 84,
+            "density": 15,
+            "depth": 0.18
+          }
+        ],
+        [
+          "sediment-deposition",
+          {
+            "amount": 0.12
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Red sandstone",
+            "color": "#b56e45"
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ]
+      ],
+      "last": 3,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 8,
+    "recipe": {
+      "id": "silk-sea",
+      "name": "Silk Sea",
+      "description": "Wind-shaped dunes with soft crests and warm sand.",
+      "category": "Desert & Badlands",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "dunes",
+          {
+            "seed": 88,
+            "frequency": 16,
+            "direction": 35,
+            "irregularity": 0.32
+          }
+        ],
+        [
+          "spatial-warp",
+          {
+            "amount": 0.06,
+            "frequency": 3
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Amber sand",
+            "color": "#c99b60"
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 15,
+    "recipe": {
+      "id": "desert-confluence",
+      "name": "Desert Confluence",
+      "description": "A mountain-fed alluvial fan meeting wind-shaped desert dunes.",
+      "category": "Desert & Badlands",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "alluvial-fan",
+          {
+            "seed": 16,
+            "channels": 12
+          }
+        ],
+        [
+          "dunes",
+          {
+            "seed": 23,
+            "frequency": 19
+          }
+        ],
+        [
+          "radial-mask",
+          {
+            "radius": 0.38,
+            "softness": 0.25
+          }
+        ],
+        [
+          "masked-blend",
+          {}
+        ],
+        [
+          "sediment-deposition",
+          {
+            "amount": 0.09
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          1,
+          "heightmap",
+          3,
+          "a"
+        ],
+        [
+          0,
+          "heightmap",
+          3,
+          "b"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "mask"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "heightmap"
+        ],
+        [
+          4,
+          "heightmap",
+          5,
+          "heightmap"
+        ]
+      ],
+      "last": 5,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 32,
+    "recipe": {
+      "id": "four-corners",
+      "name": "Four Corners",
+      "description": "Four contrasting geological regions joined into a single terrain.",
+      "category": "Desert & Badlands",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "mesa",
+          {
+            "seed": 32
+          }
+        ],
+        [
+          "dunes",
+          {
+            "seed": 22
+          }
+        ],
+        [
+          "alluvial-fan",
+          {
+            "seed": 56
+          }
+        ],
+        [
+          "ridged-mountains",
+          {
+            "seed": 62
+          }
+        ],
+        [
+          "terrain-composer",
+          {
+          }
+        ],
+        [
+          "resolution-resample",
+          {
+          }
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          4,
+          "r1c1"
+        ],
+        [
+          1,
+          "heightmap",
+          4,
+          "r1c2"
+        ],
+        [
+          2,
+          "heightmap",
+          4,
+          "r2c1"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "r2c2"
+        ],
+        [
+          4,
+          "heightmap",
+          5,
+          "heightmap"
+        ],
+        [
+          5,
+          "heightmap",
+          6,
+          "heightmap"
+        ]
+      ],
+      "last": 6,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 33,
+    "recipe": {
+      "id": "seamless-sands",
+      "name": "Mirrored Sands",
+      "description": "A mirrored dune surface with soft repeating ridges.",
+      "category": "Desert & Badlands",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "dunes",
+          {
+            "seed": 67,
+            "frequency": 12
+          }
+        ],
+        [
+          "mirror",
+          {
+            "axis": "Both"
+          }
+        ],
+        [
+          "resolution-resample",
+          {
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Pale sand",
+            "color": "#d4b989"
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ]
+      ],
+      "last": 3,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 39,
+    "recipe": {
+      "id": "salt-and-ochre",
+      "name": "Salt and Ochre",
+      "description": "Pale salt deposits interrupt ochre dunes.",
+      "category": "Desert & Badlands",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "dunes",
+          {
+            "seed": 148,
+            "frequency": 13
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Ochre",
+            "color": "#b77b42"
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Salt",
+            "color": "#e4d8bb"
+          }
+        ],
+        [
+          "noise",
+          {
+            "seed": 27,
+            "scale": 6
+          }
+        ],
+        [
+          "biome-material-blend",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          4,
+          "base"
+        ],
+        [
+          2,
+          "heightmap",
+          4,
+          "materials"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "mask"
+        ]
+      ],
+      "last": 4,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 44,
+    "recipe": {
+      "id": "painted-oasis",
+      "name": "Painted Oasis",
+      "description": "Painted oasis islands in a sea of wind-shaped sand.",
+      "category": "Desert & Badlands",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "dunes",
+          {
+            "seed": 712,
+            "frequency": 14
+          }
+        ],
+        [
+          "field-painter",
+          {
+            "fieldMode": "height",
+            "background": 0.25,
+            "strokes": [
+              {
+                "x": 0.42,
+                "y": 0.48,
+                "radius": 0.22,
+                "strength": 0.24,
+                "mode": "raise"
+              },
+              {
+                "x": 0.65,
+                "y": 0.62,
+                "radius": 0.17,
+                "strength": 0.18,
+                "mode": "raise"
+              }
+            ]
+          }
+        ],
+        [
+          "mask-painter",
+          {
+            "strokes": [
+              {
+                "x": 0.42,
+                "y": 0.48,
+                "radius": 0.24,
+                "strength": 1,
+                "mode": "paint"
+              },
+              {
+                "x": 0.65,
+                "y": 0.62,
+                "radius": 0.19,
+                "strength": 1,
+                "mode": "paint"
+              }
+            ]
+          }
+        ],
+        [
+          "masked-blend",
+          {}
+        ],
+        [
+          "height-material-layers",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          3,
+          "a"
+        ],
+        [
+          1,
+          "heightmap",
+          3,
+          "b"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "mask"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "heightmap"
+        ]
+      ],
+      "last": 4,
+      "terminal": {
+        "type": "terrain-output-simple",
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  },
+  {
+    "order": 49,
+    "recipe": {
+      "id": "silver-tides",
+      "name": "Silver Tides",
+      "description": "Wind-sculpted dunes with independently exportable surface maps.",
+      "category": "Desert & Badlands",
+      "level": "Advanced",
+      "nodes": [
+        [
+          "dunes",
+          {
+            "seed": 341,
+            "frequency": 13,
+            "direction": 48
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Silver sand",
+            "color": "#a5a9b2",
+            "metallic": 0.2,
+            "roughness": 0.55
+          }
+        ],
+        [
+          "normal-map-generator",
+          {
+            "strength": 2
+          }
+        ],
+        [
+          "bump-map-generator",
+          {
+            "strength": 0.4
+          }
+        ],
+        [
+          "roughness-map-generator",
+          {
+            "minRoughness": 0.35,
+            "maxRoughness": 0.85
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          3,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          4,
+          "heightmap"
+        ]
+      ],
+      "last": 1,
+      "extraOutputs": [
+        [
+          2,
+          "heightmap",
+          "normal"
+        ],
+        [
+          3,
+          "heightmap",
+          "bump"
+        ],
+        [
+          4,
+          "heightmap",
+          "roughness"
+        ]
+      ],
+      "terminal": {
+        "type": "output",
+        "inputs": {
+          "heightmap": "heightmap",
+          "normal": "normal",
+          "bump": "bump",
+          "roughness": "roughness"
+        }
+      }
+    }
+  },
+  {
+    "order": 50,
+    "recipe": {
+      "id": "endless-dunes",
+      "name": "Endless Dunes",
+      "description": "Continuous tileable desert with wrapped outer edges.",
+      "category": "Desert & Badlands",
+      "level": "Intermediate",
+      "nodes": [
+        [
+          "dunes",
+          {
+            "seed": 128,
+            "frequency": 12
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Desert sand",
+            "color": "#c6a16b"
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ]
+      ],
+      "last": 1,
+      "terminal": {
+        "type": "seamless-terrain-output",
+        "parameters": {
+          "gridSize": 1,
+          "wrapOuterEdges": true
+        },
+        "inputs": {
+          "heightmap": "heightmap"
+        }
+      }
+    }
+  }
+]
