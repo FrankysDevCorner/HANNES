@@ -1,3 +1,4 @@
+import {validateTextureRecord} from './texture-policy.js';
 // Bridge library originals to the existing engine image formats.
 // Bounded shared cache of immutable, content-addressed conversion results.
 const conversions = new Map();
@@ -11,6 +12,7 @@ export async function resolveAsset(record, format, decode = decodePixels) {
     const pending = conversions.get(key); conversions.delete(key); conversions.set(key,pending); return pending;
   }
   const pending = convert(record,format,decode);
+  if(record.blob.size > 1024 * 1024) return pending;
   conversions.set(key,pending);
   if(conversions.size>MAX_ENTRIES) conversions.delete(conversions.keys().next().value);
   try { return await pending; } catch(error) { if(conversions.get(key)===pending)conversions.delete(key); throw error; }
@@ -19,7 +21,7 @@ async function convert(record, format, decode) {
   if (!record?.blob) throw new Error('Asset no longer exists. Reimport the original file.');
   if (format === 'pixels') return decode(record.blob);
   if (format !== 'data-url') throw new Error('Unknown asset format.');
-  if (record.blob.size > 1024 * 1024) throw new Error('This material slot accepts images up to 1 MB.');
+  await validateTextureRecord(record);
   const bytes = new Uint8Array(await record.blob.arrayBuffer());
   return `data:${record.blob.type};base64,${encodeBytes(bytes)}`;
 }

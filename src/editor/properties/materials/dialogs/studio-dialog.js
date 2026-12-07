@@ -1,3 +1,4 @@
+import { clientToLayout } from "../../../../shared/ui-scale.js";
 import { renderMaterialPreviews } from "../studio-previews.js";
 import { DEFAULT_MATERIAL_LAYERS, materialLayers } from "../layer-values.js";
 import { resolvePbrLayer } from "../../../assets/pbr-studio.js";
@@ -61,9 +62,18 @@ export function openMaterialStudio(node) {
   dialog.setAttribute("role", "dialog");
   dialog.setAttribute("aria-modal", "true");
   dialog.setAttribute("aria-label", "Material Studio");
+  const sizeKey = "hannes.materialStudio.size";
+  try {
+    const size = JSON.parse(localStorage.getItem(sizeKey));
+    if (Number.isFinite(size?.width) && Number.isFinite(size?.height)) {
+      dialog.style.width = `${size.width}px`;
+      dialog.style.height = `${size.height}px`;
+    }
+  } catch {}
   overlay.append(dialog);
   document.body.append(overlay);
   const close = () => {
+    try { localStorage.setItem(sizeKey, JSON.stringify({width:dialog.offsetWidth,height:dialog.offsetHeight})); } catch {}
     document.removeEventListener("keydown", onKey, true);
     overlay.remove();
     launcher?.focus?.();
@@ -124,6 +134,29 @@ export function openMaterialStudio(node) {
   function render() {
     assets.revision++;
     dialog.replaceChildren();
+    const grip = document.createElement("div");
+    grip.className = "material-studio-resize-grip";
+    grip.title = "Drag to resize";
+    grip.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const x = event.clientX, y = event.clientY;
+      const width = dialog.offsetWidth, height = dialog.offsetHeight;
+      grip.setPointerCapture(event.pointerId);
+      const move = e => {
+        dialog.style.width = `${Math.max(940, width + 2 * clientToLayout(e.clientX - x))}px`;
+        dialog.style.height = `${Math.max(520, height + 2 * clientToLayout(e.clientY - y))}px`;
+      };
+      const finish = () => {
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("lostpointercapture", finish);
+        dialog.style.width = `${dialog.offsetWidth}px`;
+        dialog.style.height = `${dialog.offsetHeight}px`;
+      };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("lostpointercapture", finish);
+    });
+    dialog.append(grip);
     const header = document.createElement("header");
     header.className = "material-studio-header";
     const title = document.createElement("strong");

@@ -17,7 +17,6 @@ function bytesFromDataUrl(value){
 }
 
 async function prepareImage(bytes,mime,name){
-  if(bytes.byteLength>1024*1024)throw new Error(`${name} exceeds the 1 MiB material-slot limit.`);
   const asset=await prepareTexture(new File([bytes],name,{type:mime}));
   try{asset.thumbnail=await makeThumbnail(asset.blob);}catch{}
   return asset;

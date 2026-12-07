@@ -1,0 +1,32 @@
+# HANNES — Roadmap
+
+Planning snapshot: 2026-12-07. No delivery dates are promised.
+
+## Released — 1.0.0
+
+The initial public release is available at https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.0.0.
+
+## In progress — 1.0.1 maintenance
+
+- [x] Material Studio R3 resizing accepted by the maintainer.
+- [x] Larger texture assignment received positive manual feedback.
+- [x] Draft internal DevLog and public Changelog.
+- [x] Draft architecture overview, contribution guide and roadmap.
+- [ ] Verify 4K and 64 MiB boundaries, invalid inputs and material preset round trips.
+- [x] Maintainer confirmed project save/reopen with large textures.
+- [ ] Verify portable export/import and existing size limits.
+- [ ] Check memory usage and UI responsiveness with several 4K channels.
+- [ ] Regression check UI scales, small viewports and other dialogs.
+- [x] Prepare version metadata and public documentation locally.
+- [ ] Integrate reviewed changes into the public repository.
+- [ ] Obtain final maintainer approval and publish 1.0.1.
+
+## Future investigation — not committed
+
+- Evaluate reducing duplicate runtime image data and Base64 overhead in project persistence. Preserve portability and compatibility; a storage redesign is not part of the current maintenance scope.
+- Consider a lightweight reproducible developer test workflow without adding unnecessary files to the end-user distribution.
+- Continue documenting engine contracts and extension points as development requires.
+
+## Scope and priorities
+
+HANNES remains a heightmap and procedural terrain editor. Material tools support that purpose; expanding into a general-purpose texture authoring suite or adding 8K support is not planned for the current release. No additional feature release or delivery schedule has been approved.

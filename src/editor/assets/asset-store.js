@@ -1,3 +1,4 @@
+import {validateTextureSize,validateTextureDimensions} from './texture-policy.js';
 import {makePbrAsset,pbrUsesImage} from './pbr-asset.js';
 import {assetMetadata} from './asset-visual.js';
 // Content-addressed local assets. Original bytes are never resampled.
@@ -7,6 +8,7 @@ export async function prepareTexture(file, decode = async blob => {
   try { return {width:bitmap.width,height:bitmap.height}; } finally { bitmap.close(); }
 }) {
   if (!textureTypes.includes(file.type) || !file.size) throw new Error('Select a non-empty PNG, JPEG or WebP image.');
+  validateTextureSize(file);
   const bytes = await file.arrayBuffer();
   const signature = new Uint8Array(bytes);
   const ascii = (start,end) => String.fromCharCode(...signature.slice(start,end));
@@ -14,7 +16,7 @@ export async function prepareTexture(file, decode = async blob => {
   if (!valid) throw new Error('Image signature does not match its format.');
   const blob = new Blob([bytes], {type:file.type});
   const {width,height} = await decode(blob);
-  if (!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1) throw new Error('Invalid image dimensions.');
+  validateTextureDimensions(width,height);
   const hash = await crypto.subtle.digest('SHA-256',bytes);
   const id = 'sha256:'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
   return {id,kind:'texture',name:file.name||'Texture',mime:file.type,width,height,size:blob.size,createdAt:Date.now(),blob};

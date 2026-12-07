@@ -68,3 +68,10 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 @media(max-width:680px){.pbr-layout{grid-template-columns:minmax(0,1fr);}}
 .world-studio-dialog .world-studio-footer > button {height:auto;min-height:var(--tf-dialog-action-height);padding:6px 14px;}
 .library-form-dialog {padding:0;}
+
+/* PBR Asset Editor: same thin scrollbars as the Material Studio. */
+.pbr-editor, .pbr-editor * { scrollbar-width: thin; scrollbar-color: #526b7e #192631; }
+.pbr-editor::-webkit-scrollbar, .pbr-editor *::-webkit-scrollbar { width: 7px; height: 7px; }
+.pbr-editor::-webkit-scrollbar-track, .pbr-editor *::-webkit-scrollbar-track { background: #192631; }
+.pbr-editor::-webkit-scrollbar-thumb, .pbr-editor *::-webkit-scrollbar-thumb { background: #526b7e; border: 1px solid #192631; border-radius: 6px; }
+.pbr-editor .asset-grid { scrollbar-gutter: stable; }

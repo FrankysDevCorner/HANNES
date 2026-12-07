@@ -51,7 +51,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version 1.0.0 · Build 42.1.0.22. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version 1.0.1 · Build 42.1.0.23. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 
@@ -83,7 +83,7 @@ See [Node Export](docs/NODE-EXPORT.md) and [Privacy](docs/PRIVACY.html) for deta
 
 ## Development
 
-HANNES uses JavaScript ES modules and locally bundled Three.js. No build step is required to run the editor.
+HANNES uses JavaScript ES modules and locally bundled Three.js. No build step is required to run the editor. See [Architecture](docs/ARCHITECTURE.md), [Contributing](CONTRIBUTING.md), [Roadmap](docs/ROADMAP.md) and [Changelog](CHANGELOG.md).
 
 ## License
 
