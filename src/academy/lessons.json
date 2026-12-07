@@ -1,5 +1,159 @@
 [
   {
+    "id": "understanding-heightmaps",
+    "title": "Understanding Heightmaps",
+    "level": "Beginner",
+    "minutes": 10,
+    "section": "Behind the Algorithms",
+    "goal": "Discover how a grid of elevation samples becomes a three-dimensional landscape, and why heightmaps are useful in games and geographic mapping.",
+    "templates": [
+      "green-horizons"
+    ],
+    "nodes": [
+      "shape",
+      "remap",
+      "terrain-output-simple",
+      "noise"
+    ],
+    "fundamentals": [
+      "Long before games, surveyors and cartographers needed to describe elevation. In 1958, MIT researchers Charles L. Miller and Robert A. Laflamme described digital terrain models for engineering, including highway planning. NASA later used elevation grids for planetary science: MOLA mapped Mars, and the 2000 Shuttle Radar Topography Mission (SRTM) measured much of Earth’s land surface. These are milestones in digital elevation mapping, not claims about the invention of grayscale heightmaps.",
+      "A heightmap is a two-dimensional grid of elevation samples. Each sample stores one height at a horizontal position. In a normalized grayscale preview, black represents 0, white represents 1, and gray represents intermediate heights. The image is a visualization of the data, not a surface color texture.",
+      "Terrain meshes place vertices at horizontal positions and use the sampled heights for their vertical coordinates. Connecting neighboring vertices with triangles creates a surface. A heightmap cannot represent caves or overhangs with multiple heights at the same horizontal position.",
+      "The idea is closely related to elevation grids used in cartography and digital elevation models. Games use heightfields because a regular grid is compact and straightforward to sample. Resolution controls the number of samples, not the physical height or width of the terrain."
+    ],
+    "steps": [
+      "Save your work and start with an empty root graph. Add Shape Generator and Terrain Output (Simple). Connect Heightmap to Heightmap.",
+      "Select Shape Generator, choose circle and increase Softness to 0.2. Compare the grayscale node preview with the 3D surface. Change Shape to rectangle or diamond and observe both views.",
+      "Add Remap between Shape Generator and Terrain Output (Simple). Connect both Heightmap ports. Set Input Range to manual, Input Start to 0 and Input End to 1.",
+      "Set Output Start to 0 and Output End to 0.5. The same horizontal shape now has half the original elevation range. Then try Output Start 1 and Output End 0 to invert the relief.",
+      "Restore the output range to 0–1. Change Resolution from 256 to 128 and compare the sampling detail. Restore your original resolution.",
+      "For a natural example, open Green Horizons in a separate empty practice graph and compare the Noise preview with the resulting landscape."
+    ],
+    "check": "You can predict which regions become high or low, and distinguish elevation range from sample resolution.",
+    "challenge": "Create a circular basin by inverting a soft circle. Then turn it back into a hill without changing the generator.",
+    "troubleshooting": "Keep the 3D Preview Height control unchanged when comparing relief. If the surface is missing, check the selected output and the Heightmap connections."
+  },
+  {
+    "id": "understanding-voronoi",
+    "title": "Understanding Voronoi",
+    "level": "Beginner",
+    "minutes": 10,
+    "section": "Behind the Algorithms",
+    "goal": "Discover how nearest-point distances create cellular patterns and terrain relief.",
+    "templates": [
+      "mathematical-madness"
+    ],
+    "nodes": [
+      "voronoi",
+      "gaussian-blur",
+      "terrain-output-simple"
+    ],
+    "fundamentals": [
+      "Named after mathematician Georgy Voronoi, who studied these partitions in 1908, Voronoi diagrams divide space into regions according to the nearest site. Related constructions existed earlier. Today they are used in spatial analysis, service-area models and computational geometry.",
+      "Imagine several points scattered across a map. Assign each location to its nearest point. Boundaries occur where two sites are equally close. The resulting regions resemble many cellular patterns in nature, although natural processes need not follow this exact rule.",
+      "HANNES places seeded, jittered sites on a grid and searches neighboring sites. Distance mode encodes distance to the nearest site; Cells assigns a constant pseudorandom value to each region; Edges uses the difference between the two nearest distances, producing dark boundaries. These are different heightfields derived from the same sites."
+    ],
+    "steps": [
+      "Save your work and start with an empty root graph. Add Voronoi / Cellular and Terrain Output (Simple). Connect Heightmap to Heightmap.",
+      "Set Cells per axis to 5 and Jitter to 0. Compare the regular pattern with Jitter 1.",
+      "Keep Seed fixed and compare Mode: distance, cells and edges. Observe the grayscale preview and 3D surface.",
+      "Change Seed to compare a different site arrangement. Increase Cells per axis to 15 and compare the scale of the pattern.",
+      "Insert Gaussian Blur between the generator and output. Compare the softened relief with the original."
+    ],
+    "check": "You can explain why cell boundaries form and predict how the three modes differ.",
+    "challenge": "Create a cracked-looking surface using edges mode, then soften it with Gaussian Blur.",
+    "troubleshooting": "If the pattern is too dense, reduce Cells per axis. Keep the same seed while comparing modes. Mathematical Madness is an optional advanced example, not a prerequisite."
+  },
+  {
+    "id": "understanding-perlin-noise",
+    "title": "Understanding Perlin Noise",
+    "level": "Beginner",
+    "minutes": 10,
+    "section": "Behind the Algorithms",
+    "goal": "Understand coherent noise and distinguish gradient noise from value noise.",
+    "templates": [
+      "green-horizons"
+    ],
+    "nodes": [
+      "noise",
+      "terrain-output-simple"
+    ],
+    "fundamentals": [
+      "Ken Perlin introduced a noise technique for procedural shading in his 1985 paper An Image Synthesizer. Its purpose was to create convincing natural-looking textures without painting every detail.",
+      "Independent random samples look like static. Coherent noise changes smoothly between neighboring positions. Perlin gradient noise interpolates contributions from lattice gradients; value noise interpolates random scalar values instead.",
+      "The HANNES Noise node uses smooth value noise, not the original Perlin gradient algorithm. It demonstrates the same principle of spatial coherence. Seed selects a repeatable pattern; Feature scale controls how much of the noise field is sampled."
+    ],
+    "steps": [
+      "Save your work and start with an empty root graph. Add Noise and Terrain Output (Simple), then connect their Heightmap ports.",
+      "Set Octaves to 1 and keep Seed fixed. Compare Feature scale 2 and 12 in the grayscale preview.",
+      "Change Seed and then restore it. Observe that the original pattern returns.",
+      "Open the Feature scale parameter help and compare its examples."
+    ],
+    "check": "You can explain why neighboring samples are related and why value noise is not identical to Perlin noise.",
+    "challenge": "Find a broad, smooth hill pattern using one octave and a low Feature scale.",
+    "troubleshooting": "Keep Octaves at 1 for this experiment so additional detail does not obscure the base noise."
+  },
+  {
+    "id": "understanding-fractal-noise",
+    "title": "Understanding Fractal Noise",
+    "level": "Beginner",
+    "minutes": 10,
+    "section": "Behind the Algorithms",
+    "goal": "Discover how layers of coherent noise create detail at multiple scales.",
+    "templates": [
+      "green-horizons"
+    ],
+    "nodes": [
+      "noise",
+      "terrain-output-simple"
+    ],
+    "fundamentals": [
+      "Fractal geometry describes structures with detail across scales. In computer graphics, Richard F. Voss and others explored fractal models of natural surfaces; the 1982 paper Computer Rendering of Stochastic Models by Fournier, Fussell and Carpenter demonstrated stochastic landscape modeling.",
+      "Fractal noise combines multiple noise layers called octaves. Each successive layer has a higher frequency and usually a lower amplitude. Broad shapes and fine details can coexist.",
+      "HANNES uses a normalized sum of value-noise octaves. Frequency doubles each octave and Roughness multiplies the amplitude. This is an fBm-style construction, not a physical simulation of geology."
+    ],
+    "steps": [
+      "Create a Noise → Terrain Output (Simple) graph in a saved, empty workspace.",
+      "Keep Seed and Feature scale fixed. Set Octaves to 1, then 3, then 6. Compare the previews.",
+      "With Octaves at 6, compare Roughness 0.2 and 0.8.",
+      "Open the Octaves and Roughness parameter help for a visual comparison."
+    ],
+    "check": "You can distinguish the number of layers from the contribution of fine detail.",
+    "challenge": "Create two terrains with identical seeds but different roughness, then compare their surfaces.",
+    "troubleshooting": "At low resolution, very fine octaves may be undersampled. Use moderate octave counts."
+  },
+  {
+    "id": "understanding-erosion",
+    "title": "Understanding Erosion",
+    "level": "Beginner",
+    "minutes": 10,
+    "section": "Behind the Algorithms",
+    "goal": "Understand how material transport reshapes a heightfield.",
+    "templates": [
+      "watershed-channel-workshop"
+    ],
+    "nodes": [
+      "noise",
+      "thermal-erosion",
+      "hydraulic-erosion",
+      "terrain-output-simple"
+    ],
+    "fundamentals": [
+      "Erosion models originate in geomorphology and engineering, where researchers study how water and gravity move material. A computer graphics milestone was Musgrave, Kolb and Mace’s 1989 paper The Synthesis and Rendering of Eroded Fractal Terrains.",
+      "Thermal erosion redistributes material downhill when slopes exceed a threshold. Hydraulic erosion models water-driven removal, transport and deposition of sediment. These processes are not simply blur filters.",
+      "HANNES provides separate thermal and hydraulic models. Iterations controls simulation steps, not elapsed years. Hydraulic Erosion also exposes erosion, deposition, suspended sediment and water flow outputs."
+    ],
+    "steps": [
+      "Start with a saved, empty graph and connect Noise → Thermal Erosion → Terrain Output (Simple).",
+      "Keep Noise fixed and compare Thermal Erosion with Iterations 5 and 30. Try changing Talus threshold.",
+      "Replace Thermal Erosion with Hydraulic Erosion, connecting its Eroded terrain output to Terrain Output (Simple).",
+      "Compare Rainfall and Evaporation while keeping other settings fixed. Use Compare Before / After in the inspector to inspect the changes."
+    ],
+    "check": "You can distinguish slope-driven redistribution from water-driven sediment transport.",
+    "challenge": "Find a setting that changes valleys while preserving the broad terrain shape.",
+    "troubleshooting": "Start with moderate iteration counts and resolution. These models are approximations, not calibrated predictions of real landscapes."
+  },
+  {
     "id": "first-terrain",
     "title": "Your First Terrain",
     "level": "Beginner",
@@ -463,5 +617,36 @@
     "check": "You can identify the separate map channels and their role in the material output, without mistaking any of them for the original terrain elevation.",
     "challenge": "Create two material variants on the same heightmap, one rough and one smoother. Keep the normal strength fixed while comparing roughness.",
     "troubleshooting": "If the preview is unexpectedly flat or colored, verify the terrain output’s Heightmap input and PBR material input separately. Normal-map orientation must match the target renderer."
+  },
+  {
+    "id": "stylized-terrain",
+    "title": "Stylized Terrain for Game Development",
+    "level": "Beginner",
+    "minutes": 15,
+    "goal": "Create a stylized terrain, compare styles and palettes, and export reusable material textures.",
+    "templates": [
+      "emerald-kingdom",
+      "cartoon-canyon",
+      "polygon-peaks",
+      "clay-island",
+      "painted-frontier",
+      "blockworld"
+    ],
+    "nodes": [
+      "stylized-material",
+      "voxel-terrain",
+      "terrain-output-simple"
+    ],
+    "steps": [
+      "Save your current project and start with an empty root graph. Open Emerald Kingdom below and insert nodes, then click Fit.",
+      "Select Stylized Material. In 3D Preview choose PBR (Normal). Enable the existing cutaway if you want a presentation block.",
+      "Keep Palette on Alpine and change Style from Diorama to Toon, Low Poly, Clay and Painted. Compare the surface without changing the terrain generator.",
+      "Choose a different Palette, then try Custom and edit the four colors. Adjust Roughness to compare matte and glossy finishes.",
+      "Right-click Stylized Material and choose Export. Inspect albedo.png, roughness.png, metallic.png and the material masks in the exported package.",
+      "Open Blockworld in a separate clean graph. Change Block size and Height levels in Voxel Terrain. Compare the stepped relief with the material-only styles."
+    ],
+    "check": "Material style changes preserve height samples. The exported albedo contains the stylized colors; Voxel Terrain changes the heightfield.",
+    "challenge": "Create a Fantasy Clay island and export its material maps. Save and reopen the project.",
+    "troubleshooting": "Use PBR (Normal) to inspect surface finish. Low Poly is a material effect, Toon is not a dedicated cel shader, and Voxel Terrain is a stepped heightfield, not a volumetric mesh. Match texture and heightmap import settings to your target engine."
   }
 ]

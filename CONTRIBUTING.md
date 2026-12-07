@@ -22,7 +22,7 @@ Use English for UI strings, documentation and user-facing errors. Follow existin
 
 ## Validation
 
-The current distribution does not include an automated test suite or CI configuration. Report actual manual checks rather than claiming automated coverage. For JavaScript syntax checking with a recent Node.js version, a single module can be checked with `node --input-type=module --check < path/to/module.js` in a compatible shell.
+The current distribution does not include an automated test suite or CI configuration. Report actual manual and ad hoc automated checks, including their limitations, rather than claiming automated coverage that does not exist. For JavaScript syntax checking with a recent Node.js version, a single module can be checked with `node --input-type=module --check < path/to/module.js` in a compatible shell.
 
 For editor changes, verify startup, graph editing, preview, project save/reopen and relevant exports. For UI changes, test supported UI scales and dialog resizing. For material changes, verify Library assignment, PBR sets, invalid inputs, project persistence and memory behavior. Include reproduction steps, browser/version and screenshots where helpful. Record any untested paths.
 

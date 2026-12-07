@@ -1,4 +1,4 @@
-# Node output export — HANNES 1.0.1
+# Node output export — HANNES 1.1.0
 
 Right-click a node and choose **Export**. All available declared ports are evaluated and exported into one ZIP. A node with no produced data cannot be exported; optional missing ports are recorded as `no-data`. The three conventional Terrain Output dialogs retain their existing formats and settings; use **Export All Outputs (ZIP)** for the evaluated terrain with attached maps and metadata. Seamless Terrain Output uses the direct ZIP route. The separate **Export Material Preset** action on Height Material Layers and PBR Material Layers preserves the existing Library-compatible preset workflow.
 
@@ -16,7 +16,16 @@ Right-click a node and choose **Export**. All available declared ports are evalu
 
 The direct ZIP is an output-data package, not an editable project or a Library material preset. Save the project separately. The stored ZIP has a 512 MiB payload budget; reduce resolution or grid size if necessary. Large outputs may require substantially more temporary memory. A dedicated module worker handles ordinary direct exports; Script Nodes use the existing explicit permission and script-worker path. Multi-tile seamless graphs containing Script Nodes are not supported by this direct exporter; bake the script result to a heightmap first. Disabled reroutes and bypassed generators may have no output. The package records unavailable optional channels rather than fabricating them.
 
-The 116 built-in node types currently expose raster, material and vector results; there are no mesh-output or CSV-analysis-output node types in this registry. The 3D viewer mesh and independent Analysis Panels are not node outputs. Existing project/asset export dialogs are separate features.
+The built-in node types currently expose raster, material and vector results; there are no mesh-output or CSV-analysis-output node types in this registry. The 3D viewer mesh and independent Analysis Panels are not node outputs. Existing project/asset export dialogs are separate features.
 
 ## Verification
 
+
+
+## Export for Godot
+
+Right-click a Terrain Output and choose **Export for Godot**, or use the button in the terrain export dialog. Choose a filename, terrain width in meters (the terrain footprint is square), and whether to generate static collision. The current preview height amplitude and low-poly mesh resolution are respected. Copy the resulting `.glb` into your Godot project and instantiate the imported scene. Godot's native glTF importer handles the mesh and embedded textures; the optional `-col` suffix requests static collision. No plugin is required.
+
+This exports a static planar mesh, not a terrain editing plugin, spherical planet, or scalar mask. Connected albedo, normal and roughness maps and material-layer metallic values are supported; standalone bump maps, cutaway geometry and preview-only lighting are not exported. The mesh is capped at 1024 segments per axis. Import and scene placement were manually verified in Godot 4.7.2 stable, including automatic creation of static collision nodes. Runtime collision behavior has not yet been verified. Check import and collision behavior in your installed Godot version.
+
+![Exported HANNES terrain in Godot](screenshots/godot-terrain.webp)

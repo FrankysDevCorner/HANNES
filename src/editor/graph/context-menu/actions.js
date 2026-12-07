@@ -1,4 +1,5 @@
-import { $, editorState, selection } from "../../app/state.js";
+import { openGodotExportDialog } from "../../export/godot/export.js";
+import { $, editorState, selection, positions } from "../../app/state.js";
 import { evaluate } from "../../evaluation/evaluate.js";
 import {
   dissolveGroupById, enterGroup, makeGroup, saveWorkspace, visibleGraph,
@@ -10,13 +11,16 @@ import { captureHistory, commitHistory } from "../../project/history-controller.
 import { copySelectedNodes, cutSelectedNodes, pasteCopiedNodes } from "../clipboard.js";
 import { openNodeAppearance } from "../dialogs/node-appearance-dialog.js";
 import { createFrame, createNote } from "../frames-view.js";
-import { deleteNodeById, disconnectNodePorts, duplicateNodesByIds, isBoundaryId, nodeDefinition } from "../model.js";
+import { connect, createNode, deleteNodeById, disconnectNodePorts, duplicateNodesByIds, isBoundaryId, nodeDefinition } from "../model.js";
 import { render } from "../node-view.js";
 import { select } from "../selection.js";
 import { alignSelectedNodes, autoArrangeGraph, fitGraph } from "../view-transform.js";
 import { exportSingleNode, exportNodeMaterialPreset } from "../../export/packages/single-node.js";
 import { isPreviewTarget } from "../../../engine/core/graph.js";
 import { nodeExportAction } from "./export-action.js";
+
+import { suggestNodes } from "./suggestions.js";
+import { availableDefinitions } from "../palette/node-catalog.js";
 
 const action = (id, label, icon, run, options = {}) => ({ id, label, icon, run, ...options });
 const section = (id, title, items) => ({ id, title, items: items.filter(Boolean) });
@@ -75,8 +79,22 @@ export function nodeActionSections(node) {
   const multiple = selection.size > 1;
   const affected = new Set(selection.has(id) ? selection : [id]);
   const connections = visibleGraph().connections;
+  const suggestions = !multiple && !node.bypassed && positions.has(id)
+    ? suggestNodes(node, definition, availableDefinitions(), visibleGraph(), Boolean(editorState.activeGroupId)) : [];
   return [
     editSection(),
+    section("suggestions", null, [suggestions.length && {
+      id: "node.suggestions", label: "Suggested Nodes", icon: "node",
+      children: suggestions.map(item => action(`suggest.${item.type}`, item.label, "node", () => {
+        const pos = positions.get(id);
+        if (!pos) return;
+        let y = pos.y;
+        const x = pos.x + 320;
+        while ([...positions.values()].some(p => Math.abs(p.x - x) < 280 && Math.abs(p.y - y) < 260)) y += 280;
+        const created = createNode(item.type, x, y);
+        if (typeof created === "string") connect(id, item.output, created, item.input);
+      }, { reason: item.reason, title: item.reason })),
+    }]),
     section("node", "Node", [
       action("node.duplicate", multiple ? `Duplicate selected (${selection.size})` : "Duplicate node", "copy",
         () => duplicateNodesByIds(selection.has(id) ? [...selection] : [id])),
@@ -84,6 +102,7 @@ export function nodeActionSections(node) {
         node.bypassed ? "enable" : "bypass", () => toggleBypass(node)),
       action("node.appearance", "Appearance", "settings", () => openNodeAppearance(node)),
       exportNode && action("node.export", "Export", "export", exportNode),
+      isPreviewTarget(node) && action("node.export-godot", "Export for Godot", "export", () => openGodotExportDialog(id)),
       isPreviewTarget(node) && node.type !== "seamless-terrain-output" && action("node.export-all", "Export All Outputs (ZIP)", "export", () => exportSingleNode(id)),
       ["height-material-layers","pbr-material-layers"].includes(node.type) && action("node.export-material-preset", "Export Material Preset", "export", () => exportNodeMaterialPreset(id)),
     ]),

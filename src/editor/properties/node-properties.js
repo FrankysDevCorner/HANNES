@@ -1,3 +1,7 @@
+import { compareChoice } from "../app/state.js";
+import { visibleGraph } from "../groups/group-navigation.js";
+import { comparisonPair } from "../evaluation/comparison/comparison-pair.js";
+import { lessons } from "../../academy/academy-content.js";
 import { registerInspectorRefresh } from "./inspector-refresh.js";
 import { openWorldStudio } from "./world/dialogs/world-studio.js";
 import { worldDimensions } from "../../engine/nodes/compositing/world/definition.js";
@@ -34,6 +38,22 @@ export function renderNodeProperties(id, pane) {
     def = nodeDefinition(node);
   // Selected-node inspector: controls live in the dedicated Properties panel.
   renderTitleFields(pane, node, def);
+  const pair = comparisonPair(visibleGraph(), id, nodeDefinition);
+  if (pair) {
+    const compare = document.createElement("button");
+    compare.type = "button";
+    compare.className = "material-studio-launch";
+    compare.textContent = "Compare Before / After";
+    compare.title = "Compare the connected heightmap input with this node’s output";
+    compare.onclick = () => {
+      const current = comparisonPair(visibleGraph(), id, nodeDefinition);
+      if (!current) return;
+      Object.assign(compareChoice, current);
+      document.dispatchEvent(new CustomEvent("terraforge:show-workspace-panel", {detail: "compare"}));
+      evaluate();
+    };
+    pane.append(compare);
+  }
   if (node.type === "world") {
     const button=document.createElement('button');button.className='material-studio-launch';button.textContent='Open World Studio';button.onclick=()=>openWorldStudio(node);pane.append(button);
     const info=document.createElement('p');info.className='hint';try{const d=worldDimensions(node.parameters.worldResolution,node.parameters.worldGrid);info.textContent=`${d.size} × ${d.size} · ${d.grid} × ${d.grid} tiles · ${d.tile} px per tile`;}catch(e){info.textContent=e.message;}pane.append(info);return;
@@ -56,6 +76,11 @@ export function renderNodeProperties(id, pane) {
   for (const p of ["height-material-layers", "pbr-material-layers", "biome-designer"].includes(node.type)
     ? []
     : def.parameters.filter((p) => p.id !== "coordinateSpace")) {
+    if (node.type === "stylized-material" && !editorState.activeGroupId) {
+      if (p.type === "color" && node.parameters.palette !== "Custom") continue;
+      if (p.id === "bands" && node.parameters.style !== "Toon") continue;
+      if (p.id === "cells" && node.parameters.style !== "Low Poly") continue;
+    }
     if (node.type === "material-mask" && p.id === "channels" && !editorState.activeGroupId) renderMaterialChannels(pane, node, p);
     else if (p.type === "image") renderImageUpload(pane, node, p);
     else if (p.type === "color") renderColorInput(pane, node, p);
@@ -85,6 +110,9 @@ export function renderNodeProperties(id, pane) {
 function renderTitleFields(pane, node, def) {
   const heading = document.createElement("h3");
   heading.textContent = def.label ?? node.type;
+  const helpButton=document.createElement('button');helpButton.type='button';helpButton.className='compact-help';helpButton.textContent='?';helpButton.title=def.description || 'Open Node Handbook';helpButton.setAttribute('aria-label','Open Node Handbook');helpButton.onclick=()=>document.dispatchEvent(new CustomEvent('terraforge:open-node-handbook',{detail:{type:node.type}}));heading.append(helpButton);
+  const lesson=lessons.find(l=>l.nodes?.includes(node.type));
+  if(lesson){const academy=document.createElement('button');academy.type='button';academy.className='compact-help';academy.textContent='▤';academy.title=`Academy: ${lesson.title}`;academy.setAttribute('aria-label',academy.title);academy.onclick=()=>document.dispatchEvent(new CustomEvent('terraforge:open-academy',{detail:{lesson:lesson.id}}));heading.append(academy);}
   pane.append(heading);
   const titleLabel = document.createElement("label");
   titleLabel.className = "property";

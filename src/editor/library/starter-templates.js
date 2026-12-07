@@ -9,8 +9,11 @@ import beyondReality from "./starter-templates/beyond-reality.json" with { type:
 
 import showcases from "./starter-templates/showcases.json" with { type: "json" };
 
+import stylizedTerrain from "./starter-templates/stylized-terrain.json" with { type: "json" };
+
 export const TEMPLATE_LEVELS = Object.freeze(["Beginner", "Intermediate", "Advanced"]);
 export const TEMPLATE_CATEGORIES = Object.freeze([
+  "Stylized Terrain",
   "Mountains",
   "Desert & Badlands",
   "Islands & Coasts",
@@ -31,11 +34,14 @@ const orderedRecipes = [
   ...riversValleys,
   ...beyondReality,
   ...showcases,
+  ...stylizedTerrain,
 ].sort((a, b) => a.order - b.order);
 if (orderedRecipes.some((entry, index) => entry.order !== index)) {
   throw new Error("Starter template order must be unique and contiguous.");
 }
-const recipes = orderedRecipes.map(({ recipe }) => recipe);
+// Feature stylized templates first, preserving the original order within both sets.
+const recipes = orderedRecipes.map(({ recipe }) => recipe)
+  .sort((a, b) => Number(b.category === "Stylized Terrain") - Number(a.category === "Stylized Terrain"));
 
 const terrainOutputTypes = new Set([
   "output",

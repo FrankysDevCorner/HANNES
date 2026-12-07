@@ -10,7 +10,11 @@
   <a href="https://hannes-demo.frankysdevcorner.workers.dev/"><strong>▶ Launch Live Demo</strong></a>
 </p>
 
-HANNES is a browser-based, modular node editor for procedural terrain creation. Build landscapes, experiment with terrain processes, compose materials and export your results through a visual graph.
+**Create. Learn. Explore.**
+
+HANNES is a free, open-source, browser-based node editor for procedural terrain creation. Build landscapes and terrain assets for real projects, compose materials and export your results through a visual graph. Explore the algorithms behind your terrain at your own pace.
+
+You don't need to understand the mathematics to get started. But if you're curious, HANNES helps you discover it.
 
 Local-first, with no required account, cloud service or integrated telemetry.
 
@@ -33,11 +37,31 @@ Create layered terrain materials, manage PBR texture sets and preview surface pr
 
 ### HANNES Academy
 
-Learn at your own pace with guided lessons, practical templates and step-by-step instructions, from your first terrain to more advanced workflows.
+Learn at your own pace with guided lessons, practical templates and step-by-step instructions, from your first terrain to more advanced workflows. Behind the Algorithms introduces the principles of heightmaps, Voronoi, Perlin noise, fractal noise and erosion through practical experiments and historical context.
 
 ![HANNES Academy showing the Your First Terrain lesson](docs/screenshots/academy.webp)
 
 [**Try HANNES in your browser**](https://hannes-demo.frankysdevcorner.workers.dev/)
+
+## Open Source Meets Open Source
+
+**Create in HANNES. Build in Godot.**
+
+Great tools can complement each other. HANNES embraces the open-source ecosystem with dedicated export support for the Godot Engine.
+
+Create your terrain in HANNES, export a Godot-ready GLB file, and drag it into your Godot project. Start building your world.
+
+Terrain geometry, embedded textures, materials, and optional static collision — all through the open glTF 2.0 standard.
+
+No additional plugins. No external conversion tools. No proprietary formats.
+
+Two independent open-source projects, one simple creative workflow.
+
+**From procedural terrain to playable worlds.**
+
+![HANNES terrain instantiated in the Godot 4.7.2 editor](docs/screenshots/godot-terrain.webp)
+
+*Actual import and scene placement in Godot 4.7.2 stable. Runtime collision testing is pending.* See [Export for Godot](docs/NODE-EXPORT.md#export-for-godot).
 
 ## Terrain showcase
 
@@ -51,7 +75,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version 1.0.1 · Build 42.1.0.23. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version 1.1.0 · Build 42.1.0.23. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 
@@ -70,16 +94,23 @@ On all platforms, open http://localhost:8000 in a modern desktop browser with We
 ## Create and explore
 
 - Build terrain with procedural generators, filters and simulations.
-- Explore built-in templates and edit their node graphs.
+- Start with the Terrain Wizard or explore built-in templates and edit their node graphs.
+- Discover contextual parameter guidance and compatible node suggestions.
+- Create custom algorithms with Script Nodes and reusable node groups.
 - Compose surface materials and PBR layers in Material Studio.
 - Inspect terrain in 3D and with dedicated analysis panels.
 - Save editable projects and export heightmaps, materials and typed node outputs.
+- Export static terrain meshes directly for Godot as GLB, with embedded materials and optional collision.
 
 ## Learn HANNES
 
 Start with the [Quick Start](docs/QUICK-START.md) and [User Guide](docs/USER-GUIDE.md). The integrated Academy and Node Handbook provide guided workflows and node reference information. The [offline Academy](docs/ACADEMY.html) also works directly from the extracted folder.
 
 See [Node Export](docs/NODE-EXPORT.md) and [Privacy](docs/PRIVACY.html) for details. Keep backups of browser-local assets and projects. Only approve scripts from trusted sources; workers are not a security sandbox.
+
+## Where it began
+
+Around 2007–2008, Codeorama Heightmap Creator began with a handful of terrain generators, a custom software renderer written without DirectX or OpenGL, and a mathematics book with well-worn pages on vectors. HANNES revisits that idea: making terrain creation accessible while leaving room to discover the mathematics behind it.
 
 ## Development
 

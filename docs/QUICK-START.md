@@ -38,6 +38,8 @@ HANNES includes its Three.js renderer. No npm installation is required to run th
 
 ## 2. Make your first terrain
 
+Alternatively, choose **Project → New Project** to open the Terrain Wizard. Select a starting landscape or an empty graph. The wizard creates editable nodes using the default terrain resolution. Save your existing project before replacing it.
+
 - Click **Library → Templates**, select **Beginner**, and search for **Emerald Valley**.
 - Choose **+ Insert nodes** or **Insert as nodes** (depending on the template's default insertion mode). This gives you an editable graph rather than a single group. Click **Fit** if necessary.
 - Select a node and change one parameter in **Properties**. Try the Noise seed, then compare the result in **3D Preview**. Use Undo if you prefer the previous result.
@@ -57,7 +59,7 @@ Drag the divider to give a panel more room. Use the **Float** icon (↗) to deta
 
 ## 4. Learn as you go
 
-Click **Academy** in the Graph toolbar for 16 practical tutorials. Start with **Your First Terrain** and **Thinking in Nodes**. Each lesson links to its practice templates and Node Handbook entries. Completion is marked manually and saved in this browser. You can also open the [complete offline Academy guide](ACADEMY.html) directly from the extracted folder.
+Click **Academy** in the Graph toolbar for practical tutorials. Start with **Your First Terrain** and **Thinking in Nodes**. Each lesson links to its practice templates and Node Handbook entries. The Behind the Algorithms section covers heightmaps, Voronoi, Perlin noise, fractal noise and erosion. Completion is marked manually and saved in this browser. You can also open the [complete offline Academy guide](ACADEMY.html) directly from the extracted folder.
 
 Click **Node Handbook** in the Graph toolbar to see node purposes, ports, parameters and related templates. You can also right-click a node and choose **Node Handbook** to open its entry, or open it from Hannes. The toolbar works independently of the companion. Use its search and category filters to explore other nodes. Try a technical showcase such as **Topographic Atlas** when you want to explore contours, or **PBR Map Production** for surface maps.
 

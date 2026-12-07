@@ -155,3 +155,18 @@
 .node-context-menu .node-category-items {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+#node-context-actions .suggestion-label { display: flex; flex-direction: column; gap: 3px; }
+#node-context-actions .suggestion-label small { color: var(--muted, #a8bacb); font-size: 11px; font-weight: normal; line-height: 1.35; }
+
+/* R4: detached flyout, fixed to viewport so parent scrolling cannot clip it. */
+#node-context-actions .context-submenu { overflow: visible; border-color: transparent; }
+#node-context-actions .context-submenu[open] > summary { background: #314453; border-color: #526b7e; }
+#node-context-actions .context-submenu[open] > summary::after { content: "▸"; }
+#node-context-actions .context-submenu[open].opens-left > summary::after { content: "◂"; }
+#node-context-actions .context-submenu > .context-submenu-items { display: none; }
+#node-context-actions .context-submenu[open] > .context-submenu-items {
+  display: flex; position: fixed; z-index: 1501; width: 280px; box-sizing: border-box;
+  overflow: auto; padding: 6px; background: #293845; border: 1px solid #6a8798;
+  border-radius: 8px; box-shadow: 0 10px 28px #0009;
+}

@@ -28,7 +28,7 @@ export function initializeAcademy() {
     done.textContent=isDone?'✓ Completed':'Mark complete'; done.setAttribute('aria-pressed',String(isDone));
     for (const [i,option] of [...picker.options].entries()) option.textContent=`${completed.has(lessons[i].id)?'✓ ':''}${lessonNumber(i)} — ${lessons[i].title} (${lessons[i].level})`;
   }
-  lessons.forEach((lesson,i)=>{const option=document.createElement('option');option.value=String(i);picker.append(option);});
+  lessons.forEach((lesson,i)=>{const option=document.createElement('option');option.value=String(i);if(lesson.section){let group=picker.querySelector('optgroup');if(!group){group=document.createElement('optgroup');group.label=lesson.section;picker.append(group);}group.append(option);}else picker.append(option);});
   function showLesson(index) {
     current=Math.max(0,Math.min(lessons.length-1,index)); picker.value=String(current);
     article.innerHTML=renderLesson(lessons[current],{interactive:true,assetBase:'./assets'}); article.scrollTop=0;

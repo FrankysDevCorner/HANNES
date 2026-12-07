@@ -1,0 +1,10 @@
+# Local development artifacts
+.DS_Store
+Thumbs.db
+__pycache__/
+node_modules/
+*.log
+*.zip
+.env
+.env.*
+!.env.example

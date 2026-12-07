@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-    <title>HANNES v1.0.1 · Stable · Build 42.1.0.23</title>
+    <title>HANNES v1.1.0 · Stable · Build 42.1.0.23</title>
     <link rel="stylesheet" href="styles/foundation/base.css">
     <link rel="stylesheet" href="src/editor/graph/panel/canvas-and-nodes.css">
     <link rel="stylesheet" href="src/editor/properties/panel/inspector-base.css">
@@ -57,13 +57,13 @@
       <div class="tf-welcome-shell">
         <div class="tf-welcome-top">
           <span class="tf-welcome-mark">◈ HANNES <span> / </span> Heightmap Advanced Node Network Editing System</span>
-          <span class="tf-welcome-version">Version 1.0.1 · Build 42.1.0.23</span>
+          <span class="tf-welcome-version">Version 1.1.0 · Build 42.1.0.23</span>
         </div>
         <div class="tf-welcome-layout">
           <div class="tf-startup-inner">
             <div class="tf-welcome-eyebrow"><span></span> PROCEDURAL TERRAIN STUDIO</div>
-            <h1 id="tf-startup-title">Create without<br><em>boundaries.</em></h1>
-            <p class="tf-welcome-intro">Shape mountains, carve rivers and build entire worlds. Explore terrain creation, one node at a time.</p>
+            <h1 id="tf-startup-title">Create. Learn.<br><em>Explore.</em></h1>
+            <p class="tf-welcome-intro">Create landscapes and terrain assets for real projects. Explore procedural generation and discover the algorithms behind your terrain with the integrated Academy.</p>
             <div class="tf-welcome-actions">
               <button id="tf-startup-enter" type="button" disabled>Enter Editor <span aria-hidden="true">→</span></button>
               <a class="tf-welcome-academy" href="docs/ACADEMY.html" target="_blank" rel="noopener">Explore Academy <span aria-hidden="true">↗</span></a>
@@ -75,6 +75,7 @@
             <div id="tf-startup-error" role="alert" hidden></div>
             <button id="tf-startup-retry" type="button" hidden>Reload HANNES</button>
             <noscript><p>JavaScript is required to start the editor. You can still read the Academy.</p></noscript>
+            <p class="tf-welcome-intro">It started around 2007–2008 with Codeorama Heightmap Creator, a custom software renderer without DirectX or OpenGL, and a worn-out mathematics book.</p>
             <aside class="tf-welcome-local" aria-label="Local-first privacy">
               <strong>◈ Your terrain. Your data.</strong>
               <p>All built-in terrain processing happens in your browser. No cloud account, no automatic uploads, no remote telemetry.</p>
@@ -142,6 +143,22 @@
             </div>
           </div>
         </div>
+        <section class="tf-welcome-godot" aria-labelledby="tf-welcome-godot-title">
+          <div>
+            <div class="tf-welcome-eyebrow">OPEN SOURCE MEETS OPEN SOURCE</div>
+            <h2 id="tf-welcome-godot-title">Create in HANNES. Build in Godot.</h2>
+            <p>Great tools can complement each other. HANNES embraces the open-source ecosystem with dedicated export support for the Godot Engine.</p>
+            <p>Create your terrain in HANNES, export a Godot-ready GLB file, and drag it into your Godot project. Start building your world.</p>
+            <p>Terrain geometry, embedded textures, materials, and optional static collision — all through the open glTF 2.0 standard.</p>
+            <p>No additional plugins. No external conversion tools. No proprietary formats.</p>
+            <p>Two independent open-source projects, one simple creative workflow.</p>
+            <strong>From procedural terrain to playable worlds.</strong>
+          </div>
+          <figure>
+            <img src="docs/screenshots/godot-terrain.webp" width="1155" height="678" loading="lazy" decoding="async" alt="HANNES terrain instantiated in the Godot 4.7.2 editor">
+            <figcaption>Actual terrain import and scene placement in Godot 4.7.2 stable.</figcaption>
+          </figure>
+        </section>
         <div class="tf-welcome-bottom">
           <span>Easy to learn. Powerful by design. <span class="tf-welcome-license">· MIT License</span></span>
           <div class="tf-welcome-gallery-note"><span>Built-in template geometry · Illustrative colors and lighting</span></div>
@@ -149,8 +166,8 @@
       </div>
     </section>
     <header inert>
-      <strong>◈ HANNES 1.0</strong>
-      <span>HANNES v1.0.1 · Stable · Build 42.1.0.23</span>
+      <strong>◈ HANNES 1.1</strong>
+      <span>HANNES v1.1.0 · Stable · Build 42.1.0.23</span>
       <span class="product-tagline">Heightmap Advanced Node Network Editing System</span>
     </header>
 

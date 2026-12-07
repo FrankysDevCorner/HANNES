@@ -1,3 +1,4 @@
+import { openGodotExportDialog } from "../godot/export.js";
 import { rasterColorTexture, bakeSurfaceLighting } from "../materials/color-texture.js";
 import { exportField } from "./export-field.js";
 import { dispatchEvaluation } from "../../evaluation/evaluate.js";
@@ -104,6 +105,7 @@ export function openSimpleTextureExportDialog(nodeId) {
   overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
   actions.className = "tf-export-buttons";
   save.classList.add("tf-action-primary"); actions.append(cancel, save);
+  const godot = document.createElement("button"); godot.type = "button"; godot.textContent = "Export for Godot"; godot.onclick = () => { close(); openGodotExportDialog(nodeId); }; actions.prepend(godot);
   syncFields();
   panel.append(title, description, previewGrid, textureHint, status, heightFormatField, textureFormatField, lightingField, advanced, lightingNote, channels, actions);
   overlay.append(panel);

@@ -8,7 +8,26 @@ export function libraryDialog(title, fields = [], action = 'Save', message = '')
     const form = document.createElement('form'); form.className = 'tf-template-form';
     if(message){const p=document.createElement('p');p.textContent=message;form.append(p);}
     const controls = {};
-    for(const field of fields){const label=document.createElement('label');label.textContent=field.label;const input=document.createElement(field.multiline?'textarea':'input');input.value=field.value??'';input.required=!!field.required;input.maxLength=field.maxLength??500;label.append(input);form.append(label);controls[field.key]=input;}
+    for(const field of fields){const label=document.createElement('label');label.textContent=field.label;const input=document.createElement(field.options?'select':field.multiline?'textarea':'input');if(field.options)for(const option of field.options)input.add(new Option(option.label,option.value));input.value=field.value??'';input.required=!!field.required;input.maxLength=field.maxLength??500;label.append(input);form.append(label);controls[field.key]=input;
+      if (field.options?.some(option => option.preview)) {
+        const preview = document.createElement('figure');
+        preview.style.cssText = 'margin:0;display:grid;place-items:center;gap:8px;';
+        const image = document.createElement('img');
+        image.style.cssText = 'width:100%;max-width:256px;aspect-ratio:1;object-fit:contain;border-radius:6px;';
+        const caption = document.createElement('figcaption');
+        caption.style.cssText = 'font-size:12px;text-align:center;';
+        image.onerror = () => { image.hidden = true; caption.textContent = 'Preview unavailable.'; };
+        preview.append(image, caption); form.append(preview);
+        const update = () => {
+          const option = field.options.find(item => item.value === input.value);
+          image.hidden = !option?.preview;
+          if (option?.preview) { image.alt = `Preview of ${option.label}`; image.src = option.preview; }
+          else image.removeAttribute('src');
+          caption.textContent = option?.preview ? 'Template preview' : 'Start with an empty node graph.';
+        };
+        input.addEventListener('change', update); update();
+      }
+    }
     const actions=document.createElement('div');actions.className='tf-template-actions';
     const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>dialog.close();
     const save=document.createElement('button');save.type='submit';save.textContent=action;save.className=/^(delete|remove)$/i.test(action)?'tf-action-danger':'tf-action-primary';actions.append(cancel,save);form.append(actions);dialog.append(header,form);

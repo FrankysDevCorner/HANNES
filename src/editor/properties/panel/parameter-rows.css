@@ -356,3 +356,12 @@
     transparent 80%
   );
 }
+
+#node-properties button.compact-help { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; min-height:0; min-width:0; padding:0; margin-left:6px; border:1px solid #526878; border-radius:50%; font-size:11px; line-height:1; vertical-align:middle; background:transparent; color:#a8c3d0; }
+.parameter-help-popover { position:fixed; z-index:3900; width:250px; max-width:calc(100vw - 12px); max-height:calc(100vh - 12px); overflow:auto; box-sizing:border-box; padding:10px; background:#293845; color:#e8edf2; border:1px solid #607d91; border-radius:6px; box-shadow:0 6px 20px #0008; font:12px/1.5 system-ui,sans-serif; }
+.parameter-help-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:6px 0; }
+.parameter-help-grid small { display:block; text-align:center; }
+
+.parameter-help-mascot { z-index:8001; width:300px; background:#18232f; border-color:#3d657f; border-radius:10px; color:#d8eaf5; }
+.parameter-help-mascot > strong { display:block; margin-bottom:6px; color:#90d4f5; }
+.parameter-help-popover .hannes-read-more { display:block; margin-top:7px; background:#28445b; border:1px solid #547b98; color:#e1f1ff; border-radius:5px; padding:4px 9px; cursor:pointer; }

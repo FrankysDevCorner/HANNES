@@ -5,7 +5,7 @@ import { select } from "../selection.js";
 import { stagePoint } from "../view-transform.js";
 import { nodeActionSections, workspaceActionSections } from "./actions.js";
 import { renderPortChoices } from "./port-picker.js";
-import { renderContextActions } from "./render-actions.js";
+import { renderContextActions, positionSubmenus } from "./render-actions.js";
 
 export function bindGraphContextMenu() {
   const menu = $("node-context-menu");
@@ -18,6 +18,7 @@ export function bindGraphContextMenu() {
 
   function close() {
     menu.hidden = true;
+    for (const submenu of menu.querySelectorAll(".context-submenu[open]")) submenu.open = false;
     portPicker = null;
     document.dispatchEvent(new CustomEvent("terraforge:context-menu-visibility", { detail: { open: false } }));
   }
@@ -27,6 +28,7 @@ export function bindGraphContextMenu() {
     const { width, height } = menu.getBoundingClientRect();
     menu.style.left = `${clientToLayout(Math.max(8, Math.min(anchor.x, window.innerWidth - width - 8)))}px`;
     menu.style.top = `${clientToLayout(Math.max(8, Math.min(anchor.y, window.innerHeight - height - 8)))}px`;
+    positionSubmenus(menu);
   }
 
   function openAt({ clientX, clientY }) {
@@ -52,6 +54,8 @@ export function bindGraphContextMenu() {
 
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(refit).observe(menu);
   window.addEventListener("resize", refit);
+  document.addEventListener("terraforge:ui-scale-changed", refit);
+  menu.addEventListener("scroll", () => positionSubmenus(menu));
   search.addEventListener("input", refreshPortChoices);
 
   stage.addEventListener("terraforge:port-select", event => {

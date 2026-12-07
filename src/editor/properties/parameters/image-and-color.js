@@ -1,3 +1,4 @@
+import { renderVisualHelp } from "./visual-help.js";
 import { openAssetLibrary } from "../../library/dialogs/library-dialog.js";
 import { resolveAsset } from "../../assets/asset-resolver.js";
 import { evaluate } from "../../evaluation/evaluate.js";
@@ -52,6 +53,7 @@ export function renderImageUpload(pane, node, parameter) {
   });
   if(node.parameters[`${parameter.id}AssetId`])info.textContent += " · Library asset";
   wrap.append(input,browse,info,clear);pane.append(wrap);
+  renderVisualHelp(node,parameter,wrap);
   if(node.type==="color-region-extractor") {
     const preview=document.createElement("canvas");
     preview.width=256;preview.height=256;
@@ -95,4 +97,5 @@ export function renderColorInput(pane,node,p) {
     if(ok!==false)evaluate();
   });
   wrap.append(title,input);pane.append(wrap);
+  renderVisualHelp(node,p,wrap);
 }

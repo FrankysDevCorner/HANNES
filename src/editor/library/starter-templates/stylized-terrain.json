@@ -1,0 +1,347 @@
+[
+  {
+    "order": 68,
+    "recipe": {
+      "id": "emerald-kingdom",
+      "name": "Emerald Kingdom",
+      "description": "Rolling green hills with carved valleys and miniature-model colors.",
+      "category": "Stylized Terrain",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "noise",
+          {
+            "seed": 718,
+            "scale": 3,
+            "octaves": 4
+          }
+        ],
+        [
+          "river-carving",
+          {
+            "depth": 0.13,
+            "threshold": 0.32
+          }
+        ],
+        [
+          "remap",
+          {
+            "outputStart": 0.12,
+            "outputEnd": 0.91
+          }
+        ],
+        [
+          "stylized-material",
+          {
+            "roughness": 0.38,
+            "rockSlope": 0.62,
+            "snowLine": 0.8,
+            "variation": 0.15,
+            "transition": 0.35,
+            "style": "Diorama",
+            "palette": "Alpine",
+            "metallic": 0
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "heightmap"
+        ]
+      ],
+      "last": 3
+    }
+  },
+  {
+    "order": 69,
+    "recipe": {
+      "id": "cartoon-canyon",
+      "name": "Cartoon Canyon",
+      "description": "Bold sandstone mesas with stepped color bands.",
+      "category": "Stylized Terrain",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "mesa",
+          {
+            "seed": 133,
+            "count": 4,
+            "radius": 0.3,
+            "steepness": 0.65
+          }
+        ],
+        [
+          "badlands",
+          {
+            "seed": 84,
+            "density": 10,
+            "depth": 0.12
+          }
+        ],
+        [
+          "stylized-material",
+          {
+            "roughness": 0.65,
+            "rockSlope": 0.7,
+            "snowLine": 0.72,
+            "variation": 0.02,
+            "transition": 0.015,
+            "style": "Toon",
+            "palette": "Desert",
+            "metallic": 0,
+            "bands": 5
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2
+    }
+  },
+  {
+    "order": 70,
+    "recipe": {
+      "id": "polygon-peaks",
+      "name": "Polygon Peaks",
+      "description": "Mountain ridges with triangular material color patches.",
+      "category": "Stylized Terrain",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "ridged-mountains",
+          {
+            "seed": 523,
+            "scale": 4
+          }
+        ],
+        [
+          "gaussian-blur",
+          {
+            "radius": 2
+          }
+        ],
+        [
+          "stylized-material",
+          {
+            "roughness": 0.85,
+            "rockSlope": 0.55,
+            "snowLine": 0.82,
+            "variation": 0.05,
+            "transition": 0.015,
+            "style": "Low Poly",
+            "palette": "Arctic",
+            "metallic": 0,
+            "cells": 14
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2
+    }
+  },
+  {
+    "order": 71,
+    "recipe": {
+      "id": "clay-island",
+      "name": "Clay Island",
+      "description": "Soft rounded islands with pastel colors.",
+      "category": "Stylized Terrain",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "island-archipelago",
+          {
+            "seed": 93,
+            "count": 3,
+            "coverage": 0.65,
+            "coastRoughness": 0.15,
+            "relief": 0.45
+          }
+        ],
+        [
+          "gaussian-blur",
+          {
+            "radius": 4
+          }
+        ],
+        [
+          "stylized-material",
+          {
+            "roughness": 0.48,
+            "rockSlope": 0.85,
+            "snowLine": 0.92,
+            "variation": 0.1,
+            "transition": 0.95,
+            "style": "Clay",
+            "palette": "Alpine",
+            "metallic": 0
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2
+    }
+  },
+  {
+    "order": 72,
+    "recipe": {
+      "id": "painted-frontier",
+      "name": "Painted Frontier",
+      "description": "Wind-shaped autumn ridges with procedural painted color variation.",
+      "category": "Stylized Terrain",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "dunes",
+          {
+            "seed": 63
+          }
+        ],
+        [
+          "spatial-warp",
+          {
+            "amount": 0.045,
+            "frequency": 3
+          }
+        ],
+        [
+          "stylized-material",
+          {
+            "roughness": 0.9,
+            "rockSlope": 0.48,
+            "snowLine": 0.76,
+            "variation": 0.85,
+            "transition": 0.55,
+            "style": "Painted",
+            "palette": "Autumn",
+            "metallic": 0
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2
+    }
+  },
+  {
+    "order": 73,
+    "recipe": {
+      "id": "blockworld",
+      "name": "Blockworld",
+      "description": "Quantized hills with block-sampled relief and bold colors.",
+      "category": "Stylized Terrain",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "noise",
+          {
+            "seed": 919,
+            "scale": 3,
+            "octaves": 3
+          }
+        ],
+        [
+          "voxel-terrain",
+          {
+            "blockSize": 12,
+            "levels": 9
+          }
+        ],
+        [
+          "stylized-material",
+          {
+            "roughness": 0.65,
+            "rockSlope": 0.7,
+            "snowLine": 0.72,
+            "variation": 0.02,
+            "transition": 0.015,
+            "style": "Toon",
+            "palette": "Fantasy",
+            "metallic": 0,
+            "bands": 5
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 2
+    }
+  }
+]

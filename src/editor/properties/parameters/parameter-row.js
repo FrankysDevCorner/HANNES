@@ -1,3 +1,5 @@
+import { renderVisualHelp } from "./visual-help.js";
+import {styles} from "../../../engine/nodes/materials/stylized-material/presets.js";
 import { authoringParameterDefault } from "../../project/terrain-resolution.js";
 import { renderScriptExamples } from "../script/script-workshop-ui.js";
 import { availableGrids, composerPorts, editableGrids } from "../../../engine/nodes/compositing/terrain-composer/definition.js";
@@ -114,6 +116,7 @@ export function renderParameterRow(id, pane, node, p) {
     const ok = commitGroupEdit(() => {
       if (p.type === "number" || p.type === "integer") normalizeParameterValue(p, value);
       node.parameters[p.id] = value;
+      if(node.type === "stylized-material" && p.id === "style") Object.assign(node.parameters, styles[value]);
     });
     if (ok === false) {
       node.parameters[p.id] = previous;
@@ -127,6 +130,7 @@ export function renderParameterRow(id, pane, node, p) {
       if (node.type.startsWith("reroute-")) render();
       if (node.type === "terrain-composer" && ["gridSize","tileResolution"].includes(p.id)) { render(); showProperties(id); }
       if ((["remap", "curve-remap"].includes(node.type) && p.id === "mode") || (node.type === "combine" && p.id === "operation")) showProperties(id);
+      if (node.type === "stylized-material" && ["style","palette"].includes(p.id)) showProperties(id);
       if (node.type === "spline") pane.splineRepaint?.();
       evaluate();
       if (
@@ -212,6 +216,7 @@ export function renderParameterRow(id, pane, node, p) {
   if(wrap._linkedValue !== undefined){input.value=wrap._linkedValue;for(const control of fieldRow.querySelectorAll("input,button,select"))control.disabled=true;}
   if (node.type === "script-heightmap" && p.id === "source") renderScriptExamples(pane,node,input,commitParameter);
   pane.append(wrap);
+  renderVisualHelp(node, p, wrap);
 }
 
 function updateInverseMaskThreshold(row, id) {

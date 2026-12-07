@@ -15,7 +15,7 @@ import { bindSculptBrush, syncSculptToolbar } from "./viewer/sculpt-brush.js";
 
 import { initializePanelTabs } from "./editor/app/panels/panel-tabs.js";
 
-export function startEditor(panels, startupStep) {
+export async function startEditor(panels, startupStep) {
   bindSculptBrush();
   bindViewerControls();
   initializeCrossSection();
@@ -24,10 +24,10 @@ export function startEditor(panels, startupStep) {
   initializePerformanceDiagnostics();
   initializeTaskMonitor();
   syncSculptToolbar();
-  startupStep(2, "3D viewer initialized");
+  await startupStep(2, "3D viewer initialized");
   initializeWorkspace(panels, { onResize: resize });
   initializePanelTabs(panels, { onResize: resize });
-  startupStep(3, "Workspace initialized");
+  await startupStep(3, "Workspace initialized");
   initializeEditor(showResult, showComparison);
   initializeNodeHandbook();
   initializeAcademy();

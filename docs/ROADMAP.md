@@ -6,7 +6,7 @@ Planning snapshot: 2026-12-07. No delivery dates are promised.
 
 The initial public release is available at https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.0.0.
 
-## In progress — 1.0.1 maintenance
+## 1.1.0 — Release preparation
 
 - [x] Material Studio R3 resizing accepted by the maintainer.
 - [x] Larger texture assignment received positive manual feedback.
@@ -18,8 +18,11 @@ The initial public release is available at https://github.com/FrankysDevCorner/H
 - [ ] Check memory usage and UI responsiveness with several 4K channels.
 - [ ] Regression check UI scales, small viewports and other dialogs.
 - [x] Prepare version metadata and public documentation locally.
+- [x] Add Terrain Wizard, contextual guidance and expanded Academy fundamentals.
+- [x] Add Godot GLB export; import and scene placement confirmed by the maintainer.
+- [ ] Confirm runtime collision in Godot and final browser smoke test.
 - [ ] Integrate reviewed changes into the public repository.
-- [ ] Obtain final maintainer approval and publish 1.0.1.
+- [ ] Obtain final maintainer approval and publish 1.1.0.
 
 ## Future investigation — not committed
 

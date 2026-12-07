@@ -1,6 +1,7 @@
 import { heightmapToPng16, rgbaToPng8 } from '../heightmaps/heightmap-16bit.js';
 import { createExportManifest, exportManifestFile } from '../shared/export-manifest.js';
 import { zipFiles } from '../shared/zip-export.js';
+import { materialExportData } from '../materials/material-export.js';
 import { pbrFileStem } from '../materials/pbr-package.js';
 import { extractMaterialData } from '../../../engine/nodes/materials/material-extract/implementation.js';
 import { validateTypedResult } from '../../../engine/core/typed-results.js';
@@ -73,6 +74,14 @@ export function buildNodePackage({node,definition,outputs,source={},maxBytes=512
       if(!Array.isArray(layers)||!layers.length)return;
       if(!Array.isArray(maps)||maps.length!==layers.length||maps.some(m=>m.length!==width*height)){
         warnings.push(`${port.id}: no matching evaluated layer weights; layer settings retained in result.json.`);return;
+      }
+      // Procedural layers have no image assets to copy; bake their evaluated colors.
+      // Do not substitute flat colors for image-backed materials in this synchronous exporter.
+      if (!layers.some(layer => layer.texture || layer.aoMap || layer.roughnessMap || layer.metallicMap)) {
+        const baked = materialExportData({width,height,data:new Float32Array(width*height),metadata:meta});
+        for (const [channel,rgba] of [['albedo',baked.colors],['roughness',baked.roughness],['metallic',baked.metallic]]) {
+          image(`${base}/materials/${channel}`,{width,height,rgba},{...info,channel,derived:true});
+        }
       }
       for(let k=0;k<maps.length;k++){
         const weights=maps[k],path=`${base}/materials/layer-${String(k+1).padStart(2,'0')}`;

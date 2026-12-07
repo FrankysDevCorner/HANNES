@@ -72,3 +72,13 @@
   .tf-welcome-track { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; transform: none !important; transition: none; }
 }
 @media (max-width: 420px) { .tf-welcome-track > .tf-welcome-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; } .tf-welcome-tile figcaption strong { font-size: 13px; } }
+
+/* Native Godot export showcase; independent of the animated terrain gallery. */
+.tf-welcome-godot { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.35fr); gap: clamp(24px,4vw,84px); align-items: center; padding: 32px 0; border-top: 1px solid #a6c4bd26; }
+.tf-welcome-godot h2 { font-size: clamp(24px,2.4vw,42px); line-height: 1.15; margin: 12px 0; color: #e8edf2; }
+.tf-welcome-godot p { color: #b3c2ca; margin: 10px 0; }
+.tf-welcome-godot strong { color: #b6dfc3; }
+.tf-welcome-godot figure { margin: 0; min-width: 0; }
+.tf-welcome-godot img { display: block; width: 100%; height: auto; border: 1px solid #a6c4bd26; border-radius: 9px; }
+.tf-welcome-godot figcaption { color: #a1b3bb; font-size: 12px; margin-top: 8px; }
+@media (max-width: 850px) { .tf-welcome-godot { grid-template-columns: 1fr; } }

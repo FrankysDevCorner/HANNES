@@ -61,6 +61,11 @@ export function initializeWorkspace(panels, { onResize = () => {} } = {}) {
     event.preventDefault(); const button = expands[layout.expanded]; update({ expanded: null }); button?.focus();
   });
   $('reset-workspace').onclick = () => { update(workspaceLayout()); document.dispatchEvent(new Event('terraforge:reset-hannes-workspace')); };
+  document.addEventListener('terraforge:show-workspace-panel', event => {
+    const id = event.detail;
+    if (!ANALYSIS_PANELS.includes(id)) return;
+    update({ analysisVisible: { ...layout.analysisVisible, [id]: true }, expanded: null });
+  });
   window.addEventListener('resize', apply);
   document.addEventListener('terraforge:ui-scale-changed', apply);
   new ResizeObserver(apply).observe(main);

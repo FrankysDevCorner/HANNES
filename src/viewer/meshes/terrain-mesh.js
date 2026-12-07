@@ -16,11 +16,13 @@ export function buildTerrain(heightmapData, amplitude) {
     if (view.mesh.userData.planetMaterial) view.mesh.material.dispose();
   }
 
+  const cells = heightmapData.metadata?.lowPolyCells;
+  const lowPoly = Number.isInteger(cells) && cells >= 4 && cells <= 64;
   view.geometry = new THREE.PlaneGeometry(
     2,
     2,
-    Math.min(n - 1, 1024),
-    Math.min(heightmapData.height - 1, 1024),
+    Math.max(1, Math.min(n - 1, lowPoly ? cells : 1024)),
+    Math.max(1, Math.min(heightmapData.height - 1, lowPoly ? cells : 1024)),
   );
   view.geometry.rotateX(-Math.PI / 2);
   const positions = view.geometry.attributes.position;

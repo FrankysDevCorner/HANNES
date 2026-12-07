@@ -1,3 +1,4 @@
+import { openGodotExportDialog } from "../godot/export.js";
 import { exportField } from "./export-field.js";
 import { pbrExportImage } from "../materials/pbr-export-maps.js";
 import { upstreamNodeIds } from "../shared/export-scope.js";
@@ -177,7 +178,8 @@ export function openProjectExportDialog(nodeId, portId) {
   const buttons = document.createElement("div"); buttons.className = "tf-export-buttons";
   const cancel = document.createElement("button"); cancel.textContent = "Cancel"; cancel.type = "button";
   const submit = document.createElement("button"); submit.textContent = "Export"; submit.type = "button";
-  submit.classList.add("tf-action-primary"); buttons.append(cancel, submit); panel.append(buttons); overlay.append(panel);
+  submit.classList.add("tf-action-primary"); buttons.append(cancel, submit);
+  const godot = document.createElement("button"); godot.type = "button"; godot.textContent = "Export for Godot"; godot.onclick = () => { close(); openGodotExportDialog(nodeId); }; buttons.prepend(godot); panel.append(buttons); overlay.append(panel);
   const close = () => { document.removeEventListener("keydown", onKey); overlay.remove(); };
   const onKey = event => { if (event.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);

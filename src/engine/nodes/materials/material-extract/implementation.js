@@ -1,6 +1,6 @@
 import { materialWeights } from "../../shared/algorithms/materials/material-layers.js";
 import { requireInput } from "../../shared/adapters/require-input.js";
-const materialMetadataKeys = ["materialLayers", "materialWeightMaps", "sourceColorImage", "sourceColorProjection"];
+const materialMetadataKeys = ["materialLayers", "materialWeightMaps", "sourceColorImage", "sourceColorProjection", "lowPolyCells"];
 export function extractMaterialData(terrain, regenerate = false) {
   if (!terrain?.data || !Number.isInteger(terrain.width) || !Number.isInteger(terrain.height))
     throw new TypeError("material extract requires a heightmap");

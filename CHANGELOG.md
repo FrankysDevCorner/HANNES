@@ -2,7 +2,15 @@
 
 All notable user-facing changes to HANNES are documented here.
 
-## \[Unreleased\] — 1.0.1 candidate
+## [1.1.0] — Release prepared 2026-12-07
+
+### Added
+
+- Godot GLB export with embedded PBR textures and optional static collision.
+- Terrain Wizard for editable starting landscapes.
+- Local, compatible node suggestions and contextual parameter guidance.
+- Visual parameter examples and expanded Academy fundamentals covering heightmaps, Voronoi, Perlin noise, fractal noise and erosion.
+- Stylized terrain material presets and related learning examples.
 
 ### Changed
 

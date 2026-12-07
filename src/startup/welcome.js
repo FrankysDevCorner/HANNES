@@ -39,9 +39,18 @@ export function initializeWelcome(startEditor, doc = document) {
   doc.addEventListener('visibilitychange', visibility);
   visibility();
   retry.addEventListener('click', () => doc.defaultView.location.reload());
-  function step(value, message) {
+  // Yield across a paint boundary before beginning the next startup phase.
+  const paint = () => new Promise(resolve => {
+    if (doc.hidden) { win.setTimeout(resolve, 0); return; }
+    let timer;
+    const finish = () => { win.clearTimeout(timer); resolve(); };
+    timer = win.setTimeout(finish, 100);
+    win.requestAnimationFrame(() => win.requestAnimationFrame(finish));
+  });
+  async function step(value, message) {
     progress.value = value;
     status.textContent = message;
+    await paint();
   }
   enter.addEventListener('click', async () => {
     if (starting) return;
@@ -51,11 +60,11 @@ export function initializeWelcome(startEditor, doc = document) {
     reduced?.removeEventListener('change', motionPreference);
     startup.classList.add('tf-motion-paused');
     loading.hidden = false;
-    step(0, 'Starting HANNES');
     status.focus();
     try {
+      await step(0, 'Starting HANNES');
       await startEditor(step);
-      step(4, 'Editor ready');
+      await step(4, 'Editor ready');
       startup.hidden = true;
       doc.removeEventListener('visibilitychange', visibility);
       background.forEach(el => { el.inert = false; });

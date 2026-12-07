@@ -1,6 +1,6 @@
 # HANNES — Architecture
 
-Technical reference for the 1.0.1 R3 candidate (not yet released).
+Technical reference for the 1.1.0.
 
 ## Runtime and startup
 
@@ -68,4 +68,4 @@ Preserve serialized identifiers, legacy format markers and storage keys unless a
 
 ## Evidence and scope
 
-Based on static inspection of `HANNES-1.0.1-material-studio-test-r3.zip`, including the named source modules. This is an architectural overview, not an exhaustive dependency audit or runtime certification. No new browser tests were performed. The candidate is not the published 1.0.0 release.
+This architectural overview is not an exhaustive dependency audit or runtime certification.

@@ -35,7 +35,7 @@ export function initializeMascot() {
   let commentTimer = 0;
   function clearComment() { clearTimeout(commentTimer); if (!commentBubble.hidden) { commentBubble.hidden = true; hannesVoice.stop(); } }
   function comment(action) {
-    if (!visible || document.hidden || isDragging() || sleeping || !alarm.hidden || !panel.hidden || !helpBubble.hidden || hannesVoice.speaking) return;
+    if (document.querySelector('.parameter-help-mascot') || !visible || document.hidden || isDragging() || sleeping || !alarm.hidden || !panel.hidden || !helpBubble.hidden || hannesVoice.speaking) return;
     const text = personality.comment(action); if (!text) return;
     clearComment(); commentBubble.textContent = text; commentBubble.hidden = false;
     say(text); commentTimer = setTimeout(() => { commentBubble.hidden = true; }, 10000);
@@ -55,6 +55,7 @@ export function initializeMascot() {
     if (helpMode === 'auto' && visible && editorState.selected) explainSelected(true);
     else helpBubble.hidden = true;
   });
+  document.addEventListener('hannes:parameter-help-opened', () => { clearComment(); showPanel(false); helpBubble.hidden = true; });
   function explainSelected(automatic = false) {
     clearComment();
     const node = editorState.selected ? nodeAt(editorState.selected) : null;

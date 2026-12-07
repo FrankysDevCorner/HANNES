@@ -132,6 +132,14 @@ export function applyTerrainMaterial(heightmapData) {
     view.geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     view.material.vertexColors = true;
   }
+  const cells = heightmapData.metadata?.lowPolyCells;
+  const lowPoly = Number.isInteger(cells) && cells >= 4 && cells <= 64;
+  view.material.flatShading = lowPoly;
+  if (lowPoly && !mode.startsWith("channel-")) {
+    // Keep geometric face normals; baked detail maps obscure the facets.
+    if (!heightmapData.metadata?.terrainOutputPbr?.normal || mode !== "pbr") view.material.normalMap = null;
+    if (!heightmapData.metadata?.terrainOutputPbr?.bump || mode !== "pbr-bump") view.material.bumpMap = null;
+  }
   view.material.wireframe = $("terrain-wireframe").checked;
   view.material.needsUpdate = true;
 }
