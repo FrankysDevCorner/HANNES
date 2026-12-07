@@ -6,14 +6,16 @@
   <strong>Easy to learn. Powerful by design.</strong>
 </p>
 
-
+<p align="center">
+  <a href="https://hannes-demo.frankysdevcorner.workers.dev/"><strong>▶ Launch Live Demo</strong></a>
+</p>
 
 HANNES is a browser-based, modular node editor for procedural terrain creation. Build landscapes, experiment with terrain processes, compose materials and export your results through a visual graph.
 
 Local-first, with no required account, cloud service or integrated telemetry.
 
 
-![HANNES welcome screen — Create without boundaries](docs/screenshots/welcome.webp)
+[![HANNES welcome screen — Create without boundaries](docs/screenshots/welcome.webp)](https://hannes-demo.frankysdevcorner.workers.dev/)
 
 ## Inside HANNES
 
@@ -35,7 +37,7 @@ Learn at your own pace with guided lessons, practical templates and step-by-step
 
 ![HANNES Academy showing the Your First Terrain lesson](docs/screenshots/academy.webp)
 
-
+[**Try HANNES in your browser**](https://hannes-demo.frankysdevcorner.workers.dev/)
 
 ## Terrain showcase
 
@@ -49,7 +51,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version 1.0.0 · Build 42.1.0.22. A new public demo URL will be added when available.
+Version 1.0.0 · Build 42.1.0.22. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 
