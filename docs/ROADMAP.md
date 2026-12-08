@@ -1,12 +1,20 @@
 # HANNES — Roadmap
 
-Planning snapshot: 2026-12-07. No delivery dates are promised.
+Planning snapshot: 2026-12-08. No delivery dates are promised.
 
 ## Released — 1.0.0
 
 The initial public release is available at https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.0.0.
 
-## 1.1.0 — Release preparation
+## 1.2.0 — Release preparation
+
+- [x] Add Getting Started lessons and local illustrations.
+- [x] Consolidate typography and parameter-help patches.
+- [x] Prepare version metadata and streamline public documentation.
+- [ ] Final browser checks and maintainer approval.
+- [ ] Publish 1.2.0.
+
+## Released — 1.1.0 and outstanding verification
 
 - [x] Material Studio R3 resizing accepted by the maintainer.
 - [x] Larger texture assignment received positive manual feedback.
@@ -21,8 +29,8 @@ The initial public release is available at https://github.com/FrankysDevCorner/H
 - [x] Add Terrain Wizard, contextual guidance and expanded Academy fundamentals.
 - [x] Add Godot GLB export; import and scene placement confirmed by the maintainer.
 - [ ] Confirm runtime collision in Godot and final browser smoke test.
-- [ ] Integrate reviewed changes into the public repository.
-- [ ] Obtain final maintainer approval and publish 1.1.0.
+- [x] Integrate reviewed changes into the public repository.
+- [x] Obtain final maintainer approval and publish 1.1.0.
 
 ## Future investigation — not committed
 

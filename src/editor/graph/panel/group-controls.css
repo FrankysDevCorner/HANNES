@@ -10,7 +10,7 @@
   margin: 10px 0 5px;
 }
 #group-boundaries p {
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   color: #aab5c3;
 }
 .boundary-row {
@@ -70,7 +70,7 @@
   max-width: 230px;
 }
 .interface-entry span {
-  font-size: 11px;
+  font-size: var(--tf-font-small);
   color: #aab5c3;
   min-width: 110px;
 }
@@ -82,7 +82,7 @@
   border-radius: 5px;
   background: #243b4b;
   color: #b7e6f5;
-  font-size: 14px;
+  font-size: var(--tf-font-body);
   line-height: 18px;
   padding: 0;
   cursor: pointer;
@@ -110,7 +110,7 @@
 }
 .library-heading span {
   color: #aab5c3;
-  font-size: 11px;
+  font-size: var(--tf-font-small);
 }
 .library-actions {
   display: flex;
@@ -135,5 +135,8 @@
 }
 #node-library-items > p {
   color: #aab5c3;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
 }
+
+.library-entry strong { font-size: var(--tf-font-body); }
+.library-entry small { font-size: var(--tf-font-control); line-height: 1.5; }

@@ -2,7 +2,7 @@
 
 **Working resolution:** Settings → App → Terrain → Default terrain resolution is 256 × 256 initially. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
 
-**Build 42.1.0.23 · English interface**
+**Build 42.1.0.24 · English interface**
 
 Create procedural landscapes with a visual graph. Start with a ready-made terrain, change a few parameters, and export a heightmap. You do not need to learn every node first.
 

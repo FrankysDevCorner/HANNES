@@ -12,7 +12,7 @@
   box-sizing: border-box;
 }
 #node-properties .material-layer-property > span:first-child {
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   font-weight: 600;
 }
 #node-properties .material-layer-property > input:not([type="color"]):not([type="file"]),
@@ -34,13 +34,13 @@
 #node-properties .material-layer-header {
   display:flex; justify-content:space-between; align-items:center; gap:8px;
 }
-#node-properties .material-layer-header strong { font-size:12px; font-weight:600; }
+#node-properties .material-layer-header strong { font-size:var(--tf-font-control); font-weight:600; }
 #node-properties .material-layer-header .material-layer-remove {
   width:28px; min-width:28px; height:28px; padding:2px 7px;
   flex:none; box-sizing:border-box;
 }
 #node-properties .material-layer-field {
-  display:flex; flex-direction:column; gap:6px; min-width:0; font-size:12px;
+  display:flex; flex-direction:column; gap:6px; min-width:0; font-size:var(--tf-font-control);
 }
 #node-properties .material-layer-field > span:first-child { opacity:.75; }
 #node-properties .material-layer-field > input:not([type="color"]),
@@ -48,7 +48,7 @@
 #node-properties .material-layer-field > input[type="color"] { max-width:100%; }
 #node-properties .material-layer-section {display:grid;gap:8px;min-width:0;}
 #node-properties .material-layer-section + .material-layer-section {padding-top:10px;border-top:1px solid color-mix(in srgb,var(--line,#394653) 75%,transparent);}
-#node-properties .material-layer-section-title {font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.62;}
+#node-properties .material-layer-section-title {font-size:var(--tf-font-small);font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.62;}
 
 /* v30.12: Script resolution number field precedes slider, as in standard nodes. */
 #node-properties .script-resolution-controls input[type=number] { width:76px; min-width:0; flex:none; box-sizing:border-box; }

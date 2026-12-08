@@ -1,6 +1,3 @@
-import { compareChoice } from "../app/state.js";
-import { visibleGraph } from "../groups/group-navigation.js";
-import { comparisonPair } from "../evaluation/comparison/comparison-pair.js";
 import { lessons } from "../../academy/academy-content.js";
 import { registerInspectorRefresh } from "./inspector-refresh.js";
 import { openWorldStudio } from "./world/dialogs/world-studio.js";
@@ -38,22 +35,6 @@ export function renderNodeProperties(id, pane) {
     def = nodeDefinition(node);
   // Selected-node inspector: controls live in the dedicated Properties panel.
   renderTitleFields(pane, node, def);
-  const pair = comparisonPair(visibleGraph(), id, nodeDefinition);
-  if (pair) {
-    const compare = document.createElement("button");
-    compare.type = "button";
-    compare.className = "material-studio-launch";
-    compare.textContent = "Compare Before / After";
-    compare.title = "Compare the connected heightmap input with this node’s output";
-    compare.onclick = () => {
-      const current = comparisonPair(visibleGraph(), id, nodeDefinition);
-      if (!current) return;
-      Object.assign(compareChoice, current);
-      document.dispatchEvent(new CustomEvent("terraforge:show-workspace-panel", {detail: "compare"}));
-      evaluate();
-    };
-    pane.append(compare);
-  }
   if (node.type === "world") {
     const button=document.createElement('button');button.className='material-studio-launch';button.textContent='Open World Studio';button.onclick=()=>openWorldStudio(node);pane.append(button);
     const info=document.createElement('p');info.className='hint';try{const d=worldDimensions(node.parameters.worldResolution,node.parameters.worldGrid);info.textContent=`${d.size} × ${d.size} · ${d.grid} × ${d.grid} tiles · ${d.tile} px per tile`;}catch(e){info.textContent=e.message;}pane.append(info);return;

@@ -1,6 +1,10 @@
 /* Base typography, colors, panels and controls. */
 :root {
   --tf-ui-scale: 0.8;
+  --tf-font-small: 12px;
+  --tf-font-control: 13px;
+  --tf-font-body: 14px;
+  --tf-font-heading: 15px;
   color-scheme: dark;
   --bg: #101318;
   --panel: #191f27;
@@ -21,7 +25,7 @@ body {
   background: var(--bg);
   color: #e8edf2;
   font:
-    14px/1.45 system-ui,
+    var(--tf-font-body)/1.45 system-ui,
     sans-serif;
 }
 header {
@@ -42,7 +46,7 @@ body > header {
   flex-wrap: wrap;
 }
 body > header .product-tagline {
-  font-size: 12px;
+  font-size: var(--tf-font-control);
 }
 main {
   padding: 14px;
@@ -63,7 +67,7 @@ main {
   padding: 14px;
 }
 h2 {
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--muted);
@@ -95,3 +99,7 @@ button.danger {
   color: #ffb0a6;
   margin-top: 12px;
 }
+
+/* Keep native controls and secondary text aligned with the UI type scale. */
+button, input, select, textarea { font-family: inherit; font-size: var(--tf-font-control); }
+small { font-size: var(--tf-font-small); }

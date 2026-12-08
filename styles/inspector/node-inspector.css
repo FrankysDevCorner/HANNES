@@ -1,18 +1,18 @@
 .node-inspector { padding: 10px 12px; margin: 8px 0; border: 1px solid var(--border, #4a525d); border-radius: 6px; }
 #node-inspector-results { margin-top: 6px; line-height: 1.6; overflow-wrap: anywhere; }
-#node-inspector-results > div { font-size: 0.9em; }
+#node-inspector-results > div { font-size: var(--tf-font-control); }
 
 /* Shared selected-node controls; never applies to graph nodes or studio dialogs. */
 #node-properties {
   --tf-property-height:30px;
   --tf-property-gap:6px;
   --tf-property-radius:5px;
-  --tf-property-font:12px;
+  --tf-property-font:var(--tf-font-control);
   --tf-property-border:#526878;
   --tf-property-surface:#17212b;
 }
-#node-properties h3 {font-size:14px;font-weight:600;}
-#node-properties h4 {font-size:12px;font-weight:600;}
+#node-properties h3 {font-size:var(--tf-font-body);font-weight:600;}
+#node-properties h4 {font-size:var(--tf-font-control);font-weight:600;}
 #node-properties :is(button,select,input:not([type]),input[type=text],input[type=number],textarea) {
   box-sizing:border-box;min-height:var(--tf-property-height);max-width:100%;
   border-radius:var(--tf-property-radius);font:500 var(--tf-property-font)/1.4 system-ui,sans-serif;

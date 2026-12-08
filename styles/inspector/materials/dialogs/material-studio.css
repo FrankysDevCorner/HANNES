@@ -6,7 +6,7 @@
 .material-studio-dialog {
   width: min(800px, 96vw);
   max-height: 92vh;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   line-height: 1.4;
   scrollbar-width: thin;
   scrollbar-color: #526b7e #192631;
@@ -16,7 +16,7 @@
   gap: 10px;
 }
 .material-studio-header strong {
-  font-size: 14px;
+  font-size: var(--tf-font-body);
   letter-spacing: 0.02em;
 }
 .material-studio-library-button {
@@ -41,7 +41,7 @@
 .material-studio-asset-row > button { min-height:31px; }
 .material-studio-asset-row > button[aria-label^="Remove"] { min-width:28px; padding:4px!important; }
 .material-studio-header span {
-  font-size: 11px;
+  font-size: var(--tf-font-small);
 }
 .material-studio-layout {
   grid-template-columns: 175px minmax(0, 1fr);
@@ -55,7 +55,7 @@
 .material-studio-dialog input,
 .material-studio-dialog select {
   font: inherit;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   padding: 5px 7px;
   border-radius: 5px;
 }
@@ -73,7 +73,7 @@
 }
 .material-studio-fields > label {
   gap: 3px;
-  font-size: 11px;
+  font-size: var(--tf-font-small);
 }
 .material-studio-subheading {
   display:block;
@@ -81,12 +81,12 @@
   padding-bottom:4px;
   border-bottom:1px solid #405565;
   color:#dce7ef;
-  font-size:11px;
+  font-size:var(--tf-font-small);
   letter-spacing:.04em;
   text-transform:uppercase;
 }
 .material-studio-fields .hint {
-  font-size: 11px;
+  font-size: var(--tf-font-small);
   line-height: 1.45;
   margin: 2px 0;
 }
@@ -97,7 +97,7 @@
 .material-studio-number {
   grid-template-columns: minmax(125px, 1fr) minmax(75px, 1.2fr) 68px 28px;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--tf-font-small);
 }
 .material-studio-number input {
   padding: 4px 5px;
@@ -116,7 +116,7 @@
 }
 .material-studio-fields input[type="file"] {
   max-width: 100%;
-  font-size: 11px;
+  font-size: var(--tf-font-small);
 }
 @media (max-width: 650px) {
   .material-studio-layout {
@@ -212,7 +212,7 @@
   flex:1 1 auto;
   min-width:0;
   padding:4px 5px !important;
-  font-size:10px !important;
+  font-size:var(--tf-font-small) !important;
 }
 .studio-asset-browser .asset-filters {
   display:flex;
@@ -289,7 +289,7 @@
   width: min(192px, 100%);
 }
 .material-studio-previews .hint {
-  font-size: 11px;
+  font-size: var(--tf-font-small);
   line-height: 1.4;
   margin: 0 0 5px;
 }
@@ -361,8 +361,8 @@
 .terrain-layout-grid { display: grid; grid-template-columns: repeat(var(--tile-columns), minmax(0,1fr)); gap: 5px; width: min(100%, 62vh); margin: auto; }
 .terrain-layout-dialog .terrain-layout-tile { display: grid; gap: 3px; min-width: 0; padding: 4px; text-align: center; cursor: grab; }
 .terrain-layout-tile.active { border-color: #8dc7a3; background: #2d4b43; }
-.terrain-layout-position,.terrain-layout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
-.terrain-layout-thumbnail { aspect-ratio: 1; background: #111a22; display: grid; place-items: center; overflow: hidden; font-size: 9px; overflow-wrap: anywhere; }
+.terrain-layout-position,.terrain-layout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tf-font-small); }
+.terrain-layout-thumbnail { aspect-ratio: 1; background: #111a22; display: grid; place-items: center; overflow: hidden; font-size: var(--tf-font-small); overflow-wrap: anywhere; }
 .terrain-layout-thumbnail canvas { width: 100%; height: 100%; display: block; }
 .terrain-layout-footer { display: flex; justify-content: space-between; gap: 8px; }
 
@@ -440,7 +440,7 @@
 
 .world-variation > summary {cursor:pointer;font-weight:600}
 .world-variation[open] > summary {margin-bottom:8px}
-.material-asset-name { display: block; min-width: 0; overflow-wrap: anywhere; font-size: 12px; opacity: .85; }
+.material-asset-name { display: block; min-width: 0; overflow-wrap: anywhere; font-size: var(--tf-font-control); opacity: .85; }
 .material-studio-dialog.with-assets{width:min(1120px,94vw)}
 .material-studio-dialog.with-assets .material-studio-layout{grid-template-columns:minmax(140px,.78fr) minmax(300px,1.4fr) minmax(230px,1fr)}
 .studio-asset-browser{min-width:0;max-height:68vh;overflow:auto;display:flex;flex-direction:column;gap:8px;border-left:1px solid #405565;padding-left:10px}
@@ -471,7 +471,7 @@
 .material-studio-empty > p { max-width:420px; margin:0; color:#aebdca; }
 .material-studio-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:4px; }
 .asset-save-material { display:flex; align-items:center; gap:8px; padding:10px; border:1px solid #405565; border-radius:6px; background:#1d2a34; }
-.asset-save-material > strong { margin-right:auto; color:#dce7ef; font-size:12px; }
+.asset-save-material > strong { margin-right:auto; color:#dce7ef; font-size:var(--tf-font-control); }
 .asset-save-material > input { width:min(240px,35vw); min-width:120px; }
 .asset-save-material > button { flex:0 0 auto; }
 .material-studio-dialog.with-assets .material-studio-layout > * {
@@ -488,7 +488,7 @@
   display: block;
   margin: 0 0 7px;
   color: #dce7ef;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   letter-spacing: .025em;
 }
 .material-studio-list {

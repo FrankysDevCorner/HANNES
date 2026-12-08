@@ -37,6 +37,6 @@
   padding-bottom: 8px;
   border-bottom: 1px solid #394653;
   color: #9aa8b7;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   white-space: pre-line;
 }

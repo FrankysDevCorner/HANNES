@@ -42,7 +42,7 @@
 }
 #node-context-actions button {
   text-align: left;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   padding: 7px 9px;
 }
 #node-context-actions .node-menu-divider {
@@ -57,7 +57,7 @@
 #node-context-actions .context-submenu > summary {
   cursor: pointer;
   padding: 8px 9px;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   font-weight: 600;
   list-style: none;
   display: flex;
@@ -98,7 +98,7 @@
   overflow: visible;
 }
 #node-context-actions .context-submenu-items button {
-  font-size: 11px;
+  font-size: var(--tf-font-small);
   padding: 6px 8px;
 }
 #node-context-actions .node-delete-divider {
@@ -148,7 +148,7 @@
 #node-context-actions button.node-delete-action:hover { background: #582a32; border-color: #78434a; }
 #node-context-actions .context-submenu > summary::after { margin-left: auto; }
 
-#node-context-actions .context-shortcut { margin-left: auto; padding-left: 16px; color: #9aabba; font-size: 11px; white-space: nowrap; }
+#node-context-actions .context-shortcut { margin-left: auto; padding-left: 16px; color: #9aabba; font-size: var(--tf-font-small); white-space: nowrap; }
 #node-context-actions button:disabled { opacity: .45; cursor: default; background: transparent; border-color: transparent; }
 #node-context-actions .context-submenu-items button:disabled {opacity:.45;cursor:not-allowed;}
 
@@ -157,7 +157,7 @@
 }
 
 #node-context-actions .suggestion-label { display: flex; flex-direction: column; gap: 3px; }
-#node-context-actions .suggestion-label small { color: var(--muted, #a8bacb); font-size: 11px; font-weight: normal; line-height: 1.35; }
+#node-context-actions .suggestion-label small { color: var(--muted, #a8bacb); font-size: var(--tf-font-small); font-weight: normal; line-height: 1.35; }
 
 /* R4: detached flyout, fixed to viewport so parent scrolling cannot clip it. */
 #node-context-actions .context-submenu { overflow: visible; border-color: transparent; }

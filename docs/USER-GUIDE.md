@@ -2,7 +2,7 @@
 
 **Working resolution:** Settings → App → Terrain → Default terrain resolution is 256 × 256 initially. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
 
-**Build 42.1.0.23 · English interface**
+**Build 42.1.0.24 · English interface**
 
 HANNES is designed to be explored one workflow at a time. This guide explains how to combine tools; the in-app **Node Handbook** is the reference for individual node parameters, ports and examples. Start with the [Quick Start](QUICK-START.md) if you have never used HANNES before.
 
@@ -37,7 +37,7 @@ Use the preview's **Output** selector when a graph contains several terrain outp
 
 ## 2. Learn and organize
 
-Open **Academy** from the Graph toolbar for step-by-step lessons. Its movable reader stays available while you work; template links open the Library rather than inserting or replacing nodes automatically. The [complete offline guide](ACADEMY.html) contains the same lessons, with template previews and expandable wiring tables. Node Handbook links to relevant lessons. Behind the Algorithms explores heightmaps, Voronoi, Perlin noise, fractal noise and erosion. Contextual parameter help provides guidance where available; selected parameters also offer visual examples.
+Open **Academy** from the Graph toolbar for step-by-step lessons. Its movable reader stays available while you work; template links open the Library rather than inserting or replacing nodes automatically. The [complete offline guide](ACADEMY.html) contains the same lessons, with template previews and expandable wiring tables. Node Handbook links to relevant lessons. Getting Started covers the toolbar, node anatomy, graph navigation, frames, sticky notes, groups, published ports and parameters, Properties, previews, Library and project workflows. Behind the Algorithms explores heightmaps, Voronoi, Perlin noise, fractal noise and erosion. Contextual parameter help provides guidance where available; selected parameters also offer visual examples.
 
 Open **Library → Templates** and filter by learning level or category. Choose **Emerald Valley** for a first landscape. Insert as nodes to see the wiring; insert as a group when you want a reusable, compact graph. **Fit** brings the graph into view.
 

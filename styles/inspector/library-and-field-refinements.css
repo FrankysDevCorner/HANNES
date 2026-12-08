@@ -14,7 +14,7 @@
   padding: 2px 7px;
   border: 1px solid #587082;
   border-radius: 10px;
-  font-size: 10px;
+  font-size: var(--tf-font-small);
   font-weight: 650;
   letter-spacing: .02em;
   color: #cddce8;
@@ -24,7 +24,7 @@
 .template-level-advanced { border-color: #936f88; color: #e4b9d6; }
 
 /* Stage 45: compact topic badges for curated templates. */
-.template-category { display: inline-block; margin-left: 5px; padding: 1px 6px; border: 1px solid #5e7782; border-radius: 5px; color: #a9c8d5; font-size: 0.72em; white-space: nowrap; }
+.template-category { display: inline-block; margin-left: 5px; padding: 1px 6px; border: 1px solid #5e7782; border-radius: 5px; color: #a9c8d5; font-size: var(--tf-font-small); white-space: nowrap; }
 
 /* v30.3: numeric field on the left, slider sharing the same row. */
 #node-properties .property-field-row--slider > input[type="number"] {
@@ -54,9 +54,9 @@
 /* v30.5: script parameter cards keep number/boolean controls aligned. */
 #node-properties .script-property-card { display:grid; gap:10px; min-width:0; padding:12px; margin:10px 0; border:1px solid var(--line, #394653); border-radius:8px; background:rgba(255,255,255,.025); }
 #node-properties .script-property-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-#node-properties .script-property-header strong { font-size:12px; font-weight:600; }
+#node-properties .script-property-header strong { font-size:var(--tf-font-control); font-weight:600; }
 #node-properties .script-property-header button { min-width:28px; height:28px; padding:2px 7px; }
-#node-properties .script-property-field { display:flex; flex-direction:column; gap:5px; min-width:0; font-size:12px; }
+#node-properties .script-property-field { display:flex; flex-direction:column; gap:5px; min-width:0; font-size:var(--tf-font-control); }
 #node-properties .script-property-field > span:first-child { opacity:.75; }
 #node-properties .script-property-field > input:not([type=checkbox]),
 #node-properties .script-property-field > select { width:100%; min-width:0; box-sizing:border-box; }

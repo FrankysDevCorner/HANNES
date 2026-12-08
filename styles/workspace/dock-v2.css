@@ -22,7 +22,7 @@ main.tf-dock-v2 #preview-panel .terrain-controls, main.tf-dock-v2 #preview-panel
 .analysis-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
 .analysis-panel-header { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: var(--tf-heading-height); padding: 0 0 10px; margin: 0 0 10px; border-bottom: 1px solid var(--line); }
 .analysis-panel-header h2 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.analysis-panel-header button { flex: 0 0 auto; height: var(--tf-control-height); padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+.analysis-panel-header button { flex: 0 0 auto; height: var(--tf-control-height); padding: 4px 8px; font-size: var(--tf-font-control); white-space: nowrap; }
 .analysis-scroll-body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; scrollbar-gutter: stable; scrollbar-width: thin; }
 .analysis-scroll-body .cross-section-body, #terrain-timeline-view .terrain-timeline-body { padding: 0 4px 4px 0; gap: 8px; }
 .analysis-scroll-body .compare-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -30,7 +30,7 @@ main.tf-dock-v2 #preview-panel .terrain-controls, main.tf-dock-v2 #preview-panel
 .analysis-scroll-body select { width: 100%; min-width: 0; max-width: 100%; }
 .analysis-scroll-body .compare-grid, #terrain-timeline-view .terrain-timeline-compare { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 0; }
 .analysis-scroll-body .compare-grid canvas { display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain; background: #0b1015; border: 1px solid var(--line); border-radius: 6px; }
-.analysis-scroll-body .compare-grid span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.analysis-scroll-body .compare-grid span { display: block; font-size: var(--tf-font-small); color: var(--muted); margin-top: 4px; }
 .analysis-scroll-body .cross-section-controls { flex-wrap: wrap; }
 main.tf-dock-v2.tf-dock-stacked { display: flex !important; flex-direction: column; overflow-y: auto; }
 main.tf-dock-v2.tf-dock-stacked > :is(#props-panel, #preview-panel, #cross-section-view, #terrain-timeline-view, #compare-view, section[data-dock-panel]):not([hidden]) { position: relative !important; inset: auto !important; width: 100% !important; height: 360px !important; flex: 0 0 auto; margin: 0 0 8px !important; }

@@ -43,7 +43,7 @@ main.preview-maximized #preview-panel #cross-section-view {
   padding: 10px 12px;
   cursor: pointer;
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   font-weight: 650;
 }
 #preview-panel #compare-view[open] > summary,
@@ -71,7 +71,7 @@ main.preview-maximized #preview-panel #cross-section-view {
   cursor: pointer;
   list-style: none;
   padding: 9px 0 2px;
-  font-size: 11px;
+  font-size: var(--tf-font-small);
   font-weight: 650;
   color: #cbdce8;
   user-select: none;
@@ -87,7 +87,7 @@ main.preview-maximized #preview-panel #cross-section-view {
 }
 .node-inline-properties .property {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--tf-font-small);
   color: #c7d5df;
 }
 .node-inline-properties .property input,
@@ -95,7 +95,7 @@ main.preview-maximized #preview-panel #cross-section-view {
   box-sizing: border-box;
   min-width: 0;
   padding: 5px 7px;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
 }
 .node-inline-properties .property input[type="checkbox"] {
   width: auto;
@@ -104,16 +104,16 @@ main.preview-maximized #preview-panel #cross-section-view {
 .node-inline-properties button.danger {
   margin-top: 10px;
   padding: 6px;
-  font-size: 11px;
+  font-size: var(--tf-font-small);
 }
 .node-inline-properties > p {
-  font-size: 11px;
+  font-size: var(--tf-font-small);
   line-height: 1.5;
   color: var(--muted);
 }
 .node-inline-properties .parameter-expose {
   padding: 3px 6px;
-  font-size: 11px;
+  font-size: var(--tf-font-small);
 }
 @media (max-width: 950px) {
   main,

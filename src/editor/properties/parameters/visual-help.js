@@ -16,9 +16,17 @@ export function renderVisualHelp(node,p,wrap){
   const item=engineHelp(node.type,p.id);
   const description=parameterHelpText(node.type,p);
   if(!description)return;
-  const label=wrap.querySelector('span'); if(!label)return;
+  let fieldRow=wrap.querySelector(':scope > .property-field-row');
+  if(!fieldRow){
+    const control=wrap.querySelector(':scope > input, :scope > select, :scope > textarea');
+    if(!control)return;
+    fieldRow=document.createElement('div');fieldRow.className='property-field-row';
+    control.before(fieldRow);fieldRow.append(control);
+  }
   const button=document.createElement('button'); button.type='button';button.className='compact-help';button.textContent='?';button.title=description;button.setAttribute('aria-label',`Help: ${p.label}`);button.setAttribute('aria-expanded','false');
-  label.append(button);
+  fieldRow.append(button);
+  // Keep the focused parameter from committing and rebuilding the inspector before click.
+  button.addEventListener('pointerdown', e => e.preventDefault());
   button.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
     if(active?.button===button){active.close();return;} active?.close();
@@ -28,13 +36,13 @@ export function renderVisualHelp(node,p,wrap){
     const lesson=lessons.find(l=>l.nodes?.includes(node.type));
     if(lesson){const link=document.createElement('button');link.type='button';link.className='hannes-read-more';link.textContent=`Academy: ${lesson.title}`;link.onclick=()=>{close();document.dispatchEvent(new CustomEvent('terraforge:open-academy',{detail:{lesson:lesson.id}}));};panel.append(link);}
     const mascot=document.querySelector('#hannes-mascot .hannes-character');
-    const useMascot=Boolean(mascot && !mascot.hidden && mascot.getClientRects().length);
+    let useMascot=Boolean(mascot && !mascot.hidden && mascot.getClientRects().length);
     if(useMascot){panel.classList.add('parameter-help-mascot');const title=document.createElement('strong');title.textContent=`HANNES · ${p.label}`;panel.prepend(title);document.dispatchEvent(new Event('hannes:parameter-help-opened'));}
     document.body.append(panel);button.setAttribute('aria-expanded','true');
     let frame=0;
     const position=()=>{
       if(!button.isConnected||!button.getClientRects().length){close();return;}
-      if(useMascot && (mascot.hidden||!mascot.getClientRects().length)){close();return;}
+      if(useMascot && (mascot.hidden||!mascot.getClientRects().length)){useMascot=false;panel.classList.remove('parameter-help-mascot');}
       const r=(useMascot?mascot:button).getBoundingClientRect(), b=panel.getBoundingClientRect();
       const x=useMascot?Math.max(4,Math.min(r.right-b.width,innerWidth-b.width-4)):(r.right+b.width+8<=innerWidth?r.right+6:Math.max(4,r.left-b.width-6));
       const y=useMascot?(r.top>=b.height+8?r.top-b.height-8:r.bottom+b.height+8<=innerHeight?r.bottom+8:r.top):r.top;
@@ -43,8 +51,13 @@ export function renderVisualHelp(node,p,wrap){
     const follow=()=>{position();if(active?.button===button)frame=requestAnimationFrame(follow);};
     const outside=e=>{if(!panel.contains(e.target)&&!button.contains(e.target))close();};
     const key=e=>{if(e.key==='Escape'){e.stopPropagation();close();button.focus();}};
+    const scroll=e=>{
+      if(panel.contains(e.target))return;
+      if(e.target instanceof Element && e.target.closest('#props-panel')){close();return;}
+      position();
+    };
     const observer=new MutationObserver(()=>{if(!button.isConnected)close();});
-    function close(){cancelAnimationFrame(frame);panel.remove();button.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',key,true);window.removeEventListener('resize',position);document.removeEventListener('scroll',position,true);observer.disconnect();active=null;}
-    active={button,close};if(useMascot)follow();else position();document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',key,true);window.addEventListener('resize',position);document.addEventListener('scroll',position,true);observer.observe(document.getElementById('node-properties')||document.body,{childList:true,subtree:true});
+    function close(){cancelAnimationFrame(frame);panel.remove();button.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',key,true);window.removeEventListener('resize',position);document.removeEventListener('scroll',scroll,true);observer.disconnect();active=null;}
+    active={button,close};follow();document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',key,true);window.addEventListener('resize',position);document.addEventListener('scroll',scroll,true);observer.observe(document.getElementById('node-properties')||document.body,{childList:true,subtree:true});
   });
 }

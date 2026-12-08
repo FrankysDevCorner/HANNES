@@ -41,7 +41,7 @@ main > .splitter::after {
 }
 .workspace-toolbar button {
   padding: 5px 9px;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
 }
 .workspace-toolbar button[aria-pressed="false"] {
   opacity: 0.65;

@@ -1,5 +1,5 @@
-#hannes-mascot{position:fixed;right:18px;bottom:16px;z-index:8000;font:13px/1.45 system-ui,sans-serif;color:#e6eff7;pointer-events:none}#hannes-mascot *{box-sizing:border-box}#hannes-mascot button{cursor:pointer}#hannes-mascot .hannes-character{pointer-events:auto;display:block;margin-left:auto;padding:0;background:transparent;border:0;width:91px;height:112px;filter:drop-shadow(0 7px 9px #0009);transform-origin:50% 90%;animation:hannes-sway 6s ease-in-out infinite}#hannes-mascot .hannes-character[hidden]{display:none}
-#hannes-mascot .hannes-character:hover{filter:drop-shadow(0 0 10px #47b8ed88)}#hannes-mascot .hannes-character img{width:100%;height:100%;display:block}#hannes-mascot .hannes-panel{pointer-events:auto;width:252px;background:#18232f;border:1px solid #3d657f;border-radius:12px;box-shadow:0 15px 45px #000b;padding:13px;margin-bottom:5px}#hannes-mascot .hannes-panel[hidden]{display:none}#hannes-mascot .hannes-title{display:flex;justify-content:space-between;align-items:center;font-weight:700;letter-spacing:.05em;color:#90d4f5;margin-bottom:9px}#hannes-mascot .hannes-close{background:transparent;border:0;color:#b7c8d7;padding:1px 6px}#hannes-mascot .hannes-message{font-size:12px;color:#bdcdd9;min-height:34px;margin:0 0 10px}#hannes-mascot .hannes-actions{display:grid;gap:6px}#hannes-mascot .hannes-actions button{background:#233747;color:#e7f3fa;border:1px solid #37536a;border-radius:7px;padding:7px 9px;text-align:left}#hannes-mascot .hannes-actions button:hover{border-color:#4fb5e9}#hannes-mascot .hannes-footer{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:11px;color:#a7bac9}#hannes-mascot .hannes-footer input{accent-color:#329bd3}#hannes-mascot .hannes-reopen{pointer-events:auto;position:fixed;right:16px;bottom:14px;padding:7px 11px;background:#1c3345;border:1px solid #3b7899;border-radius:9px;color:#c4eaff}#hannes-mascot .hannes-reopen[hidden]{display:none}@keyframes hannes-sway{0%,85%,100%{transform:rotate(0deg)}89%{transform:rotate(-5deg)}94%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){#hannes-mascot .hannes-character{animation:none}}@media(max-width:650px){#hannes-mascot{right:8px;bottom:8px}#hannes-mascot .hannes-character{width:65px;height:80px}}
+#hannes-mascot{position:fixed;right:18px;bottom:16px;z-index:8000;font:var(--tf-font-control)/1.45 system-ui,sans-serif;color:#e6eff7;pointer-events:none}#hannes-mascot *{box-sizing:border-box}#hannes-mascot button{cursor:pointer}#hannes-mascot .hannes-character{pointer-events:auto;display:block;margin-left:auto;padding:0;background:transparent;border:0;width:91px;height:112px;filter:drop-shadow(0 7px 9px #0009);transform-origin:50% 90%;animation:hannes-sway 6s ease-in-out infinite}#hannes-mascot .hannes-character[hidden]{display:none}
+#hannes-mascot .hannes-character:hover{filter:drop-shadow(0 0 10px #47b8ed88)}#hannes-mascot .hannes-character img{width:100%;height:100%;display:block}#hannes-mascot .hannes-panel{pointer-events:auto;width:252px;background:#18232f;border:1px solid #3d657f;border-radius:12px;box-shadow:0 15px 45px #000b;padding:13px;margin-bottom:5px}#hannes-mascot .hannes-panel[hidden]{display:none}#hannes-mascot .hannes-title{display:flex;justify-content:space-between;align-items:center;font-weight:700;letter-spacing:.05em;color:#90d4f5;margin-bottom:9px}#hannes-mascot .hannes-close{background:transparent;border:0;color:#b7c8d7;padding:1px 6px}#hannes-mascot .hannes-message{font-size:var(--tf-font-control);color:#bdcdd9;min-height:34px;margin:0 0 10px}#hannes-mascot .hannes-actions{display:grid;gap:6px}#hannes-mascot .hannes-actions button{background:#233747;color:#e7f3fa;border:1px solid #37536a;border-radius:7px;padding:7px 9px;text-align:left}#hannes-mascot .hannes-actions button:hover{border-color:#4fb5e9}#hannes-mascot .hannes-footer{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:var(--tf-font-small);color:#a7bac9}#hannes-mascot .hannes-footer input{accent-color:#329bd3}#hannes-mascot .hannes-reopen{pointer-events:auto;position:fixed;right:16px;bottom:14px;padding:7px 11px;background:#1c3345;border:1px solid #3b7899;border-radius:9px;color:#c4eaff}#hannes-mascot .hannes-reopen[hidden]{display:none}@keyframes hannes-sway{0%,85%,100%{transform:rotate(0deg)}89%{transform:rotate(-5deg)}94%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){#hannes-mascot .hannes-character{animation:none}}@media(max-width:650px){#hannes-mascot{right:8px;bottom:8px}#hannes-mascot .hannes-character{width:65px;height:80px}}
 
 /* Bright eyes, subtle gaze and blink; no impact on editor layout. */
 #hannes-mascot .hannes-character svg{width:100%;height:100%;display:block;overflow:visible}
@@ -17,7 +17,7 @@
 
 /* Read-only input/output recommendations. Scroll instead of covering the workspace. */
 #hannes-mascot .hannes-panel{max-height:min(72vh,560px);overflow-y:auto}
-#hannes-mascot .hannes-suggestions{margin-top:9px;border-top:1px solid #37536a;padding-top:6px;max-height:220px;overflow-y:auto;font-size:11px}
+#hannes-mascot .hannes-suggestions{margin-top:9px;border-top:1px solid #37536a;padding-top:6px;max-height:220px;overflow-y:auto;font-size:var(--tf-font-small)}
 #hannes-mascot .hannes-suggestions[hidden]{display:none}
 #hannes-mascot .hannes-suggestion-heading{color:#92d7f5;font-weight:700;margin:7px 0 4px}
 #hannes-mascot .hannes-suggestion-list{display:grid;gap:4px;color:#d5e5ef}
@@ -111,13 +111,13 @@
 #hannes-mascot .hannes-suggestions::-webkit-scrollbar-thumb{background:#517c94;border-radius:8px}
 
 /* v30.13: compact, explicit A/B node-help control. */
-#hannes-mascot .hannes-help-mode{border:1px solid #37536a;border-radius:7px;margin:9px 0 0;padding:6px 8px;display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#c7d9e6}
+#hannes-mascot .hannes-help-mode{border:1px solid #37536a;border-radius:7px;margin:9px 0 0;padding:6px 8px;display:flex;gap:10px;flex-wrap:wrap;font-size:var(--tf-font-small);color:#c7d9e6}
 #hannes-mascot .hannes-help-mode legend{color:#90d4f5;padding:0 4px}
 #hannes-mascot .hannes-help-mode label{display:flex;align-items:center;gap:4px;cursor:pointer}
 #hannes-mascot .hannes-help-mode input{accent-color:#329bd3}
 
 /* v30.14: compact automatic help; the full assistant opens only on click. */
-#hannes-mascot .hannes-help-bubble{position:absolute;bottom:100%;right:0;width:min(300px,calc(100vw - 24px));max-height:160px;overflow:auto;padding:10px 12px;margin-bottom:8px;background:#18232f;border:1px solid #3d657f;border-radius:10px;box-shadow:0 9px 24px #0009;color:#d8eaf5;font-size:12px;line-height:1.5;pointer-events:none;overflow-wrap:anywhere}
+#hannes-mascot .hannes-help-bubble{position:absolute;bottom:100%;right:0;width:min(300px,calc(100vw - 24px));max-height:160px;overflow:auto;padding:10px 12px;margin-bottom:8px;background:#18232f;border:1px solid #3d657f;border-radius:10px;box-shadow:0 9px 24px #0009;color:#d8eaf5;font-size:var(--tf-font-body);line-height:1.5;pointer-events:none;overflow-wrap:anywhere}
 #hannes-mascot .hannes-help-bubble[hidden]{display:none}
 
 #hannes-mascot .hannes-help-bubble{pointer-events:auto}
@@ -159,7 +159,7 @@
 @media(prefers-reduced-motion:reduce){#hannes-mascot .hannes-facing{transition:none}#hannes-mascot .hannes-talking :is(.hannes-mouth,.hannes-mouth-open){animation:none}}
 #hannes-mascot .hannes-character[data-facing="left"] .hannes-helmet text{transform:translate(143px,0) scaleX(-1)}
 
-#hannes-mascot .hannes-comment{position:absolute;bottom:100%;right:0;width:230px;max-width:70vw;padding:10px;background:#18232f;border:1px solid #5790ae;border-radius:8px;color:#d8eaf5;font-size:12px;box-shadow:0 5px 15px #0008;pointer-events:none}
+#hannes-mascot .hannes-comment{position:absolute;bottom:100%;right:0;width:230px;max-width:70vw;padding:10px;background:#18232f;border:1px solid #5790ae;border-radius:8px;color:#d8eaf5;font-size:var(--tf-font-control);box-shadow:0 5px 15px #0008;pointer-events:none}
 #hannes-mascot .hannes-comment[hidden]{display:none}
 /* Walking limbs appear only in motion; facing mirrors the complete figure. */
 #hannes-mascot .hannes-limbs{opacity:0;pointer-events:none}

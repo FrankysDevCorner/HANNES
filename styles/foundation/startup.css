@@ -10,10 +10,10 @@
 .tf-welcome-top { border-bottom: 1px solid #a6c4bd26; padding-bottom: 20px; }
 .tf-welcome-mark { color: #b6dfc3; font-weight: 750; font-size: 19px; letter-spacing: .05em; }
 .tf-welcome-mark span { color: #647d7b; margin: 0 7px; }
-.tf-welcome-version { color: #9aa8b7; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tf-welcome-version { color: #9aa8b7; font-size: var(--tf-font-control); font-variant-numeric: tabular-nums; }
 .tf-welcome-layout { flex: 1; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr); gap: clamp(24px, 4vw, 84px); align-items: center; padding: 30px 0; }
 .tf-startup-inner { min-width: 0; padding: 22px 0; }
-.tf-welcome-eyebrow { color: #a4cdb0; font-size: 13px; letter-spacing: .18em; font-weight: 650; display: flex; align-items: center; gap: 10px; }
+.tf-welcome-eyebrow { color: #a4cdb0; font-size: var(--tf-font-control); letter-spacing: .18em; font-weight: 650; display: flex; align-items: center; gap: 10px; }
 .tf-welcome-eyebrow > span { width: 8px; height: 8px; background: #8dc7a3; border-radius: 50%; box-shadow: 0 0 14px #8dc7a388; }
 #tf-startup-title { font-size: clamp(44px, 4.7vw, 92px); font-weight: 750; line-height: 1.06; letter-spacing: -.05em; margin: 23px 0 20px; }
 #tf-startup-title em { color: #a3d8b2; font-style: normal; }
@@ -28,7 +28,7 @@
 #tf-startup :is(button,a):focus-visible { outline: 2px solid #d5f5df; outline-offset: 4px; }
 #tf-startup-loading { margin-top: 20px; max-width: 460px; }
 .tf-startup-progress { display: block; width: 100%; height: 7px; accent-color: #8dc7a3; }
-#tf-startup-status { display: block; margin-top: 8px; color: #b3c2ca; font-size: 14px; }
+#tf-startup-status { display: block; margin-top: 8px; color: #b3c2ca; font-size: var(--tf-font-body); }
 #tf-startup-error { margin-top: 12px; color: #ffb3a8; overflow-wrap: anywhere; white-space: pre-wrap; }
 #tf-startup-retry { margin-top: 12px; }
 .tf-welcome-gallery { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; position: relative; }
@@ -38,11 +38,11 @@
 .tf-welcome-tile:nth-child(3) img { animation-duration: 10s; animation-delay: -5s; }
 .tf-welcome-tile:nth-child(4) img { animation-duration: 8.5s; animation-delay: -2s; }
 .tf-welcome-tile figcaption { display: flex; flex-direction: column; align-items: center; gap: 3px; margin-top: 8px; }
-.tf-welcome-tile figcaption span { font-size: 10px; font-weight: 650; letter-spacing: .16em; color: #a2b8b7; }
+.tf-welcome-tile figcaption span { font-size: var(--tf-font-small); font-weight: 650; letter-spacing: .16em; color: #a2b8b7; }
 .tf-welcome-tile figcaption strong { font-size: 17px; font-weight: 650; color: #e3ebe9; }
 @keyframes tf-welcome-float { 0%,100% { transform: translateY(3px) rotate(-.65deg); } 50% { transform: translateY(-13px) rotate(.65deg); } }
 #tf-startup.tf-motion-paused .tf-welcome-tile img, #tf-startup.tf-tab-hidden .tf-welcome-tile img { animation-play-state: paused; }
-.tf-welcome-bottom { padding-top: 18px; border-top: 1px solid #a6c4bd26; color: #a1b3bb; font-size: 12px; }
+.tf-welcome-bottom { padding-top: 18px; border-top: 1px solid #a6c4bd26; color: #a1b3bb; font-size: var(--tf-font-control); }
 .tf-welcome-gallery-note { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .tf-welcome-tile img { animation: none; will-change: auto; } }
 @media (max-width: 850px) {
@@ -57,7 +57,7 @@
 /* Slow-moving showcase pages. Only the viewport clips the slide. */
 .tf-welcome-local { margin-top: 26px; padding: 14px 0 0 15px; border-left: 2px solid #78ad90; max-width: 520px; }
 .tf-welcome-local strong { color: #b6dfc3; font-size: 17px; }
-.tf-welcome-local p { margin: 6px 0; color: #b3c2ca; font-size: 14px; line-height: 1.55; }
+.tf-welcome-local p { margin: 6px 0; color: #b3c2ca; font-size: var(--tf-font-body); line-height: 1.55; }
 .tf-welcome-local a { color: #b6dfc3; text-decoration: underline; text-underline-offset: 3px; }
 .tf-welcome-showcase { min-width: 0; }
 .tf-welcome-viewport { overflow: hidden; padding: 18px 0 12px; }
@@ -71,7 +71,7 @@
   .tf-welcome-layout { align-items: start; }
   .tf-welcome-track { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; transform: none !important; transition: none; }
 }
-@media (max-width: 420px) { .tf-welcome-track > .tf-welcome-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; } .tf-welcome-tile figcaption strong { font-size: 13px; } }
+@media (max-width: 420px) { .tf-welcome-track > .tf-welcome-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; } .tf-welcome-tile figcaption strong { font-size: var(--tf-font-control); } }
 
 /* Native Godot export showcase; independent of the animated terrain gallery. */
 .tf-welcome-godot { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.35fr); gap: clamp(24px,4vw,84px); align-items: center; padding: 32px 0; border-top: 1px solid #a6c4bd26; }
@@ -80,5 +80,5 @@
 .tf-welcome-godot strong { color: #b6dfc3; }
 .tf-welcome-godot figure { margin: 0; min-width: 0; }
 .tf-welcome-godot img { display: block; width: 100%; height: auto; border: 1px solid #a6c4bd26; border-radius: 9px; }
-.tf-welcome-godot figcaption { color: #a1b3bb; font-size: 12px; margin-top: 8px; }
+.tf-welcome-godot figcaption { color: #a1b3bb; font-size: var(--tf-font-control); margin-top: 8px; }
 @media (max-width: 850px) { .tf-welcome-godot { grid-template-columns: 1fr; } }

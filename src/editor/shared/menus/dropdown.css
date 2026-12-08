@@ -37,4 +37,4 @@
   width: 100%;
 }
 .toolbar-menu-divider { border-top:1px solid var(--line, #384553); margin:5px 3px; }
-.menu-section-title { color: #9aabba; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px 2px; pointer-events: none; }
+.menu-section-title { color: #9aabba; font-size: var(--tf-font-small); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px 2px; pointer-events: none; }

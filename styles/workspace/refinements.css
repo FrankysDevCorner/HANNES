@@ -124,7 +124,7 @@ body > header strong {
   font-size: 15px;
 }
 body > header span {
-  font-size: 11px;
+  font-size: var(--tf-font-small);
 }
 .editor-canvas-column > .performance-details {
   margin: 3px 0 0;

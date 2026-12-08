@@ -38,7 +38,7 @@
   box-shadow: inset 3px 0 0 var(--node-category-accent, #526273);
   padding: 6px 9px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   font-weight: 650;
   color: #c9dce9;
   background: #22303d;
@@ -52,7 +52,7 @@
 .node-category-items button {
   text-align: left;
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
 }
 .node-category-items button:hover {
   background: #315367;
@@ -132,7 +132,7 @@
   grid-template-columns: 1fr;
 }
 .node-category summary {
-  font-size: 12px;
+  font-size: var(--tf-font-control);
 }
 #editor-library-rail .library-panel {
   padding: 7px;
@@ -140,7 +140,7 @@
 }
 #editor-library-rail .library-panel > summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   font-weight: 700;
 }
 #editor-library-rail .library-heading {
@@ -153,7 +153,7 @@
   gap: 4px;
 }
 #editor-library-rail .library-actions button {
-  font-size: 11px;
+  font-size: var(--tf-font-small);
   padding: 5px;
 }
 #editor-library-rail .library-panel-inner {
@@ -223,7 +223,7 @@ main > section > .panel > .hint {
   list-style: revert;
   padding: 11px 12px;
   background: #182733;
-  font-size: 13px;
+  font-size: var(--tf-font-control);
   font-weight: 600;
   color: var(--text);
 }
@@ -242,7 +242,7 @@ main > section > .panel > .hint {
 #preview-panel > .preview-dock-heading {
   margin: 0;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: var(--tf-font-body);
   border-bottom: 1px solid var(--line);
 }
 

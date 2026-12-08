@@ -49,6 +49,6 @@
   flex-wrap: wrap;
 }
 .snapshot-status {
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   color: #a0b1c1;
 }

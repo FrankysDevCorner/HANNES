@@ -2,7 +2,21 @@
 
 All notable user-facing changes to HANNES are documented here.
 
-## [1.1.0] — Release prepared 2026-12-07
+## [1.2.0] — Release candidate 2026-12-08
+
+### Added
+
+- Getting Started Academy section covering the toolbar, nodes, groups, frames, sticky notes, published controls, previews, library, workspace and project workflows.
+- Local SVG illustrations shared by the integrated and offline Academy.
+
+### Changed
+
+- Centralized UI typography with larger labels and descriptions.
+- Move circular parameter help icons beside controls; remove the extra Before/After button while retaining contextual help and the Compare panel.
+- Limit Academy illustrations to 640 px, shrinking only when space requires it.
+- Streamline the landing page and README.
+
+## [1.1.0](https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.1.0) — 2026-12-07
 
 ### Added
 

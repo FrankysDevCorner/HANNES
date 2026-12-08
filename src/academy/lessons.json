@@ -1,5 +1,280 @@
 [
   {
+    "id": "welcome-hannes",
+    "title": "Welcome to HANNES",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Find your way around the editor before building a terrain.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "On the welcome page choose Enter Editor. Save any existing work using Project → Save Project before practicing.",
+      "Locate Graph, 3D Preview and Properties. Graph is where you connect nodes; Properties edits the selected item; 3D Preview displays a terrain output.",
+      "Open Academy from the Graph toolbar. Move its reader by dragging the header and resize it using the lower-right grip.",
+      "Open Workspace to find additional panels. Reset layout restores the arrangement without resetting the graph."
+    ],
+    "check": "You can identify the three main panels and reopen Academy.",
+    "challenge": "Select a node in an existing graph and locate its Properties.",
+    "troubleshooting": "If a panel is missing, use Workspace to show it.",
+    "visual": "workspace"
+  },
+  {
+    "id": "toolbar-basics",
+    "title": "Understanding the Toolbar",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Recognize the visible Graph toolbar controls and their purpose.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Project contains New Project, Open Project, Save Project, portable import/export, Snapshots, HANNES Settings and Reset Graph. Save before using Reset Graph.",
+      "Library opens the collection of nodes, templates and reusable assets. Workspace controls panel visibility, Frames / Notes, Minimap and Reset layout.",
+      "Node Handbook opens the node reference; Academy opens lessons; Performance opens the Performance Monitor.",
+      "The curved arrows Undo and Redo edit history. Minus and plus change graph zoom; the percentage shows its current value. Fit brings the graph into view.",
+      "Auto Arrange lays out selected nodes, or all nodes when none are selected. The selection count shows how many nodes are selected. The Graph header Expand control enlarges the panel."
+    ],
+    "check": "You can find a tool without guessing what its icon does.",
+    "challenge": "Change graph zoom, then click Fit.",
+    "troubleshooting": "Hover over a control to read its tooltip; disabled actions may require a selection.",
+    "visual": "toolbar"
+  },
+  {
+    "id": "node-basics",
+    "title": "Working with Nodes",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Create and connect a minimal data-flow graph.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Save your work and use an empty root graph. Search the node palette for Noise and Terrain Output (Simple), then add both.",
+      "Drag node headers to position them. Drag from the Noise Heightmap output on the right to the Heightmap input on the left of Terrain Output (Simple).",
+      "A simple click on a port opens a compatible-node picker; dragging connects existing ports.",
+      "Click a node header to select it. Ctrl-click (Cmd-click on macOS) additional headers to toggle selection. Right-click a node to find Duplicate node, Delete node and other available actions.",
+      "Try Ctrl+D to duplicate a selected node, then Delete to remove the duplicate. Undo if needed."
+    ],
+    "check": "You can build a connected two-node terrain.",
+    "challenge": "Add a Gaussian Blur between Noise and the output.",
+    "troubleshooting": "A required-port warning indicates a missing connection. Check the Handbook for compatible ports.",
+    "visual": "node"
+  },
+  {
+    "id": "node-anatomy",
+    "title": "Understanding Node Anatomy",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Distinguish data ports, parameters and node previews.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Inspect a Noise node and a Terrain Output (Simple) node. The header identifies the node; inputs are on the left and outputs on the right.",
+      "Select Noise to inspect its parameters in Properties. Change Seed and observe the downstream terrain. Parameters configure an operation; data ports transfer results.",
+      "Use Preview on / Preview off on a processing node to show or hide its local preview. The terrain output has its own preview role.",
+      "Inside a group, the arrow next to a port exposes it as a group input or output; a check mark indicates an exposed port. Group parameter publishing is covered in Organizing Your Graph and Publishing Group Controls."
+    ],
+    "check": "You can explain the difference between a parameter and a data connection.",
+    "challenge": "Find a required input on Gaussian Blur and connect it.",
+    "troubleshooting": "Do not confuse a node preview toggle with publishing a group port.",
+    "visual": "node"
+  },
+  {
+    "id": "graph-navigation",
+    "title": "Navigating the Workspace",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Move around large graphs and select nodes efficiently.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Use the mouse wheel or toolbar minus/plus to zoom. Pan with the middle mouse button or hold Space while dragging.",
+      "Click Fit to bring the graph into view. Click or drag the minimap to navigate.",
+      "Drag on empty canvas to select a rectangle of nodes. Ctrl, Cmd or Shift preserves the existing selection during box selection.",
+      "Ctrl+A selects graph nodes; Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste; Ctrl+D duplicates. On macOS use Cmd. Delete or Backspace removes selected nodes.",
+      "Use Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z). Graph shortcuts are blocked while editing text fields or using dialogs."
+    ],
+    "check": "You can recover an off-screen graph and select several nodes.",
+    "challenge": "Select a few nodes and use Auto Arrange.",
+    "troubleshooting": "Click the graph before using shortcuts; do not use Delete while intending to preserve selected nodes."
+  },
+  {
+    "id": "graph-organization",
+    "title": "Organizing Your Graph",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Use frames and notes for explanation, and groups for reusable logic.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "In a saved practice graph select two nodes. Right-click a selected node and choose Create Frame from Selection.",
+      "Select the frame and edit Title, Description and Color in Properties. Drag its header to move it and its grip to resize it. Moving a frame also moves contained nodes.",
+      "Right-click empty canvas and choose Create Sticky Note. Select it and edit its Title, Description and Color. Move and resize it independently of nodes.",
+      "The frame × deletes the frame but keeps its nodes. Workspace → Frames / Notes controls their visibility.",
+      "Select at least two nodes, right-click and choose Create Group. Open the group by double-clicking its header or choosing Open Node Editor. Return using the breadcrumb. Ungroup dissolves the group."
+    ],
+    "check": "You can distinguish a visual frame from a computational group.",
+    "challenge": "Label a terrain generation stage with a frame and explain its purpose in a sticky note.",
+    "troubleshooting": "Save before reorganizing a complex graph. A frame does not change data flow.",
+    "visual": "organization"
+  },
+  {
+    "id": "group-controls",
+    "title": "Publishing Group Controls",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Expose internal inputs, outputs and parameters on a group node.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Create a group from two connected processing nodes in a saved practice graph; keep Terrain Output outside. Open the group editor.",
+      "Inspect the existing boundary ports. Click the arrow beside an internal input or output to expose it; the check mark indicates a published port. Click again to hide it when appropriate.",
+      "Locate Group Parameters and click + Add parameter. Enter a meaningful name in the draft row. Connect its port to a parameter port on an internal node.",
+      "For a published numeric parameter, inspect its default and gear settings. Select the internal node to inspect linked parameter mapping in Properties.",
+      "Return via the breadcrumb, select the group and inspect its external ports and Properties. Change the published value and observe the result."
+    ],
+    "check": "You can control an internal operation without opening the group every time.",
+    "challenge": "Expose a numeric parameter with a descriptive name.",
+    "troubleshooting": "Use a saved practice graph: hiding a published port may affect external connections. Not all parameter types support the same linking behavior.",
+    "visual": "group"
+  },
+  {
+    "id": "properties-basics",
+    "title": "Working with Properties",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Edit parameters and use contextual help.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Select a processing node and inspect its Properties. Controls depend on the selected operation.",
+      "Change a numeric value using its field or slider; try a dropdown or checkbox where available. Use the reset control where provided.",
+      "Click the circular question mark beside a supported parameter to read its explanation and visual examples where available. Help may appear at HANNES or in a popup.",
+      "Use Node Handbook for the complete node reference. Undo a parameter change if needed."
+    ],
+    "check": "You can edit a parameter and find help without leaving the editor.",
+    "challenge": "Change a seed and compare two results.",
+    "troubleshooting": "If Properties is missing, enable Props in Workspace."
+  },
+  {
+    "id": "preview-basics",
+    "title": "Understanding the Previews",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Inspect local node results and the final terrain.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Connect a generator to Terrain Output (Simple). Inspect the generator preview and choose the connected output in the 3D Preview Output selector.",
+      "Drag to orbit, wheel to zoom, right-drag to pan and use Reset camera to recover the view.",
+      "Change the preview Height control to inspect relief; this is not a change to the exported heightmap.",
+      "Enable Workspace → Before / After and select two suitable graph nodes to compare their results."
+    ],
+    "check": "You can distinguish node previews from the selected terrain output.",
+    "challenge": "Compare a generator with a filtered version.",
+    "troubleshooting": "If the 3D surface is empty, check the selected output and its input connection."
+  },
+  {
+    "id": "library-basics",
+    "title": "Using the Library",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Find reusable examples and understand insertion choices.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Save your work and use an empty root graph. Open Library → Templates and search for Emerald Valley.",
+      "Use + Insert nodes to inspect the individual operations and wires. Click Fit.",
+      "In a separate empty practice graph, insert the same template as a group and open its editor to inspect the contents.",
+      "Explore Custom Nodes, Scripts and Assets. Only approve execution of scripts you trust."
+    ],
+    "check": "You can choose between editable individual nodes and a compact group.",
+    "challenge": "Find a beginner template and identify its output.",
+    "troubleshooting": "Inserting a template adds to the current graph; it does not replace existing work."
+  },
+  {
+    "id": "workspace",
+    "title": "Make the Workspace Yours",
+    "level": "Beginner",
+    "minutes": 10,
+    "goal": "Keep the interface simple while discovering analysis panels, floating windows and Hannes at your own pace.",
+    "templates": [
+      "emerald-valley"
+    ],
+    "nodes": [
+      "noise",
+      "terrain-output-simple"
+    ],
+    "steps": [
+      "Open an example terrain. The factory layout is Graph on the left, 3D Preview above Properties on the right, with analysis panels hidden. Drag the divider to give the right column more room.",
+      "Open Workspace and enable Terrain Cross-Section. Use the Float icon (↗) on its header; drag the title to move it, resize at an edge, then use the Dock icon (↙) to restore it. The Expand icon and Escape allow temporary full-size inspection. Hover over the icons for their actions.",
+      "Enable Before / After and dock it at a different location using the dock control and highlighted zones. Hide analysis panels when you no longer need them.",
+      "Open Project → HANNES Settings → App → UI scale. Try 90% or 100% with browser zoom at 100%, then choose the scale you prefer. Node graph zoom is independent.",
+      "In Hannes settings explore mascot, walking, help behavior, voice and comment frequency. The factory companion is visible and quiet; voice and walking are off. Node Handbook and Academy work even when Hannes is hidden. Drag the lower-right resize grip on either reader to adjust its size.",
+      "Choose Workspace → Reset layout if you want to restore the factory arrangement. This resets the layout, not the graph. Layout and preferences are browser-local."
+    ],
+    "check": "You can recover the standard layout, adjust your own workspace and find learning tools without enabling extra panels permanently.",
+    "challenge": "Arrange a workspace for cartography or erosion analysis, then return to the minimal factory layout.",
+    "troubleshooting": "If a panel is missing, enable it from Workspace. If the interface is too crowded, reset layout or close floating windows and adjust the UI scale.",
+    "section": "Getting Started"
+  },
+  {
+    "id": "saving-basics",
+    "title": "Saving and Exporting",
+    "level": "Beginner",
+    "minutes": 5,
+    "section": "Getting Started",
+    "goal": "Keep editable projects separate from exported terrain data.",
+    "templates": [],
+    "nodes": [],
+    "steps": [
+      "Use Project → Save Project to download the editable JSON. Reopen it with Open Project.",
+      "Use Export Portable Project when transferring referenced assets along with a graph. Keep independent backups.",
+      "Right-click a connected terrain output and choose Export for heightmaps or other available data. Export for Godot is available on supported terrain outputs.",
+      "Keep the project JSON separately from exported images or meshes."
+    ],
+    "check": "You can reopen your editable work and distinguish it from an export.",
+    "challenge": "Save a practice graph and export its heightmap.",
+    "troubleshooting": "Do not reset a graph before saving work you want to keep."
+  },
+  {
+    "id": "first-terrain",
+    "title": "Your First Terrain",
+    "level": "Beginner",
+    "minutes": 10,
+    "goal": "Create a valley, change its shape, inspect it in 3D and save an editable project. No previous node experience is needed.",
+    "templates": [
+      "emerald-valley"
+    ],
+    "nodes": [
+      "noise",
+      "river-carving",
+      "remap",
+      "height-material-layers",
+      "terrain-output-simple"
+    ],
+    "steps": [
+      "Save any current work with Project → Save Project. For this lesson use an empty root graph. Project → Reset Graph clears the graph; use it only after saving work you want to keep.",
+      "Open the Emerald Valley example using Open template below, or Library → Templates and search for Emerald Valley. Click + Insert nodes, not Insert as group. Click Fit in the Graph toolbar.",
+      "Select Noise. In Properties change Seed from 204 to 205. Wait for the preview to update. The seed changes the pattern, not the number of pixels. Undo with the toolbar arrow, then Redo.",
+      "Select River Carving and compare its output with the original Noise node. The following Remap controls the elevation range; Height Material Layers supplies surface appearance. Follow the wires to Terrain Output (Simple).",
+      "In 3D Preview drag to orbit, wheel to zoom, right-drag to pan and click Reset camera to recover the view. If the panel is narrow, drag its divider left or use Expand and Escape.",
+      "Use Project → Save Project and keep the downloaded JSON. Open Project can restore the editable graph; the JSON is not a heightmap image."
+    ],
+    "check": "You can reproduce the valley, change its seed and save a graph that opens again.",
+    "challenge": "Try a different Seed and Feature scale; keep the version you prefer as a second project file.",
+    "troubleshooting": "If the preview is empty, choose the connected Terrain Output (Simple) in the Output selector. If the graph is off screen, click Fit.",
+    "section": "Getting Started"
+  },
+  {
     "id": "understanding-heightmaps",
     "title": "Understanding Heightmaps",
     "level": "Beginner",
@@ -154,34 +429,6 @@
     "troubleshooting": "Start with moderate iteration counts and resolution. These models are approximations, not calibrated predictions of real landscapes."
   },
   {
-    "id": "first-terrain",
-    "title": "Your First Terrain",
-    "level": "Beginner",
-    "minutes": 10,
-    "goal": "Create a valley, change its shape, inspect it in 3D and save an editable project. No previous node experience is needed.",
-    "templates": [
-      "emerald-valley"
-    ],
-    "nodes": [
-      "noise",
-      "river-carving",
-      "remap",
-      "height-material-layers",
-      "terrain-output-simple"
-    ],
-    "steps": [
-      "Save any current work with Project → Save Project. For this lesson use an empty root graph. Project → Reset Graph clears the graph; use it only after saving work you want to keep.",
-      "Open the Emerald Valley example using Open template below, or Library → Templates and search for Emerald Valley. Click + Insert nodes, not Insert as group. Click Fit in the Graph toolbar.",
-      "Select Noise. In Properties change Seed from 204 to 205. Wait for the preview to update. The seed changes the pattern, not the number of pixels. Undo with the toolbar arrow, then Redo.",
-      "Select River Carving and compare its output with the original Noise node. The following Remap controls the elevation range; Height Material Layers supplies surface appearance. Follow the wires to Terrain Output (Simple).",
-      "In 3D Preview drag to orbit, wheel to zoom, right-drag to pan and click Reset camera to recover the view. If the panel is narrow, drag its divider left or use Expand and Escape.",
-      "Use Project → Save Project and keep the downloaded JSON. Open Project can restore the editable graph; the JSON is not a heightmap image."
-    ],
-    "check": "You can reproduce the valley, change its seed and save a graph that opens again.",
-    "challenge": "Try a different Seed and Feature scale; keep the version you prefer as a second project file.",
-    "troubleshooting": "If the preview is empty, choose the connected Terrain Output (Simple) in the Output selector. If the graph is off screen, click Fit."
-  },
-  {
     "id": "thinking-in-nodes",
     "title": "Thinking in Nodes",
     "level": "Beginner",
@@ -206,7 +453,8 @@
     ],
     "check": "Both outputs show the same base terrain, but the filtered branch has softer detail. You can trace which node caused the difference.",
     "challenge": "Add Remap after Gaussian Blur and try Output Start 0.2 and Output End 0.8. Compare with the unmodified branch.",
-    "troubleshooting": "If a connection is rejected, check the exact port types and required inputs in Node Handbook. Heightmap ports may also carry masks or image-bearing fields; matching types alone do not guarantee matching meaning."
+    "troubleshooting": "If a connection is rejected, check the exact port types and required inputs in Node Handbook. Heightmap ports may also carry masks or image-bearing fields; matching types alone do not guarantee matching meaning.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "mountains",
@@ -235,7 +483,8 @@
     ],
     "check": "You can independently control ridge shape, small-scale smoothing and overall elevation range.",
     "challenge": "Make two variants: rounded hills and sharp alpine ridges, using the same seed.",
-    "troubleshooting": "If a change appears exaggerated, check both Remap and the preview Height control. Compare at the same camera and display settings."
+    "troubleshooting": "If a change appears exaggerated, check both Remap and the preview Height control. Compare at the same camera and display settings.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "erosion",
@@ -265,7 +514,8 @@
     ],
     "check": "You can identify the carved terrain, the river mask and simulation fields separately, and explain which settings affect drainage.",
     "challenge": "Find a threshold that leaves only the most prominent channels, then export Multi-Channel Output and inspect the River mask in the ZIP.",
-    "troubleshooting": "If evaluation is slow, return to 128 resolution and fewer iterations. Do not start a second large simulation while the first is running."
+    "troubleshooting": "If evaluation is slow, return to 128 resolution and fewer iterations. Do not start a second large simulation while the first is running.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "materials",
@@ -295,7 +545,8 @@
     ],
     "check": "You can change surface appearance without rebuilding the terrain, cancel a draft and save a reusable material setup.",
     "challenge": "Create a desert or alpine palette using the same terrain. If you imported images, save a portable project as described in the project-transfer lesson.",
-    "troubleshooting": "If colors do not appear, check the active Output and Material mode in 3D Preview, the material wiring, and whether Apply was clicked."
+    "troubleshooting": "If colors do not appear, check the active Output and Material mode in 3D Preview, the material wiring, and whether Apply was clicked.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "analysis",
@@ -326,7 +577,8 @@
     ],
     "check": "You can explain a profile, compare two processing stages and inspect the progression of a simulation without changing the saved terrain.",
     "challenge": "Try The Great Divide and capture Geological Evolution. Compare a different cross-section before and after a simulation change.",
-    "troubleshooting": "If the timeline has no eligible simulation, check that the graph contains a connected Hydraulic Erosion or Geological Evolution node. If the map is blank, choose a valid preview output."
+    "troubleshooting": "If the timeline has no eligible simulation, check that the graph contains a connected Hydraulic Erosion or Geological Evolution node. If the map is blank, choose a valid preview output.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "cartography",
@@ -354,7 +606,8 @@
     ],
     "check": "You have a contour map, an elevation-band map and the original heightmap as distinct artifacts.",
     "challenge": "Create a sparse overview map and a dense detail map from the same terrain; name the exports so they cannot be confused.",
-    "troubleshooting": "If the 3D terrain resembles contour ridges, check that the terrain output is connected to the original heightmap rather than the Contour lines output."
+    "troubleshooting": "If the 3D terrain resembles contour ridges, check that the terrain output is connected to the original heightmap rather than the Contour lines output.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "worlds",
@@ -384,7 +637,8 @@
     ],
     "check": "You can distinguish a composed heightmap, a continuous-grid preview and the painted World Studio layout, and export a continuous mosaic as a 16-bit raster.",
     "challenge": "Make a four-region map with two mountain and two noise sources, check the transitions, then export the composed raster before increasing resolution.",
-    "troubleshooting": "Large world grids can consume substantial memory. Use the Performance monitor, keep the first tests small, and verify dimensions in the export manifest."
+    "troubleshooting": "Large world grids can consume substantial memory. Use the Performance monitor, keep the first tests small, and verify dimensions in the export manifest.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "custom-nodes",
@@ -412,7 +666,8 @@
     ],
     "check": "You have a reusable custom group and a script-generated terrain. You know why trusted code and explicit library updates matter.",
     "challenge": "Create a reusable group with one filter and an exposed output, or modify the wave frequency from 12 to 6. Keep loops bounded.",
-    "troubleshooting": "If a script produces no terrain, check the execution approval, connected inputs, matching dimensions and finite return values. Never approve unknown scripts merely to make a project load."
+    "troubleshooting": "If a script produces no terrain, check the execution approval, connected inputs, matching dimensions and finite return values. Never approve unknown scripts merely to make a project load.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "export",
@@ -442,7 +697,8 @@
     ],
     "check": "You have an editable project plus a separate 16-bit terrain package, and can identify the maps required by a target renderer.",
     "challenge": "Test one small terrain in your chosen engine before exporting production-size data. Record its import dimensions and height scale.",
-    "troubleshooting": "If relief looks terraced, check for accidental 8-bit conversion. If RAW looks scrambled, check dimensions and byte order. Engine-specific menus and supported resolutions vary by version; this lesson does not assume a particular engine."
+    "troubleshooting": "If relief looks terraced, check for accidental 8-bit conversion. If RAW looks scrambled, check dimensions and byte order. Engine-specific menus and supported resolutions vary by version; this lesson does not assume a particular engine.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "masks",
@@ -475,7 +731,8 @@
     ],
     "check": "You can make a controlled corridor and a directional warp and distinguish masks, scalars and vectors.",
     "challenge": "Create a wider corridor with soft edges or use a different Noise seed to change the vector pattern.",
-    "troubleshooting": "If the blend changes the wrong region, inspect mask polarity and the A/B wiring. If a vector connection fails, use the actual vector output, not the magnitude heightmap."
+    "troubleshooting": "If the blend changes the wrong region, inspect mask polarity and the A/B wiring. If a vector connection fails, use the actual vector output, not the magnitude heightmap.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "biomes",
@@ -504,7 +761,8 @@
     ],
     "check": "You can change where biomes appear without changing the base mountain field, and explain what happens where masks overlap.",
     "challenge": "Make a higher snow line and broader cliff coverage while keeping the same seed.",
-    "troubleshooting": "If the entire terrain becomes one biome, inspect the input masks and overlap settings. Ensure the intended material is connected to the corresponding biome input."
+    "troubleshooting": "If the entire terrain becomes one biome, inspect the input masks and overlap settings. Ensure the intended material is connected to the corresponding biome input.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "sculpting",
@@ -534,32 +792,8 @@
     ],
     "check": "You can add a local sculpted feature and understand how a reference image becomes a height field or a control mask.",
     "challenge": "Create a small crater or plateau by hand, or import a simple black-to-white gradient and verify the direction of elevation.",
-    "troubleshooting": "If painting is unavailable in 3D, select an output fed by a Sculpt Layer, or use the Properties painter. Keep original images and verify rights before sharing."
-  },
-  {
-    "id": "workspace",
-    "title": "Make the Workspace Yours",
-    "level": "Beginner",
-    "minutes": 10,
-    "goal": "Keep the interface simple while discovering analysis panels, floating windows and Hannes at your own pace.",
-    "templates": [
-      "emerald-valley"
-    ],
-    "nodes": [
-      "noise",
-      "terrain-output-simple"
-    ],
-    "steps": [
-      "Open an example terrain. The factory layout is Graph on the left, 3D Preview above Properties on the right, with analysis panels hidden. Drag the divider to give the right column more room.",
-      "Open Workspace and enable Terrain Cross-Section. Use the Float icon (↗) on its header; drag the title to move it, resize at an edge, then use the Dock icon (↙) to restore it. The Expand icon and Escape allow temporary full-size inspection. Hover over the icons for their actions.",
-      "Enable Before / After and dock it at a different location using the dock control and highlighted zones. Hide analysis panels when you no longer need them.",
-      "Open Project → HANNES Settings → App → UI scale. Try 90% or 100% with browser zoom at 100%, then choose the scale you prefer. Node graph zoom is independent.",
-      "In Hannes settings explore mascot, walking, help behavior, voice and comment frequency. The factory companion is visible and quiet; voice and walking are off. Node Handbook and Academy work even when Hannes is hidden. Drag the lower-right resize grip on either reader to adjust its size.",
-      "Choose Workspace → Reset layout if you want to restore the factory arrangement. This resets the layout, not the graph. Layout and preferences are browser-local."
-    ],
-    "check": "You can recover the standard layout, adjust your own workspace and find learning tools without enabling extra panels permanently.",
-    "challenge": "Arrange a workspace for cartography or erosion analysis, then return to the minimal factory layout.",
-    "troubleshooting": "If a panel is missing, enable it from Workspace. If the interface is too crowded, reset layout or close floating windows and adjust the UI scale."
+    "troubleshooting": "If painting is unavailable in 3D, select an output fed by a Sculpt Layer, or use the Properties painter. Keep original images and verify rights before sharing.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "projects",
@@ -586,7 +820,8 @@
     ],
     "check": "You have a restorable editable graph and know when a portable ZIP is necessary. You can distinguish project, snapshot, asset library and raster export.",
     "challenge": "Transfer a small project with one known texture to a test browser profile and verify it renders without the original library.",
-    "troubleshooting": "If a texture is missing, check the original browser origin and asset provenance. Legacy PBR assignments may need reassignment before portable export. The portable importer supports stored ZIP packages up to 512 MiB."
+    "troubleshooting": "If a texture is missing, check the original browser origin and asset provenance. Legacy PBR assignments may need reassignment before portable export. The portable importer supports stored ZIP packages up to 512 MiB.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "pbr",
@@ -616,7 +851,8 @@
     ],
     "check": "You can identify the separate map channels and their role in the material output, without mistaking any of them for the original terrain elevation.",
     "challenge": "Create two material variants on the same heightmap, one rough and one smoother. Keep the normal strength fixed while comparing roughness.",
-    "troubleshooting": "If the preview is unexpectedly flat or colored, verify the terrain output’s Heightmap input and PBR material input separately. Normal-map orientation must match the target renderer."
+    "troubleshooting": "If the preview is unexpectedly flat or colored, verify the terrain output’s Heightmap input and PBR material input separately. Normal-map orientation must match the target renderer.",
+    "section": "Terrain Workshops"
   },
   {
     "id": "stylized-terrain",
@@ -647,6 +883,7 @@
     ],
     "check": "Material style changes preserve height samples. The exported albedo contains the stylized colors; Voxel Terrain changes the heightfield.",
     "challenge": "Create a Fantasy Clay island and export its material maps. Save and reopen the project.",
-    "troubleshooting": "Use PBR (Normal) to inspect surface finish. Low Poly is a material effect, Toon is not a dedicated cel shader, and Voxel Terrain is a stepped heightfield, not a volumetric mesh. Match texture and heightmap import settings to your target engine."
+    "troubleshooting": "Use PBR (Normal) to inspect surface finish. Low Poly is a material effect, Toon is not a dedicated cel shader, and Voxel Terrain is a stepped heightfield, not a volumetric mesh. Match texture and heightmap import settings to your target engine.",
+    "section": "Terrain Workshops"
   }
 ]

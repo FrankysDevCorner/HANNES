@@ -10,7 +10,7 @@
   padding: 8px 10px;
   background: #17232e;
   border-top: 1px solid #344453;
-  font-size: 12px;
+  font-size: var(--tf-font-control);
 }
 .terrain-controls #terrain-bump-source-control[hidden] { display: none; }
 .terrain-controls label {
@@ -61,7 +61,7 @@
 .preview-analysis h3 {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--tf-font-control);
 }
 
 main.preview-maximized .preview-analysis {

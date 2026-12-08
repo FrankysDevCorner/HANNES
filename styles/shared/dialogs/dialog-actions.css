@@ -4,7 +4,7 @@
   --tf-dialog-border:#526b7e;
   --tf-dialog-divider:#405565;
   --tf-dialog-radius:10px;
-  --tf-dialog-title-size:14px;
+  --tf-dialog-title-size:var(--tf-font-heading);
   --tf-dialog-action-height:32px;
   --tf-dialog-action-radius:5px;
   --tf-dialog-action-gap:8px;
@@ -15,7 +15,7 @@
 :is(.tf-library-dialog,.material-studio-dialog,.tf-export-dialog,.asset-detail,.node-appearance-dialog) {
   background:var(--tf-dialog-bg); color:#e8edf2; border:1px solid var(--tf-dialog-border);
   border-radius:var(--tf-dialog-radius); box-shadow:0 24px 70px #000b;
-  font:12px/1.45 system-ui,sans-serif;
+  font:var(--tf-font-control)/1.45 system-ui,sans-serif;
 }
 dialog:is(.tf-library-dialog,.asset-detail,.node-appearance-dialog)::backdrop {background:#060b10d9;}
 dialog.tf-library-dialog:not([open]) { display:none; }
@@ -40,7 +40,7 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 }
 :is(.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.project-settings-form footer,.appearance-actions) > button {
   box-sizing:border-box; min-height:var(--tf-dialog-action-height); height:auto; min-width:84px;
-  padding:6px 14px; font:500 12px/18px system-ui,sans-serif; border-radius:var(--tf-dialog-action-radius);
+  padding:6px 14px; font:500 var(--tf-font-control)/18px system-ui,sans-serif; border-radius:var(--tf-dialog-action-radius);
   background:var(--tf-dialog-secondary); color:#e8edf2; border:1px solid #526273; margin:0;
 }
 :is(.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.appearance-actions) > button.tf-action-primary {
@@ -59,7 +59,7 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 .asset-picker > header {padding:0 0 10px;}
 /* Text fields only: leave range, color, file and compact studio controls intact. */
 :is(.tf-template-form,.project-settings-form,.tf-export-field,.pbr-layout,.snapshot-form,.tf-library-tools,.tf-handbook-tools) :is(input:not([type]),input[type=text],input[type=search],input[type=number],select,textarea) {
-  min-height:32px; border-radius:5px; font:12px/1.45 system-ui,sans-serif;
+  min-height:32px; border-radius:5px; font:var(--tf-font-control)/1.45 system-ui,sans-serif;
 }
 :is(.tf-template-form,.project-settings-form,.tf-export-dialog,.snapshot-form,.tf-handbook-tools) input[type=checkbox] {width:16px;height:16px;accent-color:var(--accent);flex:none;}
 :is(.tf-library-dialog,.material-studio-dialog,.tf-export-dialog,.asset-detail,.node-appearance-dialog,#tf-node-handbook) :is(button,input,select,textarea):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}

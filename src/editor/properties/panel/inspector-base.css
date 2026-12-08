@@ -48,11 +48,11 @@
 .status {
   padding: 8px 12px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   color: var(--muted);
 }
 .hint {
-  font-size: 12px;
+  font-size: var(--tf-font-control);
   color: var(--muted);
   line-height: 1.6;
 }

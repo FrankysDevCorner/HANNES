@@ -75,7 +75,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version 1.1.0 · Build 42.1.0.23. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version 1.2.0 · Build 42.1.0.24. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 
@@ -104,13 +104,9 @@ On all platforms, open http://localhost:8000 in a modern desktop browser with We
 
 ## Learn HANNES
 
-Start with the [Quick Start](docs/QUICK-START.md) and [User Guide](docs/USER-GUIDE.md). The integrated Academy and Node Handbook provide guided workflows and node reference information. The [offline Academy](docs/ACADEMY.html) also works directly from the extracted folder.
+Start with the [Quick Start](docs/QUICK-START.md) and [User Guide](docs/USER-GUIDE.md). The integrated Academy and Node Handbook provide Getting Started lessons, procedural-generation fundamentals, terrain workshops and node reference information. The [offline Academy](docs/ACADEMY.html) also works directly from the extracted folder.
 
 See [Node Export](docs/NODE-EXPORT.md) and [Privacy](docs/PRIVACY.html) for details. Keep backups of browser-local assets and projects. Only approve scripts from trusted sources; workers are not a security sandbox.
-
-## Where it began
-
-Around 2007–2008, Codeorama Heightmap Creator began with a handful of terrain generators, a custom software renderer written without DirectX or OpenGL, and a mathematics book with well-worn pages on vectors. HANNES revisits that idea: making terrain creation accessible while leaving room to discover the mathematics behind it.
 
 ## Development
 

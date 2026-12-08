@@ -88,7 +88,6 @@ export function renderMaterialLayerControls(node, pane) {
     heightCaption.textContent = "Elevation";
     heightLabel.append(heightCaption, height);
     card.append(heightLabel);
-    renderVisualHelp(node,{id:"elevation",label:"Elevation"},heightLabel);
     appendMaterialNumericControls(heightLabel, height, {
       min: 0,
       max: 1,
@@ -96,6 +95,7 @@ export function renderMaterialLayerControls(node, pane) {
       defaultValue: layer.height ?? 0.5,
       label: "Elevation",
     });
+    renderVisualHelp(node,{id:"elevation",label:"Elevation"},heightLabel);
 
     if (node.type === "procedural-material-distribution") {
       const distribution = document.createElement("section");
