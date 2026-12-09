@@ -16,7 +16,7 @@ HANNES is a free, open-source, browser-based node editor for procedural terrain 
 
 You don't need to understand the mathematics to get started. But if you're curious, HANNES helps you discover it.
 
-Local-first, with no required account, cloud service or integrated telemetry.
+Local-first, with no required account, cloud service or integrated telemetry. Optional startup update checks contact GitHub and can be disabled in Settings → App → Updates.
 
 
 [![HANNES welcome screen — Create without boundaries](docs/screenshots/welcome.webp)](https://hannes-demo.frankysdevcorner.workers.dev/)
@@ -75,7 +75,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version 1.2.0 · Build 42.1.0.24. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: 1.3.0. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 

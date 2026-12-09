@@ -8,7 +8,7 @@ import { visibleGraph } from '../../groups/group-navigation.js';
 export function renderBiomeControls(node, pane) {
   const current = () => biomeConfig(node.parameters);
   function update(mutator) {
-    const next = current().map(b => ({ ...b }));
+    const next = current().map((b,i) => ({ ...node.parameters.biomes?.[i], ...b }));
     mutator(next);
     biomeConfig({ biomes: next }); // validate before committing
     const before = captureHistory();
@@ -64,14 +64,14 @@ export function renderBiomeControls(node, pane) {
       }
       const region=biome.region;
       const regionNote=document.createElement("p");regionNote.className="hint";
-      regionNote.textContent=`Connect Mask Painter → Biome ${index+1} mask`;
+      regionNote.textContent=biome.distribution.mode==="mask"?`Connect Mask Painter → Biome ${index+1} mask`:`Distribution: ${biome.distribution.mode} · edit in Biome Studio`;
       card.append(regionNote);
       container.append(card);
     });
     const add = document.createElement('button'); add.type = 'button';
     add.className = 'property-add-button'; add.textContent = '+ Add biome';
     add.disabled = biomes.length >= MAX_BIOMES;
-    add.addEventListener('click', () => update(list => list.push({ name: `Biome ${list.length + 1}`, color: '#809080', height: .5, temp: .5, moist: .5, region:{source:"mask",x:.5,y:.5,size:.3,softness:.2} })));
+    add.addEventListener('click', () => update(list => list.push({ name: `Biome ${list.length + 1}`, color: '#809080', height: .5, temp: .5, moist: .5, distribution:{mode:'height',min:.3,max:.7,transition:.1}, region:{source:"mask",x:.5,y:.5,size:.3,softness:.2} })));
     container.append(add);
   }
   renderBiomeControlsContent();

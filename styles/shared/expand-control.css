@@ -36,3 +36,26 @@ button.tf-float-toggle {
 @media (forced-colors: active) {
   .tf-expand-control::before, .tf-float-toggle::before { forced-color-adjust: none; background: ButtonText; }
 }
+
+/* Keep the window controls together, including when a studio header wraps. */
+:is(.tf-window-header-actions,.academy-header-actions) {
+  display:flex; align-items:center; justify-content:flex-end; gap:6px;
+  flex:0 0 auto; margin-inline-start:auto;
+}
+:is(.tf-window-header-actions,.academy-header-actions) > button {
+  box-sizing:border-box !important; flex:0 0 32px !important;
+  width:32px !important; height:32px !important;
+  min-width:32px !important; min-height:32px !important;
+  max-width:32px !important; max-height:32px !important;
+  margin:0 !important; padding:0 !important;
+  border:1px solid #526273 !important; border-radius:var(--tf-dialog-action-radius) !important;
+  background:var(--tf-dialog-secondary) !important; color:#e8edf2 !important;
+}
+:is(.tf-window-header-actions,.academy-header-actions) > .tf-expand-control:hover {
+  border-color:var(--accent,#8dc4e7) !important;
+}
+/* Workspace panels keep their existing float/dock and hide actions. */
+:is(.graph-panel-header,.analysis-panel-header,.preview-panel-header) > .tf-expand-control {
+  margin-inline-start:auto;
+}
+.analysis-panel-header > .tf-expand-control + [data-hide] { margin-inline-start:0; }

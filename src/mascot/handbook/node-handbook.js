@@ -137,9 +137,10 @@ export function initializeNodeHandbook() {
   root.addEventListener('keydown', e => { if (e.key === 'Escape') root.hidden = true; });
   try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (const prop of ['left','top','width','height']) if (typeof saved[prop] === 'string') root.style[prop] = saved[prop]; } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({left:root.style.left,top:root.style.top,width:root.style.width,height:root.style.height})); } catch {} };
+  root.addEventListener("tf-window-resized", save);
   let drag = null;
-  root.querySelector('header').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x:e.clientX,y:e.clientY,left:root.offsetLeft,top:root.offsetTop }; root.querySelector('header').setPointerCapture(e.pointerId); });
-  root.querySelector('header').addEventListener('pointermove', e => { if (!drag) return; root.style.left = `${Math.max(0,Math.min(clientToLayout(innerWidth)-100,drag.left+clientToLayout(e.clientX-drag.x)))}px`; root.style.top = `${Math.max(0,Math.min(clientToLayout(innerHeight)-60,drag.top+clientToLayout(e.clientY-drag.y)))}px`; });
+  root.querySelector('header').addEventListener('pointerdown', e => { if (root.classList.contains('tf-window-expanded') || e.target.closest('button')) return; drag = { x:e.clientX,y:e.clientY,left:root.offsetLeft,top:root.offsetTop }; root.querySelector('header').setPointerCapture(e.pointerId); });
+  root.querySelector('header').addEventListener('pointermove', e => { if (!drag) return; root.style.left = `${Math.max(0,Math.min(clientToLayout(innerWidth)-root.offsetWidth,drag.left+clientToLayout(e.clientX-drag.x)))}px`; root.style.top = `${Math.max(0,Math.min(clientToLayout(innerHeight)-root.offsetHeight,drag.top+clientToLayout(e.clientY-drag.y)))}px`; });
   root.querySelector('header').addEventListener('pointerup', () => { if (drag) { drag = null; save(); } });
   const handle = root.querySelector('.tf-handbook-resize'); let sizing = null;
   handle.addEventListener('pointerdown', e => { sizing = {x:e.clientX,y:e.clientY,w:root.offsetWidth,h:root.offsetHeight}; handle.setPointerCapture(e.pointerId); e.preventDefault(); });

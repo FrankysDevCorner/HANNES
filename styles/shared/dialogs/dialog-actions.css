@@ -75,3 +75,73 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 .pbr-editor::-webkit-scrollbar-track, .pbr-editor *::-webkit-scrollbar-track { background: #192631; }
 .pbr-editor::-webkit-scrollbar-thumb, .pbr-editor *::-webkit-scrollbar-thumb { background: #526b7e; border: 1px solid #192631; border-radius: 6px; }
 .pbr-editor .asset-grid { scrollbar-gutter: stable; }
+
+/* R2: shared window chrome; preserve each window's existing layout and actions. */
+:is(#tf-academy,#tf-node-handbook,.tf-library-dialog,.material-studio-dialog,.tf-export-dialog,.asset-detail,.node-appearance-dialog) {
+  background:var(--tf-dialog-bg);border:1px solid var(--tf-dialog-border);border-radius:var(--tf-dialog-radius);box-shadow:0 24px 70px #000b;
+}
+:is(#tf-academy .academy-header,#tf-node-handbook .tf-handbook-header,.tf-library-dialog > header,.material-studio-dialog > header,.asset-picker > header) {
+  background:#263747;box-sizing:border-box;min-height:53px;padding:10px 14px;gap:10px;border-bottom:1px solid var(--tf-dialog-divider);font-size:var(--tf-dialog-title-size);font-weight:600;letter-spacing:0;
+}
+.tf-window-heading {display:flex;align-items:center;gap:10px;justify-content:space-between;}
+:is(.tf-export-dialog,.asset-detail,.node-appearance-dialog) .tf-window-heading {font-size:var(--tf-dialog-title-size);font-weight:600;min-height:42px;}
+/* One drawn icon, independent of the original glyph and font. */
+:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close) {
+  box-sizing:border-box !important; display:inline-grid !important; place-items:center !important; position:relative !important;
+  width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;max-width:32px !important;max-height:32px !important;
+  padding:0 !important;flex:0 0 32px !important;margin-left:auto !important;
+  border:1px solid #526273 !important;border-radius:var(--tf-dialog-action-radius) !important;
+  background:var(--tf-dialog-secondary) !important;color:#e8edf2 !important;font-size:0 !important;line-height:0 !important;cursor:pointer;
+}
+:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close)::before {content:"";position:absolute;inset:0;margin:auto;display:block;width:16px;height:16px;pointer-events:none;background:linear-gradient(45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%);}
+:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close):hover:not(:disabled) {background:#963f45 !important;border-color:#b85d63 !important;color:white !important;}
+:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close):disabled {opacity:.45;cursor:not-allowed;}
+:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+
+/* R3a: shared eight-direction resize handles. */
+.material-studio-dialog { position:relative; box-sizing:border-box; }
+:is(#tf-academy,#tf-node-handbook) { box-sizing:border-box; }
+:is(.academy-resize,.tf-handbook-resize,.material-studio-resize-grip) { display:none !important; }
+.tf-window-resize { position:absolute; z-index:20; touch-action:none; user-select:none; }
+.tf-window-resize-n { top:0; left:12px; right:12px; height:5px; cursor:n-resize; }
+.tf-window-resize-s { bottom:0; left:12px; right:12px; height:5px; cursor:s-resize; }
+.tf-window-resize-e { right:0; top:12px; bottom:12px; width:5px; cursor:e-resize; }
+.tf-window-resize-w { left:0; top:12px; bottom:12px; width:5px; cursor:w-resize; }
+:is(.tf-window-resize-ne,.tf-window-resize-nw,.tf-window-resize-se,.tf-window-resize-sw) { width:12px; height:12px; }
+.tf-window-resize-ne { top:0; right:0; cursor:ne-resize; }
+.tf-window-resize-nw { top:0; left:0; cursor:nw-resize; }
+.tf-window-resize-se { bottom:0; right:0; cursor:se-resize; }
+.tf-window-resize-sw { bottom:0; left:0; cursor:sw-resize; }
+#tf-academy:has([data-expand][aria-pressed=true]) > .tf-window-resize { display:none; }
+
+/* Independent content zoom; window chrome and resize grips remain unscaled. */
+:is(#tf-academy,#tf-node-handbook,.material-studio-dialog) > :is(.academy-content,.tf-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body) {
+  zoom: var(--tf-window-content-scale, 1);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.material-studio-dialog:has(> .tf-window-scale) { display:flex; flex-direction:column; overflow:hidden; }
+.material-studio-dialog:has(> .tf-window-scale) > :is(.material-studio-layout,.world-studio-body,.terrain-layout-body) { flex:1 1 auto; overflow:auto; }
+:is(#tf-academy,#tf-node-handbook,.material-studio-dialog) > .tf-window-scale {
+  display:flex; align-items:center; justify-content:flex-start; gap:4px;
+  flex:0 0 auto; padding:5px 14px 7px; border-top:1px solid #354858; background:#19232e;
+}
+.tf-window-scale > button {
+  box-sizing:border-box; flex:0 0 auto; min-width:28px; height:26px; padding:2px 6px !important;
+  border:1px solid #526273; border-radius:5px; background:#303c48; color:#e8edf2;
+  font: 12px/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; cursor:pointer;
+}
+.tf-window-scale > button:nth-child(2) { min-width:52px; }
+.tf-window-scale > button:disabled { opacity:.45; cursor:default; }
+.tf-window-scale > button:hover:not(:disabled) { border-color:#83b9a2; }
+.tf-window-scale > button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+.tf-window-expanded > .tf-window-resize { display:none; }
+.tf-window-expand { flex:0 0 32px; width:32px; height:32px; margin-left:auto; }
+.tf-window-expand + :is(.tf-window-close,.material-studio-close,[data-close]) { margin-left:0 !important; }
+
+/* Library uses the same window controller as the studios. */
+#tf-library-modal > .tf-library-dialog { position:relative; box-sizing:border-box; }
+#tf-library-modal .tf-window-header-actions > #tf-library-close { margin-left:0 !important; }
+#tf-library-modal .tf-library-tabs { flex-wrap:wrap; }

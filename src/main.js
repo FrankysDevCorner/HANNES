@@ -1,3 +1,4 @@
+import { initializeWindowResize } from "./shared/window-resize.js";
 import { applyUiScale, readUiScale } from "./shared/ui-scale.js";
 applyUiScale(readUiScale(), false);
 import { initializeWelcome } from './startup/welcome.js';
@@ -13,4 +14,5 @@ initializeWelcome(async startupStep => {
   // The legacy modules resolve graph elements at import time.
   const { startEditor } = await import('./start-editor.js');
   await startEditor(panels, startupStep);
+  initializeWindowResize();
 });

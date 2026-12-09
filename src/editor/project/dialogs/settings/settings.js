@@ -1,3 +1,4 @@
+import { UPDATE_KEY, updatesEnabled } from "../../../../shared/update-check.js";
 import { TERRAIN_RESOLUTIONS, readTerrainResolution, writeTerrainResolution } from "../../terrain-resolution.js";
 import { applyUiScale, readUiScale } from "../../../../shared/ui-scale.js";
 import { MASCOT_KEY as mascotKey, mascotEnabled } from "../../../../mascot/preferences.js";
@@ -13,6 +14,11 @@ export function bindSettingsDialog() {
     focusBeforeOpen = null;
     queueMicrotask(() => { if (target?.isConnected) target.focus(); });
   });
+  const updateToggle = $("app-update-check");
+  if (updateToggle) {
+    updateToggle.checked = updatesEnabled();
+    updateToggle.addEventListener("change", () => { try { localStorage.setItem(UPDATE_KEY, String(updateToggle.checked)); } catch {} document.dispatchEvent(new Event("hannes:update-preference-changed")); });
+  }
   bindVoiceSettings();
   bindPersonalitySettings();
   const uiScale = $("app-ui-scale");

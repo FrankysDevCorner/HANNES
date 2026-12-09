@@ -1,3 +1,4 @@
+import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { openGodotExportDialog } from "../godot/export.js";
 import { rasterColorTexture, bakeSurfaceLighting } from "../materials/color-texture.js";
 import { exportField } from "./export-field.js";
@@ -102,6 +103,8 @@ export function openSimpleTextureExportDialog(nodeId) {
   const save = document.createElement("button"); save.type = "button"; save.textContent = "Export"; save.disabled = true;
   const close = () => overlay.remove();
   cancel.onclick = close;
+  addWindowClose(title, cancel);
+
   overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
   actions.className = "tf-export-buttons";
   save.classList.add("tf-action-primary"); actions.append(cancel, save);

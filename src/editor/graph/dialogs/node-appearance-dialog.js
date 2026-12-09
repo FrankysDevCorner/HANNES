@@ -1,3 +1,4 @@
+import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { NODE_COLORS, NODE_ICONS, normalizeAppearance, setNodeAppearance, applyNodeAppearance } from '../node-appearance.js';
 import { nodesLayer } from '../../app/state.js';
 import { nodeAt } from '../model.js';
@@ -30,6 +31,8 @@ export function openNodeAppearance(node) {
   dialog.querySelector('.appearance-reset').onclick = () => { custom.checked = false; icon.value = ''; };
   dialog.setAttribute('aria-label', 'Node Appearance');
   dialog.querySelector('.appearance-cancel').onclick = () => dialog.close('cancel');
+  addWindowClose(dialog.querySelector('h3'), dialog.querySelector('.appearance-cancel'));
+
   dialog.addEventListener('keydown', event => event.stopPropagation());
   dialog.addEventListener('close', () => {
     if (dialog.returnValue === 'apply' && nodeAt(node.id) === node) {

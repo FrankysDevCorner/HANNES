@@ -48,6 +48,8 @@
   box-shadow: 0 0 0 1px #1b3749 inset;
 }
 .graph-node {
+  -webkit-user-select: none;
+  user-select: none;
   position: absolute;
   width: 235px;
   min-height: 85px;
@@ -57,6 +59,11 @@
   box-shadow: 0 9px 20px #0007;
   pointer-events: auto;
   overflow: hidden;
+}
+/* Keep text editing available inside otherwise non-selectable nodes. */
+.graph-node :is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+  -webkit-user-select: text;
+  user-select: text;
 }
 .graph-node.group-node {
   border-color: #ba96e7;
@@ -205,3 +212,21 @@
   color: #a3e3ba;
   font-weight: 600;
 }
+
+/* Viewport-fixed branding, behind the transformed node content. */
+#graph-stage > .graph-brand {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  max-width: calc(100% - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--muted);
+  opacity: .36;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.graph-brand strong { font-size: 19px; letter-spacing: .14em; }
+.graph-brand span { font-size: 11px; }

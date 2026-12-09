@@ -4,6 +4,7 @@ import { refreshCrossSection } from "./cross-section/cross-section.js";
 import { previewPixels } from "../editor/evaluation/previews/preview.js";
 import { $ } from "../shared/dom.js";
 import { view } from "./state.js";
+import { resize } from "./scene.js";
 import { buildTerrain } from "./meshes/terrain-mesh.js";
 import { buildPlanet } from "./meshes/planet-mesh.js";
 
@@ -44,6 +45,7 @@ export function showResult(result, emptyMessage = "No terrain to preview.") {
   }
   if (result.metadata?.spherical === true) buildPlanet(result, {});
   else buildTerrain(result, Number($("amplitude").value));
+  resize();
 }
 
 export function showComparison({ before, after }) {

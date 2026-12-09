@@ -1,3 +1,4 @@
+import { addWindowClose } from '../../../shared/dialogs/window-close.js';
 import {planWorldInputMigration,disconnectedWorldTiles} from "../../../../engine/core/dynamic-inputs.js";
 import {readStudioSettings,serializeStudioSettings} from '../world-studio-settings.js';
 import {randomWorldLayout} from '../../../../engine/nodes/compositing/world/random-layout.js';
@@ -130,5 +131,7 @@ export function openWorldStudio(initialNode) {
   const params=make('details','world-section world-variation');const summary=make('summary','','Parameter Variation');summary.title='Optional per-tile parameter overrides; seeds vary automatically';params.append(summary,variation);
   right.append(settings,params);
   const footer=make('footer','world-studio-footer');apply.classList.add("tf-action-primary");footer.append(closeButton,apply);
+  addWindowClose(header, closeButton);
+
   body.append(left,center,right);dialog.append(header,body,footer);overlay.append(dialog);document.body.append(overlay);document.addEventListener('keydown',onKey,true);load(initialNode.id);closeButton.focus();
 }

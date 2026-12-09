@@ -1,9 +1,14 @@
+import {exportPbrSet,importPbrSet} from './pbr-library-package.js';
+import {readZipFiles} from '../export/shared/zip-export.js';
+import { addWindowClose } from '../shared/dialogs/window-close.js';
 import {planPbrImport} from './pbr-import.js';
 import {editPbr} from './dialogs/pbr-asset-dialog.js';
 import {libraryDialog,libraryConfirm} from "../shared/dialogs/form-dialog.js";
 import {openAssetStore,prepareTexture} from './asset-store.js';
 import {makeThumbnail,selectAssets} from './asset-visual.js';
-import {importMaterialPresetPackage} from './material-preset-package.js';
+import {importMaterialPresetPackage,exportLibraryMaterialPreset} from './material-preset-package.js';
+import {downloadBlob} from '../export/shared/download.js';
+import {pbrFileStem} from '../export/materials/pbr-package.js';
 
 let mainCategory='',mainSort='name';
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
@@ -53,7 +58,9 @@ export async function renderAssets(pane,query='',options={}){
   root.append(filters,status,list);
   let db,active=0,detached=false,revision=0,collections=[],selectedCollection='';const urls=new Set();
   const release=()=>{for(const url of urls)URL.revokeObjectURL(url);urls.clear();};
-  const cleanup=()=>{detached=true;release();if(!active)db?.close();};
+  const onAssetsChanged=e=>{if(!db||detached)return;if(e.detail?.kind==='pbr'&&!options.compact&&!options.select){kind='pbr';category='';if(typeFilter)typeFilter.value=kind;}void task(refresh);};
+  document.addEventListener('hannes-assets-changed',onAssetsChanged);
+  const cleanup=()=>{document.removeEventListener('hannes-assets-changed',onAssetsChanged);detached=true;release();if(!active)db?.close();};
   const observer=new MutationObserver(()=>{if(!root.isConnected){observer.disconnect();cleanup();}});observer.observe(document.body,{childList:true,subtree:true});
   const urlFor=blob=>{const url=URL.createObjectURL(blob);urls.add(url);return url;};
   async function task(fn){active++;try{await fn();}catch(e){if(!detached)status.textContent=e.message;}finally{active--;if(detached&&!active)db?.close();}}
@@ -61,6 +68,7 @@ export async function renderAssets(pane,query='',options={}){
   if(materialJsonInput)materialJsonInput.onchange=()=>void task(async()=>{
     const file=materialJsonInput.files?.[0];materialJsonInput.value='';if(!file)return;
     if(file.size>130*1024*1024)throw Error('Material package exceeds 130 MiB.');
+    if(/\.zip$/i.test(file.name)){const entries=await readZipFiles(await file.arrayBuffer());if(entries.has('pbr.json')){const record=await importPbrSet(entries,db);kind='pbr';category='';if(typeFilter)typeFilter.value=kind;await refresh();status.textContent=`Imported PBR Set “${record.name}”.`;return;}}
     const selectedCategory=({texture:'textures',pbr:'pbr-sets',preset:'material-presets'})[kind]||'';
     const imported=await importMaterialPresetPackage(file,selectedCategory);
     const result=await db.saveMaterialPresetBundle(imported.name,imported.layers,imported.assets);if(result.error)throw Error(result.error);
@@ -79,6 +87,20 @@ export async function renderAssets(pane,query='',options={}){
         const preview=el('div');preview.className='asset-preview preset-preview';preview.style.background=a.previewColor||firstLayer?.color||'#303b43';preview.textContent='Material';
         card.append(preview,el('strong',a.name),el('small',`Material Preset · ${count} layers`));
         makeSelectable(card,a,'Material preset');
+        if(!options.compact&&!options.select){
+          const exportButton=button('Export ZIP',()=>void task(async()=>{
+            exportButton.disabled=true;
+            try{
+              const record=await db.get(a.id);
+              const bytes=await exportLibraryMaterialPreset(record,db);
+              if(detached)return;
+              downloadBlob(bytes,`${pbrFileStem(record.name)}_Material.zip`,60000);
+              status.textContent=`Exported material preset “${record.name}”.`;
+            }finally{exportButton.disabled=false;}
+          }));
+          exportButton.title='Export portable material preset with its textures';
+          card.append(exportButton);
+        }
         if(options.allowManage&&!options.compact){
           card.append(button('Rename',async()=>{const values=await libraryDialog('Edit Material Preset',[{key:'name',label:'Name',value:a.name,required:true}],'Save changes');if(values&&!detached){await db.updateMetadata(a.id,values);await refresh();}}));
           card.append(button('Delete',()=>task(async()=>{if(await libraryConfirm('Delete material preset',`Delete “${a.name}”?`,'Delete')){await db.remove(a.id);await refresh();}})));
@@ -90,18 +112,37 @@ export async function renderAssets(pane,query='',options={}){
         const thumb=assets.find(x=>x.id===a.channels?.albedo)?.thumbnail;if(thumb){const img=el('img');img.alt=a.name;img.loading='lazy';img.src=urlFor(thumb);preview.append(img);}else preview.textContent='PBR';
         card.append(preview,el('strong',a.name),el('small','PBR Set · '+Object.keys(a.channels||{}).length+' channels'));
         makeSelectable(card,a,'PBR Set');
+        if(!options.compact&&!options.select){const exportButton=button('Export ZIP',()=>void task(async()=>{exportButton.disabled=true;try{const record=await db.get(a.id);const zip=await exportPbrSet(record,db);if(!detached){downloadBlob(zip,`${pbrFileStem(record.name)}_PBR.zip`,60000);status.textContent=`Exported PBR Set “${record.name}”.`;}}finally{exportButton.disabled=false;}}));card.append(exportButton);}
         if(options.allowManage&&!options.compact){
           card.append(button('Edit',()=>task(async()=>{if(await editPbr(db,a))await refresh();})));
           card.append(button('Delete',()=>task(async()=>{if(await libraryConfirm('Delete PBR Set',`Delete “${a.name}”? Individual textures are retained.`,'Delete')){await db.remove(a.id);await refresh();}})));
         }
         list.append(card);continue;
       }
-      const card=el('article');card.className='asset-card';const img=el('img');img.alt=a.name;img.loading='lazy';if(a.thumbnail)img.src=urlFor(a.thumbnail);const showPreview=()=>task(async()=>{const record=await db.get(a.id);if(!record||detached)return;const dialog=el('dialog');dialog.className='asset-detail';const full=el('img');full.alt=a.name;const url=URL.createObjectURL(record.blob);full.src=url;const actions=el('footer');actions.className='tf-dialog-actions';actions.append(button('Close',()=>dialog.close()));dialog.setAttribute('aria-label',a.name);dialog.append(el('h3',a.name),full,el('p',`${a.width} × ${a.height} · ${a.mime} · ${(a.size/1024).toFixed(1)} KiB`),actions);dialog.addEventListener('close',()=>{URL.revokeObjectURL(url);dialog.remove();},{once:true});document.body.append(dialog);dialog.showModal();});const preview=options.select?el('div'):button('',showPreview);preview.className='asset-preview';preview.setAttribute('aria-label',options.select?`Select ${a.name}`:`Preview ${a.name}`);if(a.thumbnail)preview.append(img);else preview.textContent='No preview';
+      const card=el('article');card.className='asset-card';const img=el('img');img.alt=a.name;img.loading='lazy';if(a.thumbnail)img.src=urlFor(a.thumbnail);const showPreview=()=>task(async()=>{const record=await db.get(a.id);if(!record||detached)return;const dialog=el('dialog');dialog.className='asset-detail';const full=el('img');full.alt=a.name;const url=URL.createObjectURL(record.blob);full.src=url;const actions=el('footer');actions.className='tf-dialog-actions';actions.append(button('Close',()=>dialog.close()));dialog.setAttribute('aria-label',a.name);dialog.append(el('h3',a.name),full,el('p',`${a.width} × ${a.height} · ${a.mime} · ${(a.size/1024).toFixed(1)} KiB`),actions);
+  addWindowClose(dialog.querySelector('h3'), actions.querySelector('button'));
+dialog.addEventListener('close',()=>{URL.revokeObjectURL(url);dialog.remove();},{once:true});document.body.append(dialog);dialog.showModal();});const preview=options.select?el('div'):button('',showPreview);preview.className='asset-preview';preview.setAttribute('aria-label',options.select?`Select ${a.name}`:`Preview ${a.name}`);if(a.thumbnail)preview.append(img);else preview.textContent='No preview';
       const title=el('strong',a.name),meta=el('small',`${a.width} × ${a.height} · ${a.category||'Uncategorized'}`),tags=el('small',(a.tags||[]).join(', '));const actions=el('div');actions.className='asset-actions';
       const choose=()=>task(async()=>{const select=options.captureSelection?.()||options.select;const record=await db.get(a.id);if(!record)throw Error('Asset no longer exists.');if(!detached){await select(record);options.onSelected?.(record);}});
       if(options.selectionOnly){card.dataset.assetId=a.id;preview.onclick=choose;preview.setAttribute('aria-label',`Assign ${a.name}`);card.onclick=e=>{if(!preview.contains(e.target))choose();};card.classList.toggle('assigned',options.selectedId?.()===a.id);}
       else if(options.select)makeSelectable(card,a,'Asset');
       if(options.allowManage&&!options.compact)actions.append(button('Edit',async()=>{const values=await libraryDialog('Edit Asset',[{key:'name',label:'Name',value:a.name,required:true},{key:'category',label:'Category',value:a.category},{key:'tags',label:'Tags (comma separated)',value:(a.tags||[]).join(', ')}],'Save changes');if(values&&!detached)void task(async()=>{await db.updateMetadata(a.id,values);await refresh();});}),button('Delete',async()=>{if(await libraryConfirm('Delete asset',`Delete ${a.name} from local assets?`,'Delete')&&!detached)void task(async()=>{if(options.inUse?.(a.id))throw Error("Asset is used by the current project.");if(!await db.remove(a.id))throw Error("Image is used by a PBR asset.");await refresh();});}));
+      if(a.kind==='texture'&&!options.compact&&!options.select&&!options.selectionOnly){
+        const exportButton=button('Export Image',()=>void task(async()=>{
+          exportButton.disabled=true;
+          try{
+            const record=await db.get(a.id);
+            if(!record?.blob?.size)throw Error('Texture image is missing.');
+            const mime=record.blob.type||record.mime;
+            const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'})[mime];
+            if(!ext)throw Error('Unsupported texture format.');
+            const stem=String(record.name||'Texture').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim()||'Texture';
+            const name=(mime==='image/jpeg'?/\.jpe?g$/i:new RegExp('\\.'+ext+'$','i')).test(stem)?stem:stem.replace(/\.(png|jpe?g|webp)$/i,'')+'.'+ext;
+            if(!detached){downloadBlob(record.blob,name,60000);status.textContent=`Exported texture “${record.name}”.`;}
+          }finally{exportButton.disabled=false;}
+        }));
+        actions.append(exportButton);
+      }
       if(options.compact){card.draggable=true;card.ondragstart=e=>{e.dataTransfer.setData('application/x-terraforge-asset',a.id);e.dataTransfer.effectAllowed='copy';};}
       card.append(preview,title,meta,tags,actions);list.append(card);
     }

@@ -36,6 +36,11 @@ export function biomeConfig(p={}) {
    if(!Number.isFinite(v)||v<0||v>1)throw new RangeError(`Invalid region ${key}`);
    result.region[key]=v;
   }
+  const d=b.distribution??{mode:"mask"};
+  if(!["mask","height","slope","everywhere"].includes(d.mode))throw new RangeError("Invalid biome distribution");
+  result.distribution={mode:d.mode,min:Number(d.min??0),max:Number(d.max??1),transition:Number(d.transition??.1)};
+  const {min,max,transition}=result.distribution;
+  if(![min,max,transition].every(v=>Number.isFinite(v)&&v>=0&&v<=1)||min>max)throw new RangeError("Invalid distribution range");
   return result;
  });
 }
@@ -49,12 +54,27 @@ export function execute(inputs,p={}) {
  if(!Number.isFinite(Number(p.backgroundTextureScale??1))||Number(p.backgroundTextureScale??1)<.05||Number(p.backgroundTextureScale??1)>128)throw new RangeError("Invalid base surface texture scale");
  if(!Number.isFinite(softness)||softness<=0||softness>1)throw new RangeError("Transition softness must be between 0 and 1");
  const n=h.data.length,masks=biomes.map(()=>new Float32Array(n));
+ const smooth=t=>{t=clamp01(t);return t*t*(3-2*t);};
+ function slope(i){
+  const x=i%h.width,y=Math.floor(i/h.width),l=Math.max(0,x-1),r=Math.min(h.width-1,x+1),t=Math.max(0,y-1),b=Math.min(h.height-1,y+1);
+  const dx=(h.data[y*h.width+r]-h.data[y*h.width+l])*Math.max(1,h.width-1)/Math.max(1,r-l);
+  const dy=(h.data[b*h.width+x]-h.data[t*h.width+x])*Math.max(1,h.height-1)/Math.max(1,b-t);
+  return Math.atan(Math.hypot(dx,dy))*2/Math.PI;
+ }
+ function coverageAt(j,i){
+  const d=biomes[j].distribution;
+  if(d.mode==="mask")return inputs[`mask${j+1}`]?.data[i]??0;
+  if(d.mode==="everywhere")return 1;
+  const v=d.mode==="height"?h.data[i]:slope(i);
+  if(!d.transition)return Number(v>=d.min&&v<=d.max);
+  return (d.min===0?1:smooth((v-d.min+d.transition)/d.transition))*(d.max===1?1:smooth((d.max+d.transition-v)/d.transition));
+ }
  // KISS: every connected mask directly defines its biome. No hidden elevation,
  // climate or circular placement. Later biomes win overlapping pixels.
  for(let i=0;i<n;i++){
   let remaining=1;
   for(let j=biomes.length-1;j>=0;j--){
-   const raw=inputs[`mask${j+1}`]?.data[i]??0;
+   const raw=coverageAt(j,i);
    const coverage=clamp01(Number(raw));
    const weight=coverage*remaining;
    masks[j][i]=weight;

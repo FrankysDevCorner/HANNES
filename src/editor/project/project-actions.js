@@ -2,7 +2,7 @@ import { downloadBlob } from "../export/shared/download.js";
 import { bindSettingsDialog } from "./dialogs/settings/settings.js";
 import { bindSnapshotsDialog } from "./dialogs/snapshots/snapshots-dialog.js";
 import {openAssetStore} from "../assets/asset-store.js";
-import {exportPortableProject,importPortableProject} from "./portable-project.js";
+import {exportPortableProject,importPortableProject,projectAssetIds} from "./portable-project.js";
 import { normalizeSettings } from "./project-settings.js";
 import { resetScriptExecutionPermission } from "../evaluation/script-execution-permission.js";
 /** Project save/load and snapshots. */
@@ -59,17 +59,25 @@ export function bindProject() {
   bindSettingsDialog();
   bindSnapshotsDialog(currentProject, applyLoadedProject);
 
-  $("save-project").onclick = () => {
+  let portableBusy=false;
+  $("save-project").onclick = async () => {
+    if(portableBusy)return;portableBusy=true;let db;
     try {
       const content = encodeSnapshotProject(currentProject(), editorState.snapshots);
-      downloadBlob(new Blob([content], { type: "application/json" }), "hannes-project.json");
-      setMessage("Project saved as JSON.");
+      if(projectAssetIds(JSON.parse(content)).size){
+        db=await openAssetStore();
+        const blob=await exportPortableProject(content,db);
+        downloadBlob(blob,"hannes-project.zip");
+        setMessage("Project saved with library assets.");
+      }else{
+        downloadBlob(new Blob([content], { type: "application/json" }), "hannes-project.json");
+        setMessage("Project saved as JSON.");
+      }
       document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "save" } }));
     } catch (error) {
-      setMessage(error.message, true);
-    }
+      setMessage(`Save failed: ${error.message}`, true);
+    } finally {db?.close();portableBusy=false;}
   };
-  let portableBusy=false;
   $("export-portable-project").onclick=async()=>{
     if(portableBusy)return;portableBusy=true;let db;
     try{const text=encodeSnapshotProject(currentProject(),editorState.snapshots);db=await openAssetStore();const blob=await exportPortableProject(text,db);downloadBlob(blob,"hannes-portable.zip");setMessage('Portable project exported.');}catch(e){setMessage(`Export failed: ${e.message}`,true);}finally{db?.close();portableBusy=false;}
@@ -83,8 +91,17 @@ export function bindProject() {
   $("project-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
+    if (!file || portableBusy) return;
+    portableBusy=true;let db;
     try {
+      const signature=new Uint8Array(await file.slice(0,4).arrayBuffer());
+      if(signature[0]===80&&signature[1]===75&&signature[2]===3&&signature[3]===4){
+        if(file.size>512*1024*1024)throw Error('Portable project exceeds 512 MiB.');
+        db=await openAssetStore();
+        const {loaded,added,reused}=await importPortableProject(new Uint8Array(await file.arrayBuffer()),db);
+        applyLoadedProject(loaded);editorState.snapshots=loaded.snapshots;history.reset();updateHistoryButtons();
+        setMessage(`Project loaded: ${added} assets imported, ${reused} reused.`);return;
+      }
       if (file.size > MAX_PROJECT_BYTES) throw new Error("Project file exceeds 32 MB.");
       const loaded = decodeSnapshotProject(await file.text());
       applyLoadedProject(loaded);
@@ -94,7 +111,7 @@ export function bindProject() {
       setMessage(`Project loaded: ${file.name} · ${editorState.graph.nodes.length} nodes.`);
     } catch (error) {
       setMessage(`Load failed: ${error.message}`, true);
-    }
+    } finally {db?.close();portableBusy=false;}
   });
 }
 

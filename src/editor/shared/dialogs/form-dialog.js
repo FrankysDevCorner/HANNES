@@ -1,3 +1,4 @@
+import { addWindowClose } from './window-close.js';
 // Shared in-app form, using the browser's modal focus management, not prompt().
 export function libraryDialog(title, fields = [], action = 'Save', message = '') {
   return new Promise(resolve => {
@@ -30,6 +31,8 @@ export function libraryDialog(title, fields = [], action = 'Save', message = '')
     }
     const actions=document.createElement('div');actions.className='tf-template-actions';
     const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>dialog.close();
+  addWindowClose(header, cancel);
+
     const save=document.createElement('button');save.type='submit';save.textContent=action;save.className=/^(delete|remove)$/i.test(action)?'tf-action-danger':'tf-action-primary';actions.append(cancel,save);form.append(actions);dialog.append(header,form);
     let result=null;form.onsubmit=e=>{e.preventDefault();result=Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,v.value.trim()]));dialog.close();};
     dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});

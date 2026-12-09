@@ -612,3 +612,12 @@
  .material-studio-dialog.with-assets .material-studio-layout > * { overflow:visible; }
  .material-studio-dialog.with-assets .material-studio-layout > :nth-child(3) { grid-column:1/-1; border-left:0; border-top:1px solid #405565; padding-top:12px; }
 }
+
+/* Biome Studio has four panels, unlike the three-panel Material Studio. */
+.material-studio-dialog.biome-studio-dialog.with-assets > .material-studio-layout:not(.is-empty) {
+ grid-template-columns:minmax(150px,.8fr) minmax(110px,.55fr) minmax(200px,1.3fr) minmax(190px,1fr);
+}
+@container material-studio (max-width: 820px) {
+ .material-studio-dialog.biome-studio-dialog.with-assets > .material-studio-layout:not(.is-empty) {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;}
+ .material-studio-dialog.biome-studio-dialog.with-assets .material-studio-layout > :nth-child(3) {grid-column:auto;}
+}

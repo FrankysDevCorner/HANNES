@@ -1,4 +1,4 @@
-#hannes-mascot{position:fixed;right:18px;bottom:16px;z-index:8000;font:var(--tf-font-control)/1.45 system-ui,sans-serif;color:#e6eff7;pointer-events:none}#hannes-mascot *{box-sizing:border-box}#hannes-mascot button{cursor:pointer}#hannes-mascot .hannes-character{pointer-events:auto;display:block;margin-left:auto;padding:0;background:transparent;border:0;width:91px;height:112px;filter:drop-shadow(0 7px 9px #0009);transform-origin:50% 90%;animation:hannes-sway 6s ease-in-out infinite}#hannes-mascot .hannes-character[hidden]{display:none}
+#hannes-mascot{position:fixed;right:18px;bottom:16px;z-index:2147483645;font:var(--tf-font-control)/1.45 system-ui,sans-serif;color:#e6eff7;pointer-events:none}#hannes-mascot *{box-sizing:border-box}#hannes-mascot button{cursor:pointer}#hannes-mascot .hannes-character{pointer-events:auto;display:block;margin-left:auto;padding:0;background:transparent;border:0;width:91px;height:112px;filter:drop-shadow(0 7px 9px #0009);transform-origin:50% 90%;animation:hannes-sway 6s ease-in-out infinite}#hannes-mascot .hannes-character[hidden]{display:none}
 #hannes-mascot .hannes-character:hover{filter:drop-shadow(0 0 10px #47b8ed88)}#hannes-mascot .hannes-character img{width:100%;height:100%;display:block}#hannes-mascot .hannes-panel{pointer-events:auto;width:252px;background:#18232f;border:1px solid #3d657f;border-radius:12px;box-shadow:0 15px 45px #000b;padding:13px;margin-bottom:5px}#hannes-mascot .hannes-panel[hidden]{display:none}#hannes-mascot .hannes-title{display:flex;justify-content:space-between;align-items:center;font-weight:700;letter-spacing:.05em;color:#90d4f5;margin-bottom:9px}#hannes-mascot .hannes-close{background:transparent;border:0;color:#b7c8d7;padding:1px 6px}#hannes-mascot .hannes-message{font-size:var(--tf-font-control);color:#bdcdd9;min-height:34px;margin:0 0 10px}#hannes-mascot .hannes-actions{display:grid;gap:6px}#hannes-mascot .hannes-actions button{background:#233747;color:#e7f3fa;border:1px solid #37536a;border-radius:7px;padding:7px 9px;text-align:left}#hannes-mascot .hannes-actions button:hover{border-color:#4fb5e9}#hannes-mascot .hannes-footer{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:var(--tf-font-small);color:#a7bac9}#hannes-mascot .hannes-footer input{accent-color:#329bd3}#hannes-mascot .hannes-reopen{pointer-events:auto;position:fixed;right:16px;bottom:14px;padding:7px 11px;background:#1c3345;border:1px solid #3b7899;border-radius:9px;color:#c4eaff}#hannes-mascot .hannes-reopen[hidden]{display:none}@keyframes hannes-sway{0%,85%,100%{transform:rotate(0deg)}89%{transform:rotate(-5deg)}94%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){#hannes-mascot .hannes-character{animation:none}}@media(max-width:650px){#hannes-mascot{right:8px;bottom:8px}#hannes-mascot .hannes-character{width:65px;height:80px}}
 
 /* Bright eyes, subtle gaze and blink; no impact on editor layout. */
@@ -171,3 +171,38 @@
 @keyframes hannes-stride{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
 @keyframes hannes-step-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){#hannes-mascot .hannes-character.hannes-walking,#hannes-mascot .hannes-walking :is(.hannes-leg,.hannes-arm){animation:none!important}}
+
+/* No free viewport space: temporarily yield to the window, without changing preferences. */
+#hannes-mascot.hannes-obstructed, #hannes-mascot.hannes-obstructed * { visibility: hidden !important; pointer-events: none !important; }
+
+#hannes-mascot .hannes-update{position:absolute;bottom:100%;right:0;width:230px;max-width:70vw;padding:12px;background:#18232f;border:1px solid #5790ae;border-radius:8px;color:#d8eaf5;box-shadow:0 5px 15px #0008;pointer-events:auto;z-index:5}
+#hannes-mascot .hannes-update[hidden]{display:none}
+#hannes-mascot .hannes-update p{margin:0 0 10px}
+#hannes-mascot .hannes-update button,#hannes-mascot .hannes-update a{display:inline-block;padding:6px 9px;margin-right:6px;border:1px solid #37536a;border-radius:6px;background:#233747;color:#e7f3fa;text-decoration:none}
+
+/* One-shot excavation cameo: never captures input or changes window geometry. */
+.hannes-excavation{position:fixed;z-index:2147483646;width:91px;height:112px;pointer-events:none!important;animation:hannes-dig-vanish 2.3s linear both;filter:drop-shadow(0 3px 4px #0008)}
+.hannes-excavation *{pointer-events:none!important}
+.hannes-excavation svg{width:100%;height:100%;animation:hannes-dig-body 2.3s ease-in-out both}
+.hannes-pick{position:absolute;right:0;top:38%;font-size:30px;transform-origin:20% 85%;animation:hannes-dig-pick .36s ease-in-out 5}
+.hannes-dust{position:absolute;inset:50% 0 auto;color:#d9bd91;font-size:23px;animation:hannes-dig-dust .36s ease-out 5}
+.hannes-dig-caption{position:absolute;bottom:100%;left:0;max-width:91px;background:#18232f;color:#e5edf5;border-radius:5px;padding:4px;font:10px/1.3 system-ui}
+@keyframes hannes-dig-pick{0%,100%{transform:rotate(-40deg)}60%{transform:rotate(35deg)}}
+@keyframes hannes-dig-dust{0%{opacity:0;transform:scale(.3)}45%{opacity:1}100%{opacity:0;transform:translateY(-15px) scale(1.5)}}
+@keyframes hannes-dig-body{0%,15%{transform:none}25%,45%,65%{transform:rotate(-8deg)}35%,55%,75%{transform:rotate(8deg)}100%{transform:translateY(25px) scale(.1)}}
+@keyframes hannes-dig-vanish{0%,75%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hannes-excavation{display:none}}
+
+/* Top-layer cameo stays until the obstacle clears; never intercepts input. */
+.hannes-excavation{margin:0;padding:0;border:0;background:transparent;overflow:visible;right:auto;bottom:auto;animation:none;color:inherit;}
+.hannes-excavation::backdrop{background:transparent;pointer-events:none}
+.hannes-excavation svg{animation:hannes-dig-emerge 2.3s ease-in-out both;overflow:visible}
+.hannes-excavation .hannes-eyelids,.hannes-excavation .hannes-mouth-open,.hannes-excavation .hannes-limbs{opacity:0}
+.hannes-dig-flourish{position:absolute;right:0;top:10%;font-size:23px;opacity:0;animation:hannes-dig-flourish 1.4s 1.7s ease-out both}
+.hannes-excavation-done svg{animation:none;transform:none}
+@keyframes hannes-dig-emerge{0%{transform:scale(.12);opacity:0;clip-path:circle(8%)}20%{transform:scale(.45) rotate(-12deg);opacity:1;clip-path:circle(30%)}35%,55%{transform:scale(.65) rotate(9deg);clip-path:circle(42%)}45%,65%{transform:scale(.75) rotate(-9deg);clip-path:circle(48%)}80%{transform:scale(1.16) translateY(-8px);clip-path:circle(90%)}100%{transform:none;clip-path:circle(100%);opacity:1}}
+@keyframes hannes-dig-flourish{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.2) translateY(-8px)}75%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+@media(prefers-reduced-motion:reduce){.hannes-excavation{display:none!important}}
+
+#hannes-mascot[popover] { margin:0; padding:0; border:0; background:transparent; overflow:visible; width:max-content; height:max-content; inset:auto; }
+#hannes-mascot.hannes-modal-front .hannes-character, #hannes-mascot.hannes-modal-front * { pointer-events:none !important; }

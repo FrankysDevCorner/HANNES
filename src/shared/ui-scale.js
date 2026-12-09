@@ -1,12 +1,12 @@
 /** CSS zoom is independent of graph zoom and browser zoom. Client coordinates
  * are visual viewport CSS pixels; layout coordinates are unscaled CSS pixels. */
 export const UI_SCALE_KEY = 'terraforge-ui-scale-v1';
-const valid = value => ['0.8', '0.9', '1'].includes(String(value)) ? String(value) : '0.8';
+const valid = value => ['0.8', '0.9', '1'].includes(String(value)) ? String(value) : '1';
 export function readUiScale() {
-  try { return valid(localStorage.getItem(UI_SCALE_KEY)); } catch { return '0.8'; }
+  try { return valid(localStorage.getItem(UI_SCALE_KEY)); } catch { return '1'; }
 }
 export function uiScale() {
-  return Number(document.documentElement.style.getPropertyValue('--tf-ui-scale') || '0.8');
+  return Number(document.documentElement.style.getPropertyValue('--tf-ui-scale') || '1');
 }
 export function applyUiScale(value, persist = true) {
   value = valid(value);

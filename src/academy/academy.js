@@ -1,5 +1,6 @@
 /** Non-modal learning companion. Does not edit, reset or evaluate the graph. */
 import { lessons, lessonTemplate, lessonNumber, renderLesson } from './academy-content.js';
+import { mountExperiment } from './experiments.js';
 import { clientToLayout } from '../shared/ui-scale.js';
 import { setExpandControl } from '../shared/expand-control.js';
 const KEY='terraforge-academy-progress-v1';
@@ -32,6 +33,7 @@ export function initializeAcademy() {
   function showLesson(index) {
     current=Math.max(0,Math.min(lessons.length-1,index)); picker.value=String(current);
     article.innerHTML=renderLesson(lessons[current],{interactive:true,assetBase:'./assets'}); article.scrollTop=0;
+    mountExperiment(article,lessons[current].id);
     prev.disabled=current===0; next.disabled=current===lessons.length-1; save(); updateProgress();
   }
   function close(focus=false) { root.hidden=true; launcher.setAttribute('aria-expanded','false'); if(focus) launcher.focus({preventScroll:true}); }

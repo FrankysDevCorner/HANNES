@@ -1,5 +1,8 @@
-import { defs, editorState, positions } from "../../editor/app/state.js";
-import { defAt, createNode, connect } from "../../editor/graph/model.js";
+import { suggestNodes } from "../../editor/graph/context-menu/suggestions.js";
+import { availableDefinitions } from "../../editor/graph/palette/node-catalog.js";
+import { visibleGraph } from "../../editor/groups/group-navigation.js";
+import { editorState, positions } from "../../editor/app/state.js";
+import { defAt, nodeAt, createNode, connect } from "../../editor/graph/model.js";
 import { beginHistoryBatch, endHistoryBatch } from "../../editor/project/history-controller.js";
 
 export function bindSuggestions(root, message, { isVisible, showPanel }) {
@@ -9,12 +12,12 @@ export function bindSuggestions(root, message, { isVisible, showPanel }) {
   document.addEventListener('terraforge:port-select', event => {
     const { node, port, side } = event.detail || {};
     if (!isVisible() || !node || !port || !['input', 'output'].includes(side)) return;
-    selectedPort = { node, port, side };
+    selectedPort = { node, port, side, graph: visibleGraph() };
   });
   function showSuggestions() {
     suggestions.replaceChildren();
     suggestions.hidden = false;
-    const selected = selectedPort && defAt(selectedPort.node) ? selectedPort : null;
+    const selected = selectedPort && selectedPort.graph === visibleGraph() && defAt(selectedPort.node) ? selectedPort : null;
     const nodeId = selected?.node || editorState.selected;
     const definition = nodeId && defAt(nodeId);
     if (!definition) {
@@ -22,41 +25,24 @@ export function bindSuggestions(root, message, { isVisible, showPanel }) {
       suggestions.hidden = true;
       return;
     }
-    const ports = selected
-      ? (selected.side === 'input' ? definition.inputs : definition.outputs).filter(p => p.id === selected.port).map(p => ({ ...p, side: selected.side }))
-      : [...(definition.inputs || []).map(p => ({ ...p, side: 'input' })),
-         ...(definition.outputs || []).map(p => ({ ...p, side: 'output' }))];
-    if (!ports.length) {
-      message.textContent = 'No ports to inspect on this node.';
-      return;
-    }
-    message.textContent = 'Choose a compatible node to add and connect it.';
-    for (const port of ports) {
-      const heading = document.createElement('div');
-      heading.className = 'hannes-suggestion-heading';
-      heading.textContent = `${port.side === 'input' ? 'IN' : 'OUT'} · ${port.label || port.name || port.id} (${port.type})`;
-      suggestions.append(heading);
-      const opposite = port.side === 'input' ? 'outputs' : 'inputs';
-      const matches = [...defs.values()]
-        .filter(def => def.type !== 'group' && (def[opposite] || []).some(p => p.type === port.type))
-        .sort((a, b) => (a.label || a.type).localeCompare(b.label || b.type));
-      const list = document.createElement('div');
-      list.className = 'hannes-suggestion-list';
-      if (!matches.length) {
-        const empty = document.createElement('span');
-        empty.textContent = 'No matching registered node types.';
-        list.append(empty);
-      }
-      for (const def of matches.slice(0, 8)) {
-        const matchingPorts = (def[opposite] || []).filter(p => p.type === port.type);
+    const sourceGraph = visibleGraph();
+    const matches = suggestNodes(nodeAt(nodeId), definition, availableDefinitions(), visibleGraph(), Boolean(editorState.activeGroupId), selected ? {id:selected.port, side:selected.side} : null);
+    selectedPort = null;
+    message.textContent = matches.length ? 'A few useful next steps for your graph.' : 'No curated suggestion here. Use the node picker to explore compatible nodes.';
+    const list = document.createElement('div');
+    list.className = 'hannes-suggestion-list';
+    for (const def of matches) {
+        const port = {id:def.port, side:def.side};
+        const matchingPorts = [{id:def.targetPort}];
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'hannes-suggestion-add';
-        item.textContent = `＋ ${def.label || def.name || def.type} · ${matchingPorts.map(p => p.label || p.id).join(', ')}`;
-        item.title = 'Add this node and connect its compatible port';
+        item.textContent = `＋ ${def.label} — ${def.reason}`;
+        item.title = def.reason;
         item.addEventListener('click', () => {
           // Keep the source captured when suggestions were shown: createNode changes selection.
-          if (!defAt(nodeId)) { message.textContent = 'The source node is no longer available.'; return; }
+          if (visibleGraph() !== sourceGraph || !defAt(nodeId) || !visibleGraph().nodes.some(n => n.id === nodeId)) { message.textContent = 'The source node is no longer available.'; return; }
+          if (port.side === "input" && visibleGraph().connections.some(e => e.to.node === nodeId && e.to.input === port.id)) { message.textContent = "This input is already connected."; return; }
           const targetPort = matchingPorts[0];
           const origin = positions.get(nodeId) || { x: 120, y: 120 };
           const isInput = port.side === 'input';
@@ -87,13 +73,7 @@ export function bindSuggestions(root, message, { isVisible, showPanel }) {
         });
         list.append(item);
       }
-      if (matches.length > 8) {
-        const more = document.createElement('span');
-        more.textContent = `+ ${matches.length - 8} more compatible node types`;
-        list.append(more);
-      }
-      suggestions.append(list);
-    }
+    suggestions.append(list);
   }
   root.querySelector('[data-action="suggest"]').addEventListener('click', showSuggestions);
 }

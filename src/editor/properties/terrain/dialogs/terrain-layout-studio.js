@@ -1,3 +1,4 @@
+import { addWindowClose } from '../../../shared/dialogs/window-close.js';
 import { authoringParameterDefault } from "../../../project/terrain-resolution.js";
 import { $, editorState } from '../../../app/state.js';
 import { visibleGraph } from '../../../groups/group-navigation.js';
@@ -43,6 +44,8 @@ export function openTerrainLayoutStudio(node) {
   const launcher=document.activeElement;
   const cancel=make('button','','Cancel'); cancel.onclick=close;
   const summary=make('span'); header.append(make('strong','','Terrain Layout Studio'),summary);
+  addWindowClose(header, cancel);
+
   const body=make('div','terrain-layout-body'), grid=make('div','terrain-layout-grid');
   const positions = composerPorts(maxGrid).map(p => p.id);
   grid.style.setProperty('--tile-columns',maxGrid);

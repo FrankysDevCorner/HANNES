@@ -1,6 +1,6 @@
 /* Base typography, colors, panels and controls. */
 :root {
-  --tf-ui-scale: 0.8;
+  --tf-ui-scale: 1;
   --tf-font-small: 12px;
   --tf-font-control: 13px;
   --tf-font-body: 14px;

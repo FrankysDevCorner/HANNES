@@ -80,7 +80,7 @@ export function nodeActionSections(node) {
   const affected = new Set(selection.has(id) ? selection : [id]);
   const connections = visibleGraph().connections;
   const suggestions = !multiple && !node.bypassed && positions.has(id)
-    ? suggestNodes(node, definition, availableDefinitions(), visibleGraph(), Boolean(editorState.activeGroupId)) : [];
+    ? suggestNodes(node, definition, availableDefinitions(), visibleGraph(), Boolean(editorState.activeGroupId), null, true) : [];
   return [
     editSection(),
     section("suggestions", null, [suggestions.length && {

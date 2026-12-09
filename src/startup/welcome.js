@@ -74,6 +74,7 @@ export function initializeWelcome(startEditor, doc = document) {
       main.focus({preventScroll:true});
     } catch (cause) {
       console.error('HANNES initialization failed:', cause);
+      loading.hidden = true;
       status.textContent = 'Startup failed';
       error.textContent = cause?.message || String(cause);
       error.hidden = false;

@@ -24,7 +24,7 @@
           <label><span>UI scale</span><select id="app-ui-scale">
             <option value="0.8">80%</option>
             <option value="0.9">90%</option>
-            <option value="1">100%</option>
+            <option value="1" selected>100%</option>
           </select></label>
           <small>Saved on this device. Set your browser zoom to 100% when using this scale.</small>
         </fieldset>
@@ -32,6 +32,11 @@
           <legend>Terrain</legend>
           <label><span>Default terrain resolution</span><select id="app-terrain-resolution"></select></label>
           <small>Used for new generators, built-in templates and resolution resets. Existing nodes and saved projects keep their values. Larger sizes increase evaluation time and memory. World and spherical maps retain their own dimension rules.</small>
+        </fieldset>
+        <fieldset>
+          <legend>Updates</legend>
+          <label><span>Check for updates at startup</span><input id="app-update-check" type="checkbox" checked></label>
+          <small>Checks GitHub for stable releases. Never installs updates automatically.</small>
         </fieldset>
         <fieldset>
           <legend>Performance</legend>

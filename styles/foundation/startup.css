@@ -27,7 +27,10 @@
 .tf-welcome-academy:hover { color: #fff; border-color: #9ed5b0; }
 #tf-startup :is(button,a):focus-visible { outline: 2px solid #d5f5df; outline-offset: 4px; }
 #tf-startup-loading { margin-top: 20px; max-width: 460px; }
-.tf-startup-progress { display: block; width: 100%; height: 7px; accent-color: #8dc7a3; }
+.tf-startup-progress { display: block; width: 100%; height: 8px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: #34434a; color: #8dc7a3; accent-color: #8dc7a3; }
+.tf-startup-progress::-webkit-progress-bar { background: #34434a; border-radius: 999px; }
+.tf-startup-progress::-webkit-progress-value { background: #8dc7a3; border-radius: 999px; }
+.tf-startup-progress::-moz-progress-bar { background: #8dc7a3; border-radius: 999px; }
 #tf-startup-status { display: block; margin-top: 8px; color: #b3c2ca; font-size: var(--tf-font-body); }
 #tf-startup-error { margin-top: 12px; color: #ffb3a8; overflow-wrap: anywhere; white-space: pre-wrap; }
 #tf-startup-retry { margin-top: 12px; }

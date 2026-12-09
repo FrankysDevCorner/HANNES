@@ -55,20 +55,86 @@ export function bindMascotPosition(root, character, panel, {
     'details.toolbar-dropdown[open] > .toolbar-dropdown-content',
     '.tf-library-overlay:not([hidden]) .tf-library-dialog',
     '[role="dialog"]:not([hidden])',
+    '[role="alertdialog"]:not([hidden])',
+    'dialog[open]',
+    '#tf-academy:not([hidden])',
+    '.tf-floating-panel',
+    '#preview-panel.terrain-expanded',
+    '.tf-library-dialog',
+    '.material-studio-dialog',
+    '.tf-export-dialog',
     '[role="menu"]:not([hidden])',
     '[data-hannes-obstacle]:not([hidden])'
   ].join(', ');
   const rectAt = (p, w, h) => ({ left: p.left, top: p.top, right: p.left + w, bottom: p.top + h });
   function activeObstacles() {
     return [...document.querySelectorAll(obstacleSelector)].filter(el => {
-      if (root.contains(el) || el.closest('[hidden], [inert]')) return false;
+      if (root.contains(el) || el.closest('[hidden], [inert], dialog:not([open])')) return false;
       const style = getComputedStyle(el);
       if (style.display === 'none' || style.visibility === 'hidden') return false;
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
     }).map(el => el.getBoundingClientRect());
   }
+  let excavation = null;
+  let excavated = false;
+  let emerged = false;
+  function emerge(origin) {
+    stopExcavation();
+    emerged = true;
+    root.classList.remove('hannes-obstructed', 'hannes-dodging');
+    place(origin.left, origin.top);
+    updatePanelPlacement();
+  }
+  function stopExcavation() {
+    if (excavation) { excavation.remove(); excavation = null; }
+  }
+  function excavate(origin, w, h) {
+    if (excavated) return;
+    excavated = true;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { emerge(origin); return; }
+    const scene = document.createElement('div');
+    scene.className = 'hannes-excavation';
+    scene.setAttribute('aria-hidden', 'true');
+    scene.setAttribute('inert', '');
+    scene.style.width = `${clientToLayout(w)}px`;
+    scene.style.height = `${clientToLayout(h)}px`;
+    scene.style.left = `${clientToLayout(clamp(origin.left, 0, innerWidth - w))}px`;
+    scene.style.top = `${clientToLayout(clamp(origin.top, 0, innerHeight - h))}px`;
+    const art = character.querySelector('svg');
+    if (!art) { emerge(origin); return; }
+    const clone = art.cloneNode(true);
+    for (const el of clone.querySelectorAll('[id]')) {
+      const id = el.id;
+      el.id = `excavation-${id}`;
+      for (const target of clone.querySelectorAll('*')) for (const attr of [...target.attributes]) {
+        if (attr.value.includes(`url(#${id})`)) target.setAttribute(attr.name, attr.value.replaceAll(`url(#${id})`, `url(#excavation-${id})`));
+      }
+    }
+    scene.append(clone);
+    const tool = document.createElement('span'); tool.className = 'hannes-pick'; tool.textContent = '⛏️'; scene.append(tool);
+    const dust = document.createElement('span'); dust.className = 'hannes-dust'; dust.textContent = '✦ · • · ✦'; scene.append(dust);
+    const caption = document.createElement('span'); caption.className = 'hannes-dig-caption'; caption.textContent = 'Procedural excavation…'; scene.append(caption);
+    excavation = scene;
+    document.body.append(scene);
+    // Manual popovers are non-modal top-layer decorations, including over dialogs.
+    if (typeof scene.showPopover === 'function') {
+      scene.setAttribute('popover', 'manual');
+      try { scene.showPopover(); } catch { scene.removeAttribute('popover'); }
+    }
+    const flourish = document.createElement('span');
+    flourish.className = 'hannes-dig-flourish';
+    flourish.textContent = ['✨', '🏳️', '💎'][Math.floor(Math.random() * 3)];
+    scene.append(flourish);
+    caption.textContent = ['Procedural excavation…', 'No clipping required.', 'One does not simply dodge.'][Math.floor(Math.random() * 3)];
+    window.setTimeout(() => {
+      if (excavation !== scene) return;
+      emerge(origin);
+    }, 2300);
+  }
   function restoreFromMenu() {
+    stopExcavation(); excavated = false; emerged = false;
+    root.classList.remove('hannes-obstructed');
     if (!dodgeOrigin) return;
     const origin = dodgeOrigin;
     dodgeOrigin = null;
@@ -77,11 +143,29 @@ export function bindMascotPosition(root, character, panel, {
     clearTimeout(returnTimer);
     returnTimer = window.setTimeout(() => { if (!dodgeOrigin) root.classList.remove('hannes-dodging'); }, 250);
   }
+  let frontModal = null;
+  function syncModalLayer() {
+    const modal = [...document.querySelectorAll('dialog[open]')].filter(el=>el.matches(':modal')).at(-1) || null;
+    if (modal === frontModal) return;
+    frontModal = modal;
+    if (typeof root.showPopover !== 'function') return;
+    if (root.matches(':popover-open')) root.hidePopover();
+    root.removeAttribute('popover'); root.classList.remove('hannes-modal-front');
+    if (modal) {
+      const r = character.getBoundingClientRect();
+      root.setAttribute('popover','manual');
+      root.classList.add('hannes-modal-front');
+      try { root.showPopover(); place(r.left,r.top); }
+      catch { root.removeAttribute('popover'); root.classList.remove('hannes-modal-front'); }
+    }
+  }
   function syncMenuDodge() {
     dodgeFrame = 0;
+    syncModalLayer();
     if (isAlarmFlying() && !activeObstacles().length) return;
     if (isAlarmFlying()) dismissAlarm(false);
-    if (!isVisible() || drag || !character.offsetWidth) { restoreFromMenu(); return; }
+    if (drag) return;
+    if (!isVisible() || !character.offsetWidth) { restoreFromMenu(); return; }
     const obstacles = activeObstacles();
     if (!obstacles.length) { restoreFromMenu(); return; }
     const current = character.getBoundingClientRect();
@@ -100,8 +184,22 @@ export function bindMascotPosition(root, character, panel, {
         clampPoint(r.left - w - gap, r.bottom + gap), clampPoint(r.right + gap, r.top - h - gap)
       );
     }
+    const xs = new Set([0, innerWidth - w, origin.left]);
+    const ys = new Set([0, innerHeight - h, origin.top]);
+    for (const r of obstacles) {
+      xs.add(r.left - w - gap); xs.add(r.right + gap);
+      ys.add(r.top - h - gap); ys.add(r.bottom + gap);
+    }
+    for (const x of xs) for (const y of ys) candidates.push(clampPoint(x, y));
     const valid = candidates.filter(p => !overlaps(p));
-    if (!valid.length) return;
+    if (!valid.length) {
+      if (emerged) return;
+      root.classList.add('hannes-obstructed');
+      excavate(origin, w, h);
+      return;
+    }
+    stopExcavation(); excavated = false; emerged = false;
+    root.classList.remove('hannes-obstructed');
     // Favor staying put once safely dodged; otherwise use the nearest free location.
     valid.sort((a, b) => Math.hypot(a.left - current.left, a.top - current.top) * .35 +
       Math.hypot(a.left - origin.left, a.top - origin.top) -
@@ -117,18 +215,21 @@ export function bindMascotPosition(root, character, panel, {
   // Watch visibility changes, not every frame. Native <select> popup geometry is
   // browser-controlled and cannot reliably be measured from page JavaScript.
   const menuObserver = new MutationObserver(records => {
-    if (records.some(record => !root.contains(record.target))) scheduleMenuDodge();
+    if (records.some(record => !root.contains(record.target) || record.target === character && record.attributeName === 'hidden')) scheduleMenuDodge();
   });
   menuObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open', 'class', 'style', 'aria-expanded'], childList: true });
   document.addEventListener('terraforge:context-menu-visibility', scheduleMenuDodge);
   document.addEventListener('toggle', scheduleMenuDodge, true);
+  document.addEventListener('close', scheduleMenuDodge, true);
+  document.addEventListener('pointermove', event => { if (event.buttons && !drag) scheduleMenuDodge(); }, true);
+  document.addEventListener('pointerup', scheduleMenuDodge, true);
   document.addEventListener('transitionend', scheduleMenuDodge, true);
   window.addEventListener('resize', scheduleMenuDodge);
   document.addEventListener('scroll', scheduleMenuDodge, true);
 
   character.addEventListener('pointerdown', event => {
     if (event.button !== 0 || !isVisible()) return;
-    if (dodgeOrigin) restoreFromMenu();
+    if (dodgeOrigin && !emerged) restoreFromMenu();
     if (isAlarmFlying()) dismissAlarm(false);
     const r = character.getBoundingClientRect();
     drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
@@ -148,6 +249,7 @@ export function bindMascotPosition(root, character, panel, {
     if (drag.moved) {
       if (event.type === 'pointerup') {
         savePosition();
+        dodgeOrigin = null;
       }
     }
     const movedByUser = drag.moved && event.type === 'pointerup';
@@ -166,6 +268,7 @@ export function bindMascotPosition(root, character, panel, {
     if (!panel.hidden) updatePanelPlacement();
   });
   const reposition = () => {
+    if (dodgeOrigin) restoreFromMenu();
     if (position) place(position.x * Math.max(0, window.innerWidth - character.offsetWidth * uiScale()),
                         position.y * Math.max(0, window.innerHeight - character.offsetHeight * uiScale()));
     if (!panel.hidden) updatePanelPlacement();

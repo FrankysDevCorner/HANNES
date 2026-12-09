@@ -112,3 +112,25 @@ export async function importMaterialPresetPackage(file,expectedCategory=""){
   const uniqueAssets=[...new Map([...assets.values()].map(asset=>[asset.id,asset])).values()];
   return {name,layers:normalizedLayers,assets:uniqueAssets};
 }
+
+/** Export a Library preset without modifying its stored layers. */
+export async function exportLibraryMaterialPreset(record,db){
+  if(record?.kind!=="preset")throw Error("Material preset no longer exists.");
+  const layers=structuredClone(record.layers??(record.layer?[record.layer]:[]));
+  if(!layers.length||layers.length>64)throw Error("Material preset must contain 1–64 layers.");
+  for(const layer of layers){
+    for(const key of ["texture","normalMap","roughnessMap","metallicMap","bumpMap","aoMap"]){
+      if(layer[key]||!layer[`${key}AssetId`])continue;
+      const image=await db.get(layer[`${key}AssetId`]);
+      if(!image?.blob)throw Error(`Missing material image: ${layer[`${key}Name`]||key}.`);
+      if(key==="normalMap"&&layer.normalMapPbrAssetId){
+        const set=await db.get(layer.normalMapPbrAssetId);
+        if(!set||set.normalConvention==="directx")throw Error("The converted normal map is missing. Reassign the PBR set before exporting.");
+      }
+      layer[key]=await resolveAsset(image,"data-url");
+    }
+  }
+  const bytes=await exportMaterialPresetPackage({name:record.name,layers,source:{library:"assets"}});
+  if(bytes.size>130*1024*1024)throw Error("Material package exceeds the 130 MiB Library import limit.");
+  return bytes;
+}

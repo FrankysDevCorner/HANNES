@@ -43,6 +43,7 @@ export function resetCamera() {
   syncCameraPanProjection();
 }
 
+let globalControlsBound = false;
 export function initCameraControls() {
   const canvas = view.renderer.domElement;
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
@@ -130,6 +131,8 @@ export function initCameraControls() {
   canvas.addEventListener("pointerleave", () => {
     if (!pointerState.sculpt) { updateBrushCursor(null); updateCraterCursor(null); }
   });
+  if (!globalControlsBound) {
+  globalControlsBound = true;
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && craterPlacementTarget()) { cancelCraterPlacement(); updateCraterCursor(null); }
   });
@@ -137,7 +140,7 @@ export function initCameraControls() {
     if (craterPlacementTarget()) { $("terrain-sculpt-enable").checked = false; updateBrushCursor(null); }
     else updateCraterCursor(null);
     syncCraterToolbar();
-    canvas.style.cursor = craterPlacementTarget() ? "crosshair" : "grab";
+    if (view.renderer) view.renderer.domElement.style.cursor = craterPlacementTarget() ? "crosshair" : "grab";
   });
   $("terrain-crater-enable").addEventListener("change", () => {
     if ($("terrain-crater-enable").checked) {
@@ -149,8 +152,9 @@ export function initCameraControls() {
   $("terrain-sculpt-enable").addEventListener("change", () => {
     if ($("terrain-sculpt-enable").checked && craterPlacementTarget()) cancelCraterPlacement();
     if (!$("terrain-sculpt-enable").checked) updateBrushCursor(null);
-    canvas.style.cursor = $("terrain-sculpt-enable").checked ? "crosshair" : "grab";
+    if (view.renderer) view.renderer.domElement.style.cursor = $("terrain-sculpt-enable").checked ? "crosshair" : "grab";
   });
+  }
   canvas.addEventListener(
     "wheel",
     (event) => {

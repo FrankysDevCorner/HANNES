@@ -1,3 +1,4 @@
+import { addWindowClose } from '../shared/dialogs/window-close.js';
 import { openAssetStore, prepareTexture } from "./asset-store.js";
 import { makeThumbnail } from "./asset-visual.js";
 import { editPbr } from "./dialogs/pbr-asset-dialog.js";
@@ -16,8 +17,10 @@ export function bindAssetIntake(){
     const close=el("button","Close");close.type="button";close.onclick=()=>dialog.close();
     textureButton.onclick=()=>files.click();
     files.onchange=async()=>{const selected=Array.from(files.files||[]);files.value="";if(!selected.length)return;textureButton.disabled=true;let db,added=0,duplicates=0;const errors=[];try{db=await openAssetStore();for(const file of selected){try{const asset=await prepareTexture(file);try{asset.thumbnail=await makeThumbnail(asset.blob);}catch{}if(await db.add(asset))added++;else duplicates++;}catch(error){errors.push(`${file.name}: ${error.message}`);}}status.textContent=`${added} textures added${duplicates?` · ${duplicates} duplicates skipped`:""}${errors.length?` · ${errors.length} failed: ${errors.join("; ")}`:""}.`;}catch(error){status.textContent=`Import failed: ${error.message}`;}finally{db?.close();textureButton.disabled=false;}};
-    pbrButton.onclick=async()=>{let db;try{db=await openAssetStore();dialog.close();await editPbr(db);}catch(error){status.textContent=error.message;}finally{db?.close();}};
+    pbrButton.onclick=async()=>{let db;try{db=await openAssetStore();dialog.close();const record=await editPbr(db);if(record)document.dispatchEvent(new CustomEvent("hannes-assets-changed",{detail:{kind:"pbr"}}));}catch(error){status.textContent=error.message;}finally{db?.close();}};
     const actions=el("footer");actions.className="tf-dialog-actions";actions.append(close);
-    dialog.append(title,intro,textureButton,files,pbrButton,status,actions);document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
+    dialog.append(title,intro,textureButton,files,pbrButton,status,actions);
+  addWindowClose(title, close);
+document.body.append(dialog);dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
   };
 }

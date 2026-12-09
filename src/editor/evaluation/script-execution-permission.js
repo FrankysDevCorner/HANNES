@@ -1,3 +1,4 @@
+import { addWindowClose } from '../shared/dialogs/window-close.js';
 let projectGeneration = 0;
 let approvedGeneration = -1;
 let pendingPermission = null;
@@ -53,6 +54,8 @@ export function requestScriptExecutionPermission() {
     resolvePermission(allowed);
   }, { once: true });
   deny.addEventListener("click", () => dialog.close("deny"));
+  addWindowClose(heading, deny);
+
   allow.addEventListener("click", () => dialog.close("allow"));
 
   document.body.append(dialog);

@@ -1,3 +1,4 @@
+import { biomeConfig } from "../../engine/nodes/masks/biome-designer/implementation.js";
 import { normalizeSettings } from "./project-settings.js";
 import { seamlessSettings } from "../../engine/nodes/shared/algorithms/seamless/seamless-terrain.js";
 import { validFrames } from "../graph/frames.js";
@@ -115,7 +116,11 @@ export function validateProject(document) {
       )
         continue; // older group instances inherit exposed defaults
       check(value !== undefined, `missing parameter ${node.id}.${p.id}`);
-      if (p.type === "color") check(typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value), `invalid ${node.id}.${p.id}`);
+      if (node.type === "biome-designer" && p.id === "biomes") {
+        check(value === "" || Array.isArray(value), `invalid ${node.id}.${p.id}`);
+        try { biomeConfig({ ...node.parameters, biomes: Array.isArray(value) ? value.map(b => ({ ...b, texture: b?.texture?.assetRef ? document.assets[b.texture.assetRef] : b?.texture })) : value }); }
+        catch (error) { throw new Error(`Invalid project: invalid ${node.id}.${p.id}: ${error.message}`); }
+      } else if (p.type === "color") check(typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value), `invalid ${node.id}.${p.id}`);
       else if (p.type === "image") check(typeof value === "string" && value.length <= 6000000 && (value === "" || /^\d+:\d+:[A-Za-z0-9+/=]+$/.test(value)), `invalid ${node.id}.${p.id}`);
       else if (p.type === "text") check(typeof value === "string", `invalid ${node.id}.${p.id}`);
       else if (p.type === "boolean") check(typeof value === "boolean", `invalid ${node.id}.${p.id}`);

@@ -1,6 +1,6 @@
-# Third-party notices — HANNES 1.2.0
+# Third-party notices — HANNES 1.3.0
 
-Build 42.1.0.24. Inventory based on the distributed ZIP, package metadata and source headers; not a legal opinion or a comprehensive provenance audit.
+Build 42.1.0.25. Inventory based on the distributed ZIP, package metadata and source headers; not a legal opinion or a comprehensive provenance audit.
 
 ## Bundled runtime code
 

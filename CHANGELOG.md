@@ -2,7 +2,24 @@
 
 All notable user-facing changes to HANNES are documented here.
 
-## [1.2.0] — Release candidate 2026-12-08
+## [1.3.0] — 2026-12-09
+
+### Added
+
+- Shared window resize, expand and restore controls, including the Library, and independent content scaling in supported studios and readers.
+- Direct texture, PBR set and material preset exports from the Library.
+- Automatic portable project saving when referenced Library assets are required.
+- Optional asynchronous stable-release checks with a short timeout and no automatic installation.
+- Interactive Academy experiments for heightmaps, noise, Voronoi and erosion.
+- Automatic biome distribution by height or slope, with external masks retained. The workflow remains under evaluation.
+
+### Changed
+
+- Unified window headers, default UI scale and graph branding.
+- More focused contextual node suggestions and improved biome previews.
+- Improved startup progress display and mascot behavior.
+
+## [1.2.0] — 2026-12-08
 
 ### Added
 

@@ -1,3 +1,4 @@
+import { updatesEnabled } from "../shared/update-check.js";
 import { clientToLayout, uiScale } from "../shared/ui-scale.js";
 import { bindMascotPosition, intersects } from "./ui/positioning.js";
 import { bindSuggestions } from "./ui/suggestions.js";
@@ -32,10 +33,28 @@ export function initializeMascot() {
   const message = root.querySelector('.hannes-message');
   const commentBubble = document.createElement('div');
   commentBubble.className = 'hannes-comment'; commentBubble.hidden = true; commentBubble.setAttribute('role','status'); root.append(commentBubble);
+  const updateBubble = document.createElement('section');
+  updateBubble.className = 'hannes-update'; updateBubble.hidden = true;
+  updateBubble.setAttribute('aria-label', 'HANNES update available');
+  const updateText = document.createElement('p'); updateText.setAttribute('role','status');
+  const later = document.createElement('button'); later.type = 'button'; later.textContent = 'Later';
+  const view = document.createElement('a'); view.textContent = 'View Release'; view.target = '_blank'; view.rel = 'noopener noreferrer';
+  updateBubble.append(updateText, later, view); root.append(updateBubble);
+  let pendingUpdate = null;
+  function syncUpdate() { updateBubble.hidden = !pendingUpdate || !visible || !updatesEnabled(); }
+  function dismissUpdate() { pendingUpdate = null; syncUpdate(); }
+  later.addEventListener('click', dismissUpdate);
+  view.addEventListener('click', dismissUpdate);
+  document.addEventListener('hannes:update-available', event => {
+    pendingUpdate = event.detail;
+    updateText.textContent = `Good news! HANNES ${pendingUpdate.version} is available.`;
+    view.href = pendingUpdate.url; syncUpdate();
+  });
+  document.addEventListener('hannes:update-preference-changed', syncUpdate);
   let commentTimer = 0;
   function clearComment() { clearTimeout(commentTimer); if (!commentBubble.hidden) { commentBubble.hidden = true; hannesVoice.stop(); } }
   function comment(action) {
-    if (document.querySelector('.parameter-help-mascot') || !visible || document.hidden || isDragging() || sleeping || !alarm.hidden || !panel.hidden || !helpBubble.hidden || hannesVoice.speaking) return;
+    if (!updateBubble.hidden || document.querySelector('.parameter-help-mascot') || !visible || document.hidden || isDragging() || sleeping || !alarm.hidden || !panel.hidden || !helpBubble.hidden || hannesVoice.speaking) return;
     const text = personality.comment(action); if (!text) return;
     clearComment(); commentBubble.textContent = text; commentBubble.hidden = false;
     say(text); commentTimer = setTimeout(() => { commentBubble.hidden = true; }, 10000);
@@ -83,6 +102,7 @@ export function initializeMascot() {
   const workspaceToggle = document.getElementById('toggle-hannes');
   function syncVisibility() {
     visible = enabledPreference && workspaceVisible;
+    syncUpdate();
     character.hidden = !visible;
     if (!visible) { clearComment(); hannesVoice.stop(); showPanel(false); helpBubble.hidden = true; restoreFromMenu(); dismissAlarm(); hand.hidden = true; root.getAnimations?.().forEach(animation => animation.cancel()); character.classList.remove("hannes-error-alarm"); }
     reopen.hidden = true;

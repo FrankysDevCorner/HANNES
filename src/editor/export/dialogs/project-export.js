@@ -1,3 +1,4 @@
+import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { openGodotExportDialog } from "../godot/export.js";
 import { exportField } from "./export-field.js";
 import { pbrExportImage } from "../materials/pbr-export-maps.js";
@@ -185,6 +186,8 @@ export function openProjectExportDialog(nodeId, portId) {
   document.addEventListener("keydown", onKey);
   overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
   cancel.onclick = close;
+  addWindowClose(heading, cancel);
+
   submit.onclick = () => {
     const selected = fixedHeight;
     if (!selected || !Object.values(enabled).some(check => check.checked)) {

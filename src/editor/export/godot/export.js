@@ -1,3 +1,4 @@
+import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { terrainGlb } from './glb.js';
 import { dispatchEvaluation } from '../../evaluation/evaluate.js';
 import { visibleGraph } from '../../groups/group-navigation.js';
@@ -43,6 +44,8 @@ export function openGodotExportDialog(nodeId){
   const buttons=document.createElement('div');buttons.className='tf-export-buttons';
   const cancel=document.createElement('button');cancel.textContent='Cancel';const submit=document.createElement('button');submit.textContent='Export GLB';submit.className='tf-action-primary';buttons.append(cancel,submit);
   panel.append(title,info,exportField('File name',name),exportField('Terrain size (meters)',size),row,buttons);overlay.append(panel);document.body.append(overlay);
-  const close=()=>{document.removeEventListener('keydown',onKey);overlay.remove();};const onKey=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',onKey);cancel.onclick=close;overlay.onclick=e=>{if(e.target===overlay)close();};
+  const close=()=>{document.removeEventListener('keydown',onKey);overlay.remove();};const onKey=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',onKey);cancel.onclick=close;
+  addWindowClose(title, cancel);
+overlay.onclick=e=>{if(e.target===overlay)close();};
   submit.onclick=()=>{if(!size.reportValidity()||!Number(size.value))return;const options={size:Number(size.value),collision:collision.checked,amplitude:Number(document.getElementById('amplitude')?.value??1)};const stem=name.value.trim().replace(/[^a-zA-Z0-9_-]+/g,'_')||'Terrain';close();setMessage('Preparing Godot export');dispatchEvaluation([{key:'godot-export',phase:'Godot export',graph,outputNodeId:nodeId}],async results=>{try{const result=results.find(r=>r.key==='godot-export');if(!result?.result)throw new Error(result?.error??'No terrain produced');const terrain=result.result;const bytes=terrainGlb(terrain,{...options,images:await godotImages(terrain)});downloadBytes(bytes,`${stem}.glb`,'model/gltf-binary');setMessage('Godot GLB exported.');}catch(error){setMessage(`Godot export failed: ${error.message}`,true);}});};name.focus();
 }

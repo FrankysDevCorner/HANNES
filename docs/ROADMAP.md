@@ -1,18 +1,25 @@
 # HANNES — Roadmap
 
-Planning snapshot: 2026-12-08. No delivery dates are promised.
+Planning snapshot: 2026-12-09. No delivery dates are promised.
 
 ## Released — 1.0.0
 
 The initial public release is available at https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.0.0.
 
-## 1.2.0 — Release preparation
+## 1.3.0 — Release preparation
+
+- [x] Window controls, Library exports, portable projects, guidance and Academy experiments.
+- [x] Maintainer functional acceptance.
+- [ ] Verify actual update notification and monitor intermittent 3D preview issues.
+- [ ] Publish 1.3.0 after maintainer approval.
+- [ ] Revisit biome workflow usability; automatic distribution remains under evaluation.
+
+## Released — 1.2.0
 
 - [x] Add Getting Started lessons and local illustrations.
 - [x] Consolidate typography and parameter-help patches.
 - [x] Prepare version metadata and streamline public documentation.
-- [ ] Final browser checks and maintainer approval.
-- [ ] Publish 1.2.0.
+- [x] Final maintainer approval and publication of 1.2.0.
 
 ## Released — 1.1.0 and outstanding verification
 
