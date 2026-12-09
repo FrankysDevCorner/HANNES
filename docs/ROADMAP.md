@@ -6,12 +6,18 @@ Planning snapshot: 2026-12-09. No delivery dates are promised.
 
 The initial public release is available at https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.0.0.
 
-## 1.3.0 — Release preparation
+## 1.3.1 — Release preparation
+
+- [x] Window and Library refinements, asset deletion, script examples and vector learning content.
+- [x] Maintainer acceptance of the development rounds.
+- [ ] Final release candidate smoke test and publication after maintainer approval.
+
+## Released — 1.3.0
 
 - [x] Window controls, Library exports, portable projects, guidance and Academy experiments.
 - [x] Maintainer functional acceptance.
 - [ ] Verify actual update notification and monitor intermittent 3D preview issues.
-- [ ] Publish 1.3.0 after maintainer approval.
+- [x] Publish 1.3.0 after maintainer approval.
 - [ ] Revisit biome workflow usability; automatic distribution remains under evaluation.
 
 ## Released — 1.2.0

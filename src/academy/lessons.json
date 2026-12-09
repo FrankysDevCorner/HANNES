@@ -429,6 +429,44 @@
     "troubleshooting": "Start with moderate iteration counts and resolution. These models are approximations, not calibrated predictions of real landscapes."
   },
   {
+    "id": "understanding-vectors",
+    "title": "Understanding Vectors and Vector Fields",
+    "level": "Beginner",
+    "minutes": 12,
+    "section": "Behind the Algorithms",
+    "goal": "Understand direction and strength, and use vector fields to inspect or reshape terrain.",
+    "templates": [],
+    "nodes": [
+      "directional-field",
+      "gradient-field",
+      "curl-field",
+      "vector-magnitude",
+      "vector-warp",
+      "river-network",
+      "hydraulic-erosion",
+      "terrain-ecosystem",
+      "reroute-vector-field",
+      "multi-channel-output"
+    ],
+    "fundamentals": [
+      "A scalar heightmap stores one number per sample. A vector field stores two signed components (X and Y) per sample. Think of each pair as an arrow on the map: positive X points right and positive Y points down in raster coordinates.",
+      "The vector (3, 4) has length 5, calculated as sqrt(3² + 4²). Dividing both components by 5 gives a unit vector (0.6, 0.8), preserving direction. A zero vector has no direction and cannot be normalized by division. This is a mathematical concept, not a separate vector normalization node.",
+      "Directional Field creates identical arrows everywhere. Gradient Field points toward increasing elevation; Curl Field rotates that gradient by 90 degrees, following contours locally. Water flow is a different quantity: do not confuse uphill gradients with downhill drainage.",
+      "Vector Magnitude converts arrows into scalar values. Extract can select length, signed X or Y, angle in degrees, divergence (local spreading), or curl (local rotation). Scale and Offset transform the extracted values; they are not automatically clamped.",
+      "Vector Warp samples the source heightmap at displaced coordinates. The displacement is the vector multiplied by Displacement (pixels). A positive X samples farther right, so visible features may appear to move left."
+    ],
+    "steps": [
+      "Save your work and start with an empty graph. Add Directional Field and connect Vector Field to Vector Magnitude. Set Strength to 1 and compare Extract: magnitude, x and y while changing Angle.",
+      "Connect Noise to Gradient Field (Scalar Field). Connect its Vector Field to Vector Magnitude. Inspect the scalar result; stronger slopes produce larger magnitudes.",
+      "Connect Noise to Curl Field instead and compare its vector preview with Gradient Field. The arrows are perpendicular, but their magnitudes match at equal strength.",
+      "Connect Noise to Vector Warp (Heightmap) and Directional Field to its Vector Field input. Connect Warped Heightmap to Terrain Output (Simple). Compare displacement 0 and 20, then change Angle.",
+      "Connect River Network Downhill direction or Hydraulic Erosion Water flow to Vector Magnitude to inspect the length of the respective vectors. These outputs represent different quantities."
+    ],
+    "check": "You can explain why rotating a vector changes its components but not its length, and why a vector field is not itself a heightmap.",
+    "challenge": "Try Curl Field as the vector input to Vector Warp, with Noise feeding both nodes. Compare the result at several displacement strengths.",
+    "troubleshooting": "Use Vector Magnitude to convert vector fields before connecting them to scalar-only ports. Signed components and angles may require Remap or Normalize for display. A constant directional field has constant magnitude, so a flat scalar preview is expected."
+  },
+  {
     "id": "thinking-in-nodes",
     "title": "Thinking in Nodes",
     "level": "Beginner",

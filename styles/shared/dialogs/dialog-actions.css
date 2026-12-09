@@ -115,24 +115,24 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 #tf-academy:has([data-expand][aria-pressed=true]) > .tf-window-resize { display:none; }
 
 /* Independent content zoom; window chrome and resize grips remain unscaled. */
-:is(#tf-academy,#tf-node-handbook,.material-studio-dialog) > :is(.academy-content,.tf-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body) {
+:is(#tf-academy,#tf-node-handbook,.material-studio-dialog,#tf-library-modal > .tf-library-dialog) > :is(.academy-content,.tf-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.tf-library-results) {
   zoom: var(--tf-window-content-scale, 1);
   min-width: 0;
   min-height: 0;
   overflow: auto;
 }
-.material-studio-dialog:has(> .tf-window-scale) { display:flex; flex-direction:column; overflow:hidden; }
-.material-studio-dialog:has(> .tf-window-scale) > :is(.material-studio-layout,.world-studio-body,.terrain-layout-body) { flex:1 1 auto; overflow:auto; }
-:is(#tf-academy,#tf-node-handbook,.material-studio-dialog) > .tf-window-scale {
-  display:flex; align-items:center; justify-content:flex-start; gap:4px;
-  flex:0 0 auto; padding:5px 14px 7px; border-top:1px solid #354858; background:#19232e;
+.material-studio-dialog:has(.tf-window-scale) { display:flex; flex-direction:column; overflow:hidden; }
+.material-studio-dialog:has(.tf-window-scale) > :is(.material-studio-layout,.world-studio-body,.terrain-layout-body) { flex:1 1 auto; overflow:auto; }
+.tf-window-scale {
+  display:flex; align-items:center; gap:4px; flex:0 0 auto;
+  padding-right:8px; border-right:1px solid #526273; cursor:default;
 }
 .tf-window-scale > button {
-  box-sizing:border-box; flex:0 0 auto; min-width:28px; height:26px; padding:2px 6px !important;
-  border:1px solid #526273; border-radius:5px; background:#303c48; color:#e8edf2;
-  font: 12px/1 system-ui,sans-serif; font-variant-numeric:tabular-nums; cursor:pointer;
+  box-sizing:border-box; flex:0 0 auto; width:32px !important; height:32px !important; min-width:32px !important; min-height:32px !important; max-width:32px !important; max-height:32px !important; padding:0 !important; margin:0 !important;
+  border:1px solid #526273 !important; border-radius:5px; background:#303c48 !important; color:#e8edf2;
+  font: 16px/1 system-ui,sans-serif !important; font-variant-numeric:tabular-nums; cursor:pointer;
 }
-.tf-window-scale > button:nth-child(2) { min-width:52px; }
+.tf-window-scale > button:nth-child(2) { font-size:11px !important; }
 .tf-window-scale > button:disabled { opacity:.45; cursor:default; }
 .tf-window-scale > button:hover:not(:disabled) { border-color:#83b9a2; }
 .tf-window-scale > button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -145,3 +145,49 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 #tf-library-modal > .tf-library-dialog { position:relative; box-sizing:border-box; }
 #tf-library-modal .tf-window-header-actions > #tf-library-close { margin-left:0 !important; }
 #tf-library-modal .tf-library-tabs { flex-wrap:wrap; }
+
+/* Library content zoom: keep tabs, filters and window chrome fixed. */
+#tf-library-modal > .tf-library-dialog > .tf-library-results { flex:1 1 auto; min-height:0; }
+
+/* Library assets: keep filters and storage summary outside the scrolling list.
+   Scale only the entries, like the other fixed Library controls. */
+#tf-library-modal.assets-mode > .tf-library-dialog > .tf-library-results {
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  zoom:1;
+  padding:0;
+  scrollbar-gutter:auto;
+}
+#tf-library-modal.assets-mode .tf-library-results > .asset-browser {
+  display:flex;
+  flex-direction:column;
+  flex:1 1 0;
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+#tf-library-modal.assets-mode .tf-library-results > .asset-browser > :not(.asset-library-list) {
+  flex-shrink:0;
+  margin-inline:20px 24px;
+}
+#tf-library-modal.assets-mode .tf-library-results .asset-library-list {
+  flex:1 1 0;
+  min-height:0;
+  min-width:0;
+  overflow:auto;
+  padding:0 24px 20px 20px;
+  scrollbar-gutter:stable;
+  zoom:var(--tf-window-content-scale, 1);
+}
+
+/* Script-wide controls stay outside the zoomed scrolling results. */
+#tf-library-script-tools:not([hidden]) { display:flex; flex:0 0 auto; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:0 20px 12px; }
+#tf-library-script-tools > p { flex:1 1 240px; margin:0; }
+#tf-library-script-tools > button { flex:0 0 auto; }
+
+/* Match the Library results scrollbar in the nested asset list. */
+#tf-library-modal .asset-library-list { scrollbar-width:thin; scrollbar-color:#526b7e #192631; }
+#tf-library-modal .asset-library-list::-webkit-scrollbar { width:5px; height:5px; }
+#tf-library-modal .asset-library-list::-webkit-scrollbar-track { background:#192631; }
+#tf-library-modal .asset-library-list::-webkit-scrollbar-thumb { background:#526b7e; border:1px solid #192631; border-radius:6px; }

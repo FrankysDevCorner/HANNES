@@ -138,16 +138,17 @@ function insertScript(entry) {
   render();select(id);evaluate();return true;
 }
 function renderScripts(pane) {
+  const tools = $("tf-library-script-tools");
   let saved=[];try{saved=readScripts(localStorage);}catch(error){setMessage(`Script storage unavailable: ${error.message}`,true);}
   const entries=[...scriptExamples,...saved];
   const importButton=document.createElement("button");importButton.type="button";importButton.textContent="Import Script JSON";
   const file=document.createElement("input");file.type="file";file.accept=".json,application/json";file.hidden=true;
-  importButton.onclick=()=>file.click();file.onchange=async()=>{try{const selected=file.files[0];if(!selected)return;if(selected.size>524288)throw Error("Script file too large");const entry=importScript(JSON.parse(await selected.text()),crypto.randomUUID());if(!await libraryConfirm("Import Script","Scripts can execute code when inserted or evaluated. Only use scripts you trust.","Import trusted script"))return;storeScript(localStorage,entry);renderLibrary();}catch(error){setMessage(`Script import failed: ${error.message}`,true);}finally{file.value="";}};pane.append(importButton,file);
+  importButton.onclick=()=>file.click();file.onchange=async()=>{try{const selected=file.files[0];if(!selected)return;if(selected.size>524288)throw Error("Script file too large");const entry=importScript(JSON.parse(await selected.text()),crypto.randomUUID());if(!await libraryConfirm("Import Script","Scripts can execute code when inserted or evaluated. Only use scripts you trust.","Import trusted script"))return;storeScript(localStorage,entry);renderLibrary();}catch(error){setMessage(`Script import failed: ${error.message}`,true);}finally{file.value="";}};tools.append(importButton,file);
   const filter=$("tf-library-script-category"), previous=filter.value;
   filter.replaceChildren(new Option("All categories",""),...Array.from(new Set([...scriptExamples.map(e=>e.category),"My Scripts"]),c=>new Option(c,c)));
   filter.value=previous;
   const target=scriptTarget;
-  const hint=document.createElement("p");hint.textContent=target?"Load source into the existing node, or insert a new Script Node. Saved configurations are restored only when inserting a new node.":"Insert a ready-to-edit Script Node. Input-processing scripts need connected terrain. Built-in thumbnails use a sample terrain where needed.";pane.append(hint);
+  const hint=document.createElement("p");hint.textContent=target?"Load source into the existing node, or insert a new Script Node. Saved configurations are restored only when inserting a new node.":"Insert a ready-to-edit Script Node. Input-processing scripts need connected terrain. Built-in thumbnails use a sample terrain where needed.";tools.append(hint);
   const matches=filterScripts(entries,$("tf-library-search").value,filter.value);
   for(const entry of matches){
     const item=document.createElement("div");item.className="library-entry";
@@ -315,12 +316,15 @@ export function renderLibrary() {
   $("tf-library-assets")?.classList.toggle("active", assets);
   $("tf-library-scripts").classList.toggle("active", scripts);
   $("tf-library-script-category").hidden = !scripts;
+  const scriptTools = $("tf-library-script-tools");
+  scriptTools.replaceChildren();
+  scriptTools.hidden = !scripts;
   $("tf-library-templates").classList.toggle("active", !custom && !scripts && !assets);
   $("tf-library-custom").classList.toggle("active", custom);
   $("tf-library-manage").hidden = !custom;
   $("tf-library-level").hidden = custom || scripts || assets;
   $("tf-library-category").hidden = custom || scripts || assets;
-  if(assets){const target=assetTarget;void renderAssets(pane,$("tf-library-search").value.trim(),{inUse:id=>referencesAsset([editorState.graph,editorState.groups],id),select:target?.commit?async record=>{if(assetTarget!==target)throw Error("Asset selection expired.");await target.commit(record,()=>assetTarget===target);if(assetTarget===target)closeLibrary();}:null,includePbr:target?.includePbr??true,includePresets:target?.includePresets??true,initialKind:target?.initialKind||'',allowManage:false,allowJsonImport:true,actionHost:$("assets-library-actions")});return;}
+  if(assets){const target=assetTarget;void renderAssets(pane,$("tf-library-search").value.trim(),{inUse:id=>referencesAsset([editorState.graph,editorState.groups],id),select:target?.commit?async record=>{if(assetTarget!==target)throw Error("Asset selection expired.");await target.commit(record,()=>assetTarget===target);if(assetTarget===target)closeLibrary();}:null,includePbr:target?.includePbr??true,includePresets:target?.includePresets??true,initialKind:target?.initialKind||'',allowManage:false,allowJsonImport:true,listLayout:true,actionHost:$("assets-library-actions")});return;}
   if(scripts){renderScripts(pane);return;}
   const entries = custom
     ? sortLibraryEntries(editorState.libraryEntries).map(({ entry, index }) => ({

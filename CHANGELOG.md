@@ -2,6 +2,22 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.3.1] — 2026-12-09
+
+### Added
+
+- Eight additional script examples with heightmap previews and explanatory comments.
+- Interactive Academy lesson on vectors and vector fields, with expanded Node Handbook explanations.
+- Asset deletion with confirmation and dependency checks for the current project and Library.
+- GitHub repository link on the landing page.
+
+### Changed
+
+- Consistent initial window sizes and centered placement for comparable windows.
+- Content zoom controls in window title bars, including the Library.
+- Unified material and texture list layout, aligned actions and consistent scrollbars and hover behavior.
+- Fixed Library controls remain visible while scrolling asset and script lists.
+
 ## [1.3.0] — 2026-12-09
 
 ### Added

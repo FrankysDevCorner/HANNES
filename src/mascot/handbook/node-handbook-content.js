@@ -313,3 +313,11 @@ for (const [type, notes] of Object.entries(remainingParameterNotes)) {
   const previous = DETAILS[type] ?? {};
   DETAILS[type] = {...previous, parameterNotes: {...notes, ...previous.parameterNotes}};
 }
+
+// Vector learning notes, shared with the Academy lesson.
+DETAILS["directional-field"] = {...DETAILS["directional-field"], overview: "Creates the same two-component arrow at every sample. Angle rotates the arrow; Strength controls its length.", example: "Directional Field \u2192 Vector Magnitude (Extract: x or y).", tips: "At 0\u00b0 positive strength points right; at 90\u00b0 it points down in raster coordinates."};
+DETAILS["gradient-field"] = {...DETAILS["gradient-field"], overview: "Estimates local height derivatives along X and Y. Arrows point uphill for positive strength.", example: "Noise \u2192 Gradient Field \u2192 Vector Magnitude.", tips: "Flat regions have zero gradient; this is not a downhill water-flow map."};
+DETAILS["curl-field"] = {...DETAILS["curl-field"], overview: "Rotates the scalar gradient by 90 degrees: (\u2212Y, X). Arrows locally follow contours.", example: "Noise \u2192 Curl Field \u2192 Vector Warp (Vector Field); also connect Noise to Heightmap.", tips: "At equal strength its magnitude matches Gradient Field."};
+DETAILS["vector-warp"] = {...DETAILS["vector-warp"], overview: "Samples a heightmap at coordinates displaced by the vector components times Displacement (pixels).", example: "Noise \u2192 Vector Warp (Heightmap); Directional Field \u2192 Vector Warp (Vector Field).", tips: "Zero displacement preserves the source. Positive X samples to the right; features can appear to shift left."};
+DETAILS["vector-magnitude"] = {...DETAILS["vector-magnitude"], overview: "Extracts a scalar from each vector: length, signed X/Y, angle in degrees, divergence or curl. Scale and Offset are applied without clamping.", example: "Noise \u2192 Gradient Field \u2192 Vector Magnitude (Extract: magnitude).", tips: "Use Remap or Normalize for signed values when needed. Magnitude discards direction."};
+DETAILS["reroute-vector-field"] = {...DETAILS["reroute-vector-field"], overview: "Routes a vector connection without converting it to a heightmap.", example: "Directional Field \u2192 Reroute (vector-field) \u2192 Vector Magnitude.", tips: "Use it to organize long connections."};

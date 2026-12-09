@@ -4,7 +4,7 @@ import { uiScale } from './ui-scale.js';
 // Readers are freely positioned; modal studios retain their centered layout.
 const readers = '#tf-academy,#tf-node-handbook';
 const selector = `${readers},.material-studio-dialog,#tf-library-modal > .tf-library-dialog`;
-const scaleTargets = '.academy-content,.tf-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body';
+const scaleTargets = '.academy-content,.tf-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.tf-library-results';
 const edges = ['n','s','e','w','ne','nw','se','sw'];
 const visible = el => el.getClientRects().length > 0;
 function bounds(el) {
@@ -50,7 +50,9 @@ function fit(el) {
   }
 }
 function installScale(el) {
-  if (el.querySelector(':scope > .tf-window-scale')) return;
+  if (el.querySelector('.tf-window-scale')) return;
+  const actions = el.querySelector(':scope > header > .tf-window-header-actions, :scope > .academy-header > .academy-header-actions');
+  if (!actions) return;
   const target = el.querySelector(`:scope > :is(${scaleTargets})`);
   if (!target) return;
   const bar = document.createElement('div');
@@ -78,7 +80,28 @@ function installScale(el) {
   plus.addEventListener('click',()=>apply(percent+10));
   reset.addEventListener('click',()=>apply(100));
   bar.append(minus,reset,plus);
-  el.append(bar);
+  actions.prepend(bar);
+}
+// Apply a common initial layout once per window instance, not on every scan.
+// Studios need more room for their multi-column editors than readers do.
+const initialized = new WeakSet();
+function initializeGeometry(el) {
+  if (initialized.has(el) || !visible(el)) return;
+  const b = bounds(el);
+  if (!(b.w > 0 && b.h > 0)) return;
+  const reader = el.matches(readers);
+  const studio = el.matches('.material-studio-dialog');
+  const margin = reader ? 40 : 0;
+  const available = {w:Math.max(1,b.w-margin),h:Math.max(1,b.h-margin)};
+  const min = minimum(el,b);
+  const w = Math.min(b.w,Math.max(min.w,Math.min(studio?1120:850,available.w)));
+  const h = Math.min(b.h,Math.max(min.h,Math.min(studio?760:700,available.h)));
+  el.style.width=`${w}px`; el.style.height=`${h}px`;
+  if (reader) {
+    el.style.right='auto';
+    el.style.left=`${(b.w-w)/2}px`; el.style.top=`${(b.h-h)/2}px`;
+  }
+  initialized.add(el);
 }
 const expanded = new WeakMap();
 function installExpand(el) {
@@ -143,6 +166,7 @@ function install(el) {
       el.append(grip);
     }
   }
+  initializeGeometry(el);
   fit(el);
 }
 export function initializeWindowResize(){

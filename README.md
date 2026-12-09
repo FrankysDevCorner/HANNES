@@ -31,13 +31,13 @@ Build procedural landscapes by connecting nodes in a visual graph. Explore terra
 
 ### Material Studio
 
-Create layered terrain materials, manage PBR texture sets and preview surface properties in an interactive workspace. Save material setups and reuse assets from your library.
+Create layered terrain materials, manage PBR texture sets and preview surface properties in an interactive workspace. Save material setups and reuse assets from your library. Import, export and remove assets through a consistent list-based Library interface.
 
 ![Material Studio with PBR texture channels and illuminated material preview](docs/screenshots/material-studio.webp)
 
 ### HANNES Academy
 
-Learn at your own pace with guided lessons, practical templates and step-by-step instructions, from your first terrain to more advanced workflows. Behind the Algorithms introduces the principles of heightmaps, Voronoi, Perlin noise, fractal noise and erosion through practical experiments and historical context.
+Learn at your own pace with guided lessons, practical templates and step-by-step instructions, from your first terrain to more advanced workflows. Behind the Algorithms introduces the principles of heightmaps, Voronoi, Perlin noise, fractal noise, erosion and vector fields through practical experiments and historical context.
 
 ![HANNES Academy showing the Your First Terrain lesson](docs/screenshots/academy.webp)
 
@@ -75,7 +75,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: 1.3.0. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: 1.3.1. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 
