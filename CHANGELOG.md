@@ -2,6 +2,22 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.3.2-rc.1] — 2026-12-10
+
+### Changed
+
+- Consistent SVG controls, menu layout, branding and help icon alignment.
+- Improved graph connection visibility, socket interaction and parameter controls.
+- Disconnect individual connections from wires or output context menus, with target selection and undo/redo.
+- Removed Wireframe mode from the 3D Preview.
+
+### Fixed
+
+- Update notifications are available independently of the mascot.
+- Group parameter visibility and connection handling.
+- Consistent node availability checks inside groups, including contextual node selection.
+- Improved scrollbar clearance and control alignment.
+
 ## [1.3.1] — 2026-12-09
 
 ### Added

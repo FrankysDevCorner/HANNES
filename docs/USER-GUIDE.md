@@ -2,7 +2,7 @@
 
 **Working resolution:** Settings → App → Terrain → Default terrain resolution is 256 × 256 initially. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
 
-**Build 42.1.0.26 · English interface**
+**Build 42.1.0.27 · English interface**
 
 HANNES is designed to be explored one workflow at a time. This guide explains how to combine tools; the in-app **Node Handbook** is the reference for individual node parameters, ports and examples. Start with the [Quick Start](QUICK-START.md) if you have never used HANNES before.
 
@@ -114,4 +114,4 @@ See also [MIT License](../LICENSE) and [Third-party notices](../THIRD-PARTY-NOTI
 
 ## Optional terrain cutaway
 
-In **3D Preview**, enable **Cutaway** beside Wireframe and Auto-rotate to display four closed side walls and a bottom under the active planar terrain. The colored strata are illustrative, not geological simulation results. The block follows the surface edge, Height slider and rotation. Disable Cutaway to return to the original surface. It starts off in each session and is unavailable for spherical, empty, degenerate or flat Field Painter mask/material-weight previews. Sculpting continues to target the original surface. No graph, material, project or exported data is modified.
+In **3D Preview**, enable **Cutaway** beside Auto-rotate to display four closed side walls and a bottom under the active planar terrain. The colored strata are illustrative, not geological simulation results. The block follows the surface edge, Height slider and rotation. Disable Cutaway to return to the original surface. It starts off in each session and is unavailable for spherical, empty, degenerate or flat Field Painter mask/material-weight previews. Sculpting continues to target the original surface. No graph, material, project or exported data is modified.

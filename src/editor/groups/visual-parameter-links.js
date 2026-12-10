@@ -16,7 +16,8 @@ import { renderParameterRangeControls } from "./parameter-range-controls.js";
 import { drawParameterLinkWires, createParameterLinkWire, parameterPoint, parameterPathBetween } from "./parameter-link-wires.js";
 import { commitGroupEdit } from "./boundary.js";
 import { render } from "../graph/node-view.js";
-import { updateWireFocus } from "../graph/wires.js";
+import { convertControlIcon } from "../../shared/control-icons.js";
+import { updateWireFocus, disconnectMenu, outputDisconnectMenu, connectionTargetLabel } from "../graph/wires.js";
 import { select } from "../graph/selection.js";
 import { evaluate } from "../evaluation/evaluate.js";
 import { normalizeScriptControls } from "../../engine/script/script-controls.js";
@@ -42,7 +43,7 @@ export function drawParameterLinks() {
   drawParameterLinkWires(activeGroup(), highlighted, (parameterId, nodeId) => {
     highlighted = parameterId;
     select(nodeId);
-  });
+  }, (event, source, target) => disconnectMenu(event, "Disconnect", () => disconnectParameter(activeGroup(), target.node, target.parameter)));
 }
 
 function connectParameter(group, sourceId, target) {
@@ -108,7 +109,7 @@ function renderHub(group) {
   if (draft) hub.append(renderHubRow(group, "draft", draft.name));
 
   const addParameter = document.createElement("button");
-  addParameter.textContent = draft ? "Cancel new parameter" : "+ Add parameter";
+  addParameter.textContent = draft ? "Cancel new parameter" : "Add parameter";
   addParameter.addEventListener("click", () => {
     if (draft) {
       drafts.delete(group.id);
@@ -266,6 +267,20 @@ function renderHubPort(group, id, name, spec) {
   port.className = "parameter-link-port";
   port.setAttribute("aria-label", `Connect ${name}`);
   port.dataset.hubSource = id;
+  const targets = id === "draft" ? [] : parameterTargets(spec).filter(Boolean);
+  if (id !== "draft" && targets.length) port.addEventListener("contextmenu", event => {
+    const currentTargets = () => activeGroup() === group
+      ? parameterTargets(group.parameters.find(p => p.id === id) ?? {}).filter(Boolean) : [];
+    const disconnect = selected => {
+      const live = currentTargets().filter(t => selected.some(s => s.node === t.node && s.parameter === t.parameter));
+      if (!live.length) return;
+      if (commitGroupEdit(() => { for (const target of live) unexposeParameter(group, target.node, target.parameter); }) !== false) { render(); evaluate(); }
+    };
+    const live = currentTargets();
+    outputDisconnectMenu(event, live,
+      target => connectionTargetLabel(target.node, target.parameter, "parameters"),
+      target => disconnect([target]), () => disconnect(live));
+  });
   port.title = `Connect ${name}`;
   if (id === "draft" || numericParameter(spec))
     port.addEventListener("pointerdown", event => startParameterLink(event, port, id));
@@ -294,6 +309,8 @@ function renderHubSettings(group, id, name, spec) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = symbol;
+    button.classList.add("parameter-order-button");
+    convertControlIcon(button);
     button.title = label;
     button.setAttribute("aria-label", label);
     button.disabled = index + direction < 0 || index + direction >= group.parameters.length;
@@ -305,17 +322,16 @@ function renderHubSettings(group, id, name, spec) {
   }
 
   if (numericParameter(spec)) {
-    controls.append(renderSliderSettings(group, id, name, spec));
-    controls.append(renderParameterRangeControls(group, spec, () => {
-      render();
-      evaluate();
-    }));
+    const settings = renderSliderSettings(group, id, name, spec);
+    controls.append(settings.label);
+    const range = renderParameterRangeControls(group, spec, () => { render(); evaluate(); });
+    range.insertBefore(settings.stepRow, range.lastElementChild);
+    controls.append(range);
   }
   return controls;
 }
 
 function renderSliderSettings(group, id, name, spec) {
-  const fragment = document.createDocumentFragment();
   const slider = document.createElement("input");
   slider.type = "checkbox";
   slider.checked = spec.slider !== false;
@@ -339,8 +355,9 @@ function renderSliderSettings(group, id, name, spec) {
   };
   slider.addEventListener("change", save);
   step.addEventListener("change", save);
-  fragment.append(label, step);
-  return fragment;
+  const stepRow = document.createElement("label");
+  stepRow.append("Step size", step);
+  return { label, stepRow };
 }
 
 export function renderParameterPorts(element, node, definition) {
@@ -362,11 +379,7 @@ export function renderParameterPorts(element, node, definition) {
     : [];
 
   for (const parameter of [...definition.parameters, ...scriptParameters]) {
-    const isExposed = parameters.some(item =>
-      parameterTargets(item).some(target =>
-        target.node === node.id && target.parameter === parameter.id));
-    if (!numericParameter(parameter) && !draft && !isExposed) continue;
-
+    // Keep every parameter visible when a draft becomes an exposed parameter.
     const owner = parameters.find(item =>
       parameterTargets(item).some(target =>
         target.node === node.id && target.parameter === parameter.id));
@@ -410,18 +423,15 @@ function renderTargetPort(group, node, parameter, owner) {
   return row;
 }
 
+function disconnectParameter(group, nodeId, parameterId) {
+  if (!group) return;
+  if (commitGroupEdit(() => unexposeParameter(group, nodeId, parameterId)) !== false) {
+    render(); select(nodeId); evaluate();
+  }
+}
 function bindDisconnect(port, group, node, parameter) {
-  port.title += " · Right-click to disconnect";
-  port.addEventListener("contextmenu", event => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (commitGroupEdit(() =>
-      unexposeParameter(group, node.id, parameter.id)) !== false) {
-      render();
-      select(node.id);
-      evaluate();
-    }
-  });
+  port.title += " · Right-click for connection actions";
+  port.addEventListener("contextmenu", event => disconnectMenu(event, "Disconnect", () => disconnectParameter(group, node.id, parameter.id)));
 }
 
 function startParameterLink(event, port, sourceId) {
@@ -442,6 +452,12 @@ function startParameterLink(event, port, sourceId) {
   (document.getElementById("wires-focus-overlay")
     || document.getElementById("wires-overlay"))?.append(wire);
 
+  nodesLayer.querySelectorAll('[data-parameter-target][data-numeric="false"]')
+    .forEach(target => target.style.removeProperty("opacity"));
+  const incompatible = sourceId === "draft" ? [] : [...nodesLayer.querySelectorAll(
+    '[data-parameter-target][data-numeric="false"]',
+  )];
+  incompatible.forEach(target => { target.style.opacity = "0.4"; });
   let hovered = null;
   const targetAt = pointerEvent => document.elementsFromPoint(
     pointerEvent.clientX,
@@ -477,6 +493,7 @@ function startParameterLink(event, port, sourceId) {
     window.removeEventListener("keydown", cancel);
     window.removeEventListener("blur", finish);
     wire.remove();
+    incompatible.forEach(target => { target.style.removeProperty("opacity"); });
     hovered?.classList.remove("parameter-drop-hover");
     if (port.hasPointerCapture?.(pointerId)) port.releasePointerCapture(pointerId);
     openedSections.forEach(section => { section.open = false; });
@@ -487,6 +504,7 @@ function startParameterLink(event, port, sourceId) {
         && Math.hypot(finishEvent.clientX - event.clientX, finishEvent.clientY - event.clientY) < 6;
       if (isClick) {
         armed = { group: group.id, id: sourceId };
+        incompatible.forEach(target => { target.style.opacity = "0.4"; });
         highlighted = sourceId;
         port.classList.add("parameter-drop-hover");
         drawParameterLinks();
@@ -523,6 +541,8 @@ document.addEventListener("terraforge:node-selection-changed", () => {
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape" || !armed) return;
   armed = null;
+  nodesLayer.querySelectorAll('[data-parameter-target][data-numeric="false"]')
+    .forEach(target => target.style.removeProperty("opacity"));
   nodesLayer.querySelectorAll(".parameter-hub .parameter-drop-hover")
     .forEach(element => element.classList.remove("parameter-drop-hover"));
 });

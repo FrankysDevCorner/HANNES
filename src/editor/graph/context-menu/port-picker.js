@@ -1,4 +1,3 @@
-import { editorState } from "../../app/state.js";
 import { decorateContextAction } from "../../shared/menus/action-icons.js";
 import { connect, createNode, defAt } from "../model.js";
 import { sortNodeDefinitions } from "../node-sorting.js";
@@ -16,7 +15,6 @@ export function renderPortChoices(container, query, request, position, close) {
   const term = query.trim().toLowerCase();
   const entries = selected ? sortNodeDefinitions(availableDefinitions()).filter(definition =>
     definition.type !== "seamless-terrain-output" &&
-    (!editorState.activeGroupId || !["output", "seamless-terrain"].includes(definition.type)) &&
     candidatePorts(definition)?.some(port => port.type === selected.type) &&
     [definition.label, definition.type, definition.description || ""].join(" ").toLowerCase().includes(term),
   ) : [];

@@ -1,3 +1,4 @@
+import { isNodeAllowed } from "../node-scope.js";
 // Shared curated recommendations for the context menu and companion.
 const recipes = {
   noise: ['hydraulic-erosion', 'terrace', 'height-material-layers'],
@@ -21,7 +22,7 @@ const reasons = {
   'ridged-mountains': 'Start with mountain ridges.',
   voronoi: 'Start with cellular terrain patterns.',
 };
-const rootOnly = new Set(['seamless-terrain', 'seamless-terrain-output', 'output', 'terrain-output-simple', 'terrain-output-material']);
+
 export function suggestNodes(node, definition, definitions, graph, inGroup, selectedPort = null, outputsOnly = false) {
   if (!node || !definition || node.bypassed || !graph) return [];
   const incoming = graph.connections.filter(e => e.to.node === node.id);
@@ -40,7 +41,7 @@ export function suggestNodes(node, definition, definitions, graph, inGroup, sele
       : port.type === 'material' ? ['terrain-output-material'] : port.type === 'heightmap'
         ? (recipes[node.type] || ['height-material-layers', 'normal-map-generator', 'terrain-output-simple']) : [];
     for (const type of candidates) {
-      if (type === node.type || existing.has(type) || result.some(r => r.type === type) || (inGroup && rootOnly.has(type))) continue;
+      if (type === node.type || existing.has(type) || result.some(r => r.type === type) || !isNodeAllowed(type, inGroup)) continue;
       const target = definitions.find(d => d.type === type);
       const match = target?.[port.side === 'input' ? 'outputs' : 'inputs']?.find(p => p.type === port.type);
       if (!match) continue;

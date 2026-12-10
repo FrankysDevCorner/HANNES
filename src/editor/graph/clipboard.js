@@ -1,5 +1,6 @@
 /** Copy and paste of selected nodes. */
-import { positions, selection, editorState } from "../app/state.js";
+import { isNodeAllowed } from "./node-scope.js";
+import { defs, positions, selection, editorState } from "../app/state.js";
 import { visibleGraph } from "../groups/group-navigation.js";
 import { deleteNodesByIds, isBoundaryId, setMessage, insertIndependentCopies } from "./model.js";
 
@@ -28,13 +29,8 @@ export function cutSelectedNodes() {
 
 export function pasteCopiedNodes() {
   if (!editorState.graphClipboard?.nodes.length) return;
-  if (
-    editorState.activeGroupId &&
-    editorState.graphClipboard.nodes.some((n) =>
-      ["seamless-terrain-output", "seamless-terrain", "output", "terrain-output-simple", "terrain-output-material"].includes(n.type),
-    )
-  )
-    return setMessage("Seamless Terrain Output is only available in the root graph.", true);
+  const blocked = editorState.graphClipboard.nodes.find(n => !isNodeAllowed(n.type, editorState.activeGroupId));
+  if (blocked) return setMessage(`${defs.get(blocked.type)?.label ?? blocked.type} is only available in the root graph.`, true);
   const clipboard = editorState.graphClipboard;
   const offset = 40 * (editorState.clipboardPasteCount + 1);
   if (insertIndependentCopies(clipboard.nodes, clipboard.connections, clipboard.positions, offset, "Pasted"))

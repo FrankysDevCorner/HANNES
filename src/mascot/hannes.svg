@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 160" role="img" aria-label="Hannes, the paperclip with a blue hard hat">
-<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0f6fa"/><stop offset=".42" stop-color="#8b9ba9"/><stop offset=".7" stop-color="#e4eef4"/><stop offset="1" stop-color="#5b6a79"/></linearGradient><linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#48b7ef"/><stop offset="1" stop-color="#1464a5"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 160" role="img" aria-label="Hannes, the paperclip with a sage-green hard hat">
+<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0f6fa"/><stop offset=".42" stop-color="#8b9ba9"/><stop offset=".7" stop-color="#e4eef4"/><stop offset="1" stop-color="#5b6a79"/></linearGradient><linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a4d8b3"/><stop offset="1" stop-color="#4d8171"/></linearGradient></defs>
 <ellipse cx="66" cy="150" rx="25" ry="4" fill="#050b12" opacity=".5"/>
 <g transform="translate(20 0) scale(.72 1)">
 <g class="hannes-body" fill="none" stroke="url(#metal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M85 49V116c0 22-37 25-37 0V54c0-26 48-26 48 0v65c0 43-67 44-67 0V64"/></g>
@@ -11,6 +11,6 @@
 <g class="hannes-eyelids"><path d="M54 79q7 3 14 0M76 79q7 3 14 0" stroke="#587e95" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
 <path d="M66 96q8 6 15-1" stroke="#091722" stroke-width="5.2" fill="none" stroke-linecap="round"/><path d="M66 96q8 6 15-1" stroke="#e4f8ff" stroke-width="3.2" fill="none" stroke-linecap="round"/>
 </g>
-<g class="hannes-helmet"><path d="M37 53V40c0-21 15-34 35-34s35 13 35 34v13" fill="url(#hat)" stroke="#0a3d68" stroke-width="3"/><path d="M69 9v39" stroke="#75d0fa" stroke-width="6" opacity=".65"/><path d="M29 53q42-10 85 0v9q-43-7-85 0z" fill="#268ac8" stroke="#0a3d68" stroke-width="3"/><rect class="hannes-helmet-badge" x="54" y="28" width="35" height="17" rx="4" fill="#102a3c" stroke="#73c6ee" stroke-width="1.5"/><text class="hannes-helmet-badge" x="71.5" y="39.5" font-size="7" font-family="Arial,sans-serif" text-anchor="middle" font-weight="bold" fill="#a9e7ff">TF ◈</text></g>
+<g class="hannes-helmet"><path d="M37 53V40c0-21 15-34 35-34s35 13 35 34v13" fill="url(#hat)" stroke="#294a43" stroke-width="3"/><path d="M69 9v39" stroke="#c1e9cb" stroke-width="6" opacity=".65"/><path d="M29 53q42-10 85 0v9q-43-7-85 0z" fill="#679d85" stroke="#294a43" stroke-width="3"/><rect class="hannes-helmet-badge" x="54" y="28" width="35" height="17" rx="4" fill="#203a38" stroke="#8dc7a3" stroke-width="1.5"/><text class="hannes-helmet-badge" x="71.5" y="39.5" font-size="7" font-family="Arial,sans-serif" text-anchor="middle" font-weight="bold" fill="#d5f5df">TF ◈</text></g>
 </g>
 </svg>

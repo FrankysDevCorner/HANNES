@@ -1,2 +1,9 @@
-.workspace-actions-menu .toolbar-dropdown-content { min-width: 180px; }
-.workspace-actions-menu .toolbar-dropdown-content > button { width: 100%; text-align: left; }
+#workspace-actions-menu .toolbar-dropdown-content { left: 0; right: auto; width: 240px; padding: 6px; gap: 2px; background: #222d38; border-color: #526273; }
+#workspace-actions-menu .toolbar-dropdown-content > button { display: flex; align-items: center; justify-content: flex-start; gap: 9px; min-height: 30px; padding: 6px 9px; text-align: left; border: 1px solid transparent; border-radius: 4px; background: transparent; }
+#workspace-actions-menu .context-action-icon, #workspace-actions-menu .workspace-action-check { width: 16px; height: 16px; flex: 0 0 16px; color: #a8bacb; pointer-events: none; }
+#workspace-actions-menu .workspace-action-label { flex: 1; text-align: left; }
+#workspace-actions-menu .workspace-action-check { visibility: hidden; }
+#workspace-actions-menu button[aria-pressed="true"] .workspace-action-check { visibility: visible; }
+#workspace-actions-menu .toolbar-dropdown-content > button:hover { background: #314453; border-color: #43596a; }
+#workspace-actions-menu button:focus-visible { outline: 2px solid #a8bacb; outline-offset: -2px; }
+#workspace-actions-menu button[hidden] { display: none; }

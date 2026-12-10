@@ -1,0 +1,58 @@
+/* Private refinement: preserve dark surfaces and semantic node colors. */
+/* Shared optical alignment: favicon artwork is vertically centered in its viewBox. */
+.tf-brand-lockup { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.tf-welcome-mark > .tf-brand-lockup { color: inherit; margin: 0; }
+.tf-brand-lockup > img { display: block; width: 25px; height: 25px; flex: none; }
+.tf-welcome-mark .tf-brand-lockup > b { font-weight: inherit; }
+.graph-brand > .tf-brand-lockup { align-self: flex-start; }
+.graph-brand > .tf-brand-lockup > img { width: 22px; height: 22px; }
+button.tf-single-control { display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1; }
+button.tf-single-control > svg { flex-shrink: 0; }
+/* Leave room between the scroll surface and the 5px resize grip. */
+:is(#tf-academy,#tf-node-handbook,.material-studio-dialog,.tf-library-dialog) > :is(.academy-content,.tf-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.tf-library-results,.settings-panel,.snapshot-body) { margin-right: 10px; }
+#tf-library-modal.assets-mode .tf-library-results .asset-library-list { margin-right: 0; }
+:is(.workspace-tab-list,.settings-tabs) button[aria-selected="true"] { background: #294039; border-color: #78ad90; color: #dcece2; }
+body :is(input[type="checkbox"],input[type="radio"]) { accent-color: #8dc7a3; }
+body :is(input:not([type="range"]),select,textarea):focus-visible { outline: 1px solid #8dc7a3; outline-offset: 1px; }
+#hannes-mascot .hannes-character:hover { filter: drop-shadow(0 0 8px #8dc7a355); }
+#hannes-mascot :is(.hannes-panel,.hannes-update) { border-color: #527b6b; }
+#hannes-mascot .hannes-title { color: #b6dfc3; }
+#hannes-mascot .hannes-actions button:hover { border-color: #8dc7a3; }
+.tf-update-notification { position: fixed; right: 18px; bottom: 18px; z-index: 2147483644; width: min(290px,calc(100vw - 36px)); padding: 14px; border: 1px solid #527b6b; border-radius: 8px; background: #192631; color: #e8edf2; box-shadow: 0 5px 15px #0008; }
+.tf-update-notification[hidden] { display: none; }
+.tf-update-notification p { margin: 0 0 10px; }
+.tf-update-notification :is(button,a) { display: inline-block; padding: 6px 9px; margin-right: 6px; border: 1px solid #527b6b; border-radius: 6px; background: #24352f; color: #dcece2; text-decoration: none; }
+.project-settings-form > .settings-panel { margin-right: 10px; }
+[data-dock-panel] :is(.analysis-scroll-body,.workspace-extension-panel) { margin-right: 10px; }
+/* SVGs share a visual grid without changing the existing control footprints. */
+button.tf-single-control > svg.tf-control-icon { width: 16px; height: 16px; max-width: 100%; max-height: 100%; display: block; pointer-events: none; }
+button.tf-single-control:is(.expose-port,.node-favorite-toggle,.property-reset,.compact-help) > svg.tf-control-icon { width: 13px; height: 13px; }
+
+/* Inspector's generic button padding must not consume the icon content box. */
+#node-properties button.tf-single-control:has(> svg.tf-control-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+#node-properties button.tf-single-control.compact-help {
+  min-height: 16px;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  flex: 0 0 16px;
+}
+
+/* Inline contextual help: retain the hit area without a permanent frame. */
+#node-properties button.compact-help,
+#node-properties button.tf-single-control.compact-help {
+  border: 0; background: transparent; box-shadow: none;
+  padding: 0; margin: 0 0 0 4px; vertical-align: middle;
+  width: 16px; height: 16px; min-width: 16px; min-height: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+#node-properties button.compact-help:hover { color: #dcece2; background: transparent; }
+#node-properties button.compact-help:focus-visible { outline: 1px solid #8dc7a3; outline-offset: 1px; }
+
+/* Move the glyph only, retaining the original hit area. */
+button.compact-help > svg.tf-control-icon { transform: translateY(-1.5px); }

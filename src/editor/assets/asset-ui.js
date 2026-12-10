@@ -28,12 +28,12 @@ export async function renderAssets(pane,query='',options={}){
   if(options.compact){const search=el('input');search.type='search';search.placeholder='Search assets';search.setAttribute('aria-label','Search assets');toolbar.append(search);search.oninput=()=>{query=search.value;if(db)void task(refresh);};
     if(options.selectionOnly){collectionSelect=el('select');collectionSelect.setAttribute('aria-label','Texture set');collectionSelect.add(new Option('All assets',''));collectionSelect.onchange=()=>{selectedCollection=collectionSelect.value;kind=selectedCollection?'texture':'';if(typeFilter)typeFilter.value=kind;void task(refresh);};
       toolbar.append(collectionSelect);
-      if(options.allowManage){newCollectionButton=button('+ Texture Set',()=>void task(async()=>{const value=await editAssetCollection(db,null);if(value){await db.saveCollection(value);selectedCollection=value.id;await refresh();}}));newCollectionButton.disabled=true;toolbar.append(newCollectionButton);}
+      if(options.allowManage){newCollectionButton=button('New Texture Set',()=>void task(async()=>{const value=await editAssetCollection(db,null);if(value){await db.saveCollection(value);selectedCollection=value.id;await refresh();}}));newCollectionButton.disabled=true;toolbar.append(newCollectionButton);}
       if(options.createPbr){
-        importImagesForStudio=button('+ Images',()=>input.click());
+        importImagesForStudio=button('Import Images',()=>input.click());
         importImagesForStudio.disabled=true;
         toolbar.append(importImagesForStudio);
-        createPbrFromStudio=button('+ PBR Set',()=>void task(async()=>{
+        createPbrFromStudio=button('New PBR Set',()=>void task(async()=>{
           const record=await editPbr(db);
           if(!record)return;
           await refresh();

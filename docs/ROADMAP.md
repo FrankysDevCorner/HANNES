@@ -6,11 +6,17 @@ Planning snapshot: 2026-12-09. No delivery dates are promised.
 
 The initial public release is available at https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.0.0.
 
-## 1.3.1 — Release preparation
+## 1.3.2 — Stable
+
+- [x] Editor refinements through R18 accepted by the maintainer.
+- [ ] Final release candidate smoke test and publication after maintainer approval.
+- [ ] Landing-page screenshots and minor cosmetic follow-up, independently of editor release.
+
+## Released — 1.3.1
 
 - [x] Window and Library refinements, asset deletion, script examples and vector learning content.
 - [x] Maintainer acceptance of the development rounds.
-- [ ] Final release candidate smoke test and publication after maintainer approval.
+- [x] Published 1.3.1.
 
 ## Released — 1.3.0
 

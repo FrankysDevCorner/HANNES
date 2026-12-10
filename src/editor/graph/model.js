@@ -1,3 +1,4 @@
+import { isNodeAllowed } from "./node-scope.js";
 import { authoringParameters } from "../project/terrain-resolution.js";
 import { duplicateIndependentNodes } from "../groups/group-instances.js";
 import {eligibleWorldSources} from "../properties/world/world-brushes.js";
@@ -51,11 +52,10 @@ export function defaultParameters(type) {
 }
 
 export function createNode(type, x, y) {
-  if (
-    editorState.activeGroupId &&
-    ["seamless-terrain", "seamless-terrain-output", "output", "terrain-output-simple", "terrain-output-material"].includes(type)
-  )
-    return setMessage("Seamless Terrain Output is only available in the root graph.", true);
+  if (!isNodeAllowed(type, editorState.activeGroupId)) {
+    setMessage(`${defs.get(type)?.label ?? type} is only available in the root graph.`, true);
+    return;
+  }
   if (editorState.activeGroupId) return addInternalNode(type, x, y);
   const before = captureHistory();
   const id = uid();

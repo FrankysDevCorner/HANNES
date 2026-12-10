@@ -1,4 +1,4 @@
-# Node output export — HANNES 1.3.1
+# Node output export — HANNES 1.3.2
 
 Right-click a node and choose **Export**. All available declared ports are evaluated and exported into one ZIP. A node with no produced data cannot be exported; optional missing ports are recorded as `no-data`. The three conventional Terrain Output dialogs retain their existing formats and settings; use **Export All Outputs (ZIP)** for the evaluated terrain with attached maps and metadata. Seamless Terrain Output uses the direct ZIP route. The separate **Export Material Preset** action on Height Material Layers and PBR Material Layers preserves the existing Library-compatible preset workflow.
 

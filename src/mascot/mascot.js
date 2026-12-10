@@ -42,7 +42,8 @@ export function initializeMascot() {
   updateBubble.append(updateText, later, view); root.append(updateBubble);
   let pendingUpdate = null;
   function syncUpdate() { updateBubble.hidden = !pendingUpdate || !visible || !updatesEnabled(); }
-  function dismissUpdate() { pendingUpdate = null; syncUpdate(); }
+  function dismissUpdate() { pendingUpdate = null; syncUpdate(); document.dispatchEvent(new Event("hannes:update-dismissed")); }
+  document.addEventListener("hannes:update-dismissed", () => { pendingUpdate = null; syncUpdate(); });
   later.addEventListener('click', dismissUpdate);
   view.addEventListener('click', dismissUpdate);
   document.addEventListener('hannes:update-available', event => {
@@ -104,12 +105,12 @@ export function initializeMascot() {
     visible = enabledPreference && workspaceVisible;
     syncUpdate();
     character.hidden = !visible;
+    document.dispatchEvent(new Event("hannes:mascot-presentation-changed"));
     if (!visible) { clearComment(); hannesVoice.stop(); showPanel(false); helpBubble.hidden = true; restoreFromMenu(); dismissAlarm(); hand.hidden = true; root.getAnimations?.().forEach(animation => animation.cancel()); character.classList.remove("hannes-error-alarm"); }
     reopen.hidden = true;
     if (workspaceToggle) {
       workspaceToggle.hidden = !enabledPreference;
       workspaceToggle.setAttribute('aria-pressed', String(workspaceVisible));
-      workspaceToggle.textContent = workspaceVisible ? '✓ Hannes' : 'Show Hannes';
     }
   }
   function showPanel(open) {

@@ -22,11 +22,12 @@ export function createParameterLinkWire() {
   return wire;
 }
 
-export function drawParameterLinkWires(group, highlighted, onSelectWire) {
+export function drawParameterLinkWires(group, highlighted, onSelectWire, onDisconnectWire) {
   const layer = wireLayer();
   if (!layer) return;
 
   const focus = focusLayer();
+  document.querySelectorAll(".parameter-wire-hit-layer").forEach(layer => layer.remove());
   document.querySelectorAll(".stacked-wire:has(.parameter-link-wire)").forEach(wire => wire.remove());
   for (const svg of [layer, focus])
     svg?.querySelectorAll(".parameter-link-wire:not(.parameter-link-drag)").forEach(wire => wire.remove());
@@ -85,7 +86,16 @@ export function drawParameterLinkWires(group, highlighted, onSelectWire) {
         event.stopPropagation();
         onSelectWire(source.id, target.node);
       });
-      placeWire(wire, hub, targetNode, hubFocused || selection.has(target.node));
+      const hit = wire.cloneNode();
+      hit.setAttribute("class", "wire-hit");
+      hit.setAttribute("stroke", "transparent");
+      hit.setAttribute("stroke-width", "15");
+      hit.setAttribute("fill", "none");
+      hit.addEventListener("contextmenu", event => onDisconnectWire(event, source, target));
+      hit.addEventListener("click", event => { event.stopPropagation(); onSelectWire(source.id, target.node); });
+      wire.addEventListener("contextmenu", event => onDisconnectWire(event, source, target));
+      placeWire(wire, hubFocused || selection.has(target.node), hit);
+      hit.parentElement.classList.add("parameter-wire-hit-layer");
     }
   }
 }

@@ -41,7 +41,9 @@ export function bindNodePalette(closeContextMenu) {
     rail.classList.toggle("collapsed", localStorage.getItem(railKey) === "true");
   } catch {}
   function syncRail() {
-    collapseRail.textContent = rail.classList.contains("collapsed") ? "›" : "‹";
+    const collapsed = rail.classList.contains("collapsed");
+    collapseRail.title = collapsed ? "Expand node palette" : "Collapse node palette";
+    collapseRail.setAttribute("aria-label", collapseRail.title);
     collapseRail.setAttribute("aria-expanded", String(!rail.classList.contains("collapsed")));
     $("toggle-node-palette").setAttribute("aria-expanded", String(!$("tf-library-modal").hidden));
   }

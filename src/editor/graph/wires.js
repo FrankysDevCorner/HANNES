@@ -1,3 +1,5 @@
+import { styleFocusedOverlap } from "./wire-overlaps.js";
+import { portAtPoint } from "../../shared/private-refinement.js";
 import { uiScale } from "../../shared/ui-scale.js";
 import { placeWire, applyNodeStack } from "./node-stack.js";
 import { connectedNeighbors } from "./connection-focus.js";
@@ -15,11 +17,11 @@ import {
   wires,
 } from "../app/state.js";
 import { evaluate } from "../evaluation/evaluate.js";
-import { connectBoundary } from "../groups/boundary.js";
+import { connectBoundary, commitGroupEdit } from "../groups/boundary.js";
 import { groupById, visibleGraph } from "../groups/group-navigation.js";
 import { captureHistory, commitHistory } from "../project/history-controller.js";
 import { scheduleMinimap } from "./minimap/minimap-view.js";
-import { connect, defAt, isBoundaryId, portKey, setMessage, uid } from "./model.js";
+import { connect, defAt, nodeAt, isBoundaryId, portKey, setMessage, uid } from "./model.js";
 import { render } from "./node-view.js";
 import { select } from "./selection.js";
 import { graphPointFromClient } from "./view-transform.js";
@@ -29,7 +31,59 @@ function portCenter(dot) {
   return graphPointFromClient(r.left + r.width / 2, r.top + r.height / 2);
 }
 
+export function disconnectMenu(event, label, run) {
+  const sections = Array.isArray(label) ? label : [{ id: "connection", items: [{ id: "connection.disconnect", label, icon: "disconnect", run }] }];
+  event.preventDefault();
+  event.stopPropagation();
+  event.currentTarget.dispatchEvent(new CustomEvent("terraforge:disconnect-menu", {
+    bubbles: true, detail: { clientX: event.clientX, clientY: event.clientY, sections },
+  }));
+}
+
+// Use the same menu layout for terrain and parameter outputs.
+export function outputDisconnectMenu(event, targets, describe, disconnect, disconnectAll) {
+  if (!targets.length) return;
+  if (targets.length === 1) return disconnectMenu(event, "Disconnect", () => disconnect(targets[0]));
+  const labels = targets.map(describe);
+  disconnectMenu(event, [
+    { id: "connection-targets", title: "Disconnect from", items: targets.map((target, index) => ({
+      id: `connection.target.${index}`, icon: "disconnect",
+      label: labels[index] + (labels.filter(label => label === labels[index]).length > 1 ? ` (${index + 1})` : ""),
+      run: () => disconnect(target),
+    })) },
+    { id: "connection-all", items: [{ id: "connection.all", icon: "disconnect", danger: true,
+      label: `Disconnect all (${targets.length})`, run: disconnectAll }] },
+  ]);
+}
+
+export function connectionTargetLabel(nodeId, portId, kind = "inputs") {
+  const node = nodeAt(nodeId);
+  const definition = defAt(nodeId);
+  const name = node?.title?.trim() || definition?.label || nodeId;
+  const port = definition?.[kind]?.find(p => p.id === portId);
+  return `${name} · ${port?.label || portId}`;
+}
+
+function disconnectEdges(graph, matches) {
+  if (visibleGraph() !== graph || !graph.connections.some(matches)) return;
+  if (commitGroupEdit(() => { graph.connections = graph.connections.filter(c => !matches(c)); }) === false) return;
+  editorState.pending = null;
+  render();
+  evaluate();
+}
+
 export function attachPortInteraction(dot, id, port, side) {
+  dot.addEventListener("contextmenu", event => {
+    const graph = visibleGraph();
+    const matches = side === "input" ? c => c.to.node === id && c.to.input === port : c => c.from.node === id && c.from.output === port;
+    const targets = graph.connections.filter(matches);
+    if (!targets.length) return;
+    if (side === "input") return disconnectMenu(event, "Disconnect", () => disconnectEdges(graph, matches));
+    outputDisconnectMenu(event, targets,
+      edge => connectionTargetLabel(edge.to.node, edge.to.input),
+      edge => disconnectEdges(graph, c => matches(c) && c.to.node === edge.to.node && c.to.input === edge.to.input),
+      () => disconnectEdges(graph, matches));
+  });
   dot.addEventListener("click", (event) => {
     event.stopPropagation();
     if (performance.now() < editorState.suppressPortClickUntil) return;
@@ -57,7 +111,7 @@ export function attachPortInteraction(dot, id, port, side) {
       }
     }
     function targetAt(x, y) {
-      const target = document.elementFromPoint(x, y)?.closest(".port");
+      const target = portAtPoint(x, y);
       if (!target || target === dot || target.dataset.side !== opposite) return null;
       const targetId = target.dataset.port;
       const sourceDef = defAt(id);
@@ -213,7 +267,10 @@ export function drawWires({ dragging = false, movedNodeIds = null } = {}) {
       wireCache[i].from === portIndex.get(`output:${portKey(c.from.node, c.from.output)}`) &&
       wireCache[i].to === portIndex.get(`input:${portKey(c.to.node, c.to.input)}`));
   if (!sameTopology) {
-    for (const entry of wireCache) entry.display?.closest(".stacked-wire")?.remove();
+    for (const entry of wireCache) {
+      entry.display?.closest(".stacked-wire")?.remove();
+      entry.hit?.closest(".stacked-wire-hit")?.remove();
+    }
     wires.replaceChildren();
     overlay?.replaceChildren();
     focusOverlay?.replaceChildren();
@@ -249,6 +306,7 @@ export function drawWires({ dragging = false, movedNodeIds = null } = {}) {
       hit.classList.add("wire-hit");
       hit.setAttribute("stroke", "transparent");
       hit.setAttribute("stroke-width", "15");
+      hit.addEventListener("contextmenu", event => disconnectMenu(event, "Disconnect", () => disconnectEdges(graph, edge => edge.from.node === c.from.node && edge.from.output === c.from.output && edge.to.node === c.to.node && edge.to.input === c.to.input)));
       hit.addEventListener("dblclick", (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -293,6 +351,7 @@ export function drawWires({ dragging = false, movedNodeIds = null } = {}) {
       if (overlay) {
         const display = path.cloneNode();
         display.setAttribute("pointer-events", "none");
+
         overlay.append(display);
         path.setAttribute("visibility", "hidden");
         wireCache[wireCache.length - 1].display = display;
@@ -309,16 +368,19 @@ export function updateWireFocus() {
   const focus = document.getElementById("wires-focus-overlay");
   if (!normal || !focus) return;
   applyNodeStack(nodesLayer, positions, selection);
-  focus.style.zIndex = String(Math.max(4, ...[...nodesLayer.querySelectorAll(".graph-node")].map(node => Number(getComputedStyle(node).zIndex) || 0)) + 3);
-  const foregroundRanks = [...nodesLayer.querySelectorAll(".graph-node:not(.selected)")].map(node => Number(getComputedStyle(node).zIndex) || 0);
   const neighbors = connectedNeighbors(selection, wireCache.map(entry => entry.connection));
   for (const node of nodesLayer.querySelectorAll(".graph-node")) {
     node.classList.toggle("data-neighbor", neighbors.has(node.dataset.id));
   }
-  for (const { connection, display, from, to, hit } of wireCache) {
+  const bodies = [...nodesLayer.querySelectorAll(".graph-node")].map(node => ({
+    rank: Number(node.style.zIndex), x: node.offsetLeft, y: node.offsetTop,
+    width: node.offsetWidth, height: node.offsetHeight
+  }));
+  for (const { connection, display, hit } of wireCache) {
     if (!display) continue;
     const focused = selection.has(connection.from.node) || selection.has(connection.to.node);
-    placeWire(display, from?.closest(".graph-node"), to?.closest(".graph-node"), focused, hit, true, foregroundRanks);
+    const layer = placeWire(display, focused, hit);
+    styleFocusedOverlap(layer, display, focused ? bodies.filter(body => body.rank < Number(layer.style.zIndex)) : []);
   }
 }
 document.addEventListener('terraforge:node-selection-changed', updateWireFocus);

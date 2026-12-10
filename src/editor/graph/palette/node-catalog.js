@@ -1,3 +1,4 @@
+import { isNodeAllowed } from "../node-scope.js";
 import { accentForCategory, categoryForOperation, preferredCategoryOrder } from "../node-categories.js";
 import { createNode } from "../model.js";
 import { sortNodeDefinitions } from "../node-sorting.js";
@@ -12,7 +13,7 @@ const categoryFor = categoryForOperation;
 // Keep the early PBR-only node executable for saved prototype graphs, but
 // direct new workflows through the unified Height Material Layers node.
 const retiredNodeTypes = new Set(["biome-material-blend", "pbr-material-layers", "material-blend"]);
-export const availableDefinitions = () => [...defs.values()].filter((def) => !retiredNodeTypes.has(def.type));
+export const availableDefinitions = () => [...defs.values()].filter((def) => !retiredNodeTypes.has(def.type) && isNodeAllowed(def.type, editorState.activeGroupId));
 export const FAVORITES_KEY = "terraforge-node-favorites-v1";
 // Custom favorites use the immutable saved group snapshot, not its display name/category.
 const customFavoriteKey = (entry) => {
@@ -37,9 +38,6 @@ export function fillNodeCategories(container, query, at, { favoriteTypes, toggle
   const term = query.trim().toLowerCase();
   const matches = sortNodeDefinitions(availableDefinitions())
     .filter((def) => def.type !== "seamless-terrain-output")
-    .filter(
-      (def) => !editorState.activeGroupId || !["output", "seamless-terrain"].includes(def.type),
-    )
     .filter((def) =>
       [def.label, def.type, def.description || "", categoryFor(def)]
         .join(" ")

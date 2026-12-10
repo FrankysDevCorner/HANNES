@@ -164,7 +164,7 @@ function renderScripts(pane) {
       if(!target.input.isConnected || scriptTarget!==target)return;
       target.input.value=entry.source;target.commit();closeLibrary();
     });
-    button("+ Insert node",()=>{if(insertScript(entry))closeLibrary();});
+    button("Insert node",()=>{if(insertScript(entry))closeLibrary();});
     button("Export JSON",()=>downloadJSON(exportScript(entry,defaultParameters("script-heightmap")),`${entry.title.replace(/[^a-zA-Z0-9_-]+/g,"-")}.script.json`));
     if(entry.category==="My Scripts")button("Delete",async()=>{if(await libraryConfirm("Delete script",`Delete ${entry.title} from the library? Existing nodes are unaffected.`,"Delete")){try{deleteScript(localStorage,entry.id);renderLibrary();}catch(error){setMessage(error.message,true);}}});
     item.append(label,actions);pane.append(item);
@@ -244,10 +244,10 @@ function libraryItem(entry, { savedIndex = null } = {}) {
   };
   add(
     editorState.libraryTab === "custom"
-      ? "+ Insert group"
+      ? "Insert group"
       : preferred === "nodes"
-        ? "+ Insert nodes"
-        : "+ Insert group",
+        ? "Insert nodes"
+        : "Insert group",
     editorState.libraryTab === "custom" ? "group" : preferred,
   );
   if (editorState.libraryTab === "templates")

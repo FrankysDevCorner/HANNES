@@ -2,7 +2,7 @@
 
 **Working resolution:** Settings → App → Terrain → Default terrain resolution is 256 × 256 initially. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
 
-**Build 42.1.0.26 · English interface**
+**Build 42.1.0.27 · English interface**
 
 Create procedural landscapes with a visual graph. Start with a ready-made terrain, change a few parameters, and export a heightmap. You do not need to learn every node first.
 
@@ -41,7 +41,7 @@ HANNES includes its Three.js renderer. No npm installation is required to run th
 Alternatively, choose **Project → New Project** to open the Terrain Wizard. Select a starting landscape or an empty graph. The wizard creates editable nodes using the default terrain resolution. Save your existing project before replacing it.
 
 - Click **Library → Templates**, select **Beginner**, and search for **Emerald Valley**.
-- Choose **+ Insert nodes** or **Insert as nodes** (depending on the template's default insertion mode). This gives you an editable graph rather than a single group. Click **Fit** if necessary.
+- Choose **Insert nodes** or **Insert as nodes** (depending on the template's default insertion mode). This gives you an editable graph rather than a single group. Click **Fit** if necessary.
 - Select a node and change one parameter in **Properties**. Try the Noise seed, then compare the result in **3D Preview**. Use Undo if you prefer the previous result.
 - In the 3D view, drag to orbit, scroll to zoom, and right-drag to pan. Select **Reset camera** to return to the default view.
 

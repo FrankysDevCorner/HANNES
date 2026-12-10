@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-    <title>HANNES v1.3.1 · Stable · Build 42.1.0.26</title>
+    <title>HANNES v1.3.2 · Stable · Build 42.1.0.27</title>
     <link rel="stylesheet" href="styles/foundation/base.css">
     <link rel="stylesheet" href="src/editor/graph/panel/canvas-and-nodes.css">
     <link rel="stylesheet" href="src/editor/properties/panel/inspector-base.css">
@@ -50,15 +50,16 @@
     <link rel="stylesheet" href="styles/shared/dialogs/dialog-actions.css">
     <link rel="stylesheet" href="styles/workspace/dock-v2.css">
     <link rel="stylesheet" href="styles/shared/expand-control.css">
+    <link rel="stylesheet" href="styles/shared/private-refinement.css">
   </head>
 
   <body>
     <section id="tf-startup" aria-labelledby="tf-startup-title">
       <div class="tf-welcome-shell">
         <div class="tf-welcome-top">
-          <span class="tf-welcome-mark">◈ HANNES <span> / </span> Heightmap Advanced Node Network Editing System</span>
+          <span class="tf-welcome-mark"><span class="tf-brand-lockup"><img class="tf-welcome-logo" src="assets/favicon.svg" alt=""> <b>HANNES</b></span> <span> / </span> Heightmap Advanced Node Network Editing System</span>
           <div class="tf-welcome-meta">
-            <span class="tf-welcome-version">Version 1.3.1 · Build 42.1.0.26</span>
+            <span class="tf-welcome-version">Version 1.3.2 Stable · Build 42.1.0.27</span>
             <a class="tf-welcome-github" href="https://github.com/FrankysDevCorner/HANNES" target="_blank" rel="noopener noreferrer" aria-label="HANNES on GitHub (opens in a new tab)" title="View source on GitHub">
               <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
               <span>GitHub</span>
@@ -67,7 +68,7 @@
         </div>
         <div class="tf-welcome-layout">
           <div class="tf-startup-inner">
-            <div class="tf-welcome-eyebrow"><span></span> PROCEDURAL TERRAIN STUDIO</div>
+            <div class="tf-welcome-eyebrow">PROCEDURAL TERRAIN STUDIO</div>
             <h1 id="tf-startup-title">Create. Learn.<br><em>Explore.</em></h1>
             <p class="tf-welcome-intro">Create landscapes and terrain assets for real projects. Explore procedural generation and discover the algorithms behind your terrain with the integrated Academy.</p>
             <div class="tf-welcome-actions">
@@ -82,7 +83,7 @@
             <button id="tf-startup-retry" type="button" hidden>Reload HANNES</button>
             <noscript><p>JavaScript is required to start the editor. You can still read the Academy.</p></noscript>
             <aside class="tf-welcome-local" aria-label="Local-first privacy">
-              <strong>◈ Your terrain. Your data.</strong>
+              <strong>Your terrain. Your data.</strong>
               <p>All built-in terrain processing happens in your browser. No cloud account, no automatic uploads, no remote telemetry.</p>
               <p>Save projects and exports as local files. Libraries and preferences stay in this browser. <a href="docs/PRIVACY.html" target="_blank" rel="noopener">How local storage works ↗</a></p>
             </aside>

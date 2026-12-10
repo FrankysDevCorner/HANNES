@@ -79,6 +79,11 @@ export function bindGraphContextMenu() {
     search.focus();
   });
 
+  stage.addEventListener("terraforge:disconnect-menu", event => {
+    const { clientX, clientY, sections } = event.detail;
+    showActions({ clientX, clientY }, sections, true);
+  });
+
   stage.addEventListener("contextmenu", event => {
     const target = event.target.closest(".graph-node");
     if (target) {

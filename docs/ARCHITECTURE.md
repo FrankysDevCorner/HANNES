@@ -1,6 +1,6 @@
 # HANNES — Architecture
 
-Technical reference for the 1.3.1.
+Technical reference for the 1.3.2.
 
 ## Runtime and startup
 

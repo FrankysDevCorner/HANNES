@@ -195,7 +195,7 @@ export function openBiomeEditor(node) {
       sidebar.append(button);
     });
     const actions = document.createElement("div"); actions.className = "material-studio-layer-actions";
-    const add = document.createElement("button"); add.textContent = "+ Add biome"; add.disabled = biomes.length >= MAX_BIOMES;
+    const add = document.createElement("button"); add.textContent = "Add biome"; add.disabled = biomes.length >= MAX_BIOMES;
     add.onclick = () => { biomes.push({name:`Biome ${biomes.length+1}`,color:"#809080",height:.5,temp:.5,moist:.5,distribution:{mode:"height",min:.3,max:.7,transition:.1},region:{source:"mask",x:.5,y:.5,size:.3,softness:.2,shape:"natural",irregularity:.65}}); selected = biomes.length-1; draw(); };
     const remove = document.createElement("button"); remove.textContent = "− Remove biome"; remove.disabled = biomes.length <= 1;
     remove.onclick = () => { biomes.splice(selected,1); selected = Math.min(selected,biomes.length-1); draw(); };

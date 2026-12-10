@@ -34,7 +34,7 @@ export function bindViewportControls() {
     if (!button || !checkbox) return;
     const sync = () => {
       button.setAttribute('aria-pressed', String(checkbox.checked));
-      button.textContent = `${checkbox.checked ? '✓ ' : ''}${label}`;
+      button.querySelector('.workspace-action-label').textContent = label;
     };
     button.addEventListener('click', () => {
       checkbox.checked = !checkbox.checked;

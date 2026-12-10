@@ -1,4 +1,4 @@
-/** Event bindings of the 3D view controls (material, wireframe, sun, amplitude, camera reset). */
+/** Event bindings of the 3D view controls (material, sun, amplitude, camera reset). */
 import { syncTerrainCutaway } from "./meshes/terrain-cutaway.js";
 import { $ } from "../shared/dom.js";
 import { resetCamera } from "./camera.js";
@@ -13,10 +13,6 @@ export function bindViewerControls() {
   $("terrain-material").addEventListener("change", () => {
     view.materialModeManuallySelected = true;
     if (view.heightmap && !view.heightmap.metadata?.spherical) applyTerrainMaterial(view.heightmap);
-  });
-  $("terrain-wireframe").addEventListener("change", () => {
-    view.material.wireframe = $("terrain-wireframe").checked;
-    if (view.mesh?.userData.cutaway) view.mesh.userData.cutaway.material.wireframe = view.material.wireframe;
   });
   $("terrain-cutaway").addEventListener("change", () => syncTerrainCutaway($("terrain-cutaway")));
   $("terrain-reset").addEventListener("click", () => {

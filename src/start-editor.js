@@ -1,3 +1,5 @@
+import { initializeControlPolish, initializePortPriority } from "./shared/private-refinement.js";
+import { initializeUpdateNotification } from "./shared/update-notification.js";
 import { checkForUpdate } from "./shared/update-check.js";
 import { initializeTaskMonitor } from "./editor/evaluation/performance/task-monitor.js";
 /** HANNES application entry point: wires the 3D viewer and the node editor together. */
@@ -33,5 +35,8 @@ export async function startEditor(panels, startupStep) {
   initializeNodeHandbook();
   initializeAcademy();
   try { initializeMascot(); } catch (error) { console.warn("Optional mascot unavailable:", error); }
+  initializeControlPolish();
+  initializePortPriority();
+  initializeUpdateNotification();
   setTimeout(() => { void checkForUpdate().then(release => { if (release) document.dispatchEvent(new CustomEvent("hannes:update-available", {detail:release})); }).catch(() => {}); }, 0);
 }

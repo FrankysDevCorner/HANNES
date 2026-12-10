@@ -69,7 +69,7 @@ export function renderBiomeControls(node, pane) {
       container.append(card);
     });
     const add = document.createElement('button'); add.type = 'button';
-    add.className = 'property-add-button'; add.textContent = '+ Add biome';
+    add.className = 'property-add-button'; add.textContent = 'Add biome';
     add.disabled = biomes.length >= MAX_BIOMES;
     add.addEventListener('click', () => update(list => list.push({ name: `Biome ${list.length + 1}`, color: '#809080', height: .5, temp: .5, moist: .5, distribution:{mode:'height',min:.3,max:.7,transition:.1}, region:{source:"mask",x:.5,y:.5,size:.3,softness:.2} })));
     container.append(add);

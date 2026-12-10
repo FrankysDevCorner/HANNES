@@ -134,7 +134,7 @@
     "steps": [
       "Create a group from two connected processing nodes in a saved practice graph; keep Terrain Output outside. Open the group editor.",
       "Inspect the existing boundary ports. Click the arrow beside an internal input or output to expose it; the check mark indicates a published port. Click again to hide it when appropriate.",
-      "Locate Group Parameters and click + Add parameter. Enter a meaningful name in the draft row. Connect its port to a parameter port on an internal node.",
+      "Locate Group Parameters and click Add parameter. Enter a meaningful name in the draft row. Connect its port to a parameter port on an internal node.",
       "For a published numeric parameter, inspect its default and gear settings. Select the internal node to inspect linked parameter mapping in Properties.",
       "Return via the breadcrumb, select the group and inspect its external ports and Properties. Change the published value and observe the result."
     ],
@@ -192,7 +192,7 @@
     "nodes": [],
     "steps": [
       "Save your work and use an empty root graph. Open Library → Templates and search for Emerald Valley.",
-      "Use + Insert nodes to inspect the individual operations and wires. Click Fit.",
+      "Use Insert nodes to inspect the individual operations and wires. Click Fit.",
       "In a separate empty practice graph, insert the same template as a group and open its editor to inspect the contents.",
       "Explore Custom Nodes, Scripts and Assets. Only approve execution of scripts you trust."
     ],
@@ -263,7 +263,7 @@
     ],
     "steps": [
       "Save any current work with Project → Save Project. For this lesson use an empty root graph. Project → Reset Graph clears the graph; use it only after saving work you want to keep.",
-      "Open the Emerald Valley example using Open template below, or Library → Templates and search for Emerald Valley. Click + Insert nodes, not Insert as group. Click Fit in the Graph toolbar.",
+      "Open the Emerald Valley example using Open template below, or Library → Templates and search for Emerald Valley. Click Insert nodes, not Insert as group. Click Fit in the Graph toolbar.",
       "Select Noise. In Properties change Seed from 204 to 205. Wait for the preview to update. The seed changes the pattern, not the number of pixels. Undo with the toolbar arrow, then Redo.",
       "Select River Carving and compare its output with the original Noise node. The following Remap controls the elevation range; Height Material Layers supplies surface appearance. Follow the wires to Terrain Output (Simple).",
       "In 3D Preview drag to orbit, wheel to zoom, right-drag to pan and click Reset camera to recover the view. If the panel is narrow, drag its divider left or use Expand and Escape.",
@@ -698,7 +698,7 @@
       "Insert Green Horizons as nodes. Ctrl-click (Cmd-click on macOS) the Noise and Gaussian Blur nodes to select both. Right-click a selected node → Create Group (2). Keep the material and terrain output outside the group.",
       "Right-click the group → Open Node Editor. Inspect its boundary ports and internal wiring. Change a Noise parameter and return via the graph breadcrumb. The group is a reusable subgraph, not a new engine operation.",
       "Right-click the group → Save as Custom Node. Name it Soft Terrain and save it in the Library. Open Library → Custom Nodes and insert a second group. Linked library updates are explicit (Publish to Library / Update from Library); they do not silently replace all instances.",
-      "In a separate clean graph open Library → Scripts, find the built-in Gradient example and click + Insert node. Connect its Heightmap to Terrain Output (Simple). Approve execution only for trusted scripts. A worker is not a security sandbox.",
+      "In a separate clean graph open Library → Scripts, find the built-in Gradient example and click Insert node. Connect its Heightmap to Terrain Output (Simple). Approve execution only for trusted scripts. A worker is not a security sandbox.",
       "Select Script Node. Its JavaScript returns a finite height value per sample. The Gradient example returns x. Try replacing the source with return 0.5 + 0.2 * Math.sin(x * Math.PI * 12); and compare the parallel waves. x and y are normalized coordinates.",
       "Explore the Script Node controls, inputs and outputs in Properties and Node Handbook. For a multi-output example insert Ridges & Valleys as a new script node from the Library rather than replacing only its source. Clockwork Moon demonstrates a script in a larger graph."
     ],

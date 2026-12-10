@@ -39,7 +39,7 @@ export function initializeWorkspace(panels, { onResize = () => {} } = {}) {
     main.classList.toggle('preview-maximized', expanded === 'previews');
     panels.previews.element.classList.toggle('terrain-expanded', expanded === 'previews');
     for (const [id, button] of Object.entries(toggles)) {
-      const active = isVisible(id); button.setAttribute('aria-pressed', String(active)); button.textContent = `${active ? '✓ ' : 'Show '}${panels[id].title}`;
+      const active = isVisible(id); button.setAttribute('aria-pressed', String(active)); button.querySelector('.workspace-action-label').textContent = panels[id].title;
     }
     for (const [id, button] of Object.entries(expands)) {
       setExpandControl(button, expanded === id, panels[id].title, 'Esc');

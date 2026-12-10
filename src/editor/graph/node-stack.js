@@ -32,15 +32,12 @@ export function applyNodeStack(layer, positions, selected = new Set()) {
   }
 }
 
-// Focused connections sit above neighbors, immediately below the selected tier.
-export function wireStack(fromRank, toRank, focused = false, selectedRank = 0) {
-  const a = Number(fromRank) || 0, b = Number(toRank) || 0;
-  return focused ? (Number(selectedRank) || Math.max(4, a, b)) - 1 : Math.max(4, a, b) - 2;
+// Focused visual paths sit immediately below the selected node tier.
+// Hit paths stay behind every node so sockets and controls retain priority.
+export function wireStack(focused, selectedRanks = []) {
+  return focused && selectedRanks.length ? Math.max(2, Math.min(...selectedRanks) - 1) : 1;
 }
-export function foregroundWireStack(ranks, focused, selectedRanks = []) {
-  return Math.max(4, ...ranks, ...(focused ? selectedRanks : [])) + (focused ? 2 : 1);
-}
-export function placeWire(path, from, to, focused, hit = null, foreground = false, foregroundRanks = null) {
+export function placeWire(path, focused, hit = null) {
   let layer = path.parentElement;
   if (!layer?.classList.contains('stacked-wire')) {
     layer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -48,15 +45,18 @@ export function placeWire(path, from, to, focused, hit = null, foreground = fals
     document.getElementById('graph-content').append(layer);
     layer.append(path);
   }
-  if (hit && hit.parentNode !== layer) layer.append(hit);
-  const rank = node => node ? getComputedStyle(node).zIndex : 0;
-  const selected = focused ? [...document.querySelectorAll("#graph-content .graph-node.selected")]
-    .map(node => Number(rank(node))).filter(value => value >= 4) : [];
-  if (foreground) {
-    const ranks = foregroundRanks ?? [...document.querySelectorAll("#graph-content .graph-node:not(.selected)")].map(node => Number(rank(node)) || 0);
-    layer.style.zIndex = String(foregroundWireStack(ranks, focused, selected));
-    return layer;
+  const selectedRanks = [...document.querySelectorAll('#nodes-layer .graph-node.selected')]
+    .map(node => Number(getComputedStyle(node).zIndex)).filter(rank => rank >= 4);
+  layer.style.zIndex = String(wireStack(focused, selectedRanks));
+  if (hit) {
+    let hitLayer = hit.parentElement;
+    if (!hitLayer?.classList.contains('stacked-wire-hit')) {
+      hitLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      hitLayer.classList.add('stacked-wire', 'stacked-wire-hit');
+      document.getElementById('graph-content').append(hitLayer);
+      hitLayer.append(hit);
+    }
+    hitLayer.style.zIndex = '1';
   }
-  layer.style.zIndex = String(wireStack(rank(from), rank(to), focused, selected.length ? Math.min(...selected) : 0));
   return layer;
 }

@@ -61,7 +61,7 @@ export function syncTerrainCutaway(control, result=view.heightmap, mesh=view.mes
   if (mesh.userData.cutaway) return;
   const geometry=createCutawayGeometry(mesh.geometry);
   if (!geometry) return;
-  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,wireframe:mesh.material.wireframe});
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
   const block=new THREE.Mesh(geometry,material);
   // Child transform follows auto-rotation; sculpt raycasts explicitly ignore children.
   mesh.add(block);mesh.userData.cutaway=block;

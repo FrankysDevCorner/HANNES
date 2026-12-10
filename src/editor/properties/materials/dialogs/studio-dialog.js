@@ -226,7 +226,7 @@ export function openMaterialStudio(node) {
     const actions = document.createElement("div");
     actions.className = "material-studio-layer-actions";
     for (const [action, label, disabled] of [
-      ["add", "+ Add layer", current().length >= 64],
+      ["add", "Add layer", current().length >= 64],
       ["remove", "− Remove layer", current().length <= 1],
     ]) {
       const button = document.createElement("button");

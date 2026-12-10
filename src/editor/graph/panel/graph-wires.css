@@ -144,7 +144,7 @@
   }
 }
 
-/* Base and temporary wire overlays; established edges use ranked SVG layers. */
+/* Base and temporary wire overlays; established edges use background SVG layers. */
 #wires-overlay, #wires-focus-overlay {
   position: absolute;
   inset: 0;
@@ -198,12 +198,12 @@
 }
 .graph-node.parameter-neighbor:not(.selected):not(.dragging) { outline-color: #d47777; }
 
-/* Nodes and ranked SVGs share the graph stacking context. */
+/* Nodes and background SVGs share the graph stacking context. */
 #nodes-layer { z-index: auto; }
 
 .parameter-hub.selected, .parameter-hub.dragging { z-index: 2000; }
 
-/* Interleave connection SVGs and node bodies in the same stacking context. */
+/* Focused visual wires can rise above unselected nodes; data hit paths stay behind. */
 .stacked-wire { position:absolute; inset:0; width:1px; height:1px; overflow:visible; pointer-events:none; }
 .stacked-wire .wire-hit, .stacked-wire .parameter-link-wire { pointer-events:stroke; }
 
@@ -266,3 +266,51 @@
 .node-head > .library-update-button:focus-visible { outline: 2px solid #f1ce82; outline-offset: 2px; }
 .parameter-range-controls {display:grid; grid-template-columns:1fr; gap:5px; width:100%;}
 .parameter-range-controls label {justify-content:space-between;}
+
+
+/* R11: anchor socket centers on the outer node border. Keep the existing
+   DOM buttons and wire geometry (which reads their actual bounding boxes). */
+.graph-node { --socket-border-half: .5px; }
+.graph-node.boundary-node { --socket-border-half: 1px; }
+.graph-node > .port-row {
+  position: relative;
+  padding-inline: 13px;
+  min-height: 30px;
+}
+.graph-node > .port-row > .port-cell { min-width: 0; }
+.graph-node > .port-row > .port-cell > .port {
+  position: absolute;
+  top: 50%;
+  margin: 0;
+}
+.graph-node > .port-row > .input > .port {
+  left: calc(-1 * var(--socket-border-half));
+  transform: translate(-50%, -50%);
+}
+.graph-node > .port-row > .output > .port {
+  right: calc(-1 * var(--socket-border-half));
+  transform: translate(50%, -50%);
+}
+.graph-node > .parameter-link-ports { padding-inline: 13px; }
+.graph-node .parameter-link-port-row { position: relative; }
+.graph-node .parameter-link-port-row > .parameter-link-port {
+  position: absolute;
+  left: calc(-13px - var(--socket-border-half));
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+}
+.graph-node.parameter-hub > .parameter-hub-row {
+  position: relative;
+  grid-template-columns: 64px minmax(0, 1fr) 24px;
+  padding-right: 13px;
+}
+.graph-node.parameter-hub > .parameter-hub-row > .parameter-link-port {
+  position: absolute;
+  right: calc(-1 * var(--socket-border-half));
+  top: 50%;
+  transform: translate(50%, -50%);
+  margin: 0;
+}
+
+.parameter-hub-controls .parameter-order-button {width:32px;height:32px;min-width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;}

@@ -16,15 +16,10 @@ export function renderVisualHelp(node,p,wrap){
   const item=engineHelp(node.type,p.id);
   const description=parameterHelpText(node.type,p);
   if(!description)return;
-  let fieldRow=wrap.querySelector(':scope > .property-field-row');
-  if(!fieldRow){
-    const control=wrap.querySelector(':scope > input, :scope > select, :scope > textarea');
-    if(!control)return;
-    fieldRow=document.createElement('div');fieldRow.className='property-field-row';
-    control.before(fieldRow);fieldRow.append(control);
-  }
+  const caption=wrap.querySelector(':scope > span');
+  if(!caption)return;
   const button=document.createElement('button'); button.type='button';button.className='compact-help';button.textContent='?';button.title=description;button.setAttribute('aria-label',`Help: ${p.label}`);button.setAttribute('aria-expanded','false');
-  fieldRow.append(button);
+  caption.append(button);
   // Keep the focused parameter from committing and rebuilding the inspector before click.
   button.addEventListener('pointerdown', e => e.preventDefault());
   button.addEventListener('click',e=>{

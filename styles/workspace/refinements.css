@@ -8,6 +8,8 @@
 #editor-library-rail > .library-rail-heading {
   flex: 0 0 auto;
 }
+#collapse-library-rail > svg { display: block; flex: none; pointer-events: none; }
+#editor-library-rail.collapsed #collapse-library-rail > svg { transform: rotate(180deg); }
 #editor-library-rail > #node-palette {
   display: flex;
   flex-direction: column;

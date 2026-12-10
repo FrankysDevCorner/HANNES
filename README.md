@@ -75,7 +75,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: 1.3.1. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: 1.3.2 Stable. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 

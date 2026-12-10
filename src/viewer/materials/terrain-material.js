@@ -140,6 +140,5 @@ export function applyTerrainMaterial(heightmapData) {
     if (!heightmapData.metadata?.terrainOutputPbr?.normal || mode !== "pbr") view.material.normalMap = null;
     if (!heightmapData.metadata?.terrainOutputPbr?.bump || mode !== "pbr-bump") view.material.bumpMap = null;
   }
-  view.material.wireframe = $("terrain-wireframe").checked;
   view.material.needsUpdate = true;
 }
