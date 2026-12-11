@@ -66,8 +66,9 @@ jobs:
           fi
           test -s dist/hannes/index.html
           test -f dist/hannes/docs/ACADEMY.html
-          (cd dist/hannes && zip -q -r ../HANNES-HTML5.zip .)
+          (cd dist/hannes && zip -q -D -r ../HANNES-HTML5.zip .)
           unzip -tq dist/HANNES-HTML5.zip
+          python3 -c 'import sys, zipfile; z = zipfile.ZipFile("dist/HANNES-HTML5.zip"); n = len(z.infolist()); print(f"itch.io archive entries: {n}/1000"); sys.exit("itch.io archive exceeds 1000 entries" if n > 1000 else 0)'
       - uses: actions/upload-artifact@v4
         with:
           name: HANNES-HTML5
