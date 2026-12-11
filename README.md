@@ -19,7 +19,7 @@ You don't need to understand the mathematics to get started. But if you're curio
 Local-first, with no required account, cloud service or integrated telemetry. Optional startup update checks contact GitHub and can be disabled in Settings → App → Updates.
 
 
-[![HANNES welcome screen — Create without boundaries](docs/screenshots/welcome.webp)](https://hannes-demo.frankysdevcorner.workers.dev/)
+[![Alpine Majesty in the HANNES editor](assets/showcase/alpine-majesty.webp)](https://hannes-demo.frankysdevcorner.workers.dev/)
 
 ## Inside HANNES
 
@@ -43,6 +43,30 @@ Learn at your own pace with guided lessons, practical templates and step-by-step
 
 [**Try HANNES in your browser**](https://hannes-demo.frankysdevcorner.workers.dev/)
 
+## Terrain showcase
+
+Actual editor screenshots of editable procedural projects. Download a JSON file and open it through the Project menu. No external assets are required.
+
+| Alpine Majesty | Crimson Mesa |
+| :---: | :---: |
+| [![Alpine Majesty](assets/showcase/alpine-majesty.webp)](assets/showcase/alpine-majesty.webp) | [![Crimson Mesa](assets/showcase/crimson-mesa.webp)](assets/showcase/crimson-mesa.webp) |
+| [Download project](projects/showcase/alpine-majesty.json) | [Download project](projects/showcase/crimson-mesa.json) |
+
+| Emerald Archipelago | Nordic Frontier |
+| :---: | :---: |
+| [![Emerald Archipelago](assets/showcase/emerald-archipelago.webp)](assets/showcase/emerald-archipelago.webp) | [![Nordic Frontier](assets/showcase/nordic-frontier.webp)](assets/showcase/nordic-frontier.webp) |
+| [Download project](projects/showcase/emerald-archipelago.json) | [Download project](projects/showcase/nordic-frontier.json) |
+
+| Forgotten World | Little Kingdom |
+| :---: | :---: |
+| [![Forgotten World](assets/showcase/forgotten-world.webp)](assets/showcase/forgotten-world.webp) | [![Little Kingdom](assets/showcase/little-kingdom.webp)](assets/showcase/little-kingdom.webp) |
+| [Download project](projects/showcase/forgotten-world.json) | [Download project](projects/showcase/little-kingdom.json) |
+
+| Blocklands |  |
+| :---: | :---: |
+| [![Blocklands](assets/showcase/blocklands.webp)](assets/showcase/blocklands.webp) |  |
+| [Download project](projects/showcase/blocklands.json) |  |
+
 ## Open Source Meets Open Source
 
 **Create in HANNES. Build in Godot.**
@@ -63,15 +87,9 @@ Two independent open-source projects, one simple creative workflow.
 
 *Actual import and scene placement in Godot 4.7.2 stable. Runtime collision testing is pending.* See [Export for Godot](docs/NODE-EXPORT.md#export-for-godot).
 
-## Terrain showcase
+## Our story
 
-A selection of calculated terrain previews from the built-in templates. Open the live demo to explore and edit them yourself.
-
-| Emerald Valley | The Great Divide | Frozen Wasteland |
-| :---: | :---: | :---: |
-| ![Emerald Valley terrain preview](assets/template-thumbnails/terraforge-starter-emerald-valley.png) | ![The Great Divide terrain preview](assets/template-thumbnails/terraforge-starter-great-divide.png) | ![Frozen Wasteland terrain preview](assets/template-thumbnails/terraforge-starter-frozen-wasteland.png) |
-| **The Ancient Earth** | **Continental Crossroads** | **Silver Tides** |
-| ![The Ancient Earth terrain preview](assets/template-thumbnails/terraforge-starter-ancient-earth.png) | ![Continental Crossroads terrain preview](assets/template-thumbnails/terraforge-starter-continental-crossroads.png) | ![Silver Tides terrain preview](assets/template-thumbnails/terraforge-starter-silver-tides.png) |
+The roots of HANNES go back to experiments with terrain generation around 2007–2008. Back then, its developer wrote a software renderer without DirectX or OpenGL. An old mathematics book, especially its well-worn pages on vectors, was part of that journey. Today, HANNES brings that curiosity into a visual workspace where creating terrain and exploring the mathematics behind it can go hand in hand.
 
 ## Project status
 

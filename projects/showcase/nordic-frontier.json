@@ -1,0 +1,138 @@
+{
+  "format": "terraforge-project",
+  "version": 2,
+  "graph": {
+    "nodes": [
+      {
+        "id": "node-1",
+        "type": "fjord",
+        "parameters": {
+          "resolution": 512,
+          "seed": 91,
+          "seaLevel": 0.35,
+          "depth": 0.4,
+          "branches": 4,
+          "width": 0.065,
+          "height": 0.65,
+          "meander": 0.45
+        }
+      },
+      {
+        "id": "node-2",
+        "type": "glacier-carver",
+        "parameters": {
+          "angle": 35,
+          "center": 0.48,
+          "width": 0.13,
+          "depth": 0.15,
+          "flatness": 2.5,
+          "meander": 0.08,
+          "frequency": 1.5
+        }
+      },
+      {
+        "id": "node-3",
+        "type": "coastal-erosion",
+        "parameters": {
+          "seed": 91,
+          "seaLevel": 0.35,
+          "strength": 0.35,
+          "cliff": 0.8,
+          "irregularity": 0.25,
+          "beach": 0.04
+        }
+      },
+      {
+        "id": "node-4",
+        "type": "height-material-layers",
+        "parameters": {
+          "height1": 0.22,
+          "height2": 0.38,
+          "height3": 0.55,
+          "height4": 0.72
+        }
+      },
+      {
+        "id": "node-5",
+        "type": "terrain-output-simple",
+        "parameters": {}
+      }
+    ],
+    "connections": [
+      {
+        "from": {
+          "node": "node-1",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-2",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-2",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-3",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-3",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-4",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-4",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-5",
+          "input": "heightmap"
+        }
+      }
+    ]
+  },
+  "layout": {
+    "node-1": {
+      "x": 40,
+      "y": 40
+    },
+    "node-2": {
+      "x": 300,
+      "y": 40
+    },
+    "node-3": {
+      "x": 40,
+      "y": 220
+    },
+    "node-4": {
+      "x": 300,
+      "y": 220
+    },
+    "node-5": {
+      "x": 40,
+      "y": 400
+    }
+  },
+  "previews": [],
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "groups": [],
+  "groupLayouts": {},
+  "settings": {
+    "preview": "layers"
+  },
+  "assets": {}
+}

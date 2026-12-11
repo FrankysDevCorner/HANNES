@@ -1,0 +1,147 @@
+{
+  "format": "terraforge-project",
+  "version": 2,
+  "graph": {
+    "nodes": [
+      {
+        "id": "node-1",
+        "type": "mesa",
+        "parameters": {
+          "resolution": 512,
+          "seed": 174,
+          "count": 4,
+          "height": 0.9,
+          "radius": 0.38,
+          "plateau": 0.44,
+          "steepness": 0.82,
+          "irregularity": 0.48
+        }
+      },
+      {
+        "id": "node-2",
+        "type": "badlands",
+        "parameters": {
+          "seed": 174,
+          "strength": 0.85,
+          "density": 18,
+          "depth": 0.32,
+          "layers": 14,
+          "weathering": 0.28
+        }
+      },
+      {
+        "id": "node-3",
+        "type": "sediment-deposition",
+        "parameters": {
+          "seed": 174,
+          "amount": 0.1,
+          "strength": 0.65,
+          "slope": 0.8,
+          "distribution": 0.7,
+          "roughness": 0.15
+        }
+      },
+      {
+        "id": "node-4",
+        "type": "stylized-material",
+        "parameters": {
+          "style": "Diorama",
+          "palette": "Custom",
+          "lowland": "#a95838",
+          "highland": "#d28a55",
+          "rock": "#873c2c",
+          "snow": "#e9bd89",
+          "roughness": 0.85,
+          "metallic": 0,
+          "rockSlope": 0.62,
+          "snowLine": 0.95,
+          "variation": 0.35,
+          "transition": 0.35,
+          "bands": 4,
+          "cells": 16
+        }
+      },
+      {
+        "id": "node-5",
+        "type": "terrain-output-simple",
+        "parameters": {}
+      }
+    ],
+    "connections": [
+      {
+        "from": {
+          "node": "node-1",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-2",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-2",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-3",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-3",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-4",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-4",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-5",
+          "input": "heightmap"
+        }
+      }
+    ]
+  },
+  "layout": {
+    "node-1": {
+      "x": 40,
+      "y": 40
+    },
+    "node-2": {
+      "x": 300,
+      "y": 40
+    },
+    "node-3": {
+      "x": 40,
+      "y": 220
+    },
+    "node-4": {
+      "x": 300,
+      "y": 220
+    },
+    "node-5": {
+      "x": 40,
+      "y": 400
+    }
+  },
+  "previews": [],
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "groups": [],
+  "groupLayouts": {},
+  "settings": {
+    "preview": "layers"
+  },
+  "assets": {}
+}

@@ -1,0 +1,122 @@
+{
+  "format": "terraforge-project",
+  "version": 2,
+  "graph": {
+    "nodes": [
+      {
+        "id": "node-1",
+        "type": "atoll-archipelago",
+        "parameters": {
+          "resolution": 512,
+          "seed": 317,
+          "seaLevel": 0.35,
+          "count": 7,
+          "size": 0.18,
+          "height": 0.55,
+          "distribution": 0.85,
+          "irregularity": 0.45,
+          "atoll": 0.45
+        }
+      },
+      {
+        "id": "node-2",
+        "type": "coastal-erosion",
+        "parameters": {
+          "seed": 317,
+          "seaLevel": 0.35,
+          "strength": 0.55,
+          "cliff": 0.65,
+          "irregularity": 0.3,
+          "beach": 0.06
+        }
+      },
+      {
+        "id": "node-3",
+        "type": "stylized-material",
+        "parameters": {
+          "style": "Diorama",
+          "palette": "Custom",
+          "lowland": "#278c9b",
+          "highland": "#43874b",
+          "rock": "#c8b487",
+          "snow": "#b9d28a",
+          "roughness": 0.38,
+          "metallic": 0,
+          "rockSlope": 0.72,
+          "snowLine": 0.98,
+          "variation": 0.15,
+          "transition": 0.35,
+          "bands": 4,
+          "cells": 16
+        }
+      },
+      {
+        "id": "node-4",
+        "type": "terrain-output-simple",
+        "parameters": {}
+      }
+    ],
+    "connections": [
+      {
+        "from": {
+          "node": "node-1",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-2",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-2",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-3",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-3",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-4",
+          "input": "heightmap"
+        }
+      }
+    ]
+  },
+  "layout": {
+    "node-1": {
+      "x": 40,
+      "y": 40
+    },
+    "node-2": {
+      "x": 300,
+      "y": 40
+    },
+    "node-3": {
+      "x": 40,
+      "y": 220
+    },
+    "node-4": {
+      "x": 300,
+      "y": 220
+    }
+  },
+  "previews": [],
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "groups": [],
+  "groupLayouts": {},
+  "settings": {
+    "preview": "layers"
+  },
+  "assets": {}
+}

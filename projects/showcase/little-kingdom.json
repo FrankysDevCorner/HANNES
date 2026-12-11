@@ -1,0 +1,117 @@
+{
+  "format": "terraforge-project",
+  "version": 2,
+  "graph": {
+    "nodes": [
+      {
+        "id": "node-1",
+        "type": "ridged-mountains",
+        "parameters": {
+          "resolution": 256,
+          "seed": 64,
+          "scale": 3.1,
+          "octaves": 3,
+          "roughness": 0.42,
+          "sharpness": 1.4,
+          "warp": 0.2,
+          "blend": 1
+        }
+      },
+      {
+        "id": "node-2",
+        "type": "gaussian-blur",
+        "parameters": {
+          "radius": 4,
+          "strength": 0.85
+        }
+      },
+      {
+        "id": "node-3",
+        "type": "stylized-material",
+        "parameters": {
+          "style": "Low Poly",
+          "palette": "Alpine",
+          "lowland": "#367c91",
+          "highland": "#83a953",
+          "rock": "#938a76",
+          "snow": "#f5f2df",
+          "roughness": 0.85,
+          "metallic": 0,
+          "rockSlope": 0.55,
+          "snowLine": 0.82,
+          "variation": 0.05,
+          "transition": 0.015,
+          "bands": 4,
+          "cells": 18
+        }
+      },
+      {
+        "id": "node-4",
+        "type": "terrain-output-simple",
+        "parameters": {}
+      }
+    ],
+    "connections": [
+      {
+        "from": {
+          "node": "node-1",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-2",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-2",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-3",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-3",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-4",
+          "input": "heightmap"
+        }
+      }
+    ]
+  },
+  "layout": {
+    "node-1": {
+      "x": 40,
+      "y": 40
+    },
+    "node-2": {
+      "x": 300,
+      "y": 40
+    },
+    "node-3": {
+      "x": 40,
+      "y": 220
+    },
+    "node-4": {
+      "x": 300,
+      "y": 220
+    }
+  },
+  "previews": [],
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "groups": [],
+  "groupLayouts": {},
+  "settings": {
+    "preview": "layers"
+  },
+  "assets": {}
+}

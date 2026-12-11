@@ -1,0 +1,114 @@
+{
+  "format": "terraforge-project",
+  "version": 2,
+  "graph": {
+    "nodes": [
+      {
+        "id": "node-1",
+        "type": "noise",
+        "parameters": {
+          "resolution": 256,
+          "seed": 812,
+          "scale": 3.8,
+          "octaves": 4,
+          "roughness": 0.45
+        }
+      },
+      {
+        "id": "node-2",
+        "type": "voxel-terrain",
+        "parameters": {
+          "blockSize": 8,
+          "levels": 14
+        }
+      },
+      {
+        "id": "node-3",
+        "type": "stylized-material",
+        "parameters": {
+          "style": "Toon",
+          "palette": "Alpine",
+          "lowland": "#367c91",
+          "highland": "#83a953",
+          "rock": "#938a76",
+          "snow": "#f5f2df",
+          "roughness": 0.65,
+          "metallic": 0,
+          "rockSlope": 0.7,
+          "snowLine": 0.85,
+          "variation": 0.02,
+          "transition": 0.015,
+          "bands": 4,
+          "cells": 16
+        }
+      },
+      {
+        "id": "node-4",
+        "type": "terrain-output-simple",
+        "parameters": {}
+      }
+    ],
+    "connections": [
+      {
+        "from": {
+          "node": "node-1",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-2",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-2",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-3",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "node-3",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "node-4",
+          "input": "heightmap"
+        }
+      }
+    ]
+  },
+  "layout": {
+    "node-1": {
+      "x": 40,
+      "y": 40
+    },
+    "node-2": {
+      "x": 300,
+      "y": 40
+    },
+    "node-3": {
+      "x": 40,
+      "y": 220
+    },
+    "node-4": {
+      "x": 300,
+      "y": 220
+    }
+  },
+  "previews": [],
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "groups": [],
+  "groupLayouts": {},
+  "settings": {
+    "preview": "layers"
+  },
+  "assets": {}
+}
