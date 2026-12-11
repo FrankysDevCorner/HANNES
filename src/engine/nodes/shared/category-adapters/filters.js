@@ -2,31 +2,31 @@ import { executors as adapter2 } from "../adapters/vectors.js";
 import { executors as adapter1 } from "../adapters/filters.js";
 import { executors as adapter0 } from "../adapters/creative.js";
 // Internal execution compatibility adapters; public categories are defined by category folders.
-import { definition as d0 } from "../../filters/gaussian-blur/definition.js";
+import { definition as gaussianBlurDefinition } from "../../filters/gaussian-blur/definition.js";
 const e0 = (...args) => adapter1["gaussian-blur"](...args);
-import { definition as d1 } from "../../filters/normal-map-generator/definition.js";
+import { definition as normalMapGeneratorDefinition } from "../../filters/normal-map-generator/definition.js";
 const e1 = (...args) => adapter1["normal-map-generator"](...args);
-import { definition as d2 } from "../../filters/terrain-aspect/definition.js";
+import { definition as terrainAspectDefinition } from "../../filters/terrain-aspect/definition.js";
 const e2 = (...args) => adapter1["terrain-aspect"](...args);
-import { definition as d3 } from "../../filters/gradient-field/definition.js";
+import { definition as gradientFieldDefinition } from "../../filters/gradient-field/definition.js";
 const e3 = (...args) => adapter2["gradient-field"](...args);
-import { definition as d4 } from "../../filters/curl-field/definition.js";
+import { definition as curlFieldDefinition } from "../../filters/curl-field/definition.js";
 const e4 = (...args) => adapter2["curl-field"](...args);
-import { definition as d5 } from "../../filters/curvature-analysis/definition.js";
+import { definition as curvatureAnalysisDefinition } from "../../filters/curvature-analysis/definition.js";
 const e5 = (...args) => adapter0["curvature-analysis"](...args);
-import { definition as d6 } from "../../filters/terrain-cavity/definition.js";
+import { definition as terrainCavityDefinition } from "../../filters/terrain-cavity/definition.js";
 const e6 = (...args) => adapter0["terrain-cavity"](...args);
-import { definition as d7 } from "../../filters/histogram-equalize/definition.js";
+import { definition as histogramEqualizeDefinition } from "../../filters/histogram-equalize/definition.js";
 const e7 = (...args) => adapter0["histogram-equalize"](...args);
-import { definition as d8 } from "../../filters/pixelate-field/definition.js";
+import { definition as pixelateFieldDefinition } from "../../filters/pixelate-field/definition.js";
 const e8 = (...args) => adapter0["pixelate-field"](...args);
-import { definition as d9 } from "../../filters/directional-blur/definition.js";
+import { definition as directionalBlurDefinition } from "../../filters/directional-blur/definition.js";
 const e9 = (...args) => adapter0["directional-blur"](...args);
-import { definition as d10 } from "../../filters/slope/definition.js";
+import { definition as slopeDefinition } from "../../filters/slope/definition.js";
 const e10 = (...args) => adapter0["slope"](...args);
-import { definition as d12 } from "../../filters/sharpen/definition.js";
+import { definition as sharpenDefinition } from "../../filters/sharpen/definition.js";
 const e12 = (...args) => adapter0["sharpen"](...args);
-import { definition as d13 } from "../../filters/distance-transform/definition.js";
+import { definition as distanceTransformDefinition } from "../../filters/distance-transform/definition.js";
 const e13 = (...args) => adapter0["distance-transform"](...args);
 import { definition as contourDefinition } from "../../filters/contour-lines/definition.js";
 import { contourLines } from "../../filters/contour-lines/implementation.js";
@@ -39,7 +39,7 @@ import { definition as heightmapToLayerMapDefinition } from "../../filters/heigh
 import { definition as layerMapToHeightmapDefinition } from "../../filters/layer-map-to-heightmap/definition.js";
 import { heightmapToLayerMap } from "../../filters/heightmap-to-layer-map/implementation.js";
 import { layerMapToHeightmap } from "../../filters/layer-map-to-heightmap/implementation.js";
-export const definitions = [bumpDefinition, roughnessDefinition, contourDefinition, d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d12, d13, heightmapToLayerMapDefinition, layerMapToHeightmapDefinition];
+export const definitions = [bumpDefinition, roughnessDefinition, contourDefinition, gaussianBlurDefinition, normalMapGeneratorDefinition, terrainAspectDefinition, gradientFieldDefinition, curlFieldDefinition, curvatureAnalysisDefinition, terrainCavityDefinition, histogramEqualizeDefinition, pixelateFieldDefinition, directionalBlurDefinition, slopeDefinition, sharpenDefinition, distanceTransformDefinition, heightmapToLayerMapDefinition, layerMapToHeightmapDefinition];
 export const executors = {
     "heightmap-to-layer-map": (inputs) => heightmapToLayerMap(requireInput(inputs, "heightmap")),
     "layer-map-to-heightmap": (inputs) => layerMapToHeightmap(requireInput(inputs, "heightmap")),

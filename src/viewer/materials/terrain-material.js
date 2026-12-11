@@ -13,19 +13,19 @@ export function applyTerrainMaterial(heightmapData) {
   invalidateSplatMaterial();
   const mode = previewMaterialMode($("terrain-material").value, heightmapData);
   const channelStatus = $("terrain-channel-status");
-  if(channelStatus) channelStatus.hidden = true;
+  if (channelStatus) channelStatus.hidden = true;
   disposeTerrainPbrTextures();
   view.geometry.computeVertexNormals();
   // Reset the compiled shader hook before changing modes; force a distinct
   // cache key for the next material program, including repeated mode changes.
-  view.material.onBeforeCompile = () => {};
+  view.material.onBeforeCompile = () => { };
   view.material.customProgramCacheKey = () => "terraforge-classic-v2";
   view.material.vertexColors = false;
   view.material.color.setRGB(1, 1, 1);
   view.material.roughness = 1;
   view.material.metalness = 0;
   view.material.bumpScale = 0;
-  view.material.emissive.setRGB(0,0,0);
+  view.material.emissive.setRGB(0, 0, 0);
   if (mode === "splat" || mode === "splat-planar") {
     for (const stop of heightmapData.metadata?.materialLayers || [])
       if (stop.texture) sampleMaterialImage(stop, 0, 0);
@@ -38,17 +38,26 @@ export function applyTerrainMaterial(heightmapData) {
     else {
       const image = channel === "albedo" ? metadata.sourceColorImage : metadata.terrainOutputPbr?.[channel];
       const pixels = image?.rgba ?? image?.data;
-      const valid = image?.width > 0 && image?.height > 0 && pixels?.length === image.width*image.height*4;
-      const w = valid ? image.width : Math.min(1024,heightmapData.width), h = valid ? image.height : Math.min(1024,heightmapData.height);
-      const bytes = valid ? pixels : ["normal","roughness","metallic","splat"].includes(channel) ? materialChannelRgba(heightmapData,channel,w,h,(stop,u,v)=>sampleMaterialImage(stop,u,v,"normalMap")) : null;
-      if(bytes){texture = new THREE.DataTexture(new Uint8Array(bytes),w,h,THREE.RGBAFormat); texture.flipY = !valid || channel === "albedo"; texture.colorSpace = THREE.SRGBColorSpace; texture.needsUpdate = true; terrainPbrTextures.push(texture);}
+      const valid = image?.width > 0 && image?.height > 0 && pixels?.length === image.width * image.height * 4;
+      const w = valid ? image.width : Math.min(1024, heightmapData.width), h = valid ? image.height : Math.min(1024, heightmapData.height);
+      const bytes = valid ? pixels : ["normal", "roughness", "metallic", "splat"].includes(channel) ? materialChannelRgba(heightmapData, channel, w, h, (stop, u, v) => sampleMaterialImage(stop, u, v, "normalMap")) : null;
+      if (bytes) {
+        texture = new THREE.DataTexture(new Uint8Array(bytes), w, h, THREE.RGBAFormat);
+        texture.flipY = !valid || channel === "albedo";
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.needsUpdate = true;
+        terrainPbrTextures.push(texture);
+      }
     }
-    view.material.color.setRGB(0,0,0);
-    view.material.emissive.setRGB(1,1,1);
+    view.material.color.setRGB(0, 0, 0);
+    view.material.emissive.setRGB(1, 1, 1);
     view.material.emissiveMap = texture;
-    if(!texture) {
-      view.material.emissive.setRGB(.12,.12,.12);
-      if(channelStatus){channelStatus.textContent = "Channel unavailable";channelStatus.hidden = false;}
+    if (!texture) {
+      view.material.emissive.setRGB(.12, .12, .12);
+      if (channelStatus) {
+        channelStatus.textContent = "Channel unavailable";
+        channelStatus.hidden = false;
+      }
     }
   } else if ((mode === "pbr" || mode === "pbr-bump") && (heightmapData.metadata?.materialLayers?.length || heightmapData.metadata?.sourceColorImage?.data)) {
     applyConnectedPbrMaps(heightmapData, mode === "pbr-bump" ? "bump" : "normal");
@@ -57,7 +66,7 @@ export function applyTerrainMaterial(heightmapData) {
     // Reuse the standard terrain palette below, while retaining connected PBR maps.
     applyConnectedPbrMaps(heightmapData, mode === "pbr-bump" ? "bump" : "normal");
     const positions = view.geometry.attributes.position;
-    const palette = [[0.12,0.25,0.3],[0.22,0.42,0.29],[0.43,0.49,0.31],[0.58,0.53,0.43],[0.89,0.91,0.88]];
+    const palette = [[0.12, 0.25, 0.3], [0.22, 0.42, 0.29], [0.43, 0.49, 0.31], [0.58, 0.53, 0.43], [0.89, 0.91, 0.88]];
     const colors = new Float32Array(positions.count * 3);
     for (let i = 0; i < positions.count; i++) {
       const x = Math.min(heightmapData.width - 1, Math.max(0, Math.floor((positions.getX(i) + 1) * 0.5 * heightmapData.width)));
@@ -105,12 +114,12 @@ export function applyTerrainMaterial(heightmapData) {
         [0.95, 0.94, 0.91],
       ],
     }[mode] ?? [
-      [0.12, 0.25, 0.3],
-      [0.22, 0.42, 0.29],
-      [0.43, 0.49, 0.31],
-      [0.58, 0.53, 0.43],
-      [0.89, 0.91, 0.88],
-    ];
+        [0.12, 0.25, 0.3],
+        [0.22, 0.42, 0.29],
+        [0.43, 0.49, 0.31],
+        [0.58, 0.53, 0.43],
+        [0.89, 0.91, 0.88],
+      ];
     const positions = view.geometry.attributes.position;
     const colors = new Float32Array(positions.count * 3);
     for (let i = 0; i < positions.count; i++) {

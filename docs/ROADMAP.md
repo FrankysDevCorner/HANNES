@@ -6,11 +6,17 @@ Planning snapshot: 2026-12-11. No delivery dates are promised.
 
 The initial public release is available at https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.0.0.
 
-## 1.4.0 — Release preparation
+## 1.4.1 — Release preparation
+
+- [x] Technical refinement T10–T17 completed.
+- [ ] Verify hosted CI and browser smoke tests.
+- [ ] Publish after maintainer approval; update demo and screenshots.
+
+## 1.4.0 — Released
 
 - [x] Academy refresh and technical refinement series completed.
 - [x] Dependency-free regression suite and technical audit.
-- [ ] Publish the release and update the live demo.
+- [x] Publish the GitHub release.
 - [ ] Expand browser and node execution coverage; continue CSS consolidation.
 
 ## 1.3.2 — Previous development milestone

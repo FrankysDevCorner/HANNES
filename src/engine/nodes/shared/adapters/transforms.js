@@ -21,7 +21,27 @@ import { definition as category1_0 } from "../../math-values/curve-remap/definit
 import { definition as category1_1 } from "../../math-values/math-expression/definition.js";
 import { definition as category1_4 } from "../../math-values/remap/definition.js";
 import { definition as category1_5 } from "../../math-values/vector-magnitude/definition.js";
-const category0 = [category0_0, category0_1, category0_3, category0_4, category0_6, category0_7, category0_8, category0_9, category0_10, category0_11, category0_12, category0_13, category0_14, category0_15, category0_16, category0_17, category0_18, category0_19, category0_20];
+const category0 = [
+  category0_0,
+  category0_1,
+  category0_3,
+  category0_4,
+  category0_6,
+  category0_7,
+  category0_8,
+  category0_9,
+  category0_10,
+  category0_11,
+  category0_12,
+  category0_13,
+  category0_14,
+  category0_15,
+  category0_16,
+  category0_17,
+  category0_18,
+  category0_19,
+  category0_20
+];
 const category1 = [category1_0, category1_1, category1_4, category1_5];
 const categoryDefinitions = new Map([...category0, ...category1].map(def => [def.type, def]));
 /** Geometry and range transforms: transform, normalize, remap and the spatial modifiers. */
@@ -114,12 +134,12 @@ const spatialDefinitions = spatialDefs.map(([type, label, description, parameter
   outputs: [{ id: "heightmap", label: "Heightmap", type: "heightmap" }],
   parameters,
 }));
-export const definitions = ["transform", "remap", "spatial-transform", "mirror", "repeat", "crop", "spatial-warp"] .map(type => categoryDefinitions.get(type));
+export const definitions = ["transform", "remap", "spatial-transform", "mirror", "repeat", "crop", "spatial-warp"].map(type => categoryDefinitions.get(type));
 
 export const executors = {
   transform: (inputs, parameters) =>
     transformHeightmap(requireInput(inputs, "heightmap"), parameters),
-  remap: (inputs, parameters) => rangeRemap(requireInput(inputs, "heightmap"), {mode:"automatic", ...parameters}),
+  remap: (inputs, parameters) => rangeRemap(requireInput(inputs, "heightmap"), { mode: "automatic", ...parameters }),
   ...Object.fromEntries(
     spatialDefs.map(([type]) => [
       type,

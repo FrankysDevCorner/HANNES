@@ -50,13 +50,7 @@
     flex-shrink: 0;
     scrollbar-width: thin;
   }
-  main > #props-panel {
-    position: static;
-    height: 100%;
-    max-height: none;
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
+  main > #props-panel,
   main > #preview-panel {
     position: static;
     height: 100%;

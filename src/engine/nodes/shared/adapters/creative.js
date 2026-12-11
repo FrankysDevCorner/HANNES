@@ -63,7 +63,27 @@ const category0 = [category0_0, category0_1, category0_2, category0_3, category0
 const category1 = [category1_0, category1_1, category1_4, category1_5];
 const category2 = [category2_0, category2_1, category2_2, category2_3, category2_5, category2_6, category2_7, category2_8, category2_9, category2_10, category2_11, category2_12, category2_13];
 const category3 = [category3_0, category3_1, category3_2, category3_4, category3_5, category3_6, category3_7];
-const category4 = [category4_0, category4_1, category4_3, category4_4, category4_6, category4_7, category4_8, category4_9, category4_10, category4_11, category4_12, category4_13, category4_14, category4_15, category4_16, category4_17, category4_18, category4_19, category4_20];
+const category4 = [
+  category4_0,
+  category4_1,
+  category4_3,
+  category4_4,
+  category4_6,
+  category4_7,
+  category4_8,
+  category4_9,
+  category4_10,
+  category4_11,
+  category4_12,
+  category4_13,
+  category4_14,
+  category4_15,
+  category4_16,
+  category4_17,
+  category4_18,
+  category4_19,
+  category4_20
+];
 const category5 = [category5_0, category5_2, category5_3, category5_4];
 const categoryDefinitions = new Map([...category0, ...category1, ...category2, ...category3, ...category4, ...category5].map(def => [def.type, def]));
 /** Creative nodes from creative-library.js; Fault Lines is extended with an optional terrain input. */
@@ -89,7 +109,32 @@ const faultDefinition = {
     originalFault.description + " Optional base terrain overlay and separate fault influence mask.",
 };
 
-export const definitions = ["reaction-diffusion", "voronoi", "crater-field", "dunes", "radial-waves", "tectonic-plates", "strata", "shape", "curve-remap", "curvature-analysis", "terrain-cavity", "histogram-equalize", "pixelate-field", "directional-blur", "height-band-mask", "slope-mask", "slope", "sharpen", "distance-transform", "river-carving", "domain-warp", "height-select", "slope-blend", "fault-lines"] .map(type => categoryDefinitions.get(type));
+export const definitions = [
+  "reaction-diffusion",
+  "voronoi",
+  "crater-field",
+  "dunes",
+  "radial-waves",
+  "tectonic-plates",
+  "strata",
+  "shape",
+  "curve-remap",
+  "curvature-analysis",
+  "terrain-cavity",
+  "histogram-equalize",
+  "pixelate-field",
+  "directional-blur",
+  "height-band-mask",
+  "slope-mask",
+  "slope",
+  "sharpen",
+  "distance-transform",
+  "river-carving",
+  "domain-warp",
+  "height-select",
+  "slope-blend",
+  "fault-lines"
+].map(type => categoryDefinitions.get(type));
 
 export const executors = {
   ...Object.fromEntries(

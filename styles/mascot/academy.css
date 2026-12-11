@@ -37,7 +37,7 @@
 #tf-academy .academy-tools { border-color: var(--academy-line); }
 .academy-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .academy-navigation label { flex: 1 1 220px; }
-#tf-academy[data-view="home"] .academy-footer { display: none; }
+#tf-academy[data-view="home"] .academy-footer,
 #tf-academy[data-view="home"] .academy-progress { display: none; }
 #tf-academy .academy-content { padding: 22px 24px 30px; line-height: 1.65; scrollbar-color: #587268 #141e23; }
 #tf-academy .academy-content h2 { font-size: 30px; line-height: 1.16; letter-spacing: -.025em; margin: 8px 0 14px; }

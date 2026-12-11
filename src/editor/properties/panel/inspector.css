@@ -22,10 +22,7 @@ main > #props-panel {
   scrollbar-width: thin;
   grid-row: 1;
 }
-main > #split-props {
-  display: block !important;
-  grid-row: 1;
-}
+main > #split-props,
 main > #split-preview {
   display: block !important;
   grid-row: 1;

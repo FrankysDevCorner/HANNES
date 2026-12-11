@@ -3,7 +3,7 @@ import { initializeParameterLinkEvents } from "./editor/groups/visual-parameter-
 import { initializeWireEvents } from "./editor/graph/wires.js";
 import { initializeParameterRowEvents } from "./editor/properties/parameters/parameter-row.js";
 import { initializeMaterialChannelEvents } from "./editor/properties/terrain/material-channels.js";
-import { initializeControlPolish, initializePortPriority } from "./shared/private-refinement.js";
+import { initializeControlPolish, initializePortPriority } from "./shared/control-polish.js";
 import { initializeUpdateNotification } from "./shared/update-notification.js";
 import { checkForUpdate } from "./shared/update-check.js";
 import { initializeTaskMonitor } from "./editor/evaluation/performance/task-monitor.js";

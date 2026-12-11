@@ -28,7 +28,7 @@ Run the dependency-free regression suite with Node.js 22 from the project root:
 node --experimental-default-type=module --test tests/engine.test.mjs
 ```
 
-On Windows, `test-engine.bat` runs the same command. See [test documentation](tests/README.md) for coverage and limitations. No CI configuration is included. Report actual manual and automated checks, including untested paths. For JavaScript syntax checking, use `node --check path/to/module.js` with Node.js 22.
+On Windows, `test-engine.bat` runs the same command. See [test documentation](tests/README.md) for coverage and limitations. The regression workflow runs on GitHub Actions for pushes, pull requests and manual dispatch when Actions is enabled. It uses Node.js 22 on Linux, without npm installation or deployment. Report actual manual and automated checks, including untested paths. For JavaScript syntax checking, use `node --check path/to/module.js` with Node.js 22.
 
 For editor changes, verify startup, graph editing, preview, project save/reopen and relevant exports. For UI changes, test supported UI scales and dialog resizing. For material changes, verify Library assignment, PBR sets, invalid inputs, project persistence and memory behavior. Include reproduction steps, browser/version and screenshots where helpful. Record any untested paths.
 
@@ -36,4 +36,4 @@ For editor changes, verify startup, graph editing, preview, project save/reopen 
 
 HANNES is distributed under the MIT license. Contributions intended for inclusion should be compatible with that license. Preserve third-party notices and bundled dependency licenses.
 
-This guide is a proposed maintainer workflow, not an assertion that branch protection, CI or contribution policies are already configured.
+This guide is a proposed maintainer workflow, not an assertion that branch protection or contribution policies are already configured, or that the workflow has run successfully on GitHub.

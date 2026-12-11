@@ -1,5 +1,5 @@
 import { styleFocusedOverlap } from "./wire-overlaps.js";
-import { portAtPoint } from "../../shared/private-refinement.js";
+import { portAtPoint } from "../../shared/control-polish.js";
 import { uiScale } from "../../shared/ui-scale.js";
 import { placeWire, applyNodeStack } from "./node-stack.js";
 import { connectedNeighbors } from "./connection-focus.js";
@@ -46,13 +46,19 @@ export function outputDisconnectMenu(event, targets, describe, disconnect, disco
   if (targets.length === 1) return disconnectMenu(event, "Disconnect", () => disconnect(targets[0]));
   const labels = targets.map(describe);
   disconnectMenu(event, [
-    { id: "connection-targets", title: "Disconnect from", items: targets.map((target, index) => ({
-      id: `connection.target.${index}`, icon: "disconnect",
-      label: labels[index] + (labels.filter(label => label === labels[index]).length > 1 ? ` (${index + 1})` : ""),
-      run: () => disconnect(target),
-    })) },
-    { id: "connection-all", items: [{ id: "connection.all", icon: "disconnect", danger: true,
-      label: `Disconnect all (${targets.length})`, run: disconnectAll }] },
+    {
+      id: "connection-targets", title: "Disconnect from", items: targets.map((target, index) => ({
+        id: `connection.target.${index}`, icon: "disconnect",
+        label: labels[index] + (labels.filter(label => label === labels[index]).length > 1 ? ` (${index + 1})` : ""),
+        run: () => disconnect(target),
+      }))
+    },
+    {
+      id: "connection-all", items: [{
+        id: "connection.all", icon: "disconnect", danger: true,
+        label: `Disconnect all (${targets.length})`, run: disconnectAll
+      }]
+    },
   ]);
 }
 
@@ -66,7 +72,9 @@ export function connectionTargetLabel(nodeId, portId, kind = "inputs") {
 
 function disconnectEdges(graph, matches) {
   if (visibleGraph() !== graph || !graph.connections.some(matches)) return;
-  if (commitGroupEdit(() => { graph.connections = graph.connections.filter(c => !matches(c)); }) === false) return;
+  if (commitGroupEdit(() => {
+    graph.connections = graph.connections.filter(c => !matches(c));
+  }) === false) return;
   editorState.pending = null;
   render();
   evaluate();
@@ -243,7 +251,7 @@ export function drawWires({ dragging = false, movedNodeIds = null } = {}) {
   // During a drag, cached port elements remain valid. Avoid scanning the DOM
   // for every frame; the final redraw still validates the full topology.
   if (dragging && movedNodeIds && cachedGraph === graph &&
-      cachedGroup === editorState.activeGroupId && wireCache.length) {
+    cachedGroup === editorState.activeGroupId && wireCache.length) {
     for (const entry of wireCache) {
       if (entry.from) portIndex.set(`output:${portKey(entry.connection.from.node, entry.connection.from.output)}`, entry.from);
       if (entry.to) portIndex.set(`input:${portKey(entry.connection.to.node, entry.connection.to.input)}`, entry.to);
@@ -263,7 +271,7 @@ export function drawWires({ dragging = false, movedNodeIds = null } = {}) {
   const sameTopology = cachedGraph === graph && cachedGroup === editorState.activeGroupId &&
     wireCache.length === allConnections.length &&
     allConnections.every((c, i) => (wireCache[i].connection === c || (editorState.activeGroupId &&
-        wireCache[i].key === `${c.from.node}:${c.from.output}>${c.to.node}:${c.to.input}`)) &&
+      wireCache[i].key === `${c.from.node}:${c.from.output}>${c.to.node}:${c.to.input}`)) &&
       wireCache[i].from === portIndex.get(`output:${portKey(c.from.node, c.from.output)}`) &&
       wireCache[i].to === portIndex.get(`input:${portKey(c.to.node, c.to.input)}`));
   if (!sameTopology) {
@@ -323,9 +331,9 @@ export function drawWires({ dragging = false, movedNodeIds = null } = {}) {
         working.connections = working.connections.flatMap((edge) =>
           edge === c
             ? [
-                { from: c.from, to: { node: id, input: "in" } },
-                { from: { node: id, output: "out" }, to: c.to },
-              ]
+              { from: c.from, to: { node: id, input: "in" } },
+              { from: { node: id, output: "out" }, to: c.to },
+            ]
             : [edge],
         );
         render();
@@ -415,7 +423,10 @@ export function startDrag(event, id, element) {
   const movedNodeIds = new Set([...selection]);
   let wireFrame = 0;
   const scheduleDragWires = () => {
-    if (!wireFrame) wireFrame = requestAnimationFrame(() => { wireFrame = 0; drawWires({ dragging: true, movedNodeIds }); });
+    if (!wireFrame) wireFrame = requestAnimationFrame(() => {
+      wireFrame = 0;
+      drawWires({ dragging: true, movedNodeIds });
+    });
   };
   element.classList.add("dragging");
   const move = (e) => {
@@ -436,7 +447,10 @@ export function startDrag(event, id, element) {
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", up);
     element.classList.remove("dragging");
-    if (wireFrame) { cancelAnimationFrame(wireFrame); wireFrame = 0; }
+    if (wireFrame) {
+      cancelAnimationFrame(wireFrame);
+      wireFrame = 0;
+    }
     if (moved) drawWires();
     if (moved) {
       element.dataset.suppressDragClick = "1";

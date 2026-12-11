@@ -1,13 +1,13 @@
 import { legacyExecutors as allExecutors } from "../shared/category-adapters/executor-map.js";
 const types = new Set(["height-select", "combine", "domain-warp", "field-interference", "masked-blend", "slope-blend"]);
 // Category entrypoint: node definitions physically match the editor category.
-import { definition as d0 } from "./combine/definition.js";
-import { definition as d2 } from "./domain-warp/definition.js";
-import { definition as d3 } from "./field-interference/definition.js";
-import { definition as d4 } from "./masked-blend/definition.js";
-import { definition as d5 } from "./slope-blend/definition.js";
+import { definition as combineDefinition } from "./combine/definition.js";
+import { definition as domainWarpDefinition } from "./domain-warp/definition.js";
+import { definition as fieldInterferenceDefinition } from "./field-interference/definition.js";
+import { definition as maskedBlendDefinition } from "./masked-blend/definition.js";
+import { definition as slopeBlendDefinition } from "./slope-blend/definition.js";
 import { definition as heightSelect } from "./height-select/definition.js";
-export const definitions = [heightSelect,d0,d2,d3,d4,d5];
+export const definitions = [heightSelect,combineDefinition,domainWarpDefinition,fieldInterferenceDefinition,maskedBlendDefinition,slopeBlendDefinition];
 export const executors = Object.fromEntries(Object.entries(allExecutors).filter(([type]) => types.has(type)));
 
 import {definition as composer} from "./terrain-composer/definition.js";

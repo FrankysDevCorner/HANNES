@@ -20,15 +20,11 @@
   height: 1px !important;
   contain: none;
 }
-#graph-content {
-  overflow: visible;
-}
+#graph-content,
 #nodes-layer {
   overflow: visible;
 }
-.graph-node {
-  z-index: 3;
-}
+.graph-node,
 .graph-node.selected {
   z-index: 3;
 }

@@ -33,9 +33,7 @@
   flex: 1;
   min-height: 100px;
 }
-#terrain-view.terrain-expanded .terrain-controls {
-  flex-shrink: 0;
-}
+#terrain-view.terrain-expanded .terrain-controls,
 #terrain-view.terrain-expanded .status {
   flex-shrink: 0;
 }

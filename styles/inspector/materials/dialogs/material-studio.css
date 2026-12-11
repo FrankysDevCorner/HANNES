@@ -221,7 +221,7 @@
   scrollbar-gutter:stable;
   direction:ltr;
 }
-.studio-asset-browser .asset-card { min-width:0; }
+.studio-asset-browser .asset-card,
 .studio-asset-browser .asset-preview { min-width:0; }
 .asset-collection-dialog { padding:0; }
 .asset-collection-dialog > header { display:flex; align-items:center; justify-content:space-between; }

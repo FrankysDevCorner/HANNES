@@ -169,9 +169,7 @@ main > section > .panel > .editor-work-area {
   flex: 1 1 auto;
   min-height: 0;
 }
-main > section > .panel > .hint {
-  display: none;
-}
+main > section > .panel > .hint,
 #node-palette[hidden] {
   display: none;
 }

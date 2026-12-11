@@ -22,7 +22,7 @@ body :is(input:not([type="range"]),select,textarea):focus-visible { outline: 1px
 .tf-update-notification[hidden] { display: none; }
 .tf-update-notification p { margin: 0 0 10px; }
 .tf-update-notification :is(button,a) { display: inline-block; padding: 6px 9px; margin-right: 6px; border: 1px solid #527b6b; border-radius: 6px; background: #24352f; color: #dcece2; text-decoration: none; }
-.project-settings-form > .settings-panel { margin-right: 10px; }
+.project-settings-form > .settings-panel,
 [data-dock-panel] :is(.analysis-scroll-body,.workspace-extension-panel) { margin-right: 10px; }
 /* SVGs share a visual grid without changing the existing control footprints. */
 button.tf-single-control > svg.tf-control-icon { width: 16px; height: 16px; max-width: 100%; max-height: 100%; display: block; pointer-events: none; }

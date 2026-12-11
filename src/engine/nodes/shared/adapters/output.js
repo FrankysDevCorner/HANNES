@@ -27,7 +27,27 @@ import { definition as simpleOutputDefinition } from "../../output/terrain-outpu
 import { definition as materialOutputDefinition } from "../../output/terrain-output-material/definition.js";
 import { execute as materialOutputExecute } from "../../output/terrain-output-material/implementation.js";
 const category0 = [category0_0, category0_1, category0_2, simpleOutputDefinition, materialOutputDefinition];
-const category1 = [category1_0, category1_1, category1_3, category1_4, category1_6, category1_7, category1_8, category1_9, category1_10, category1_11, category1_12, category1_13, category1_14, category1_15, category1_16, category1_17, category1_18, category1_19, category1_20];
+const category1 = [
+  category1_0,
+  category1_1,
+  category1_3,
+  category1_4,
+  category1_6,
+  category1_7,
+  category1_8,
+  category1_9,
+  category1_10,
+  category1_11,
+  category1_12,
+  category1_13,
+  category1_14,
+  category1_15,
+  category1_16,
+  category1_17,
+  category1_18,
+  category1_19,
+  category1_20
+];
 const category2 = [category2_0, category2_1, category2_2];
 const categoryDefinitions = new Map([...category0, ...category1, ...category2].map(def => [def.type, def]));
 /** Output, seamless terrain and reroute nodes. */
@@ -81,7 +101,7 @@ const rerouteDefinitions = rerouteTypes.map((type) => ({
   outputs: [{ id: "out", label: "Out", type }],
   parameters: [{ id: "enabled", label: "Connection enabled", type: "boolean", default: true }],
 }));
-export const definitions = ["multi-channel-output", "output", "terrain-output-simple", "terrain-output-material", "seamless-terrain-output", "seamless-terrain", "reroute-heightmap", "reroute-vector-field", "reroute-material"] .map(type => categoryDefinitions.get(type));
+export const definitions = ["multi-channel-output", "output", "terrain-output-simple", "terrain-output-material", "seamless-terrain-output", "seamless-terrain", "reroute-heightmap", "reroute-vector-field", "reroute-material"].map(type => categoryDefinitions.get(type));
 
 export const executors = {
   "multi-channel-output": (inputs) => ({

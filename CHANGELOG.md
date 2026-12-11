@@ -2,6 +2,23 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.4.1] — Pending release
+
+### Added
+
+- GitHub Actions workflow for engine regression tests and Chromium smoke tests.
+- Release metadata consistency checks and representative functional node tests (73 engine tests in total).
+
+### Changed
+
+- Centralized runtime release metadata and corrected third-party notices.
+- Improved readability of 14 JavaScript files and 210 import aliases while retaining compatibility adapters.
+- Conservatively consolidated CSS rules and updated the technical audit.
+
+### Known limitations
+
+- Hosted CI and browser assertions must pass before publication. Node coverage and CSS consolidation remain partial.
+
 ## [1.4.0] — 2026-12-11
 
 ### Added

@@ -116,9 +116,7 @@ main.preview-maximized {
   grid-template-rows: minmax(0, 1fr) !important;
 }
 main.editor-maximized > #split-preview,
-main.editor-maximized > #preview-panel {
-  display: none !important;
-}
+main.editor-maximized > #preview-panel,
 main.preview-maximized > section:first-child,
 main.preview-maximized > #split-preview {
   display: none !important;
