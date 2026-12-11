@@ -2,7 +2,7 @@
 
 All notable user-facing changes to HANNES are documented here.
 
-## [1.4.1] — Pending release
+## [1.4.1] — 2026-12-11
 
 ### Added
 
@@ -17,7 +17,7 @@ All notable user-facing changes to HANNES are documented here.
 
 ### Known limitations
 
-- Hosted CI and browser assertions must pass before publication. Node coverage and CSS consolidation remain partial.
+- Hosted CI passed all 73 engine tests and four Chromium smoke tests. Node coverage and CSS consolidation remain partial.
 
 ## [1.4.0] — 2026-12-11
 

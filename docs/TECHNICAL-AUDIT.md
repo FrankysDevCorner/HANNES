@@ -104,4 +104,15 @@ Remaining priorities: validate hosted CI and browser assertions, then expand cov
 
 ## 1.4.1 release candidate
 
-T17 is the baseline. Target metadata: 1.4.1 Stable, build 42.1.0.30. This candidate is not yet released; hosted CI and browser assertions remain release gates. Historical T17 counts above are retained.
+T17 is the baseline. Target metadata: 1.4.1 Stable, build 42.1.0.30. Hosted CI and browser assertions passed successfully. Historical T17 counts above are retained.
+
+## 1.4.1 hosted CI verification
+
+- Date: 2026-12-11
+- Commit: cc03a459383835f6e5b1f1c4f0a7f6c22972f05e
+- GitHub Actions run: 48776498795
+- Runner: Ubuntu 24.04
+- Engine: 73 passed, 0 failed, 0 skipped.
+- Chromium: 4 smoke tests passed.
+- No test assertions were modified.
+- Remaining coverage limitations are unchanged.
