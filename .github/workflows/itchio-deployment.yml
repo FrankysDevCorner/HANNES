@@ -64,6 +64,15 @@ jobs:
           if [ -d projects ]; then
             cp -a projects dist/hannes/
           fi
+          # Keep the Academy-linked guides and Godot screenshot.
+          rm -f dist/hannes/docs/{ARCHITECTURE,ROADMAP,TECHNICAL-AUDIT}.md
+          rm -f dist/hannes/docs/screenshots/{academy,material-studio,node-editor,welcome}.webp
+          entries=$(find dist/hannes -mindepth 1 | wc -l)
+          echo "Expanded itch.io entries (files + directories): $entries/1000"
+          if [ "$entries" -gt 1000 ]; then
+            echo "::error::Expanded itch.io distribution exceeds 1000 entries"
+            exit 1
+          fi
           test -s dist/hannes/index.html
           test -f dist/hannes/docs/ACADEMY.html
           (cd dist/hannes && zip -q -D -r ../HANNES-HTML5.zip .)
