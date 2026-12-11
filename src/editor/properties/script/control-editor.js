@@ -108,6 +108,6 @@ export function renderScriptControls(pane, node, refreshInspector) {
     while (controls.some(c => c.id === `parameter${index}`)) index++;
     save([...controls, {id:`parameter${index}`, type:'number', value:1}]);
   });
-  section.append(add);
+  hint.after(add);
   pane.append(section);
 }

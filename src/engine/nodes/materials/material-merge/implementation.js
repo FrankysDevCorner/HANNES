@@ -1,7 +1,7 @@
 import { bakePbrPair } from '../../../materials/pbr-bake.js';
 /** Blend two independent material streams without touching terrain geometry. */
 
-const clamp = (x) => Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0));
+import { clampFinite01 as clamp } from "../../../core/numeric.js";
 function shapeMask(mask, parameters) {
   if (!mask) return null;
   const mode = parameters.mode ?? "Linear";

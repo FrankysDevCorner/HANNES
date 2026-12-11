@@ -383,7 +383,13 @@ export function updateWireFocus() {
     styleFocusedOverlap(layer, display, focused ? bodies.filter(body => body.rank < Number(layer.style.zIndex)) : []);
   }
 }
-document.addEventListener('terraforge:node-selection-changed', updateWireFocus);
+let eventsInitialized = false;
+export function initializeWireEvents() {
+  if (eventsInitialized) return;
+  document.addEventListener('terraforge:node-selection-changed', updateWireFocus);
+  eventsInitialized = true;
+}
+
 
 export function startDrag(event, id, element) {
   if (event.button !== 0) return;

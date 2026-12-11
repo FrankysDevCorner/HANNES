@@ -148,7 +148,7 @@ function renderScripts(pane) {
   filter.replaceChildren(new Option("All categories",""),...Array.from(new Set([...scriptExamples.map(e=>e.category),"My Scripts"]),c=>new Option(c,c)));
   filter.value=previous;
   const target=scriptTarget;
-  const hint=document.createElement("p");hint.textContent=target?"Load source into the existing node, or insert a new Script Node. Saved configurations are restored only when inserting a new node.":"Insert a ready-to-edit Script Node. Input-processing scripts need connected terrain. Built-in thumbnails use a sample terrain where needed.";tools.append(hint);
+  const hint=$("tf-library-script-hint");hint.textContent=target?"Load source into the existing node, or insert a new Script Node. Saved configurations are restored only when inserting a new node.":"Insert a ready-to-edit Script Node. Input-processing scripts need connected terrain. Built-in thumbnails use a sample terrain where needed.";
   const matches=filterScripts(entries,$("tf-library-search").value,filter.value);
   for(const entry of matches){
     const item=document.createElement("div");item.className="library-entry";
@@ -282,9 +282,12 @@ function libraryItem(entry, { savedIndex = null } = {}) {
     }
     const remove = document.createElement("button");
     remove.textContent = "Remove";
-    remove.onclick = () => {
-      if (!confirm(`Remove ${entry.name} from your library?`)) return;
-      if (editorState.libraryTab === "templates") {
+    remove.onclick = async () => {
+      const templates = editorState.libraryTab === "templates";
+      if (!await libraryConfirm("Remove library entry", `Remove ${entry.name} from your library?`, "Remove")) return;
+      const savedIndex = (templates ? editorState.userTemplates : editorState.libraryEntries).indexOf(entry);
+      if (savedIndex < 0) return;
+      if (templates) {
         const previous = editorState.userTemplates.splice(savedIndex, 1)[0];
         if (!persistTemplates()) editorState.userTemplates.splice(savedIndex, 0, previous);
       } else {
@@ -307,11 +310,15 @@ export function renderLibrary() {
   const pane = $("tf-library-results");
   pane.replaceChildren();
   $("assets-import-json-control")?.remove();
+  $("assets-filter-host").replaceChildren();
   const custom = editorState.libraryTab === "custom";
   const scripts = editorState.libraryTab === "scripts";
   const assets = editorState.libraryTab === "assets";
   $("assets-add-open").hidden = !assets;
   $("assets-library-actions").hidden = !assets;
+  $("assets-filter-host").hidden = !assets;
+  $("tf-library-custom-actions").hidden = !custom;
+  $("tf-library-script-hint").hidden = !scripts;
   $("tf-library-modal").classList.toggle("assets-mode",assets);
   $("tf-library-assets")?.classList.toggle("active", assets);
   $("tf-library-scripts").classList.toggle("active", scripts);
@@ -324,7 +331,7 @@ export function renderLibrary() {
   $("tf-library-manage").hidden = !custom;
   $("tf-library-level").hidden = custom || scripts || assets;
   $("tf-library-category").hidden = custom || scripts || assets;
-  if(assets){const target=assetTarget;void renderAssets(pane,$("tf-library-search").value.trim(),{inUse:id=>referencesAsset([editorState.graph,editorState.groups],id),select:target?.commit?async record=>{if(assetTarget!==target)throw Error("Asset selection expired.");await target.commit(record,()=>assetTarget===target);if(assetTarget===target)closeLibrary();}:null,includePbr:target?.includePbr??true,includePresets:target?.includePresets??true,initialKind:target?.initialKind||'',allowManage:false,allowJsonImport:true,listLayout:true,actionHost:$("assets-library-actions")});return;}
+  if(assets){const target=assetTarget;void renderAssets(pane,$("tf-library-search").value.trim(),{inUse:id=>referencesAsset([editorState.graph,editorState.groups],id),select:target?.commit?async record=>{if(assetTarget!==target)throw Error("Asset selection expired.");await target.commit(record,()=>assetTarget===target);if(assetTarget===target)closeLibrary();}:null,includePbr:target?.includePbr??true,includePresets:target?.includePresets??true,initialKind:target?.initialKind||'',allowManage:false,allowJsonImport:true,listLayout:true,filterHost:$("assets-filter-host"),actionHost:$("assets-library-actions")});return;}
   if(scripts){renderScripts(pane);return;}
   const entries = custom
     ? sortLibraryEntries(editorState.libraryEntries).map(({ entry, index }) => ({

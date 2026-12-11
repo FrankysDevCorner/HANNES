@@ -54,22 +54,13 @@ const category2 = [category2_0, category2_1, category2_3, category2_4, category2
 const category3 = [category3_0, category3_1, category3_4, category3_5];
 const categoryDefinitions = new Map([...category0, ...category1, ...category2, ...category3].map(def => [def.type, def]));
 /** Vector-field nodes. */
-import {
-  directionalField,
-  gradientField,
-  curlField,
-  vectorWarp,
-  vectorToHeightmap,
-} from "../algorithms/vectors/vector-fields.js";
+import { directionalField, gradientField, curlField, vectorWarp, vectorToHeightmap, } from "../algorithms/vectors/vector-fields.js";
 import { requireInput } from "./require-input.js";
-
-export const definitions = ["directional-field", "gradient-field", "curl-field", "vector-warp", "vector-magnitude"] .map(type => categoryDefinitions.get(type));
-
+export const definitions = ["directional-field", "gradient-field", "curl-field", "vector-warp", "vector-magnitude"].map(type => categoryDefinitions.get(type));
 export const executors = {
-  "directional-field": (_inputs, params) => directionalField(params),
-  "gradient-field": (inputs, params) => gradientField(requireInput(inputs, "heightmap"), params),
-  "curl-field": (inputs, params) => curlField(requireInput(inputs, "heightmap"), params),
-  "vector-warp": (inputs, params) =>
-    vectorWarp(requireInput(inputs, "heightmap"), requireInput(inputs, "vector"), params),
-  "vector-magnitude": (inputs, params) => vectorToHeightmap(requireInput(inputs, "vector"), params),
+    "directional-field": (_inputs, params) => directionalField(params),
+    "gradient-field": (inputs, params) => gradientField(requireInput(inputs, "heightmap"), params),
+    "curl-field": (inputs, params) => curlField(requireInput(inputs, "heightmap"), params),
+    "vector-warp": (inputs, params) => vectorWarp(requireInput(inputs, "heightmap"), requireInput(inputs, "vector"), params),
+    "vector-magnitude": (inputs, params) => vectorToHeightmap(requireInput(inputs, "vector"), params),
 };

@@ -1,3 +1,8 @@
+import { initializeGraphAnchors } from "./editor/app/state.js";
+import { initializeParameterLinkEvents } from "./editor/groups/visual-parameter-links.js";
+import { initializeWireEvents } from "./editor/graph/wires.js";
+import { initializeParameterRowEvents } from "./editor/properties/parameters/parameter-row.js";
+import { initializeMaterialChannelEvents } from "./editor/properties/terrain/material-channels.js";
 import { initializeControlPolish, initializePortPriority } from "./shared/private-refinement.js";
 import { initializeUpdateNotification } from "./shared/update-notification.js";
 import { checkForUpdate } from "./shared/update-check.js";
@@ -19,6 +24,11 @@ import { bindSculptBrush, syncSculptToolbar } from "./viewer/sculpt-brush.js";
 import { initializePanelTabs } from "./editor/app/panels/panel-tabs.js";
 
 export async function startEditor(panels, startupStep) {
+  initializeGraphAnchors();
+  initializeParameterLinkEvents();
+  initializeWireEvents();
+  initializeParameterRowEvents();
+  initializeMaterialChannelEvents();
   bindSculptBrush();
   bindViewerControls();
   initializeCrossSection();

@@ -1,5 +1,5 @@
 /** Stage 58.2: CPU-bake two PBR bundles into the existing renderer/export map contract. */
-const clamp = v => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+import { clampFinite01 as clamp } from "../core/numeric.js";
 const imageFor = (material, channel) => channel === 'albedo'
   ? (material.sourceColorImage && { ...material.sourceColorImage, rgba: material.sourceColorImage.data })
   : material.maps?.[channel];

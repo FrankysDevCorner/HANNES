@@ -1,3 +1,4 @@
+import { libraryDialog } from '../shared/dialogs/form-dialog.js';
 /** Entering/leaving Nodegroups, creating and dissolving groups, workspace save/restore. */
 import { createGroupFromSelection } from "../../engine/groups/group-authoring.js";
 import { dissolveGroupInstance } from "../../engine/groups/group-dissolve.js";
@@ -31,14 +32,17 @@ export function updateGroupButton() {
   $("selection-count").textContent = `${selection.size} selected`;
 }
 
-export function makeGroup() {
-  const before = captureHistory();
+export async function makeGroup() {
+  const graphAtOpen = visibleGraph();
+  const selectedAtOpen = [...selection];
   try {
     let suffix = 1;
     while (editorState.groups.some((group) => group.id === `group-${suffix}`)) suffix++;
     const groupId = `group-${suffix}`;
-    const name = prompt("Custom node name", `Custom Node ${suffix}`);
-    if (name === null) return;
+    const result = await libraryDialog("Custom node name", [{key: "name", label: "Name", value: `Custom Node ${suffix}`, required: true, maxLength: 60}], "Create");
+    if (!result || visibleGraph() !== graphAtOpen || selectedAtOpen.length !== selection.size || selectedAtOpen.some(id => !selection.has(id)) || editorState.groups.some(g => g.id === groupId)) return;
+    const name = result.name;
+    const before = captureHistory();
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length > 60) throw new Error("Group name must contain 1–60 characters.");
     const id = uid();

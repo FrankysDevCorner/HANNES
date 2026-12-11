@@ -57,5 +57,11 @@ function scheduleMaterialChannels() {
     if (node?.type === "material-mask") refreshMaterialChannels(section,node,nodeDefinition(node).parameters.find(p=>p.id === "channels"));
   });
 }
-document.addEventListener("terraforge:graph-rendered", scheduleMaterialChannels);
-document.addEventListener("terraforge:evaluation-started", scheduleMaterialChannels);
+let eventsInitialized = false;
+export function initializeMaterialChannelEvents() {
+  if (eventsInitialized) return;
+  document.addEventListener("terraforge:graph-rendered", scheduleMaterialChannels);
+  document.addEventListener("terraforge:evaluation-started", scheduleMaterialChannels);
+  eventsInitialized = true;
+}
+

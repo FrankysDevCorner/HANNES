@@ -18,5 +18,5 @@ import { execute as e6 } from "../../masks/radial-mask/implementation.js";
 import { definition as d7 } from "../../masks/threshold-mask/definition.js";
 import { execute as e7 } from "../../masks/threshold-mask/implementation.js";
 import { definition as colorRegionDefinition, execute as colorRegionExecute } from "../../filters/color-region-extractor/definition.js";
-export const definitions = [fieldPainterDefinition,maskPainterDefinition,colorRegionDefinition,d0,d2,d3,d4,d5,d6,d7];
-export const executors = {"field-painter":fieldPainterExecute,"mask-painter":maskPainterExecute,"color-region-extractor":colorRegionExecute,"material-mask":e0,"combine-masks":e2,"height-band-mask":e3,"slope-mask":e4,"height-select":e5,"radial-mask":e6,"threshold-mask":e7};
+export const definitions = [fieldPainterDefinition, maskPainterDefinition, colorRegionDefinition, d0, d2, d3, d4, d5, d6, d7];
+export const executors = { "field-painter": fieldPainterExecute, "mask-painter": maskPainterExecute, "color-region-extractor": colorRegionExecute, "material-mask": e0, "combine-masks": e2, "height-band-mask": e3, "slope-mask": e4, "height-select": e5, "radial-mask": e6, "threshold-mask": e7 };

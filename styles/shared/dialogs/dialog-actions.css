@@ -191,3 +191,73 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 #tf-library-modal .asset-library-list::-webkit-scrollbar { width:5px; height:5px; }
 #tf-library-modal .asset-library-list::-webkit-scrollbar-track { background:#192631; }
 #tf-library-modal .asset-library-list::-webkit-scrollbar-thumb { background:#526b7e; border:1px solid #192631; border-radius:6px; }
+
+/* Shared search-first toolbar for the Library and Node Handbook. */
+#tf-library-modal .tf-library-tools,
+#tf-node-handbook .tf-handbook-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 20px;
+}
+#tf-library-modal .tf-library-tools > #tf-library-search,
+#tf-node-handbook .tf-handbook-tools > input[type=search] {
+  width: 100%;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+}
+.library-toolbar-row,
+.library-toolbar-filters,
+.library-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.library-toolbar-actions { margin-left: auto; }
+.library-toolbar-row select { width: auto; max-width: 100%; }
+.library-toolbar-row label { display: flex; align-items: center; gap: 6px; }
+.library-toolbar-row :is(button,select) { min-height: 32px; box-sizing: border-box; }
+#tf-library-modal #tf-library-script-tools:not([hidden]) { padding: 0; }
+#tf-library-modal #assets-filter-host .asset-filters { margin: 0; }
+#tf-library-script-hint { margin: 0 20px 12px; }
+#tf-node-handbook .tf-handbook-status { align-self: flex-end; }
+.library-toolbar-row [hidden] { display: none; }
+
+/* Script Studio uses the existing modal, header, resize and zoom system. */
+.script-editor-dialog .script-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 16px;
+  padding: 16px;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.script-editor-code { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.script-editor-code textarea {
+  flex: 1 1 300px;
+  min-height: 180px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: 14px/1.5 monospace;
+  tab-size: 2;
+  padding: 12px;
+  color: #e4edf5;
+  background: #111c26;
+  border: 1px solid #45596a;
+  border-radius: 5px;
+}
+.script-editor-settings { min-width: 0; overflow: auto; padding-right: 10px; }
+.script-editor-dialog footer [role=status] { margin-right: auto; font-size: var(--tf-font-small); }
+@media (max-width: 760px) {
+  .script-editor-dialog .script-editor-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep each Script Editor add action directly below its explanatory text. */
+.script-editor-settings section > small { display: block; }
+.script-editor-settings section > small + .property-add-button {
+  display: block;
+  margin: 10px 0 14px;
+}

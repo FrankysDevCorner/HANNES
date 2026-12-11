@@ -39,9 +39,10 @@ import { definition as heightmapToLayerMapDefinition } from "../../filters/heigh
 import { definition as layerMapToHeightmapDefinition } from "../../filters/layer-map-to-heightmap/definition.js";
 import { heightmapToLayerMap } from "../../filters/heightmap-to-layer-map/implementation.js";
 import { layerMapToHeightmap } from "../../filters/layer-map-to-heightmap/implementation.js";
-export const definitions = [bumpDefinition,roughnessDefinition,contourDefinition,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10,d12,d13,heightmapToLayerMapDefinition,layerMapToHeightmapDefinition];
+export const definitions = [bumpDefinition, roughnessDefinition, contourDefinition, d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d12, d13, heightmapToLayerMapDefinition, layerMapToHeightmapDefinition];
 export const executors = {
-  "heightmap-to-layer-map": (inputs)=>heightmapToLayerMap(requireInput(inputs,"heightmap")),
-  "layer-map-to-heightmap": (inputs)=>layerMapToHeightmap(requireInput(inputs,"heightmap")),
-  "bump-map-generator": (inputs,params)=>generateBumpMap(requireInput(inputs,"heightmap"),params),
-  "roughness-map-generator": (inputs,params)=>generateRoughnessMap(requireInput(inputs,"heightmap"),params),"contour-lines":(inputs,params)=>contourLines(requireInput(inputs,"heightmap"),params),"gaussian-blur":e0,"normal-map-generator":e1,"terrain-aspect":e2,"gradient-field":e3,"curl-field":e4,"curvature-analysis":e5,"terrain-cavity":e6,"histogram-equalize":e7,"pixelate-field":e8,"directional-blur":e9,"slope":e10,"sharpen":e12,"distance-transform":e13};
+    "heightmap-to-layer-map": (inputs) => heightmapToLayerMap(requireInput(inputs, "heightmap")),
+    "layer-map-to-heightmap": (inputs) => layerMapToHeightmap(requireInput(inputs, "heightmap")),
+    "bump-map-generator": (inputs, params) => generateBumpMap(requireInput(inputs, "heightmap"), params),
+    "roughness-map-generator": (inputs, params) => generateRoughnessMap(requireInput(inputs, "heightmap"), params), "contour-lines": (inputs, params) => contourLines(requireInput(inputs, "heightmap"), params), "gaussian-blur": e0, "normal-map-generator": e1, "terrain-aspect": e2, "gradient-field": e3, "curl-field": e4, "curvature-analysis": e5, "terrain-cavity": e6, "histogram-equalize": e7, "pixelate-field": e8, "directional-blur": e9, "slope": e10, "sharpen": e12, "distance-transform": e13
+};

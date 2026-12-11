@@ -52,36 +52,36 @@
 #tf-library-manage > button { align-self: center; }
 
 /* v30.5: script parameter cards keep number/boolean controls aligned. */
-#node-properties .script-property-card { display:grid; gap:10px; min-width:0; padding:12px; margin:10px 0; border:1px solid var(--line, #394653); border-radius:8px; background:rgba(255,255,255,.025); }
-#node-properties .script-property-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-#node-properties .script-property-header strong { font-size:var(--tf-font-control); font-weight:600; }
-#node-properties .script-property-header button { min-width:28px; height:28px; padding:2px 7px; }
-#node-properties .script-property-field { display:flex; flex-direction:column; gap:5px; min-width:0; font-size:var(--tf-font-control); }
-#node-properties .script-property-field > span:first-child { opacity:.75; }
-#node-properties .script-property-field > input:not([type=checkbox]),
-#node-properties .script-property-field > select { width:100%; min-width:0; box-sizing:border-box; }
-#node-properties .script-property-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:end; }
-#node-properties .script-property-checkline { display:flex; align-items:center; gap:8px; min-height:32px; padding:0 8px; border:1px solid var(--line, #394653); border-radius:5px; }
-#node-properties .script-property-checkline input { width:auto; margin:0; }
-#node-properties .script-property-exposure { display:flex; align-items:center; min-height:24px; }
+:is(#node-properties,.script-editor-settings) .script-property-card { display:grid; gap:10px; min-width:0; padding:12px; margin:10px 0; border:1px solid var(--line, #394653); border-radius:8px; background:rgba(255,255,255,.025); }
+:is(#node-properties,.script-editor-settings) .script-property-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+:is(#node-properties,.script-editor-settings) .script-property-header strong { font-size:var(--tf-font-control); font-weight:600; }
+:is(#node-properties,.script-editor-settings) .script-property-header button { min-width:28px; height:28px; padding:2px 7px; }
+:is(#node-properties,.script-editor-settings) .script-property-field { display:flex; flex-direction:column; gap:5px; min-width:0; font-size:var(--tf-font-control); }
+:is(#node-properties,.script-editor-settings) .script-property-field > span:first-child { opacity:.75; }
+:is(#node-properties,.script-editor-settings) .script-property-field > input:not([type=checkbox]),
+:is(#node-properties,.script-editor-settings) .script-property-field > select { width:100%; min-width:0; box-sizing:border-box; }
+:is(#node-properties,.script-editor-settings) .script-property-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:end; }
+:is(#node-properties,.script-editor-settings) .script-property-checkline { display:flex; align-items:center; gap:8px; min-height:32px; padding:0 8px; border:1px solid var(--line, #394653); border-radius:5px; }
+:is(#node-properties,.script-editor-settings) .script-property-checkline input { width:auto; margin:0; }
+:is(#node-properties,.script-editor-settings) .script-property-exposure { display:flex; align-items:center; min-height:24px; }
 
 /* v30.6: consistent Script Node inspector field and port spacing. */
-#node-properties .script-resolution-field { display:flex; flex-direction:column; gap:6px; margin:12px 0; }
-#node-properties .script-resolution-field > input { width:100%; box-sizing:border-box; }
-#node-properties .script-controls,
-#node-properties .script-controls ~ section { min-width:0; }
-#node-properties .script-property-card { margin:12px 0; }
-#node-properties .script-port-option { justify-content:flex-start; width:100%; box-sizing:border-box; }
-#node-properties .script-port-option input[type=checkbox] { width:auto; flex:none; margin:0; }
-#node-properties .script-property-field > input,
-#node-properties .script-property-field > select { max-width:100%; }
+:is(#node-properties,.script-editor-settings) .script-resolution-field { display:flex; flex-direction:column; gap:6px; margin:12px 0; }
+:is(#node-properties,.script-editor-settings) .script-resolution-field > input { width:100%; box-sizing:border-box; }
+:is(#node-properties,.script-editor-settings) .script-controls,
+:is(#node-properties,.script-editor-settings) .script-controls ~ section { min-width:0; }
+:is(#node-properties,.script-editor-settings) .script-property-card { margin:12px 0; }
+:is(#node-properties,.script-editor-settings) .script-port-option { justify-content:flex-start; width:100%; box-sizing:border-box; }
+:is(#node-properties,.script-editor-settings) .script-port-option input[type=checkbox] { width:auto; flex:none; margin:0; }
+:is(#node-properties,.script-editor-settings) .script-property-field > input,
+:is(#node-properties,.script-editor-settings) .script-property-field > select { max-width:100%; }
 
 /* v30.8: script resolution matches the standard slider + reset pattern. */
-#node-properties .script-resolution-field > label { display:flex; flex-direction:column; gap:6px; }
-#node-properties .script-resolution-field > label > input { width:100%; box-sizing:border-box; }
-#node-properties .script-resolution-controls { display:flex; align-items:center; gap:8px; }
-#node-properties .script-resolution-controls input[type=range] { flex:1; min-width:0; }
-#node-properties .script-resolution-controls .property-reset { flex:none; }
+:is(#node-properties,.script-editor-settings) .script-resolution-field > label { display:flex; flex-direction:column; gap:6px; }
+:is(#node-properties,.script-editor-settings) .script-resolution-field > label > input { width:100%; box-sizing:border-box; }
+:is(#node-properties,.script-editor-settings) .script-resolution-controls { display:flex; align-items:center; gap:8px; }
+:is(#node-properties,.script-editor-settings) .script-resolution-controls input[type=range] { flex:1; min-width:0; }
+:is(#node-properties,.script-editor-settings) .script-resolution-controls .property-reset { flex:none; }
 #node-properties section > small + button { display:block; margin:10px 0 14px; }
 
 /* v30.9: all inspector Add actions follow their editable items and span the panel. */

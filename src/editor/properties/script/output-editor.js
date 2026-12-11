@@ -59,5 +59,5 @@ export function renderScriptOutputs(pane, node, refreshInspector) {
     const id=`script-out-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
     try{save([...outputs,{id,name:`channel${n}`,kind:'heightmap'}]);}catch(error){setMessage(error.message,true);}
   });
-  section.append(add);pane.append(section);
+  hint.after(add);pane.append(section);
 }

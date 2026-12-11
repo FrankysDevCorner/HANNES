@@ -1,3 +1,4 @@
+import { libraryDialog } from '../../../shared/dialogs/form-dialog.js';
 import { addWindowClose } from '../../../shared/dialogs/window-close.js';
 import {renderAssets} from "../../../assets/asset-ui.js";
 import {openAssetStore} from "../../../assets/asset-store.js";
@@ -156,11 +157,11 @@ export function openBiomeEditor(node) {
   const onKey = e => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) close(); };
   document.addEventListener("keydown", onKey);
   overlay.addEventListener("pointerdown", e => { if (e.target === overlay) close(); });
-  const save = () => {
+  const save = async () => {
     try { biomeConfig({ biomes }); }
-    catch (e) { window.alert(e.message); return; }
+    catch (e) { await libraryDialog("Biome Studio", [], "OK", e.message); return; }
     if (!Number.isFinite(softness) || softness <= 0 || softness > 1) {
-      window.alert("Transition softness must be between 0 and 1."); return;
+      await libraryDialog("Biome Studio", [], "OK", "Transition softness must be between 0 and 1."); return;
     }
     const before = captureHistory();
     node.parameters.biomes = biomes.map(b => ({ ...b }));

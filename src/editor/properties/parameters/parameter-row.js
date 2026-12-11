@@ -227,8 +227,14 @@ function updateInverseMaskThreshold(row, id) {
   row.style.display = connected || published ? "" : "none";
 }
 
-document.addEventListener("terraforge:graph-rendered", () => {
-  const row = document.querySelector("#node-properties [data-inverse-mask-threshold]");
-  if (row && row.dataset.inverseMaskThreshold === editorState.selected)
-    updateInverseMaskThreshold(row, editorState.selected);
-});
+let eventsInitialized = false;
+export function initializeParameterRowEvents() {
+  if (eventsInitialized) return;
+  document.addEventListener("terraforge:graph-rendered", () => {
+    const row = document.querySelector("#node-properties [data-inverse-mask-threshold]");
+    if (row && row.dataset.inverseMaskThreshold === editorState.selected)
+      updateInverseMaskThreshold(row, editorState.selected);
+  });
+  eventsInitialized = true;
+}
+

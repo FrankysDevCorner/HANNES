@@ -11,7 +11,7 @@ initializeWelcome(async startupStep => {
   ]);
   const workspaceReady = mountWorkspacePanels();
   const [panels] = await Promise.all([workspaceReady, mountEditorFragments(workspaceReady)]);
-  // The legacy modules resolve graph elements at import time.
+  // Load editor modules after the workspace is mounted.
   const { startEditor } = await import('./start-editor.js');
   await startEditor(panels, startupStep);
   initializeWindowResize();

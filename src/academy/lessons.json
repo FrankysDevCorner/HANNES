@@ -17,7 +17,8 @@
     "check": "You can identify the three main panels and reopen Academy.",
     "challenge": "Select a node in an existing graph and locate its Properties.",
     "troubleshooting": "If a panel is missing, use Workspace to show it.",
-    "visual": "workspace"
+    "visual": "workspace",
+    "intro": "A new landscape begins with a few familiar tools. Let's find them together."
   },
   {
     "id": "toolbar-basics",
@@ -38,7 +39,8 @@
     "check": "You can find a tool without guessing what its icon does.",
     "challenge": "Change graph zoom, then click Fit.",
     "troubleshooting": "Hover over a control to read its tooltip; disabled actions may require a selection.",
-    "visual": "toolbar"
+    "visual": "toolbar",
+    "intro": "Think of the toolbar as your field kit: each control has a purpose."
   },
   {
     "id": "node-basics",
@@ -59,7 +61,8 @@
     "check": "You can build a connected two-node terrain.",
     "challenge": "Add a Gaussian Blur between Noise and the output.",
     "troubleshooting": "A required-port warning indicates a missing connection. Check the Handbook for compatible ports.",
-    "visual": "node"
+    "visual": "node",
+    "intro": "A terrain can grow from just a few connected building blocks."
   },
   {
     "id": "node-anatomy",
@@ -79,7 +82,8 @@
     "check": "You can explain the difference between a parameter and a data connection.",
     "challenge": "Find a required input on Gaussian Blur and connect it.",
     "troubleshooting": "Do not confuse a node preview toggle with publishing a group port.",
-    "visual": "node"
+    "visual": "node",
+    "intro": "Every node has a small job. Learn to read its connections and controls at a glance."
   },
   {
     "id": "graph-navigation",
@@ -99,7 +103,8 @@
     ],
     "check": "You can recover an off-screen graph and select several nodes.",
     "challenge": "Select a few nodes and use Auto Arrange.",
-    "troubleshooting": "Click the graph before using shortcuts; do not use Delete while intending to preserve selected nodes."
+    "troubleshooting": "Click the graph before using shortcuts; do not use Delete while intending to preserve selected nodes.",
+    "intro": "A big graph is easier to explore when you know how to move around it."
   },
   {
     "id": "graph-organization",
@@ -120,7 +125,8 @@
     "check": "You can distinguish a visual frame from a computational group.",
     "challenge": "Label a terrain generation stage with a frame and explain its purpose in a sticky note.",
     "troubleshooting": "Save before reorganizing a complex graph. A frame does not change data flow.",
-    "visual": "organization"
+    "visual": "organization",
+    "intro": "Give your ideas room to grow by keeping related nodes together."
   },
   {
     "id": "group-controls",
@@ -141,7 +147,8 @@
     "check": "You can control an internal operation without opening the group every time.",
     "challenge": "Expose a numeric parameter with a descriptive name.",
     "troubleshooting": "Use a saved practice graph: hiding a published port may affect external connections. Not all parameter types support the same linking behavior.",
-    "visual": "group"
+    "visual": "group",
+    "intro": "Turn a complex group into a simple set of controls you can reuse."
   },
   {
     "id": "properties-basics",
@@ -160,7 +167,8 @@
     ],
     "check": "You can edit a parameter and find help without leaving the editor.",
     "challenge": "Change a seed and compare two results.",
-    "troubleshooting": "If Properties is missing, enable Props in Workspace."
+    "troubleshooting": "If Properties is missing, enable Props in Workspace.",
+    "intro": "Small changes can make a big difference to a landscape. Try one control at a time."
   },
   {
     "id": "preview-basics",
@@ -179,7 +187,8 @@
     ],
     "check": "You can distinguish node previews from the selected terrain output.",
     "challenge": "Compare a generator with a filtered version.",
-    "troubleshooting": "If the 3D surface is empty, check the selected output and its input connection."
+    "troubleshooting": "If the 3D surface is empty, check the selected output and its input connection.",
+    "intro": "Look at your landscape from different perspectives as it takes shape."
   },
   {
     "id": "library-basics",
@@ -198,7 +207,8 @@
     ],
     "check": "You can choose between editable individual nodes and a compact group.",
     "challenge": "Find a beginner template and identify its output.",
-    "troubleshooting": "Inserting a template adds to the current graph; it does not replace existing work."
+    "troubleshooting": "Inserting a template adds to the current graph; it does not replace existing work.",
+    "intro": "You don't have to start from scratch. Discover examples and reusable building blocks."
   },
   {
     "id": "workspace",
@@ -224,7 +234,8 @@
     "check": "You can recover the standard layout, adjust your own workspace and find learning tools without enabling extra panels permanently.",
     "challenge": "Arrange a workspace for cartography or erosion analysis, then return to the minimal factory layout.",
     "troubleshooting": "If a panel is missing, enable it from Workspace. If the interface is too crowded, reset layout or close floating windows and adjust the UI scale.",
-    "section": "Getting Started"
+    "section": "Getting Started",
+    "intro": "Make room for the tools you need today; the rest can wait."
   },
   {
     "id": "saving-basics",
@@ -243,7 +254,9 @@
     ],
     "check": "You can reopen your editable work and distinguish it from an export.",
     "challenge": "Save a practice graph and export its heightmap.",
-    "troubleshooting": "Do not reset a graph before saving work you want to keep."
+    "troubleshooting": "Do not reset a graph before saving work you want to keep.",
+    "intro": "Keep your creative work safe and take your terrain into other tools.",
+    "fieldNote": "Keep an editable project as well as your exported terrain. They serve different purposes."
   },
   {
     "id": "first-terrain",
@@ -272,7 +285,9 @@
     "check": "You can reproduce the valley, change its seed and save a graph that opens again.",
     "challenge": "Try a different Seed and Feature scale; keep the version you prefer as a second project file.",
     "troubleshooting": "If the preview is empty, choose the connected Terrain Output (Simple) in the Output selector. If the graph is off screen, click Fit.",
-    "section": "Getting Started"
+    "section": "Getting Started",
+    "intro": "Let's turn a blank canvas into a valley you can call your own.",
+    "fieldNote": "Try changing just one parameter before comparing the preview. It is easier to see what each control does."
   },
   {
     "id": "understanding-heightmaps",
@@ -306,7 +321,9 @@
     ],
     "check": "You can predict which regions become high or low, and distinguish elevation range from sample resolution.",
     "challenge": "Create a circular basin by inverting a soft circle. Then turn it back into a hill without changing the generator.",
-    "troubleshooting": "Keep the 3D Preview Height control unchanged when comparing relief. If the surface is missing, check the selected output and the Heightmap connections."
+    "troubleshooting": "Keep the 3D Preview Height control unchanged when comparing relief. If the surface is missing, check the selected output and the Heightmap connections.",
+    "intro": "Imagine a landscape as a grid of tiny elevation measurements.",
+    "fieldNote": "A heightmap stores elevation, not the color of the final landscape."
   },
   {
     "id": "understanding-voronoi",
@@ -337,7 +354,8 @@
     ],
     "check": "You can explain why cell boundaries form and predict how the three modes differ.",
     "challenge": "Create a cracked-looking surface using edges mode, then soften it with Gaussian Blur.",
-    "troubleshooting": "If the pattern is too dense, reduce Cells per axis. Keep the same seed while comparing modes. Mathematical Madness is an optional advanced example, not a prerequisite."
+    "troubleshooting": "If the pattern is too dense, reduce Cells per axis. Keep the same seed while comparing modes. Mathematical Madness is an optional advanced example, not a prerequisite.",
+    "intro": "What happens when every point in a landscape looks for its nearest neighbor?"
   },
   {
     "id": "understanding-perlin-noise",
@@ -366,7 +384,9 @@
     ],
     "check": "You can explain why neighboring samples are related and why value noise is not identical to Perlin noise.",
     "challenge": "Find a broad, smooth hill pattern using one octave and a low Feature scale.",
-    "troubleshooting": "Keep Octaves at 1 for this experiment so additional detail does not obscure the base noise."
+    "troubleshooting": "Keep Octaves at 1 for this experiment so additional detail does not obscure the base noise.",
+    "intro": "Natural-looking variation has a rhythm: nearby points often resemble each other.",
+    "fieldNote": "Compare nearby samples in the experiment. Smooth variation is the idea to look for."
   },
   {
     "id": "understanding-fractal-noise",
@@ -395,7 +415,8 @@
     ],
     "check": "You can distinguish the number of layers from the contribution of fine detail.",
     "challenge": "Create two terrains with identical seeds but different roughness, then compare their surfaces.",
-    "troubleshooting": "At low resolution, very fine octaves may be undersampled. Use moderate octave counts."
+    "troubleshooting": "At low resolution, very fine octaves may be undersampled. Use moderate octave counts.",
+    "intro": "A mountain has broad shapes and tiny details. Explore how layers bring both together."
   },
   {
     "id": "understanding-erosion",
@@ -426,7 +447,8 @@
     ],
     "check": "You can distinguish slope-driven redistribution from water-driven sediment transport.",
     "challenge": "Find a setting that changes valleys while preserving the broad terrain shape.",
-    "troubleshooting": "Start with moderate iteration counts and resolution. These models are approximations, not calibrated predictions of real landscapes."
+    "troubleshooting": "Start with moderate iteration counts and resolution. These models are approximations, not calibrated predictions of real landscapes.",
+    "intro": "Water and moving material can transform a smooth surface into a landscape with history."
   },
   {
     "id": "understanding-vectors",
@@ -464,7 +486,9 @@
     ],
     "check": "You can explain why rotating a vector changes its components but not its length, and why a vector field is not itself a heightmap.",
     "challenge": "Try Curl Field as the vector input to Vector Warp, with Noise feeding both nodes. Compare the result at several displacement strengths.",
-    "troubleshooting": "Use Vector Magnitude to convert vector fields before connecting them to scalar-only ports. Signed components and angles may require Remap or Normalize for display. A constant directional field has constant magnitude, so a flat scalar preview is expected."
+    "troubleshooting": "Use Vector Magnitude to convert vector fields before connecting them to scalar-only ports. Signed components and angles may require Remap or Normalize for display. A constant directional field has constant magnitude, so a flat scalar preview is expected.",
+    "intro": "A number can describe height, but a vector can also tell us which way to go.",
+    "fieldNote": "A vector has both direction and magnitude; a height sample has only a scalar value."
   },
   {
     "id": "thinking-in-nodes",
@@ -492,7 +516,8 @@
     "check": "Both outputs show the same base terrain, but the filtered branch has softer detail. You can trace which node caused the difference.",
     "challenge": "Add Remap after Gaussian Blur and try Output Start 0.2 and Output End 0.8. Compare with the unmodified branch.",
     "troubleshooting": "If a connection is rejected, check the exact port types and required inputs in Node Handbook. Heightmap ports may also carry masks or image-bearing fields; matching types alone do not guarantee matching meaning.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Think of your graph as a recipe, with each node passing its result to the next."
   },
   {
     "id": "mountains",
@@ -522,7 +547,8 @@
     "check": "You can independently control ridge shape, small-scale smoothing and overall elevation range.",
     "challenge": "Make two variants: rounded hills and sharp alpine ridges, using the same seed.",
     "troubleshooting": "If a change appears exaggerated, check both Remap and the preview Height control. Compare at the same camera and display settings.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Start with the silhouette of a mountain range, then explore its finer details."
   },
   {
     "id": "erosion",
@@ -553,7 +579,8 @@
     "check": "You can identify the carved terrain, the river mask and simulation fields separately, and explain which settings affect drainage.",
     "challenge": "Find a threshold that leaves only the most prominent channels, then export Multi-Channel Output and inspect the River mask in the ZIP.",
     "troubleshooting": "If evaluation is slow, return to 128 resolution and fewer iterations. Do not start a second large simulation while the first is running.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Follow the paths water might take through your mountains."
   },
   {
     "id": "materials",
@@ -584,7 +611,9 @@
     "check": "You can change surface appearance without rebuilding the terrain, cancel a draft and save a reusable material setup.",
     "challenge": "Create a desert or alpine palette using the same terrain. If you imported images, save a portable project as described in the project-transfer lesson.",
     "troubleshooting": "If colors do not appear, check the active Output and Material mode in 3D Preview, the material wiring, and whether Apply was clicked.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "The shape of a landscape is only half its story. Give its surface a character of its own.",
+    "fieldNote": "Compare surface changes while keeping the heightfield the same."
   },
   {
     "id": "analysis",
@@ -616,7 +645,8 @@
     "check": "You can explain a profile, compare two processing stages and inspect the progression of a simulation without changing the saved terrain.",
     "challenge": "Try The Great Divide and capture Geological Evolution. Compare a different cross-section before and after a simulation change.",
     "troubleshooting": "If the timeline has no eligible simulation, check that the graph contains a connected Hydraulic Erosion or Geological Evolution node. If the map is blank, choose a valid preview output.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Look beyond the preview and discover what your terrain data can tell you."
   },
   {
     "id": "cartography",
@@ -645,7 +675,8 @@
     "check": "You have a contour map, an elevation-band map and the original heightmap as distinct artifacts.",
     "challenge": "Create a sparse overview map and a dense detail map from the same terrain; name the exports so they cannot be confused.",
     "troubleshooting": "If the 3D terrain resembles contour ridges, check that the terrain output is connected to the original heightmap rather than the Contour lines output.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Turn a landscape into a map that helps others read its shape."
   },
   {
     "id": "worlds",
@@ -676,7 +707,8 @@
     "check": "You can distinguish a composed heightmap, a continuous-grid preview and the painted World Studio layout, and export a continuous mosaic as a 16-bit raster.",
     "challenge": "Make a four-region map with two mountain and two noise sources, check the transitions, then export the composed raster before increasing resolution.",
     "troubleshooting": "Large world grids can consume substantial memory. Use the Performance monitor, keep the first tests small, and verify dimensions in the export manifest.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Explore how smaller landscapes can become parts of a larger world."
   },
   {
     "id": "custom-nodes",
@@ -699,13 +731,15 @@
       "Right-click the group → Open Node Editor. Inspect its boundary ports and internal wiring. Change a Noise parameter and return via the graph breadcrumb. The group is a reusable subgraph, not a new engine operation.",
       "Right-click the group → Save as Custom Node. Name it Soft Terrain and save it in the Library. Open Library → Custom Nodes and insert a second group. Linked library updates are explicit (Publish to Library / Update from Library); they do not silently replace all instances.",
       "In a separate clean graph open Library → Scripts, find the built-in Gradient example and click Insert node. Connect its Heightmap to Terrain Output (Simple). Approve execution only for trusted scripts. A worker is not a security sandbox.",
-      "Select Script Node. Its JavaScript returns a finite height value per sample. The Gradient example returns x. Try replacing the source with return 0.5 + 0.2 * Math.sin(x * Math.PI * 12); and compare the parallel waves. x and y are normalized coordinates.",
-      "Explore the Script Node controls, inputs and outputs in Properties and Node Handbook. For a multi-output example insert Ridges & Valleys as a new script node from the Library rather than replacing only its source. Clockwork Moon demonstrates a script in a larger graph."
+      "Double-click Script Node to open the Script Editor. Its JavaScript returns a finite height value per sample. The Gradient example returns x. Try replacing the source with return 0.5 + 0.2 * Math.sin(x * Math.PI * 12); then choose Apply and compare the parallel waves. x and y are normalized coordinates.",
+      "Explore the Script Node controls, inputs and outputs in the Script Editor and Node Handbook. For a multi-output example insert Ridges & Valleys as a new script node from the Library rather than replacing only its source. Clockwork Moon demonstrates a script in a larger graph."
     ],
     "check": "You have a reusable custom group and a script-generated terrain. You know why trusted code and explicit library updates matter.",
     "challenge": "Create a reusable group with one filter and an exposed output, or modify the wave frequency from 12 to 6. Keep loops bounded.",
     "troubleshooting": "If a script produces no terrain, check the execution approval, connected inputs, matching dimensions and finite return values. Never approve unknown scripts merely to make a project load.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "When a useful recipe becomes familiar, make it a building block of your own.",
+    "fieldNote": "Only run scripts you trust. A worker is not a security sandbox."
   },
   {
     "id": "export",
@@ -736,7 +770,8 @@
     "check": "You have an editable project plus a separate 16-bit terrain package, and can identify the maps required by a target renderer.",
     "challenge": "Test one small terrain in your chosen engine before exporting production-size data. Record its import dimensions and height scale.",
     "troubleshooting": "If relief looks terraced, check for accidental 8-bit conversion. If RAW looks scrambled, check dimensions and byte order. Engine-specific menus and supported resolutions vary by version; this lesson does not assume a particular engine.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Your landscape doesn't have to stay in HANNES. Prepare it for its next adventure."
   },
   {
     "id": "masks",
@@ -770,7 +805,8 @@
     "check": "You can make a controlled corridor and a directional warp and distinguish masks, scalars and vectors.",
     "challenge": "Create a wider corridor with soft edges or use a different Noise seed to change the vector pattern.",
     "troubleshooting": "If the blend changes the wrong region, inspect mask polarity and the A/B wiring. If a vector connection fails, use the actual vector output, not the magnitude heightmap.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Guide changes to the places where they belong, rather than changing everything at once."
   },
   {
     "id": "biomes",
@@ -800,7 +836,8 @@
     "check": "You can change where biomes appear without changing the base mountain field, and explain what happens where masks overlap.",
     "challenge": "Make a higher snow line and broader cliff coverage while keeping the same seed.",
     "troubleshooting": "If the entire terrain becomes one biome, inspect the input masks and overlap settings. Ensure the intended material is connected to the corresponding biome input.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Imagine where grass, rock and snow might naturally appear on your terrain."
   },
   {
     "id": "sculpting",
@@ -831,7 +868,8 @@
     "check": "You can add a local sculpted feature and understand how a reference image becomes a height field or a control mask.",
     "challenge": "Create a small crater or plateau by hand, or import a simple black-to-white gradient and verify the direction of elevation.",
     "troubleshooting": "If painting is unavailable in 3D, select an output fed by a Sculpt Layer, or use the Properties painter. Keep original images and verify rights before sharing.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Combine the freedom of drawing with the repeatability of procedural tools."
   },
   {
     "id": "projects",
@@ -859,7 +897,8 @@
     "check": "You have a restorable editable graph and know when a portable ZIP is necessary. You can distinguish project, snapshot, asset library and raster export.",
     "challenge": "Transfer a small project with one known texture to a test browser profile and verify it renders without the original library.",
     "troubleshooting": "If a texture is missing, check the original browser origin and asset provenance. Legacy PBR assignments may need reassignment before portable export. The portable importer supports stored ZIP packages up to 512 MiB.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Keep your landscape editable, portable and ready for another day of exploration."
   },
   {
     "id": "pbr",
@@ -890,7 +929,8 @@
     "check": "You can identify the separate map channels and their role in the material output, without mistaking any of them for the original terrain elevation.",
     "challenge": "Create two material variants on the same heightmap, one rough and one smoother. Keep the normal strength fixed while comparing roughness.",
     "troubleshooting": "If the preview is unexpectedly flat or colored, verify the terrain output’s Heightmap input and PBR material input separately. Normal-map orientation must match the target renderer.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Explore the different maps that help a surface respond to light."
   },
   {
     "id": "stylized-terrain",
@@ -922,6 +962,7 @@
     "check": "Material style changes preserve height samples. The exported albedo contains the stylized colors; Voxel Terrain changes the heightfield.",
     "challenge": "Create a Fantasy Clay island and export its material maps. Save and reopen the project.",
     "troubleshooting": "Use PBR (Normal) to inspect surface finish. Low Poly is a material effect, Toon is not a dedicated cel shader, and Voxel Terrain is a stepped heightfield, not a volumetric mesh. Match texture and heightmap import settings to your target engine.",
-    "section": "Terrain Workshops"
+    "section": "Terrain Workshops",
+    "intro": "Not every landscape needs to look realistic. Find a style that tells your own story."
   }
 ]

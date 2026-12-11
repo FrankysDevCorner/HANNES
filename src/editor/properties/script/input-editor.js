@@ -90,5 +90,5 @@ export function renderScriptInputs(pane, node, refreshInspector) {
     try { save([...inputs,{id,name:`terrain${n}`,optional:true}]); }
     catch (error) { setMessage(error.message,true); }
   });
-  section.append(add); pane.append(section);
+  hint.after(add); pane.append(section);
 }

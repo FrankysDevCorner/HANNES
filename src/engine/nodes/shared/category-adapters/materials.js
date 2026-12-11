@@ -17,5 +17,5 @@ import { definition as d7 } from "../../materials/biome-material-blend/definitio
 import { execute as e7 } from "../../materials/biome-material-blend/implementation.js";
 import { definition as d8 } from "../../materials/pbr-material-layers/definition.js";
 import { execute as e8 } from "../../materials/pbr-material-layers/implementation.js";
-export const definitions = [d0,d1,d2,d3,d4,d5,d6,d7,d8];
-export const executors = {"height-material-layers":e0,"procedural-material-distribution":e1,"material-extract":e2,"material-apply":e3,"material-merge":e4,"texture-projection":e5,"pbr-material":e6,"biome-material-blend":e7,"pbr-material-layers":e8};
+export const definitions = [d0, d1, d2, d3, d4, d5, d6, d7, d8];
+export const executors = { "height-material-layers": e0, "procedural-material-distribution": e1, "material-extract": e2, "material-apply": e3, "material-merge": e4, "texture-projection": e5, "pbr-material": e6, "biome-material-blend": e7, "pbr-material-layers": e8 };

@@ -12,31 +12,41 @@
     </nav>
     <div class="tf-library-tools">
       <input id="tf-library-search" type="search" placeholder="Search library" aria-label="Search library">
-      <div id="assets-library-actions" hidden>
-        <button id="assets-add-open" type="button">Add Assets</button>
-      </div>
-      <select id="tf-library-level" aria-label="Filter templates by learning level">
-        <option value="">All levels</option>
-        <option value="Beginner">Beginner</option>
-        <option value="Intermediate">Intermediate</option>
-        <option value="Advanced">Advanced</option>
-      </select>
-      <select id="tf-library-category" aria-label="Filter templates by category">
-        <option value="">All categories</option>
-      </select>
-      <select id="tf-library-script-category" aria-label="Filter scripts" hidden>
-        <option value="">All categories</option>
-      </select>
-      <div id="tf-library-manage" hidden>
-        <label>Category <select id="tf-library-custom-category" aria-label="Filter custom nodes by category">
-          <option value="">All categories</option>
-        </select></label>
-        <label><input id="tf-library-show-hidden" type="checkbox"> Show hidden nodes (manage)</label>
-        <button id="library-import">Import node JSON</button>
-        <input id="library-file" type="file" accept=".json,application/json" hidden>
+      <div class="library-toolbar-row">
+        <div class="library-toolbar-filters">
+          <select id="tf-library-level" aria-label="Filter templates by learning level">
+            <option value="">All levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          <select id="tf-library-category" aria-label="Filter templates by category">
+            <option value="">All categories</option>
+          </select>
+          <select id="tf-library-script-category" aria-label="Filter scripts" hidden>
+            <option value="">All categories</option>
+          </select>
+          <div id="assets-filter-host" hidden></div>
+          <div id="tf-library-manage" hidden>
+            <label>Category <select id="tf-library-custom-category" aria-label="Filter custom nodes by category">
+              <option value="">All categories</option>
+            </select></label>
+            <label><input id="tf-library-show-hidden" type="checkbox"> Show hidden nodes (manage)</label>
+          </div>
+        </div>
+        <div class="library-toolbar-actions">
+          <div id="assets-library-actions" hidden>
+            <button id="assets-add-open" type="button">Add Assets</button>
+          </div>
+          <div id="tf-library-custom-actions" hidden>
+            <button id="library-import">Import node JSON</button>
+            <input id="library-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <div id="tf-library-script-tools" hidden></div>
+        </div>
       </div>
     </div>
-    <div id="tf-library-script-tools" hidden></div>
+    <p id="tf-library-script-hint" hidden></p>
     <div id="tf-library-results" class="tf-library-results"></div>
   </section>
 </div>

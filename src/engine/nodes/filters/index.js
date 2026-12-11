@@ -1,13 +1,4 @@
-import { executors as exec0 } from "../shared/category-adapters/generators.js";
-import { executors as exec1 } from "../shared/category-adapters/modifiers.js";
-import { executors as exec2 } from "../shared/category-adapters/math-values.js";
-import { executors as exec3 } from "../shared/category-adapters/filters.js";
-import { executors as exec4 } from "../shared/category-adapters/masks.js";
-import { executors as exec5 } from "../shared/category-adapters/materials.js";
-import { executors as exec6 } from "../shared/category-adapters/compositing.js";
-import { executors as exec7 } from "../shared/category-adapters/output.js";
-import { executors as exec8 } from "../shared/category-adapters/other.js";
-const allExecutors = Object.assign({},exec0,exec1,exec2,exec3,exec4,exec5,exec6,exec7,exec8);
+import { legacyExecutors as allExecutors } from "../shared/category-adapters/executor-map.js";
 const types = new Set(["color-region-extractor", "contour-lines", "curl-field", "curvature-analysis", "directional-blur", "distance-transform", "gaussian-blur", "gradient-field", "histogram-equalize", "normal-map-generator", "bump-map-generator", "roughness-map-generator", "pixelate-field", "sharpen", "slope", "terrain-aspect", "terrain-cavity", "heightmap-to-layer-map", "layer-map-to-heightmap"]);
 // Category entrypoint: node definitions physically match the editor category.
 import { definition as d0 } from "./color-region-extractor/definition.js";
@@ -31,7 +22,7 @@ import { definition as heightmapToLayerMapDefinition } from "./heightmap-to-laye
 import { definition as layerMapToHeightmapDefinition } from "./layer-map-to-heightmap/definition.js";
 import { heightmapToLayerMap } from "./heightmap-to-layer-map/implementation.js";
 import { layerMapToHeightmap } from "./layer-map-to-heightmap/implementation.js";
-export const definitions = [bumpDefinition,roughnessDefinition,d0,d1,d2,d3,d4,d5,d7,d8,d9,d10,d11,d12,d13,d14,d15,heightmapToLayerMapDefinition,layerMapToHeightmapDefinition];
+export const definitions = [bumpDefinition, roughnessDefinition, d0, d1, d2, d3, d4, d5, d7, d8, d9, d10, d11, d12, d13, d14, d15, heightmapToLayerMapDefinition, layerMapToHeightmapDefinition];
 export const executors = Object.fromEntries(Object.entries(allExecutors).filter(([type]) => types.has(type)));
 executors["heightmap-to-layer-map"] = (inputs) => heightmapToLayerMap(inputs.heightmap);
 executors["layer-map-to-heightmap"] = (inputs) => layerMapToHeightmap(inputs.heightmap);

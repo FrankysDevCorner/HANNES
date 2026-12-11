@@ -1,6 +1,6 @@
 import { materialWeights } from '../../shared/algorithms/materials/material-layers.js';
 
-const clamp = x => Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0));
+import { clampFinite01 as clamp } from "../../../core/numeric.js";
 function weightsFor(terrain) {
   const layers = terrain.metadata?.materialLayers;
   if (!Array.isArray(layers) || !layers.length) throw new TypeError('Material terrain needs material layers');

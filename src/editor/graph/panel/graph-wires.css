@@ -314,3 +314,17 @@
 }
 
 .parameter-hub-controls .parameter-order-button {width:32px;height:32px;min-width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+
+/* Selected nodes must remain distinct from the thin neighbor outlines.
+   Preserve category colors and avoid changing node geometry or wire stacking. */
+.graph-node.selected {
+  border-color: #b6dfc3;
+  outline: 2px solid #b6dfc3;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px #b6dfc3, 0 9px 20px #0007;
+}
+.graph-node.parameter-hub.selected {
+  border-color: #f2aaaa;
+  outline-color: #f2aaaa;
+  box-shadow: 0 0 0 1px #f2aaaa, 0 9px 20px #0007;
+}

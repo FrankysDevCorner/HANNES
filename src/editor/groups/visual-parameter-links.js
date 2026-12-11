@@ -528,21 +528,27 @@ function startParameterLink(event, port, sourceId) {
   move(event);
 }
 
-document.addEventListener("terraforge:node-selection-changed", () => {
-  const group = activeGroup();
-  if (!group) return;
-  const matches = (group.parameters ?? []).filter(parameter =>
-    parameterTargets(parameter).some(target => target.node === editorState.selected));
-  if (!matches.some(parameter => parameter.id === highlighted))
-    highlighted = matches.length === 1 ? matches[0].id : null;
-  drawParameterLinks();
-});
+let eventsInitialized = false;
+export function initializeParameterLinkEvents() {
+  if (eventsInitialized) return;
+  document.addEventListener("terraforge:node-selection-changed", () => {
+    const group = activeGroup();
+    if (!group) return;
+    const matches = (group.parameters ?? []).filter(parameter =>
+      parameterTargets(parameter).some(target => target.node === editorState.selected));
+    if (!matches.some(parameter => parameter.id === highlighted))
+      highlighted = matches.length === 1 ? matches[0].id : null;
+    drawParameterLinks();
+  });
+  
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !armed) return;
+    armed = null;
+    nodesLayer.querySelectorAll('[data-parameter-target][data-numeric="false"]')
+      .forEach(target => target.style.removeProperty("opacity"));
+    nodesLayer.querySelectorAll(".parameter-hub .parameter-drop-hover")
+      .forEach(element => element.classList.remove("parameter-drop-hover"));
+  });
+  eventsInitialized = true;
+}
 
-document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !armed) return;
-  armed = null;
-  nodesLayer.querySelectorAll('[data-parameter-target][data-numeric="false"]')
-    .forEach(target => target.style.removeProperty("opacity"));
-  nodesLayer.querySelectorAll(".parameter-hub .parameter-drop-hover")
-    .forEach(element => element.classList.remove("parameter-drop-hover"));
-});

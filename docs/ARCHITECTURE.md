@@ -1,12 +1,12 @@
 # HANNES — Architecture
 
-Technical reference for the 1.3.2.
+Technical reference for HANNES 1.4.0.
 
 ## Runtime and startup
 
 HANNES is a browser-based procedural terrain editor built with native JavaScript ES modules, HTML and CSS. Three.js 0.160.0 is bundled locally under `vendor/`. No application build step is required. Serve the repository over HTTP; `start-hannes.bat` starts Python's HTTP server bound to localhost:8000.
 
-`index.html` loads `src/main.js`, which restores UI scale and initializes the welcome screen. Entering the editor mounts workspace panels and editor fragments before dynamically importing `src/start-editor.js`. This order matters because some modules resolve DOM elements during import. The latter initializes the viewer, workspace, editor, diagnostics, Academy and handbook; mascot initialization is optional.
+`index.html` loads `src/main.js`, which restores UI scale and initializes the welcome screen. Entering the editor mounts workspace panels and editor fragments before dynamically importing `src/start-editor.js`. Workspace mounting precedes explicit graph-anchor binding and event registration; these editor operations no longer run during module import. The latter initializes the viewer, workspace, editor, diagnostics, Academy and handbook; mascot initialization is optional.
 
 ## Component map
 
@@ -69,3 +69,18 @@ Preserve serialized identifiers, legacy format markers and storage keys unless a
 ## Evidence and scope
 
 This architectural overview is not an exhaustive dependency audit or runtime certification.
+
+### Category executor conventions (T5)
+
+Each category `index.js` exports `definitions` and `executors`. Node-specific declarations live in `definition.js`; algorithms may live in a local `implementation.js` or in shared algorithm modules. Do not create forwarding implementation files merely to make directory layouts identical. Historical category adapters are merged once in `shared/category-adapters/executor-map.js`, preserving their original precedence. Category entrypoints select their legacy executors from this map and add local executors as before. The Script Node is intentionally excluded from the synchronous executor map: its separate evaluation path lives in `src/engine/script/`. Preserve node types, ports, parameters and registry order when reorganizing files.
+
+### Explicit editor DOM initialization (T6)
+
+Editor graph anchors are bound by `initializeGraphAnchors()` after workspace fragments mount. All six anchors must exist before any binding is committed. Editor graph/property event registration is explicit and idempotent, coordinated by `startEditor()` before viewer and editor initialization. Keep module imports free of DOM access where practical; standalone browser entry points may retain their startup responsibilities. The editor initialization module can be imported in Node.js without a DOM.
+
+
+### CSS ownership and cascade (T8)
+
+Shared close-button chrome belongs to `styles/shared/dialogs/dialog-actions.css`, including Material Studio, Script Studio and asset collection controls. Component styles must not reintroduce competing close-button dimensions, padding or glyph sizing. The editor loads the shared stylesheet after component styles.
+
+Keep state overrides (hidden panels, docking geometry, reduced motion and interaction guards) until their competing rules and inline styles have been verified in a browser. Do not remove `!important` solely to meet a numeric target. The legacy dock selectors remain active alongside Dock V2; they are not dead CSS.

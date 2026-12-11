@@ -1,3 +1,4 @@
+import { libraryConfirm } from '../../../shared/dialogs/form-dialog.js';
 import { previewPixels } from "../../../evaluation/previews/preview.js";
 import { setMessage } from "../../../graph/model.js";
 import { captureHistory, commitHistory } from "../../history-controller.js";
@@ -78,13 +79,15 @@ function renderSnapshots(applyLoadedProject) {
     actions.className = "snapshot-actions";
     const restore = document.createElement("button");
     restore.textContent = "Restore";
-    restore.onclick = () => {
+    restore.onclick = async () => {
       if (
-        !confirm(
+        !await libraryConfirm("Restore snapshot",
           `Restore "${entry.name}"? Unsaved graph changes will be replaced (Undo is available).`,
+          "Restore",
         )
       )
         return;
+      if (!editorState.snapshots.includes(entry)) return;
       try {
         const loaded = parseProject(JSON.stringify(entry.project));
         const before = captureHistory();
@@ -98,8 +101,8 @@ function renderSnapshots(applyLoadedProject) {
     };
     const remove = document.createElement("button");
     remove.textContent = "Delete";
-    remove.onclick = () => {
-      if (!confirm(`Delete snapshot "${entry.name}"?`)) return;
+    remove.onclick = async () => {
+      if (!await libraryConfirm("Delete snapshot", `Delete snapshot "${entry.name}"?`, "Delete")) return;
       editorState.snapshots = editorState.snapshots.filter((s) => s !== entry);
       renderSnapshots(applyLoadedProject);
     };

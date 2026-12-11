@@ -1,6 +1,6 @@
 import {requireInput} from '../../shared/adapters/require-input.js';
 import {mergeMaterialData} from '../material-merge/implementation.js';
-const clamp = x => Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
+import { clampFinite01 as clamp } from "../../../core/numeric.js";
 export function execute(inputs, params={}) {
  const a=requireInput(inputs,'a'), b=requireInput(inputs,'b'), mask=inputs.mask;
  if(a.kind!=='material'||b.kind!=='material') throw new TypeError('Material Blend requires distribution materials; use Material Merge for PBR bundles');

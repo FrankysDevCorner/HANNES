@@ -2,6 +2,26 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.4.0] — 2026-12-11
+
+### Added
+
+- Refreshed Academy home and learning experience, with practical learning paths.
+- Dependency-free automated regression suite for engine contracts, shared utilities, error handling and editor architecture.
+- Local global error reporting with a dismissible, rate-limited notification.
+
+### Changed
+
+- Shared node executor map and explicit editor DOM initialization.
+- Native editor confirmation, input and alert dialogs replaced with integrated HANNES dialogs.
+- Improved source readability and shared utilities; initial CSS consolidation.
+- Updated contributor documentation, architecture reference and technical audit.
+- Includes the editor refinements documented in the preceding development milestone.
+
+### Known limitations
+
+- Automated browser coverage and exhaustive node execution coverage remain open. CSS consolidation is partial; see the technical audit.
+
 ## [1.3.2-rc.1] — 2026-12-10
 
 ### Changed

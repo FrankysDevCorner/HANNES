@@ -75,7 +75,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: 1.3.2 Stable. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.4.0 Stable**. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 
@@ -115,3 +115,7 @@ HANNES uses JavaScript ES modules and locally bundled Three.js. No build step is
 ## License
 
 MIT — Copyright (c) 2026 frankysdevcorner. See [LICENSE](LICENSE) and [Third-party notices](THIRD-PARTY-NOTICES.md).
+
+## Development validation
+
+Run the dependency-free regression suite with Node.js 22 using `test-engine.bat` on Windows or `node --experimental-default-type=module --test tests/engine.test.mjs`. See [test scope](tests/README.md) and the [technical audit](docs/TECHNICAL-AUDIT.md).

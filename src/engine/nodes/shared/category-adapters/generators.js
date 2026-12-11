@@ -35,5 +35,5 @@ import { definition as d13 } from "../../generators/fault-lines/definition.js";
 const e13 = (...args) => adapter0["fault-lines"](...args);
 import { definition as imageDefinition, execute as imageExecute } from "../../generators/image-to-heightmap/definition.js";
 import { definition as guidedDefinition, execute as guidedExecute } from "../../generators/image-guided-terrain/definition.js";
-export const definitions = [sphericalDefinition,guidedDefinition,imageDefinition,d0,d1,d2,d3,d4,d5,d6,d7,d8,d9,d10,d11,d12,d13];
-export const executors = {"spherical-map":sphericalExecute,"image-guided-terrain":guidedExecute,"image-to-heightmap":imageExecute,"noise":e0,"island-archipelago":e1,"ridged-mountains":e2,"volcano":e3,"directional-field":e4,"reaction-diffusion":e5,"voronoi":e6,"crater-field":e7,"dunes":e8,"radial-waves":e9,"tectonic-plates":e10,"strata":e11,"shape":e12,"fault-lines":e13};
+export const definitions = [sphericalDefinition, guidedDefinition, imageDefinition, d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13];
+export const executors = { "spherical-map": sphericalExecute, "image-guided-terrain": guidedExecute, "image-to-heightmap": imageExecute, "noise": e0, "island-archipelago": e1, "ridged-mountains": e2, "volcano": e3, "directional-field": e4, "reaction-diffusion": e5, "voronoi": e6, "crater-field": e7, "dunes": e8, "radial-waves": e9, "tectonic-plates": e10, "strata": e11, "shape": e12, "fault-lines": e13 };

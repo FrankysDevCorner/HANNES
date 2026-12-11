@@ -148,20 +148,7 @@
   flex:0 0 auto;
   background:#19232e;
 }
-.material-studio-close {
-  flex:0 0 32px;
-  width:32px;
-  height:32px;
-  min-height:32px;
-  padding:0 !important;
-  margin-left:auto;
-  border:1px solid #526273;
-  border-radius:5px;
-  background:#303c48;
-  color:#e8edf2;
-  font-size:21px !important;
-  line-height:1;
-}
+/* Close-button chrome is owned by shared/dialogs/dialog-actions.css. */
 .material-studio-dialog.with-assets > .material-studio-layout {
   flex:1 1 auto;
   min-height:0;
@@ -238,7 +225,6 @@
 .studio-asset-browser .asset-preview { min-width:0; }
 .asset-collection-dialog { padding:0; }
 .asset-collection-dialog > header { display:flex; align-items:center; justify-content:space-between; }
-.asset-collection-dialog .asset-collection-close { min-width:32px; padding:3px !important; font-size:19px !important; }
 .asset-collection-picker {
   display:flex;
   flex-direction:column;

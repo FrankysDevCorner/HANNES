@@ -28,6 +28,7 @@ import { renderFrames } from "./frames-view.js";
 import { openBiomeEditor } from "../properties/biomes/dialogs/biome-editor.js";
 import { openTerrainLayoutStudio } from "../properties/terrain/dialogs/terrain-layout-studio.js";
 import { openMaterialStudio } from "../properties/materials/material-studio.js";
+import { openScriptEditor } from "../properties/script/script-editor-window.js";
 import { exposedPort, nodeDefinition, portKey, toggleExposedPort } from "./model.js";
 import { accentForCategory, categoryForOperation } from "./node-categories.js";
 import { select, showProperties, toggleSelection } from "./selection.js";
@@ -149,6 +150,7 @@ function renderGraphNode(render, node) {
     ? () => enterGroup(node.groupId, node.id)
     : node.type === "world" ? () => openWorldStudio(node)
     : node.type === "terrain-composer" ? () => openTerrainLayoutStudio(node)
+    : node.type === "script-heightmap" ? () => openScriptEditor(node)
     : ["height-material-layers", "procedural-material-distribution"].includes(node.type)
       ? () => openMaterialStudio(node)
       : null;
@@ -157,6 +159,7 @@ function renderGraphNode(render, node) {
       ? "Double-click to open group"
       : node.type === "world" ? "Double-click to open World Studio"
       : node.type === "terrain-composer" ? "Double-click to open Terrain Layout Studio"
+      : node.type === "script-heightmap" ? "Double-click to open Script Editor"
       : "Double-click to open Material Studio";
     head.addEventListener("dblclick", (event) => {
       if (event.target.closest("button, select, input")) return;

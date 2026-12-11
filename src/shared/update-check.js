@@ -1,4 +1,4 @@
-export const CURRENT_VERSION = '1.3.2';
+export const CURRENT_VERSION = '1.4.0';
 export const UPDATE_KEY = 'hannes-update-check-v1';
 const API = 'https://api.github.com/repos/FrankysDevCorner/HANNES/releases/latest';
 export function updatesEnabled() { try { return localStorage.getItem(UPDATE_KEY) !== 'false'; } catch { return true; } }

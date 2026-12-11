@@ -7,11 +7,11 @@ import { createHistory } from "../project/history.js";
 
 export const defs = new Map(listOperations().map((d) => [d.type, d]));
 export { $ };
-export const stage = $("graph-stage");
-export const content = $("graph-content");
-export const nodesLayer = $("nodes-layer");
-export const wires = $("wires");
-export const minimap = $("graph-minimap");
+export let stage;
+export let content;
+export let nodesLayer;
+export let wires;
+export let minimap;
 export const navigationStack = [];
 export const groupLayouts = new Map();
 export const groupPreviews = new Map();
@@ -30,7 +30,7 @@ export const scheduler = new EvaluationScheduler((message) =>
 export const positions = new Map();
 export const previews = new Set();
 export const vectorPreviewModes = new Map();
-export const framesLayer = $("frames-layer");
+export let framesLayer;
 export const compareChoice = { before: "", after: "" };
 export const LIBRARY_STORAGE_KEY = "terraforge-node-library-v1";
 export const TEMPLATE_STORAGE_KEY = "terraforge-templates-v1";
@@ -71,3 +71,14 @@ export const editorState = {
   editingTemplateIndex: null,
   sculpt3DSession: null,
 };
+
+/** Bind graph anchors only after workspace fragments have mounted. */
+export function initializeGraphAnchors(root = document) {
+  const ids = ["graph-stage", "graph-content", "nodes-layer", "wires", "graph-minimap", "frames-layer"];
+  const anchors = ids.map(id => {
+    const element = root.getElementById(id);
+    if (!element) throw new Error(`Missing graph anchor: ${id}`);
+    return element;
+  });
+  [stage, content, nodesLayer, wires, minimap, framesLayer] = anchors;
+}

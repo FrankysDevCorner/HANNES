@@ -42,22 +42,19 @@ import { generateNormalMap } from "../../filters/normal-map-generator/implementa
 import { sculptHeightmap } from "../../modifiers/sculpt-layer/implementation.js";
 import { terraceHeightmap } from "../../modifiers/terrace/implementation.js";
 import { requireInput } from "./require-input.js";
-
 import { definition as bumpDefinition } from "../../filters/bump-map-generator/definition.js";
 import { definition as roughnessDefinition } from "../../filters/roughness-map-generator/definition.js";
 import { generateBumpMap } from "../../filters/bump-map-generator/implementation.js";
 import { generateRoughnessMap } from "../../filters/roughness-map-generator/implementation.js";
-export const definitions = ["bump-map-generator", "roughness-map-generator", "plateau", "crater-stamp", "gaussian-blur", "terrace", "normal-map-generator", "sculpt-layer", "terrain-aspect"] .map(type => type === "bump-map-generator" ? bumpDefinition : type === "roughness-map-generator" ? roughnessDefinition : categoryDefinitions.get(type));
-
+export const definitions = ["bump-map-generator", "roughness-map-generator", "plateau", "crater-stamp", "gaussian-blur", "terrace", "normal-map-generator", "sculpt-layer", "terrain-aspect"].map(type => type === "bump-map-generator" ? bumpDefinition : type === "roughness-map-generator" ? roughnessDefinition : categoryDefinitions.get(type));
 export const executors = {
-  "bump-map-generator": (inputs,params)=>generateBumpMap(requireInput(inputs,"heightmap"),params),
-  "roughness-map-generator": (inputs,params)=>generateRoughnessMap(requireInput(inputs,"heightmap"),params),
-  plateau: (inputs, params) => plateauHeightmap(requireInput(inputs, "heightmap"), params),
-  "crater-stamp": (inputs, params) => craterStampHeightmap(requireInput(inputs, "heightmap"), params),
-  "gaussian-blur": (inputs, params) => gaussianBlurHeightmap(requireInput(inputs, "heightmap"), params),
-  terrace: (inputs, parameters) => terraceHeightmap(requireInput(inputs, "heightmap"), parameters),
-  "normal-map-generator": (inputs, params) =>
-    generateNormalMap(requireInput(inputs, "heightmap"), params),
-  "sculpt-layer": (inputs, params) => sculptHeightmap(requireInput(inputs, "heightmap"), params),
-  "terrain-aspect": (inputs, params) => terrainAspect(requireInput(inputs, "heightmap"), params),
+    "bump-map-generator": (inputs, params) => generateBumpMap(requireInput(inputs, "heightmap"), params),
+    "roughness-map-generator": (inputs, params) => generateRoughnessMap(requireInput(inputs, "heightmap"), params),
+    plateau: (inputs, params) => plateauHeightmap(requireInput(inputs, "heightmap"), params),
+    "crater-stamp": (inputs, params) => craterStampHeightmap(requireInput(inputs, "heightmap"), params),
+    "gaussian-blur": (inputs, params) => gaussianBlurHeightmap(requireInput(inputs, "heightmap"), params),
+    terrace: (inputs, parameters) => terraceHeightmap(requireInput(inputs, "heightmap"), parameters),
+    "normal-map-generator": (inputs, params) => generateNormalMap(requireInput(inputs, "heightmap"), params),
+    "sculpt-layer": (inputs, params) => sculptHeightmap(requireInput(inputs, "heightmap"), params),
+    "terrain-aspect": (inputs, params) => terrainAspect(requireInput(inputs, "heightmap"), params),
 };

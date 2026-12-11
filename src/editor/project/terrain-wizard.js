@@ -7,29 +7,44 @@ import { autoArrangeGraph } from '../graph/view-transform.js';
 import { select } from '../graph/selection.js';
 import { setMessage } from '../graph/model.js';
 import { readTerrainResolution } from './terrain-resolution.js';
-import { libraryDialog } from '../shared/dialogs/form-dialog.js';
-const choices = [['green-horizons','Rolling hills'],['atlas-of-stone','Mountains'],['silk-sea','Desert'],['forgotten-paradise','Island'],['emerald-valley','River valley'],['emerald-kingdom','Stylized landscape'],['cartoon-canyon','Stylized canyon'],['polygon-peaks','Low-poly mountains'],['clay-island','Clay island'],['painted-frontier','Painted landscape'],['blockworld','Voxel terrain']];
+import { libraryDialog, libraryConfirm } from '../shared/dialogs/form-dialog.js';
+const choices = [['green-horizons', 'Rolling hills'], ['atlas-of-stone', 'Mountains'], ['silk-sea', 'Desert'], ['forgotten-paradise', 'Island'], ['emerald-valley', 'River valley'], ['emerald-kingdom', 'Stylized landscape'], ['cartoon-canyon', 'Stylized canyon'], ['polygon-peaks', 'Low-poly mountains'], ['clay-island', 'Clay island'], ['painted-frontier', 'Painted landscape'], ['blockworld', 'Voxel terrain']];
 let busy = false;
 export async function openTerrainWizard() {
-  if (busy) return;
-  busy = true;
-  try {
-    const size = readTerrainResolution();
-    const result = await libraryDialog('New Project', [{key:'terrain',label:'Starting terrain',options:[{label:'Empty graph',value:''},...choices.map(([value,label])=>({value,label,preview:`./assets/template-thumbnails/terraforge-starter-${value}.png`}))]}], 'Create', `Start from scratch or create an editable terrain graph. Default resolution: ${size} × ${size}.`);
-    if (!result) return;
-    const entry = starterTemplates.find(e=>e.rootGroupId===`terraforge-starter-${result.terrain}`);
-    if (result.terrain && !entry) throw Error('Terrain template unavailable.');
-    if ((editorState.graph.nodes.length || editorState.groups.length || editorState.graph.frames?.length) && !confirm('Replace the current graph? Save your project first if needed. You can undo this action.')) return;
-    beginHistoryBatch();
+    if (busy)
+        return;
+    busy = true;
     try {
-      loadDefault(); editorState.selectedMainOutputId = null;
-      if (entry) {
-        insertLibraryEntry(entry,'nodes');
-        if (!editorState.graph.nodes.length) throw Error('Terrain could not be created. Use Undo to restore the previous graph.');
-        select(null); autoArrangeGraph();
-      }
-      setMessage(entry ? `Created ${entry.name}. All nodes are editable.` : 'Created an empty graph.');
-    } finally { endHistoryBatch(); }
-  } catch(error) { setMessage(error.message,true); }
-  finally { busy = false; }
+        const size = readTerrainResolution();
+        const result = await libraryDialog('New Project', [{ key: 'terrain', label: 'Starting terrain', options: [{ label: 'Empty graph', value: '' }, ...choices.map(([value, label]) => ({ value, label, preview: `./assets/template-thumbnails/terraforge-starter-${value}.png` }))] }], 'Create', `Start from scratch or create an editable terrain graph. Default resolution: ${size} × ${size}.`);
+        if (!result)
+            return;
+        const entry = starterTemplates.find(e => e.rootGroupId === `terraforge-starter-${result.terrain}`);
+        if (result.terrain && !entry)
+            throw Error('Terrain template unavailable.');
+        if ((editorState.graph.nodes.length || editorState.groups.length || editorState.graph.frames?.length) && !await libraryConfirm('Replace graph', 'Replace the current graph? Save your project first if needed. You can undo this action.', 'Replace'))
+            return;
+        beginHistoryBatch();
+        try {
+            loadDefault();
+            editorState.selectedMainOutputId = null;
+            if (entry) {
+                insertLibraryEntry(entry, 'nodes');
+                if (!editorState.graph.nodes.length)
+                    throw Error('Terrain could not be created. Use Undo to restore the previous graph.');
+                select(null);
+                autoArrangeGraph();
+            }
+            setMessage(entry ? `Created ${entry.name}. All nodes are editable.` : 'Created an empty graph.');
+        }
+        finally {
+            endHistoryBatch();
+        }
+    }
+    catch (error) {
+        setMessage(error.message, true);
+    }
+    finally {
+        busy = false;
+    }
 }

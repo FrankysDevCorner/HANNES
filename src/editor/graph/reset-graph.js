@@ -1,3 +1,4 @@
+import { libraryConfirm } from '../shared/dialogs/form-dialog.js';
 import { expandGroups } from "../../engine/groups/groups.js";
 import { parameterTargets } from "../../engine/groups/parameter-links.js";
 import { loadDefault } from "../app/default-graph.js";
@@ -9,15 +10,19 @@ import { setMessage } from "./model.js";
 import { render } from "./node-view.js";
 import { select } from "./selection.js";
 
-export function resetGraph() {
+export async function resetGraph() {
+  const graphAtOpen = editorState.graph;
+  const groupAtOpen = editorState.activeGroupId;
   if (
-    !confirm(
+    !await libraryConfirm("Reset graph",
       editorState.activeGroupId
         ? "Reset the current group graph? Internal connections and non-interface nodes will be removed; published port nodes are preserved."
         : "Reset the main graph? This will remove all project nodes and groups.",
+      "Reset",
     )
   )
     return;
+  if (editorState.graph !== graphAtOpen || editorState.activeGroupId !== groupAtOpen) return;
   const before = captureHistory();
   if (editorState.activeGroupId) {
     const group = groupById(editorState.activeGroupId);
