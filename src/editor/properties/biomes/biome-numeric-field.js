@@ -12,6 +12,8 @@ export function appendBiomeNumericField(parent, { label, value, min = 0, max = 1
   }
   const reset = document.createElement('button'); reset.type = 'button';
   reset.textContent = '↺'; reset.title = `Reset ${label} to ${defaultValue}`;
+  slider.setAttribute('aria-label', label);
+  number.setAttribute('aria-label', label + ' value');
   const commit = raw => {
     const n = Number(raw);
     if (!String(raw).trim() || !Number.isFinite(n) || n < min || n > max) {

@@ -5,13 +5,24 @@
       <button id="snapshot-close" aria-label="Close snapshots">✕</button>
     </header>
     <div class="snapshot-body">
+      <div class="snapshot-meters">
+        <label><span id="snapshot-count"></span><progress id="snapshot-slots"></progress></label>
+        <label title="Project JSON including snapshots, excluding external library assets"><span id="snapshot-size"></span><progress id="snapshot-bytes"></progress></label>
+      </div>
+      <div id="snapshot-alert" role="status" hidden></div>
       <form id="snapshot-form" class="snapshot-form">
         <label>Name<input id="snapshot-name" required maxlength="80" placeholder="Mountain experiment"></label>
         <label>Description<textarea id="snapshot-description" maxlength="500" rows="2"></textarea></label>
-        <button id="snapshot-create" type="submit">Create snapshot</button>
-        <div id="snapshot-status" class="snapshot-status" role="status">Snapshots are stored when you save the project.</div>
+        <div class="snapshot-submit">
+          <div id="snapshot-status" class="snapshot-status" role="status">Save your project file to keep these snapshots.</div>
+          <button id="snapshot-create" class="tf-action-primary" type="submit">Create snapshot</button>
+        </div>
       </form>
-      <div id="snapshot-count" class="snapshot-status"></div>
+      <div class="snapshot-toolbar">
+        <button id="snapshot-clean" type="button">Clean up</button>
+        <button id="snapshot-delete" class="tf-remove" type="button" hidden>Delete selected</button>
+        <button id="compare-snapshots" type="button">Compare previews</button>
+      </div>
       <div id="snapshot-list"></div>
     </div>
   </section>

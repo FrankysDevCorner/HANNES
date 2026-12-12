@@ -28,6 +28,7 @@ export function renderRangeNote(p, wrap, spec) {
 export function renderParameterSlider(p, wrap, spec, input, commitParameter) {
   const slider = document.createElement("input");
   slider.type = "range";
+  slider.setAttribute("aria-label", p.label);
   slider.min = spec.sliderMin;
   slider.max = spec.sliderMax;
   slider.step = spec.sliderStep;

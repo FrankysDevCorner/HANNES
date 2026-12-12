@@ -68,13 +68,15 @@ export function openProjectExportDialog(nodeId, portId) {
     panel.setAttribute("aria-label", "Project export");
     const heading = document.createElement("h2");
     heading.textContent = "Project Export";
-    panel.append(heading);
+    const content = document.createElement("div");
+    content.className = "tf-export-body";
+    panel.append(heading, content);
     const info = document.createElement("p");
     info.textContent = "Height drives the preview. Optional map inputs supply export channels; unconnected maps may be derived from Height. Only connected upstream branches are listed.";
-    panel.append(info);
+    content.append(info);
     const sourceGrid = document.createElement("div");
     sourceGrid.className = "tf-export-source-grid";
-    panel.append(sourceGrid);
+    content.append(sourceGrid);
     const field = (label, control) => sourceGrid.append(exportField(label, control));
     const name = document.createElement("input");
     name.value = "Terrain";
@@ -231,7 +233,7 @@ export function openProjectExportDialog(nodeId, portId) {
         check.checked = true;
         enabled[channel] = check;
         label.append(check, document.createTextNode(` ${channel}`));
-        panel.append(label);
+        content.append(label);
         check.addEventListener("change", () => { previewCards[channel].card.classList.toggle("tf-preview-disabled", !check.checked); });
     }
     // Only explicitly selected channels are exported; no secondary package flags.

@@ -30,9 +30,9 @@
     "templates": [],
     "nodes": [],
     "steps": [
-      "Project contains New Project, Open Project, Save Project, portable import/export, Snapshots, HANNES Settings and Reset Graph. Save before using Reset Graph.",
+      "Project contains New Project, Open Project, Save Project, portable import/export, HANNES Settings and Reset Graph. Save before using Reset Graph. Under HANNES Settings → Project, Quick start controls the examples shown on an empty graph.",
       "Library opens the collection of nodes, templates and reusable assets. Workspace controls panel visibility, Frames / Notes, Minimap and Reset layout.",
-      "Node Handbook opens the node reference; Academy opens lessons; Performance opens the Performance Monitor.",
+      "Snapshots saves and compares project states. Its badge counts saved snapshots in the open project. Performance opens the monitor. Node Handbook and Academy provide reference material and lessons.",
       "The curved arrows Undo and Redo edit history. Minus and plus change graph zoom; the percentage shows its current value. Fit brings the graph into view.",
       "Auto Arrange lays out selected nodes, or all nodes when none are selected. The selection count shows how many nodes are selected. The Graph header Expand control enlarges the panel."
     ],
@@ -247,10 +247,10 @@
     "templates": [],
     "nodes": [],
     "steps": [
-      "Use Project → Save Project to download the editable JSON. Reopen it with Open Project.",
+      "Choose Project → Save Project. HANNES downloads editable JSON or a ZIP when Library assets are referenced. Open Project accepts either file.",
       "Use Export Portable Project when transferring referenced assets along with a graph. Keep independent backups.",
       "Right-click a connected terrain output and choose Export for heightmaps or other available data. Export for Godot is available on supported terrain outputs.",
-      "Keep the project JSON separately from exported images or meshes."
+      "Keep your editable project separate from exported images and meshes."
     ],
     "check": "You can reopen your editable work and distinguish it from an export.",
     "challenge": "Save a practice graph and export its heightmap.",
@@ -507,7 +507,7 @@
     ],
     "steps": [
       "Start with a saved, empty root graph. Search Noise in the Nodes palette and add it; add Terrain Output (Simple) the same way. Drag from Noise’s Heightmap output to the output node’s Heightmap input.",
-      "Select Noise. Check Resolution against Settings → App → Terrain (256 by default). Try 128 temporarily, set Seed to 123 and Feature scale to 3. Observe the preview. Resolution changes the sample count; Feature scale changes the size and frequency of terrain features.",
+      "Select Noise. Check Resolution against Settings → Project → Terrain (256 by default). Try 128 temporarily, set Seed to 123 and Feature scale to 3. Observe the preview. Resolution changes the sample count; Feature scale changes the size and frequency of terrain features.",
       "Add Gaussian Blur. Connect Noise → Gaussian Blur (Heightmap), then Gaussian Blur (Smoothed terrain) → Terrain Output (Simple) (Heightmap), replacing the direct connection. Set Radius to 3 and Strength to 1.",
       "Right-click Gaussian Blur and choose Bypass node, then Enable node. Compare the relief. The original Noise is still upstream; the filter does not permanently overwrite it.",
       "Add a second Terrain Output (Simple) and connect Noise directly to it. Use the 3D Preview Output selector to switch between the original and smoothed branches. A single output can feed more than one downstream node.",
@@ -887,8 +887,8 @@
       "terrain-output-simple"
     ],
     "steps": [
-      "Insert a practice template. Use Project → Save Project and keep the JSON. Change a seed or layer, save another copy and reopen the first file with Open Project.",
-      "Open Project → Snapshots. Create a named snapshot of a graph state, change a parameter and create a second snapshot. Use the snapshot controls to inspect or restore a state. Save the project to preserve snapshots; keep independent backups too.",
+      "Insert a practice template. Use Project → Save Project and keep the downloaded file. Change a seed or layer, save another copy and reopen the first file with Open Project.",
+      "Click Snapshots in the Graph toolbar. Create a named snapshot of a graph state, change a parameter and create a second snapshot. Choose Compare previews to inspect the two states or Restore to return to one. Save the project file to preserve snapshots. For automatic local copies, open Project → HANNES Settings → Project → Recovery.",
       "If you use external images, import them through Library → Assets and assign them to a material layer. Apply the Material Studio changes. Keep the original image files and any reusable Material Preset.",
       "Use Project → Export Portable Project to package the graph and referenced original assets. In a separate browser profile or test origin use Import Portable Project and inspect the material and graph. Do not clear the original profile to test portability.",
       "Export custom nodes, script presets and material presets separately when needed. A portable project contains referenced assets, not every unrelated Library item.",

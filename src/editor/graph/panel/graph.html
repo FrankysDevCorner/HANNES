@@ -9,10 +9,15 @@
         <template data-fragment-slot="project-actions-menu"></template>
         <button id="toggle-node-palette" type="button" aria-expanded="true" aria-controls="tf-library-modal">Library</button>
         <template data-fragment-slot="workspace-actions-menu"></template>
-        <button id="node-handbook-open" type="button" aria-haspopup="dialog" aria-controls="tf-node-handbook" title="Open Node Handbook">Node Handbook</button>
-        <button id="academy-open" type="button" aria-expanded="false" aria-controls="tf-academy" title="Open HANNES Academy">Academy</button>
+      </div>
+      <div class="toolbar-actions graph-work-actions" role="group" aria-label="Project tools">
+        <button id="snapshots-action" type="button" aria-haspopup="dialog" aria-controls="snapshot-modal" title="Save, compare and restore project states">Snapshots <span id="snapshots-badge" aria-live="polite">0</span></button>
         <button id="task-monitor-open" type="button" title="Open Performance Monitor">Performance ↗</button>
         <small id="task-monitor-status" role="status" hidden></small>
+      </div>
+      <div class="toolbar-actions graph-learning-actions" role="group" aria-label="Learning">
+        <button id="node-handbook-open" type="button" aria-haspopup="dialog" aria-controls="tf-node-handbook" title="Open Node Handbook">Node Handbook</button>
+        <button id="academy-open" type="button" aria-expanded="false" aria-controls="tf-academy" title="Open HANNES Academy">Academy</button>
       </div>
       <div class="toolbar-actions graph-editing-actions" role="group" aria-label="Graph editing actions">
         <button id="undo-action" type="button" disabled title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
@@ -37,7 +42,7 @@
         <div id="node-palette" class="node-palette">
           <div class="node-palette-head">
             <strong>Node palette</strong>
-            <input id="node-palette-search" type="search" placeholder="Search nodes" aria-label="Search nodes">
+            <input id="node-palette-search" type="search" placeholder="Search nodes  /" title="Search nodes (/)" aria-keyshortcuts="/" aria-label="Search nodes">
           </div>
           <div id="node-palette-categories"></div>
         </div>
@@ -49,9 +54,9 @@
         </nav>
         <div id="group-boundaries" hidden></div>
         <div id="graph-stage">
-          <div class="graph-brand" aria-label="HANNES version 1.4.1, Stable, Build 42.1.0.30">
+          <div class="graph-brand" aria-label="HANNES version 1.5.0, Stable, Build 42.1.0.34">
             <strong class="tf-brand-lockup"><img src="assets/favicon.svg" alt=""> HANNES</strong>
-            <span>v1.4.1 · Stable · Build 42.1.0.30</span>
+            <span>v1.5.0 · Stable · Build 42.1.0.34</span>
           </div>
           <div id="graph-content">
             <div id="frames-layer"></div>
@@ -60,8 +65,18 @@
             <svg id="wires-overlay" aria-hidden="true"></svg>
             <svg id="wires-focus-overlay" aria-hidden="true"></svg>
           </div>
+          <div id="quick-start" hidden role="region" aria-label="Quick start">
+            <h2>Start with a landscape</h2>
+            <p>Pick a scene to explore its nodes, or add your own from the palette.</p>
+            <div id="quick-examples"></div>
+            <div class="quick-actions">
+              <button type="button" id="quick-lesson">Your First Terrain · 10 min</button>
+              <button type="button" id="quick-blank" title="Restore in Project → HANNES Settings → Project → Quick start">Hide quick start</button>
+            </div>
+          </div>
           <canvas id="graph-minimap" aria-label="Graph minimap: click or drag to navigate" title="Click or drag to navigate"></canvas>
         </div>
+        <button id="recovery-hint" type="button" hidden>Recover project</button>
         <div id="graph-status" role="status"></div>
       </div>
     </div>

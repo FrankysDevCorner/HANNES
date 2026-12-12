@@ -90,7 +90,10 @@ function selectFrame(frame, redraw = true) {
   }
 }
 
+import { updateQuickStart } from "./quick-start.js";
+
 export function renderFrames() {
+  updateQuickStart();
   scheduleMinimap();
   if (
     editorState.selectedFrame &&

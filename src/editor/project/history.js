@@ -21,6 +21,9 @@ export function createHistory(limit = 100) {
       redo = [];
       return true;
     },
+    switchesProject(direction) {
+      return !!(direction === "undo" ? undo : redo).at(-1)?.projectContext;
+    },
     undo(current) {
       if (!undo.length) return null;
       redo.push(copy(current));

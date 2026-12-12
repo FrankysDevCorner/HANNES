@@ -1,7 +1,8 @@
 // Small, read-only illustrations; no graph evaluation or parameter mutation.
+import { authoringParameterDefault } from '../../project/terrain-resolution.js';
 import { engineHelp, engineIllustration } from './engine-help.js';
 import { DETAILS } from '../../../mascot/handbook/node-handbook-content.js';
-import { lessons } from '../../../academy/academy-content.js';
+import { relatedLessons } from '../../../academy/academy-content.js';
 import { clientToLayout } from '../../../shared/ui-scale.js';
 const shared = {
     seed: 'Changes the deterministic random pattern. The same seed and settings reproduce the same result.',
@@ -45,6 +46,13 @@ export function renderVisualHelp(node, p, wrap) {
         const text = document.createElement('div');
         text.textContent = description;
         panel.append(text);
+        if (["number", "integer"].includes(p.type)) {
+            const info = document.createElement("small");
+            const parts = ["Current " + (node.parameters[p.id] ?? p.default), "Default " + authoringParameterDefault(node.type, p, node.parameters)];
+            if (Number.isFinite(p.min) && Number.isFinite(p.max)) parts.push("Range " + p.min + "–" + p.max);
+            info.textContent = parts.join(" · ");
+            panel.append(info);
+        }
         if (item) {
             const grid = document.createElement('div');
             grid.className = 'parameter-help-grid';
@@ -60,7 +68,7 @@ export function renderVisualHelp(node, p, wrap) {
             note.textContent = 'Engine-generated examples using fixed settings, not the current node output.';
             panel.append(note);
         }
-        const lesson = lessons.find(l => l.nodes?.includes(node.type));
+        const lesson = relatedLessons(node.type)[0];
         if (lesson) {
             const link = document.createElement('button');
             link.type = 'button';

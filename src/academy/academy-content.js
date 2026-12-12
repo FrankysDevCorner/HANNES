@@ -42,3 +42,13 @@ export function renderLesson(lesson, { interactive = false, assetBase = '../asse
     const fieldNote = lesson.fieldNote ? `<aside class="academy-field-note">${interactive && mascotEnabled() ? `<img src="./src/mascot/hannes.svg" alt="" width="48" height="59">` : ''}<div><strong>Field note</strong><p>${esc(lesson.fieldNote)}</p></div></aside>` : '';
     return `<p class="academy-eyebrow">Lesson ${lessonNumber(index)} · ${esc(lesson.section ? lesson.section + " · " : "")}${esc(lesson.level)} · approx. ${lesson.minutes} min</p><h2>${esc(lesson.title)}</h2><p class="academy-intro">${esc(lesson.intro)}</p><p class="academy-goal"><strong>What you’ll discover</strong><br>${esc(lesson.goal)}</p>${fieldNote}${lesson.fundamentals ? `<h3>Behind the Algorithms</h3>${lesson.fundamentals.map(p => `<p>${esc(p)}</p>`).join('')}` : ''}${lesson.visual ? `<figure class="academy-visual"><img src="${esc(assetBase)}/academy/${esc(lesson.visual)}.svg" alt="${esc(lesson.title)} — schematic overview"><figcaption>Illustrated overview, not a live screenshot.</figcaption></figure>` : ''}${lesson.templates.length ? `<h3>Practice examples</h3><p class="academy-muted">Calculated template previews, not live screenshots. Use a saved, empty root graph for each new example. Inserting a template adds nodes to the current graph; it does not replace your work.</p>${templateCard(lesson.templates[0], interactive, assetBase)}` : ''}<h3>Step by step</h3><ol class="academy-steps">${lesson.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol><h3>Check your result</h3><p>${esc(lesson.check)}</p><h3>Try it yourself</h3><p>${esc(lesson.challenge)}</p><h3>If something goes wrong</h3><p>${esc(lesson.troubleshooting)}</p>${lesson.templates.length > 1 ? `<h3>More practice examples</h3>${lesson.templates.slice(1).map(id => templateCard(id, interactive, assetBase)).join('')}` : ''}${lesson.nodes.length ? `<h3>Node Handbook</h3><p class="academy-muted">${interactive ? 'Open a node reference for ports, parameters and related templates. Return to Academy using the toolbar.' : 'Search these node names in the in-app Node Handbook for live ports, parameters and related templates.'}</p><div class="academy-node-links">${nodeLinks}</div>` : ''}`;
 }
+
+// Both entry points should send learners to the same most specific lesson.
+export function relatedLessons(type) {
+    const matches = lessons.filter(lesson => lesson.nodes?.includes(type));
+    if (!matches.length) return matches;
+    const topic = (getOperation(type)?.label ?? type).toLowerCase();
+    const priority = lesson => lesson.title.toLowerCase().includes(topic) ? 0 :
+        lesson.section === "Getting Started" ? 2 : 1;
+    return matches.sort((a, b) => priority(a) - priority(b) || a.nodes.length - b.nodes.length);
+}

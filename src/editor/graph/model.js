@@ -63,6 +63,7 @@ export function createNode(type, x, y) {
   positions.set(id, { x, y });
   render();
   select(id);
+  document.dispatchEvent(new CustomEvent("hannes:node-created", { detail: { type } }));
   document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "node", nodeId: id } }));
   evaluate({ reuseMain: canReuseMain(editorState.graph, [id], editorState.groups) });
   commitHistory(before);

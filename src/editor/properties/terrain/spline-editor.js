@@ -120,7 +120,10 @@ export function renderSplineEditor(node, pane) {
             ctx.fill();
         }
     } }
-    function refresh() { picker.replaceChildren(); curves.forEach((_, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `Curve ${i + 1}`; picker.append(o); }); picker.value = active; paint(); }
+    function refresh() { picker.replaceChildren();
+        picker.disabled = curves.length === 0;
+        if (picker.disabled) picker.add(new Option('No curves','0'));
+        curves.forEach((_, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `Curve ${i + 1}`; picker.append(o); }); picker.value = active; paint(); }
     function save() { const before = captureHistory(); const change = () => { node.parameters.curves = structuredClone(curves); }; if (editorState.activeGroupId) {
         if (commitGroupEdit(change) === false) {
             curves = structuredClone(node.parameters.curves ?? []);

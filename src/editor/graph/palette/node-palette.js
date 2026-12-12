@@ -31,9 +31,44 @@ export function bindNodePalette(closeContextMenu) {
     $("node-palette-categories"), search.value, centerInsertion,
     { favoriteTypes, toggleFavorite, closeContextMenu },
   );
-  search.addEventListener("input", refreshPalette);
+  search.addEventListener("input", () => {
+    refreshPalette();
+    $("node-palette").scrollTop = 0;
+  });
+  search.addEventListener("keydown", event => {
+    if (event.isComposing || event.repeat) return;
+    if (event.key === "Escape" && !search.value) {
+      event.preventDefault();
+      event.stopPropagation();
+      search.blur();
+      return;
+    }
+    if (!search.value.trim() && event.key !== "Escape") return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      search.value = "";
+      search.dispatchEvent(new Event("input"));
+    } else if (event.key === "Enter" || event.key === "ArrowDown") {
+      const first = $("node-palette-categories").querySelector(".node-search-results button");
+      if (!first) return;
+      event.preventDefault();
+      if (event.key === "Enter") first.click();
+      else first.focus();
+    }
+  });
   document.addEventListener("terraforge:library-changed", refreshPalette);
 
+  document.addEventListener("hannes:node-created", event => {
+    const type = event.detail.type;
+    if (!defs.has(type)) return;
+    try {
+      const old = JSON.parse(localStorage.getItem("hannes-recent") || "[]");
+      const next = new Set([type, ...(Array.isArray(old) ? old : [])]);
+      localStorage.setItem("hannes-recent", JSON.stringify([...next].slice(0,8)));
+    } catch { return; }
+    if (!search.value.trim()) refreshPalette();
+  });
   const rail = $("editor-library-rail");
   const collapseRail = $("collapse-library-rail");
   const railKey = "terraforge-library-rail-collapsed";

@@ -33,41 +33,49 @@ export function fillNodeCategories(container, query, at, { favoriteTypes, toggle
       section.open,
     ]),
   );
-  const previouslyOpen = [...previous].find(([, isOpen]) => isOpen)?.[0] ?? null;
+  if (previous.size) {
+    container.dataset.category = [...previous].find(([, open]) => open)?.[0] ?? "";
+  }
+  const previouslyOpen = container.dataset.category ?? "Generators";
   container.replaceChildren();
   const term = query.trim().toLowerCase();
+  const words = term.split(/[-\s]+/);
+  const includesAll = fields => {
+    const text = fields.join(" ").toLowerCase();
+    return words.every(word => text.includes(word));
+  };
+  const results = [];
   const matches = sortNodeDefinitions(availableDefinitions())
     .filter((def) => def.type !== "seamless-terrain-output")
-    .filter((def) =>
-      [def.label, def.type, def.description || "", categoryFor(def)]
-        .join(" ")
-        .toLowerCase()
-        .includes(term),
-    );
+    .filter(def => includesAll([def.label, def.type, def.description, categoryFor(def)]));
   const customMatches = editorState.libraryEntries
     .filter(customNodeVisible)
-    .filter((entry) => [entry.name, entry.description || "", customNodeCategory(entry)]
-      .join(" ").toLowerCase().includes(term));
+    .filter(entry => includesAll([entry.name, entry.description, customNodeCategory(entry)]));
   const categoryOrder = [
     ...new Set([...preferredCategoryOrder, ...[...defs.values()].map(categoryFor)]),
   ];
+  let recent = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem("hannes-recent") || "[]");
+    if (Array.isArray(saved)) recent = [...new Set(saved)].slice(0,8).map(type => matches.find(d => d.type === type)).filter(Boolean);
+  } catch {}
   const categories = [
+    ...(!term && recent.length ? ["Recent"] : []),
     ...(matches.some((def) => favoriteTypes.has(def.type)) || customMatches.some((entry) => favoriteTypes.has(customFavoriteKey(entry))) ? ["Favorites"] : []),
     ...new Set([...categoryOrder, ...customMatches.map(customNodeCategory)]),
   ];
   for (const category of categories) {
-    const entries = matches.filter((def) =>
+    if (term && category === "Favorites") continue;
+    const entries = category === "Recent" ? recent : matches.filter((def) =>
       category === "Favorites" ? favoriteTypes.has(def.type) : categoryFor(def) === category,
     );
-    const customEntries = customMatches.filter((entry) => category === "Favorites" ? favoriteTypes.has(customFavoriteKey(entry)) : customNodeCategory(entry) === category);
+    const customEntries = category === "Recent" ? [] : customMatches.filter((entry) => category === "Favorites" ? favoriteTypes.has(customFavoriteKey(entry)) : customNodeCategory(entry) === category);
     if (!entries.length && !customEntries.length) continue;
     const section = document.createElement("details");
     section.className = "node-category";
     section.style.setProperty("--node-category-accent", accentForCategory(category));
     section.dataset.category = category;
-    section.open = previous.size
-      ? category === previouslyOpen
-      : category === "Generators";
+    section.open = category === previouslyOpen;
     section.addEventListener("toggle", () => {
       if (!section.open) return;
       for (const other of container.querySelectorAll("details.node-category")) {
@@ -136,8 +144,32 @@ export function fillNodeCategories(container, query, at, { favoriteTypes, toggle
       item.append(button, star);
       items.append(item);
     }
+    if (term) {
+      for (const item of items.children) {
+        const name = item.firstElementChild.textContent.toLowerCase();
+        const rank = name === term ? 0 : name.startsWith(term) ? 1 :
+          words.every(word => name.includes(word)) ? 2 : 3;
+        const tag = document.createElement("small");
+        tag.textContent = category;
+        item.firstElementChild.append(tag);
+        item.style.setProperty("--accent", accentForCategory(category));
+        results.push({ item, rank, name });
+      }
+      continue;
+    }
     section.append(items);
     container.append(section);
+  }
+  if (term && results.length) {
+    results.sort((a,b) => a.rank - b.rank || a.name.localeCompare(b.name));
+    const count = document.createElement("div");
+    count.className = "search-count";
+    count.setAttribute("role", "status");
+    count.textContent = results.length + (results.length === 1 ? " result" : " results");
+    const list = document.createElement("div");
+    list.className = "node-search-results";
+    list.append(...results.map(result => result.item));
+    container.append(count, list);
   }
   if (!matches.length && !customMatches.length) {
     const empty = document.createElement("p");

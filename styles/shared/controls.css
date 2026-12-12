@@ -1,0 +1,281 @@
+/* Standard control geometry. Content cards, graph ports, brushes and swatches
+   keep their own footprints. Dimensions are in unscaled CSS pixels. */
+:root {
+  --tf-control-height:32px;
+  --tf-control-radius:6px;
+  --tf-dialog-action-radius:var(--tf-control-radius);
+  --tf-control-edge:#465c6e;
+  --tf-control-fill:#243340;
+  --tf-control-text:#e5edf4;
+  --tf-field-fill:#111d27;
+  --tf-control-active:#29453c;
+  --tf-control-accent:#8dc7a3;
+  --tf-control-danger:#ffaba8;
+  --tf-control-gap:8px;
+  --tf-dialog-secondary:var(--tf-control-fill);
+}
+#node-properties {
+  --tf-property-height:var(--tf-control-height);
+  --tf-property-radius:var(--tf-control-radius);
+}
+
+/* Shared input surface across the editor, floating panels and dialogs. */
+:is(#node-properties,#node-palette,#terrain-view,#tf-academy,#tf-node-handbook,
+    #tf-library-modal,#project-settings-modal,.analysis-panel,.material-studio-dialog,
+    .tf-library-dialog,.review-dialog,.tf-export-dialog,.asset-detail,.asset-picker,
+    .node-appearance-dialog,.pbr-editor,.benchmark-controls,.parameter-help-popover)
+:is(input:not([type]),input[type=text],input[type=search],input[type=number],input[type=url],select,textarea) {
+  box-sizing:border-box;
+  min-height:var(--tf-control-height);
+  margin-block:0;
+  padding:5px 8px;
+  font:400 13px/18px system-ui,sans-serif;
+  color:var(--tf-control-text);
+  background-color:var(--tf-field-fill);
+  border:1px solid var(--tf-control-edge);
+  border-radius:var(--tf-control-radius);
+}
+:is(#node-properties,#node-palette,#terrain-view,#tf-academy,#tf-node-handbook,
+    #tf-library-modal,#project-settings-modal,.analysis-panel,.material-studio-dialog,
+    .tf-library-dialog,.review-dialog,.tf-export-dialog,.asset-detail,.asset-picker,
+    .node-appearance-dialog,.pbr-editor,.benchmark-controls)
+:is(input:not([type]),input[type=text],input[type=search],input[type=number],select:not([multiple]):not([size])) {
+  height:var(--tf-control-height);
+}
+:is(.tf-library-dialog,.tf-export-dialog,.material-studio-dialog,#node-properties) textarea {
+  min-height:64px; resize:vertical; line-height:1.45;
+}
+:is(#node-properties,.script-editor-dialog) .script-editor-code textarea {
+  min-height:180px; font:14px/1.5 monospace; padding:12px;
+}
+body input::placeholder,body textarea::placeholder {color:#96aabc;opacity:1}
+#project-settings-modal .settings-panel select {
+  width: min(224px,100%); min-width:0; text-overflow:ellipsis;
+}
+#project-settings-modal .settings-panel input[type=range] {width:min(224px,48%)}
+body :is(input[type=checkbox],input[type=radio]) {
+  box-sizing:border-box; width:16px; height:16px; min-width:16px; min-height:16px;
+  flex:0 0 16px; padding:0; margin:0; vertical-align:middle; accent-color:var(--tf-control-accent);
+}
+body :is(#node-properties,.material-studio-dialog,.tf-library-dialog,.analysis-panel,
+    .tf-export-dialog,#terrain-view,.node-appearance-dialog,.review-dialog) input[type=range] {
+  margin-block:0; padding:0; height:var(--tf-control-height); border:0;
+  background:transparent; accent-color:var(--tf-control-accent);
+}
+:is(#node-properties,.material-studio-dialog,.tf-library-dialog) input[type=color] {
+  padding:3px; border:1px solid var(--tf-control-edge); border-radius:var(--tf-control-radius);
+  background-color:var(--tf-field-fill); min-height:var(--tf-control-height);
+}
+
+/* Plain actions only. Multi-line labels may grow. */
+:is(#tf-library-modal,#tf-academy,#tf-node-handbook,#project-settings-modal,#snapshot-modal,
+    #node-properties,#terrain-view,.analysis-panel,.tf-library-dialog,.tf-export-dialog,
+    .asset-picker,.asset-detail,.pbr-editor,.node-appearance-dialog,.material-studio-dialog,
+    .tf-update-notification,#terrain-presentation,.review-dialog,.parameter-help-popover,
+    .task-monitor,.graph-tools > .toolbar-actions,.graph-panel-header,.preview-panel-header,
+    .properties-panel-header,.library-rail-heading)
+button:not(:where([hidden],.compact-help,.tf-window-close,.tf-window-expand,.tf-expand-control,
+  .material-studio-close,.asset-collection-close,[data-close],#project-settings-close,#snapshot-close,
+  #tf-library-close,#tf-template-close,.tf-window-scale button,.toolbar-dropdown button,
+  .settings-tabs button,.tf-library-tabs button,.academy-path-lessons button,
+  .material-studio-list > button,.material-texture-slot,.asset-card,.asset-preview,.asset-swatch,
+  .terrain-layout-tile,.terrain-layout-source,.world-source-card,.world-tile,.world-brush,
+  .tf-action-primary,.tf-action-danger,.academy-hero-copy button,button.active,button[aria-pressed=true],
+  .workspace-tab-list button,.graph-node button)) {
+  box-sizing:border-box; min-height:var(--tf-control-height); padding:5px 9px;
+  border:1px solid var(--tf-control-edge); border-radius:var(--tf-control-radius);
+  font:500 13px/18px system-ui,sans-serif; background-color:var(--tf-control-fill);
+  color:var(--tf-control-text);
+}
+:is(#node-properties,.material-studio-dialog,.tf-library-dialog,.tf-export-dialog,
+    #tf-academy,#tf-node-handbook,.asset-detail,.node-appearance-dialog,.review-dialog)
+:is(button.tf-action-primary,.academy-hero-copy button) {
+  background:var(--tf-control-accent); border:1px solid var(--tf-control-accent);
+  color:#11261b; border-radius:var(--tf-control-radius); min-height:var(--tf-control-height);
+  font:600 13px/18px system-ui,sans-serif; padding:5px 14px;
+}
+:is(#node-properties,.tf-library-dialog,.material-studio-dialog) button.material-studio-launch {
+  color:#b6e4c9; border-color:#628e79;
+}
+:is(#node-properties,.tf-library-dialog,.material-studio-dialog) button.tf-remove,
+#snapshot-modal button.tf-remove,#recovery-list button:last-child,
+#node-properties .parameter-presets button:last-child {color:var(--tf-control-danger)}
+:is(#tf-academy,#tf-node-handbook,.material-studio-dialog,.tf-library-dialog,.tf-export-dialog,
+    .node-appearance-dialog,.asset-detail,.review-dialog)
+:is(.tf-dialog-actions,.tf-template-actions,.tf-export-buttons,.studio-dialog-actions,
+    .world-studio-footer,.terrain-layout-footer,.appearance-actions,.project-settings-form footer)
+> button:not(.tf-single-control) {min-width:84px; padding-inline:14px}
+:is(.tf-library-dialog,.material-studio-dialog,#tf-academy,#tf-node-handbook)
+:is(.library-actions,.snapshot-actions,.library-toolbar-filters,.library-toolbar-actions,
+    .academy-navigation,.academy-footer,.tf-window-header-actions,.academy-header-actions) {
+  gap:var(--tf-control-gap); align-items:center;
+}
+:is(#tf-library-modal,.tf-library-dialog,#project-settings-modal) :is(.settings-tabs,.tf-library-tabs) {
+  gap:6px; padding:8px 16px; background:#141f29; border-bottom:1px solid var(--tf-dialog-divider);
+}
+:is(#tf-library-modal,.tf-library-dialog,#project-settings-modal) :is(.settings-tabs,.tf-library-tabs) button {
+  min-height:var(--tf-control-height); padding:5px 12px; border:1px solid transparent;
+  background:transparent; color:#c2d2df; font:500 13px/18px system-ui,sans-serif;
+  border-radius:var(--tf-control-radius); box-shadow:none;
+}
+:is(#tf-library-modal,.tf-library-dialog,#project-settings-modal) :is(.settings-tabs,.tf-library-tabs) button:is(.active,[aria-selected=true]),
+:is(#terrain-presentation,.material-studio-dialog,.task-monitor,#tf-academy) button:is(.active,[aria-pressed=true]):not(.tf-expand-control) {
+  background:var(--tf-control-active); color:#d5f4e3; border-color:#74aa90;
+}
+#tf-library-modal :is(.tf-library-tabs,.tf-library-tools) {padding-inline:16px}
+#tf-library-modal .tf-library-tools {align-items:center}
+#tf-library-modal .library-toolbar-row {width:100%}
+
+/* Square icon controls, including dynamically mounted reset buttons. */
+:is(#node-properties,.material-studio-dialog,.tf-library-dialog,.analysis-panel,
+    .graph-tools,.library-rail-heading,.review-dialog,.tf-export-dialog)
+:is(button.tf-single-control,button[data-hide],button.property-reset):not(.compact-help,.node-favorite-toggle,.tf-window-close,.material-studio-close,[data-close],.tf-window-scale button,[hidden]) {
+  box-sizing:border-box; width:var(--tf-control-height); min-width:var(--tf-control-height);
+  height:var(--tf-control-height); min-height:var(--tf-control-height);
+  padding:0; flex:none; line-height:1; text-align:center;
+}
+#node-properties .property-field-row > button.property-reset,
+.material-studio-dialog .material-studio-number > button,
+.material-studio-dialog .terrain-layout-setting > button {padding:0}
+.material-studio-dialog.with-assets .material-studio-number,
+#node-properties .biome-numeric-field {grid-template-columns:minmax(0,1fr) 72px var(--tf-control-height);gap:6px}
+#node-properties .biome-numeric-field label {grid-column:1/-1}
+.material-studio-dialog .terrain-layout-setting {grid-template-columns:minmax(0,1fr) 72px var(--tf-control-height);gap:6px}
+#node-palette .node-palette-item {grid-template-columns:minmax(0,1fr) 28px;align-items:center}
+#node-palette .node-palette-item button:first-child {min-height:32px;line-height:18px}
+#node-palette .node-palette-item .node-favorite-toggle {
+  width:28px; height:32px; min-height:32px; padding:0; align-self:center;
+}
+#node-palette .node-favorite-toggle[aria-pressed=true] {color:var(--tf-control-accent); border-color:#658e7d}
+#quick-start .quick-actions button {min-height:32px; padding-inline:6px}
+#node-properties :is(.related-lessons,.parameter-presets) {padding:0 8px}
+#node-properties :is(.related-lessons,.parameter-presets) summary {line-height:20px; padding:6px 0}
+#node-properties :is(.related-lessons,.parameter-presets)[open] {padding-bottom:8px}
+#node-properties .parameter-presets > div {gap:6px}
+#node-properties .parameter-presets select {margin-top:0}
+#node-properties .parameter-presets button {flex:1 1 auto}
+#terrain-view .terrain-controls {align-items:center;gap:8px; padding:8px 10px}
+#terrain-view .terrain-controls label:has(select) {flex:1 1 260px;min-width:0}
+#terrain-view .terrain-controls label select {flex:1; min-width:0;max-width:100%;text-overflow:ellipsis}
+#terrain-view .terrain-controls label:has(input[type=checkbox]) {min-height:32px}
+#terrain-view .terrain-controls button {flex:0 0 auto}
+#terrain-view .terrain-controls input[type=range] {margin-inline:0}
+#group-breadcrumb .tf-single-control {width:28px;padding:0}
+#snapshots-action {gap:6px}
+@media (max-width:1450px) {
+  .graph-tools .toolbar-actions > button:not(.tf-single-control) {padding-inline:6px !important}
+}
+
+/* Preserve the semantics of destructive actions and expose keyboard focus. */
+body :is(input,textarea,button,select,summary,a[href]):focus-visible {
+  outline:2px solid var(--tf-control-accent); outline-offset:1px;
+}
+body :is(button,input,select,textarea):disabled {opacity:.5; cursor:not-allowed}
+body :is(input,select,textarea):enabled:hover {border-color:#78998f}
+:is(#tf-library-modal,#tf-academy,#tf-node-handbook,#project-settings-modal,#snapshot-modal,
+    #node-properties,#terrain-view,.analysis-panel,.tf-library-dialog,.tf-export-dialog,
+    .material-studio-dialog,.asset-detail,.pbr-editor,.task-monitor,.graph-tools,
+    .review-dialog,.library-rail-heading,#node-palette) button:enabled:hover:not(.compact-help,.tf-window-close,[data-close],.material-studio-close) {
+  border-color:var(--tf-control-accent);
+}
+:is(.tf-library-dialog,.material-studio-dialog,.tf-export-dialog,#tf-academy,
+    .asset-detail,.node-appearance-dialog) button.tf-action-primary:enabled:hover {filter:brightness(1.09)}
+:is(#node-properties,#snapshot-modal,#recovery-list) button.tf-remove:enabled:hover {
+  background:#4d2a30; border-color:#cb7779;
+}
+.review-dialog > header {
+  margin:-18px -18px 16px; padding:10px 14px; gap:8px;
+  min-height:53px; background:#263747; border-bottom:1px solid var(--tf-dialog-divider);
+}
+.review-dialog > header strong {font:600 15px/1.35 system-ui,sans-serif;letter-spacing:normal}
+.review-dialog {border-radius:var(--tf-dialog-radius); background:var(--tf-dialog-bg)}
+body :is(.tf-window-close,.material-studio-close,.asset-collection-close,
+  #tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,
+  #tf-template-close,#project-settings-close,#snapshot-close):has(> svg.tf-control-icon)::before {content:none}
+
+#terrain-view .terrain-controls label:not([hidden]):has(> :is(#main-output-select,#terrain-material)) {
+  display:grid; grid-template-columns:58px minmax(0,1fr); min-width:0;
+}
+#terrain-view :is(#main-output-select,#terrain-material) {width:100%}
+body :is(.graph-tools .toolbar-dropdown > summary,button.tf-expand-control,button.tf-float-toggle,
+  #node-palette .node-palette-item button):not(:hover,[aria-pressed=true],[open] > summary) {
+  background-color:var(--tf-control-fill); border-color:var(--tf-control-edge);
+}
+body :is(.graph-tools .toolbar-dropdown > summary,button.tf-expand-control,button.tf-float-toggle,
+  #node-palette .node-palette-item button:first-child) {color:var(--tf-control-text)}
+@media (max-height:800px) {
+  #preview-panel:not(.terrain-expanded) .preview-scroll-body > #terrain-view > #three {
+    min-height:160px;
+  }
+}
+
+/* Export actions stay reachable while previews and optional fields scroll. */
+.tf-export-overlay > .tf-export-dialog {
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  max-height:min(90vh, calc(100vh - 40px));
+  padding:0;
+  overflow:hidden;
+}
+.tf-export-overlay .tf-export-dialog > h2.tf-window-heading {
+  box-sizing:border-box;
+  flex:none;
+  min-height:53px;
+  padding:10px 14px;
+  margin:0;
+  background:#263747;
+  color:var(--tf-control-text);
+  font:600 var(--tf-dialog-title-size)/1.35 system-ui,sans-serif;
+  text-transform:none;
+  letter-spacing:normal;
+}
+.tf-export-body {
+  min-height:0;
+  padding:14px 16px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:var(--tf-dialog-border) var(--tf-dialog-bg);
+}
+.tf-export-body > p:first-child {margin-top:0}
+.tf-export-dialog > .tf-export-buttons {
+  flex:none;
+  margin:0;
+  padding:10px 16px;
+  gap:var(--tf-control-gap);
+}
+@media (max-height:300px) {
+  .tf-export-overlay > .tf-export-dialog {overflow:auto}
+  .tf-export-body {flex:none}
+}
+
+/* Selection changes contrast, never the size or shape of a tab. */
+body.task-monitor nav button,
+body.task-monitor nav button[aria-pressed] {
+  box-sizing:border-box;
+  height:var(--tf-control-height);
+  min-height:var(--tf-control-height);
+  border-radius:var(--tf-control-radius);
+  font:500 13px/18px system-ui,sans-serif;
+  padding:5px 9px;
+}
+.material-studio-dialog .material-studio-list > button,
+.material-studio-dialog .material-studio-previews button,
+.terrain-layout-dialog button.terrain-layout-tile,
+.material-studio-dialog button.material-texture-slot {
+  border-radius:var(--tf-control-radius);
+}
+.material-studio-dialog .material-studio-list > button:not(.active,[aria-pressed=true],:hover) {
+  background:var(--tf-control-fill);
+  border-color:var(--tf-control-edge);
+  color:var(--tf-control-text);
+}
+body :is(#snapshots-action,.graph-tools > .toolbar-actions > button, .graph-tools .toolbar-dropdown > summary,
+         button.tf-expand-control,button.tf-float-toggle):hover:not(:disabled,[aria-pressed=true],[open] > summary) {
+  background-color:#222c36;
+  border-color:var(--tf-control-accent);
+}
+
+.terrain-layout-dialog > .terrain-layout-body {min-height:0; min-width:0; overflow:auto}
+.terrain-layout-dialog > .terrain-layout-footer {flex:none; margin:0; padding:10px 16px}

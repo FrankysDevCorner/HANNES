@@ -22,7 +22,7 @@ export function renderSculptPainter(node, pane) {
         mode.append(option);
     }
     mode.title = "Brush mode";
-    controls.append(mode);
+
     const radius = document.createElement("input");
     radius.type = "number";
     radius.min = "0.005";
@@ -30,7 +30,7 @@ export function renderSculptPainter(node, pane) {
     radius.step = "0.005";
     radius.value = "0.055";
     radius.title = "Radius (fraction of terrain width)";
-    controls.append(radius);
+
     const strength = document.createElement("input");
     strength.type = "number";
     strength.min = "0.001";
@@ -38,11 +38,12 @@ export function renderSculptPainter(node, pane) {
     strength.step = "0.005";
     strength.value = isMask ? "0.5" : "0.045";
     strength.title = "Strength per stamp";
-    controls.append(strength);
-    const hint = document.createElement("span");
-    hint.textContent = "Radius / Strength";
-    hint.style.cssText = "font-size:var(--tf-font-small);color:#a8b9c7;align-self:center";
-    controls.append(hint);
+    for (const [name,control] of [["Brush mode",mode],["Radius",radius],["Strength",strength]]) {
+        const label = document.createElement("label");
+        label.textContent = name;
+        label.append(control);
+        controls.append(label);
+    }
     pane.append(controls);
     const canvas = document.createElement("canvas");
     canvas.width = 240;

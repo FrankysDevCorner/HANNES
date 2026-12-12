@@ -9,7 +9,6 @@ const actionIcons = {
   "save-project": "save",
   "export-portable-project": "export",
   "import-portable-project": "import",
-  "snapshots-action": "snapshot",
   "project-settings-action": "settings",
   "reset-graph": "reset",
 };

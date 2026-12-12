@@ -1,8 +1,6 @@
-# HANNES 1.0 — User Guide
+# HANNES 1.5.0 — User Guide
 
-**Working resolution:** Settings → App → Terrain → Default terrain resolution is 256 × 256 initially. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
-
-**Build 42.1.0.27 · English interface**
+**Stable · English interface**
 
 HANNES is designed to be explored one workflow at a time. This guide explains how to combine tools; the in-app **Node Handbook** is the reference for individual node parameters, ports and examples. Start with the [Quick Start](QUICK-START.md) if you have never used HANNES before.
 
@@ -22,6 +20,8 @@ The welcome screen showcases built-in template landscapes in three slowly slidin
 
 ## 1. Build a terrain
 
+**Working resolution:** Settings → Project → Terrain sets the default terrain resolution for this project. The initial value is 256 × 256 unless a previous browser preference exists. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
+
 The Graph is a data-flow diagram, not a sequence of commands. Each node produces data for the next node. Changing an upstream parameter can affect every connected downstream result.
 
 **A minimal terrain:**
@@ -36,6 +36,24 @@ A heightmap is a scalar raster. Some nodes use the same port type for masks or i
 Use the preview's **Output** selector when a graph contains several terrain outputs. Orbit with a drag, zoom with the wheel, pan with a right-drag and use **Reset camera** if you lose sight of the terrain. Preview height and lighting controls are for inspection; do not assume they change exported elevation values.
 
 ## 2. Learn and organize
+
+Press / in the editor, type dunes and press Enter. Escape clears a search. Press Escape again to leave the search box. Press Shift+P to open Parameter presets. Select Drifting sand and check the values before applying. Change Frequency to 9 and the preview shows how to return to 6. Applying the same values twice is disabled. Undo returns to the previous settings.
+
+Click the question mark next to Asymmetry. Compare two fixed examples with the current value, reset default and range. When a lesson is available, the Academy button opens the first lesson listed in Properties. Select Noise and press Shift+L to see its related lessons.
+
+| Shortcut | Editor action |
+| --- | --- |
+| / | Focus the visible node search and select existing text |
+| Shift+P | Toggle presets for the selected node when available |
+| Shift+L | Toggle related lessons when available |
+| Ctrl+S or Cmd+S | Download the active project, including snapshots |
+
+Leave text fields and selectors before using these shortcuts. Open dialogs keep their own keyboard controls. You can also use the existing buttons and disclosure arrows.
+
+Named presets are local to the browser. They save scalar values for a node type. Resolution, image files, scripts and custom group controls stay unchanged. Choose **Save as…** to keep your current settings. Only your own presets can be deleted.
+
+### Learning tools
+
 
 Open **Academy** from the Graph toolbar for step-by-step lessons. Its movable reader stays available while you work; template links open the Library rather than inserting or replacing nodes automatically. The [complete offline guide](ACADEMY.html) contains the same lessons, with template previews and expandable wiring tables. Node Handbook links to relevant lessons. Getting Started covers the toolbar, node anatomy, graph navigation, frames, sticky notes, groups, published ports and parameters, Properties, previews, Library and project workflows. Behind the Algorithms explores heightmaps, Voronoi, Perlin noise, fractal noise and erosion, with interactive experiments in the integrated Academy. Contextual parameter help provides guidance where available; selected parameters also offer visual examples.
 
@@ -60,6 +78,8 @@ Try **PBR Map Production** to explore generated normal, bump and roughness maps,
 
 ## 4. Analyze a terrain
 
+Use **Snapshots → Compare previews** to compare saved outputs. Drag the divider or use the keyboard slider. **Workspace → Before / After** compares nodes instead. Choose **Present** beneath the 3D view to inspect a terrain without the editor panels. Move the pointer to reveal controls and press Escape to return. Finish sculpting or placing craters first.
+
 Analysis panels are hidden in the factory workspace. Enable them from **Workspace** when you need them. Each panel can be docked, floated, resized or expanded independently.
 
 | Panel | Workflow |
@@ -82,6 +102,26 @@ The correct export depends on the selected node and its connected data. Right-cl
 ZIP exports contain a `manifest.json` describing the category, asset type and exported files. Do not confuse an exported terrain raster with an editable HANNES project. Save the project separately.
 
 ## 6. Save and transfer
+
+HANNES 1.5.0 Stable opens format 3 projects, including files from previews R7 through R9 and the 1.5.0 release candidates. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+
+### Snapshots and comparison
+
+Start with Emerald Valley. Capture a snapshot, change one Noise setting, then capture another. Save and reopen the project. Compare the previews and restore each version. Exporting one version creates a standalone project. Deleting other snapshots does not affect it.
+
+JSON files, portable ZIPs and local recovery use the same compact project data. Repeated nodes in the same position in the node list, layout, connections, settings, embedded images and identical previews can share storage. Savings depend on what changed. The 32 MB meter measures the saved JSON, not memory use. Each restored snapshot is editable independently.
+
+In **Project → HANNES Settings → Project → Snapshots**, choose the limit, replacement policy, warnings and preview settings. Try a limit of three. Capture three named states and protect the first. Create a fourth. With Ask, the confirmation names the oldest unprotected state. Cancel keeps all three. Replace oldest skips the confirmation. Stop creating blocks capture at the limit. No policy removes protected states or discards extra states to fit a large file. Lowering the limit keeps the current list. If the count exceeds the new limit, free slots or raise it before creating another snapshot.
+
+Choose Clean up to select several unprotected snapshots. Review the selection before confirming deletion. Export saves one state as an independent project with no snapshot list. Projects with referenced Library assets use a portable ZIP. Restore keeps the current snapshot rules and project resolution. Save the project after changes.
+
+The first meter shows slots in use (1–20 allowed). External Library files in portable archives are excluded from the JSON size meter. Warnings default to 80%. Turning off preview images affects future snapshots only. A snapshot without an image can still be restored or exported.
+
+### Automatic recovery
+
+Open **Project → HANNES Settings → Project → Recovery** to inspect or restore drafts. Automatic recovery is enabled by default. After an edit the browser writes the active project and its snapshots to IndexedDB at the selected interval. Choose 1, 5, 15, 30 or 60 seconds. Hiding the tab also triggers a pending save. Choose 1, 3, 5 or 10 sessions. Each session keeps its latest state. Defaults are 1 second and 3 sessions. Reopening a draft resets undo history. Disabling recovery keeps existing copies until you delete them. Changes still in progress at shutdown can be lost. Project size limits, browser quotas, missing assets and clearing site data can prevent recovery. Save a file for lasting work.
+
+### Project files
 
 **Project → Save Project** downloads editable JSON or a portable ZIP when referenced Library assets are needed; **Open Project** loads either format. **Snapshots** lets you name and describe graph states for later comparison or recovery; snapshots are stored when you save the project. They are not a replacement for independent backups.
 

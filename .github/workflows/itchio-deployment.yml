@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Existing stable release tag
         required: true
-        default: v1.4.1
+        default: v1.5.0
         type: string
       upload_to_itch:
         description: Explicitly upload after successful checks
@@ -61,11 +61,10 @@ jobs:
           mkdir -p dist/hannes
           cp index.html LICENSE THIRD-PARTY-NOTICES.md dist/hannes/
           cp -a assets docs src styles vendor tools dist/hannes/
-          if [ -d projects ]; then
-            cp -a projects dist/hannes/
-          fi
+          # Exclude legacy format 2 examples and repository-only documentation.
+          rm -rf dist/hannes/assets/showcase dist/hannes/docs/development
           # Keep the Academy-linked guides and Godot screenshot.
-          rm -f dist/hannes/docs/{ARCHITECTURE,ROADMAP,TECHNICAL-AUDIT}.md
+          rm -f dist/hannes/docs/{ARCHITECTURE,ROADMAP,TECHNICAL-AUDIT,CONTRIBUTING,CHANGELOG}.md
           rm -f dist/hannes/docs/screenshots/{academy,material-studio,node-editor,welcome}.webp
           entries=$(find dist/hannes -mindepth 1 | wc -l)
           echo "Expanded itch.io entries (files + directories): $entries/1000"

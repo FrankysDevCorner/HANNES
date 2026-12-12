@@ -1,0 +1,75 @@
+/* Properties uses the inspector width, including when docked or floating. */
+#node-properties {
+  container: inspector / inline-size;
+  --field-value: 92px;
+  --field-gap: 6px;
+}
+#node-properties > * {flex-shrink:0;min-width:0}
+#node-properties > h3 {margin:0}
+#node-properties .property {gap:4px}
+#node-properties .property > span:first-child {line-height:20px}
+#node-properties .property > span > label {cursor:pointer}
+#node-properties .property-field-row {gap:var(--field-gap)}
+#node-properties .property-field-row > button,
+#node-properties .material-layer-header .material-layer-remove {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:var(--tf-control-height);min-width:var(--tf-control-height);
+  height:var(--tf-control-height);padding:0;
+}
+#node-properties .property-field-row--slider {
+  display:grid;grid-template-columns:var(--field-value) minmax(0,1fr) var(--tf-control-height);
+}
+#node-properties .property-field-row--slider > input:is([type=number],[type=range]) {
+  width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box;
+}
+#node-properties input[type=number] {font-variant-numeric:tabular-nums}
+#node-properties .property-field-row > select {text-overflow:ellipsis}
+#node-properties .property-boolean {
+  display:grid;grid-template-columns:16px minmax(0,1fr) var(--tf-control-height);
+  align-items:center;column-gap:8px;row-gap:0;
+}
+#node-properties .property-boolean > .property-field-row {display:contents}
+#node-properties .property-boolean > span {grid-column:2;grid-row:1}
+#node-properties .property-boolean input[type=checkbox] {grid-column:1;grid-row:1;width:16px;margin:0}
+#node-properties .property-boolean .property-reset {grid-column:3;grid-row:1}
+#node-properties .property-boolean > .parameter-link-controls {grid-column:1/-1}
+#node-properties .property-editor-grid > label {display:grid;min-width:0;gap:4px}
+#node-properties .property-editor-grid > label:first-child {grid-column:1/-1}
+#node-properties .property-editor-grid :is(input,select) {min-width:0;width:100%}
+#node-properties .property-editor-actions {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;
+}
+#node-properties .property-editor-actions > :last-child:nth-child(odd) {grid-column:1/-1}
+#node-properties .property-editor-square {align-self:center}
+#node-properties .property input[type=file] {
+  border:0;padding:0;box-sizing:border-box;height:var(--tf-control-height);
+  font:400 13px/32px system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;color:var(--muted);
+}
+#node-properties input[type=file]::file-selector-button {
+  height:var(--tf-control-height);border:1px solid var(--tf-control-edge);
+  border-radius:var(--tf-control-radius);background:var(--tf-control-fill);color:var(--tf-control-text);
+  font:500 13px/18px system-ui,sans-serif;cursor:pointer;margin-right:8px;padding:5px 9px;
+}
+#node-properties input[type=file]:hover::file-selector-button {border-color:var(--tf-control-accent)}
+#node-properties .parameter-presets > div {
+  display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:var(--field-gap);
+}
+#node-properties .parameter-presets > div > button {min-width:0;padding-inline:4px}
+#node-properties :is(.parameter-presets,.related-lessons) {margin:0}
+#node-properties .biome-property-controls > button.property-add-button {margin-inline:0;width:100%}
+#node-properties .material-layer-header .material-layer-remove {color:var(--tf-control-danger)}
+@container inspector (max-width:240px) {
+  #node-properties .property-field-row--slider {--field-value:82px}
+  #node-properties .parameter-presets > div {grid-template-columns:1fr 1fr}
+  #node-properties .parameter-presets > div > button:last-child {grid-column:1/-1}
+}
+@container inspector (max-width:185px) {
+  #node-properties .property-field-row--slider {grid-template-columns:minmax(0,1fr) var(--tf-control-height)}
+  #node-properties .property-field-row--slider > input[type=range] {grid-column:1/-1;grid-row:2}
+  #node-properties .property-field-row--slider > button {grid-column:2;grid-row:1}
+  #node-properties .property-editor-actions,#node-properties .property-editor-grid {grid-template-columns:minmax(0,1fr)}
+}
+#node-properties .curve-presets {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:var(--field-gap);
+}
+#node-properties .curve-presets > button {min-width:0}

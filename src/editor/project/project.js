@@ -6,8 +6,8 @@ import { definitionForNode } from "../../engine/groups/group-authoring.js";
 import { expandGroups } from "../../engine/groups/groups.js";
 import { packProjectAssets, validateProjectAssets, unpackProjectAssets } from "./project-assets.js";
 
-export const PROJECT_FORMAT = "terraforge-project";
-export const PROJECT_VERSION = 2;
+export const PROJECT_FORMAT = "hannes-project";
+export const PROJECT_VERSION = 3;
 
 function object(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -43,12 +43,12 @@ export function serializeProject(
     }),
   );
   validateProject(document);
-  return JSON.stringify(document, null, 2);
+  return JSON.stringify(document);
 }
 export function validateProject(document) {
   check(object(document), "expected an object");
-  check(document.format === PROJECT_FORMAT, "unknown file format");
-  check(document.version === PROJECT_VERSION, "unsupported project version");
+  check(document.format === PROJECT_FORMAT, `expected a HANNES project in format ${PROJECT_VERSION}. Open older files in their original build.`);
+  check(document.version === PROJECT_VERSION, `unsupported project version. This build reads format ${PROJECT_VERSION}.`);
   validateProjectAssets(document);
   if (document.settings !== undefined) normalizeSettings(document.settings);
   if (document.seamless !== undefined) seamlessSettings(document.seamless);
@@ -199,6 +199,11 @@ export function parseProject(text) {
   } catch {
     throw new Error("Invalid project: malformed JSON");
   }
+  return loadProjectDocument(document);
+}
+
+// Takes ownership of a parsed standalone project and resolves its local assets.
+export function loadProjectDocument(document) {
   validateProject(document);
   unpackProjectAssets(document);
   // Experimental global setting migrates to one independent terminal per connected Preview.

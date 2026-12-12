@@ -32,7 +32,7 @@ function minimum(el, b) {
     }
     return { w: Math.min(b.w, Math.max(base, fixedWidth)), h: Math.min(b.h, Math.max(reader ? 340 : 540, fixedHeight + 160)) };
 }
-function fit(el) {
+export function fitWindow(el) {
     if (!visible(el))
         return;
     const { w, h } = bounds(el);
@@ -40,19 +40,29 @@ function fit(el) {
         return;
     el.style.maxWidth = `${w}px`;
     el.style.maxHeight = `${h}px`;
-    if (expanded.has(el)) {
-        el.style.width = `${w}px`;
-        el.style.height = `${h}px`;
-        if (el.matches(readers)) {
-            el.style.left = '0px';
-            el.style.top = '0px';
-            el.style.right = 'auto';
-        }
-    }
+    const academyExpanded = el.id === 'tf-academy' &&
+        el.querySelector('[data-expand]')?.getAttribute('aria-pressed') === 'true';
     const min = minimum(el, { w, h });
     el.style.minWidth = `${min.w}px`;
     el.style.minHeight = `${min.h}px`;
+    if (academyExpanded || expanded.has(el)) {
+        const reader = el.matches(readers);
+        el.style.width = `${reader ? Math.max(min.w, w - 40) : w}px`;
+        el.style.height = `${reader ? Math.max(min.h, h - 40) : h}px`;
+        if (!reader) return;
+    }
     if (el.matches(readers)) {
+        const maximized = academyExpanded || expanded.has(el);
+        if (maximized || !el.hasAttribute('data-manual-geometry')) {
+            if (!maximized) {
+                el.style.width = `${Math.max(min.w, Math.min(850, w - 40))}px`;
+                el.style.height = `${Math.max(min.h, Math.min(700, h - 40))}px`;
+            }
+            el.style.left = `${(w - el.offsetWidth) / 2}px`;
+            el.style.top = `${(h - el.offsetHeight) / 2}px`;
+            el.style.right = 'auto';
+            return;
+        }
         const r = el.getBoundingClientRect(), s = uiScale();
         el.style.right = 'auto';
         el.style.left = `${Math.max(0, Math.min(w - el.offsetWidth, r.left / s))}px`;
@@ -91,7 +101,7 @@ function installScale(el) {
         reset.setAttribute('aria-label', `Window content scale ${percent} percent. Reset to 100 percent`);
         minus.disabled = percent === 70;
         plus.disabled = percent === 150;
-        fit(el);
+        fitWindow(el);
         el.dispatchEvent(new Event('tf-window-resized'));
     };
     minus.addEventListener('click', () => apply(percent - 10));
@@ -109,20 +119,16 @@ function initializeGeometry(el) {
     const b = bounds(el);
     if (!(b.w > 0 && b.h > 0))
         return;
-    const reader = el.matches(readers);
+    if (el.matches(readers)) {
+        initialized.add(el);
+        return;
+    }
     const studio = el.matches('.material-studio-dialog');
-    const margin = reader ? 40 : 0;
-    const available = { w: Math.max(1, b.w - margin), h: Math.max(1, b.h - margin) };
     const min = minimum(el, b);
-    const w = Math.min(b.w, Math.max(min.w, Math.min(studio ? 1120 : 850, available.w)));
-    const h = Math.min(b.h, Math.max(min.h, Math.min(studio ? 760 : 700, available.h)));
+    const w = Math.min(b.w, Math.max(min.w, Math.min(studio ? 1120 : 850, b.w)));
+    const h = Math.min(b.h, Math.max(min.h, Math.min(studio ? 760 : 700, b.h)));
     el.style.width = `${w}px`;
     el.style.height = `${h}px`;
-    if (reader) {
-        el.style.right = 'auto';
-        el.style.left = `${(b.w - w) / 2}px`;
-        el.style.top = `${(b.h - h) / 2}px`;
-    }
     initialized.add(el);
 }
 const expanded = new WeakMap();
@@ -154,7 +160,7 @@ function installExpand(el) {
                 expanded.set(el, Object.fromEntries(['width', 'height', 'left', 'top', 'right'].map(key => [key, el.style[key]])));
                 el.classList.add('tf-window-expanded');
             }
-            fit(el);
+            fitWindow(el);
             setExpandControl(button, expanded.has(el), 'window');
             el.dispatchEvent(new Event('tf-window-resized'));
         });
@@ -189,6 +195,7 @@ function install(el) {
                 if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3)
                     return;
                 drag.moved = true;
+                if (el.matches(readers)) el.setAttribute('data-manual-geometry', '');
                 const s = uiScale(), dx = (e.clientX - drag.x) / s, dy = (e.clientY - drag.y) / s, b = bounds(el), reader = el.matches(readers), factor = reader ? 1 : 2;
                 const min = minimum(el, b), minW = min.w, minH = min.h;
                 const clamp = (v, min, max) => Math.max(Math.min(min, max), Math.min(max, v));
@@ -207,7 +214,7 @@ function install(el) {
                     el.style.left = `${edge.includes('w') ? drag.l + drag.w - w : drag.l}px`;
                     el.style.top = `${edge.includes('n') ? drag.t + drag.h - h : drag.t}px`;
                 }
-                fit(el);
+                fitWindow(el);
             });
             for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
                 grip.addEventListener(type, () => { if (!drag)
@@ -217,7 +224,7 @@ function install(el) {
         }
     }
     initializeGeometry(el);
-    fit(el);
+    fitWindow(el);
 }
 export function initializeWindowResize() {
     const scan = () => document.querySelectorAll(selector).forEach(install);

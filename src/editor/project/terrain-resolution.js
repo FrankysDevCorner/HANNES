@@ -1,4 +1,4 @@
-/** Device-wide authoring preference. Only new nodes/templates and explicit resets
+/** Project authoring resolution with a legacy device fallback. Only new nodes/templates and explicit resets
  * consume it; the engine, saved graphs, imports and cache identities stay deterministic. */
 import { getOperation } from '../../engine/nodes/registry.js';
 
@@ -12,7 +12,15 @@ export function normalizeTerrainResolution(value) {
 }
 let sessionResolution = DEFAULT_TERRAIN_RESOLUTION;
 let sessionOnly = false;
+let projectResolution;
+export function setProjectResolution(value) {
+  projectResolution = normalizeTerrainResolution(value);
+}
 export function readTerrainResolution(storage) {
+  if (!storage && projectResolution) return projectResolution;
+  return legacyResolution(storage);
+}
+export function legacyResolution(storage) {
   if (!storage && sessionOnly) return sessionResolution;
   try { return normalizeTerrainResolution((storage ?? globalThis.localStorage).getItem(TERRAIN_RESOLUTION_KEY)); }
   catch { return sessionResolution; }

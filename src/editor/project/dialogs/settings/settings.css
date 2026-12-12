@@ -1,6 +1,7 @@
 #project-settings-modal {
   max-width: 620px;
   width: min(94vw, 620px);
+  height: min(760px, 88vh);
   max-height: 88vh;
   padding: 0;
   overflow: hidden;

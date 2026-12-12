@@ -1,8 +1,8 @@
-# HANNES 1.0 — Quick Start
+# HANNES 1.5.0 — Quick Start
 
-**Working resolution:** Settings → App → Terrain → Default terrain resolution is 256 × 256 initially. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
+**Stable · English interface**
 
-**Build 42.1.0.27 · English interface**
+Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.5.0 uses project format 3. Extract it into a separate folder.
 
 Create procedural landscapes with a visual graph. Start with a ready-made terrain, change a few parameters, and export a heightmap. You do not need to learn every node first.
 
@@ -34,11 +34,15 @@ If you already have a static web server, serve the extracted directory and open 
 
 On the welcome screen, click **Enter Editor** when you are ready. **Explore Academy** opens the offline lessons in a separate tab. The editor never starts automatically. The showcase slides automatically between three groups of landscapes. With reduced motion enabled, all landscapes are displayed without animation. See the [local-first privacy guide](PRIVACY.html).
 
-HANNES includes its Three.js renderer. No npm installation is required to run the application. Browser zoom should be 100%; the initial HANNES UI scale is 80%.
+HANNES includes its Three.js renderer. No npm installation is required to run the application. Browser zoom should be 100%; the initial HANNES UI scale is 100%.
 
 ## 2. Make your first terrain
 
-Alternatively, choose **Project → New Project** to open the Terrain Wizard. Select a starting landscape or an empty graph. The wizard creates editable nodes using the default terrain resolution. Save your existing project before replacing it.
+The default working resolution is 256 × 256 unless you have saved a different preference. Choose **Project → HANNES Settings → Project → Terrain** to set the resolution for new nodes and templates. Existing nodes keep their settings.
+
+On an empty graph, select **Emerald Valley** in Quick start. Select Noise, press **Shift+P** and try **Rocky slopes**. Use **Undo** to return to the original settings. If examples are hidden, enable them under **Project → HANNES Settings → Project → Quick start**.
+
+For a different starting point, choose **Project → New Project** to open the Terrain Wizard. Select a starting landscape or an empty graph. The wizard creates editable nodes using the default terrain resolution. Save your existing project before replacing it.
 
 - Click **Library → Templates**, select **Beginner**, and search for **Emerald Valley**.
 - Choose **Insert nodes** or **Insert as nodes** (depending on the template's default insertion mode). This gives you an editable graph rather than a single group. Click **Fit** if necessary.
@@ -67,7 +71,7 @@ When you need more tools, enable **Terrain Cross-Section**, **Terrain Time Machi
 
 ## 5. Save and export
 
-- **Project → Save Project** downloads the editable project JSON. Use **Open Project** to load it again.
+- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.5.0 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
 - For a project that references imported textures or PBR assets, use **Export Portable Project** and **Import Portable Project** to transfer referenced assets with the graph. Keep backups of original assets and any custom library entries.
 - Right-click a connected **Terrain Output (Simple)** and choose **Export**. In **Terrain Export (Simple)** select **Heightmap**, choose PNG or RAW, and click **Export** once evaluation finishes. The heightmap is 16-bit. A color texture is available when the appropriate material is connected. The ZIP includes a manifest.
 - Other output types have their own export options. A **Contour Lines** node exports color map PNGs and 16-bit masks.
@@ -80,4 +84,4 @@ Script Nodes execute JavaScript in a worker; this is not a security sandbox. App
 
 If the app does not load, check that the server is running, that the port is free, and that WebGL is available. If a panel is too narrow, resize or expand it. If the interface is too small or large, adjust **App → UI scale** in HANNES Settings rather than combining two independent zoom settings.
 
-Next: see the [User Guide](USER-GUIDE.md) for task-oriented workflows, or open **Node Handbook** for individual node reference.
+See the [User Guide](USER-GUIDE.md) for task-oriented workflows, or open **Node Handbook** for individual node reference.

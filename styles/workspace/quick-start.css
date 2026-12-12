@@ -1,0 +1,52 @@
+#quick-start:not([hidden]) {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  margin: auto;
+  width: min(516px, 94%);
+  height: fit-content;
+  max-height: 92%;
+  overflow: auto;
+  box-sizing: border-box;
+  background: #16212cf7;
+  border: 1px solid #384c5d;
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 24px);
+  box-shadow: 0 16px 40px #060e1544;
+  text-align: left;
+}
+#quick-start h2 {
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: #eef5fa;
+  font: 600 21px/1.3 system-ui;
+  text-transform: none;
+  letter-spacing: -.4px;
+}
+#quick-start p { margin: 6px 0 18px; font-size: 13px; color: #b2c3d2; }
+#quick-examples { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+#quick-examples button {
+  display: block; min-width: 0; height: auto; padding: 0 0 10px; white-space: normal;
+  overflow: hidden; border-radius: 8px; background: #202e3b; font-size: 13px;
+}
+#quick-examples img { display: block; width: 100%; height: auto; object-fit: contain; margin-bottom: 10px; }
+#quick-examples button:is(:hover,:focus-visible) { background: #28443f; border-color: #84daba; }
+.quick-actions { display: flex; justify-content: space-between; flex-wrap: wrap; margin-top: 16px; }
+#quick-lesson, #quick-blank { border: none; background: transparent; padding: 0 3px; color: #96dfc0; }
+#quick-blank { color: #a7b8c7; }
+.quick-actions button:hover { text-decoration: underline; }
+#terrain-view .terrain-controls label { min-width: 0; max-width: 100%; }
+#terrain-view .terrain-controls label select { min-width: 0; flex-shrink: 1; }
+#graph-stage:has(#quick-start:not([hidden])) #graph-minimap { visibility: hidden; }
+.node-search-results { display: grid; gap: 6px; }
+.search-count { font-size: 12px; color: #bacee0; padding: 5px 1px 9px; }
+#node-palette .node-search-results button:first-child {
+  height: auto; padding: 7px 8px; text-align: left; border-left: 3px solid var(--accent);
+  display: block; line-height: 1.3;
+}
+.node-search-results small { display: block; color: #adc0d0; margin-top: 3px; font-size: 11px; }
+#node-palette .node-search-results .node-favorite-toggle { align-self: center; }
+#node-palette:has(input:focus) .node-search-results .node-palette-item:first-child button:first-child {
+  background: #243f42; border-color: #75c9ae;
+}

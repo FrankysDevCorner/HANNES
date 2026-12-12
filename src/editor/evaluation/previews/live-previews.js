@@ -100,7 +100,7 @@ export function evaluate({ reuseMain = false } = {}) {
     showPerformance([], null, "none", insights);
     editorState.resultCallback(null, ADD_OUTPUT);
     editorState.comparisonCallback(comparison.errors);
-    setMessage(ADD_OUTPUT);
+    setMessage(editorState.graph.nodes.length ? ADD_OUTPUT : "Add a generator and connect its Heightmap to Terrain Output.");
     return;
   }
   setMessage("Calculating previews and main graph");
@@ -155,7 +155,7 @@ export function evaluate({ reuseMain = false } = {}) {
     showPerformance(trace, results.at(-1)?.cacheDiagnostics, worker ? "worker" : "fallback", insights);
     if (!outputs.length) {
       editorState.resultCallback(null, ADD_OUTPUT);
-      setMessage(ADD_OUTPUT);
+      setMessage(editorState.graph.nodes.length ? ADD_OUTPUT : "Add a generator and connect its Heightmap to Terrain Output.");
       return;
     }
     if (!main || main.error || !main.result) {

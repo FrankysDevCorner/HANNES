@@ -1,3 +1,4 @@
+import { PROJECT_VERSION } from './project.js';
 import { zipFiles, crc32 } from '../export/shared/zip-export.js';
 import { prepareTexture } from '../assets/asset-store.js';
 import { makePbrAsset } from '../assets/pbr-asset.js';
@@ -9,20 +10,23 @@ const limit = 512 * 1024 * 1024;
 const validId = id => typeof id === 'string' && /^(sha256:[a-f0-9]{64}|pbr:[a-f0-9-]{36})$/.test(id);
 export function projectAssetIds(doc) {
     const ids = new Set();
-    function walk(v) { if (!v || typeof v !== 'object')
-        return; for (const [k, x] of Object.entries(v)) {
-        if (k.endsWith('AssetId') && x) {
-            if (!validId(x))
-                throw Error(`Invalid asset ID: ${x}`);
-            ids.add(x);
+    function walk(value) {
+        if (!value || typeof value !== 'object') return;
+        for (const [key, child] of Object.entries(value)) {
+            if (key.endsWith('AssetId') && child) {
+                if (!validId(child)) throw Error('Invalid asset ID in project.');
+                ids.add(child);
+            } else {
+                walk(child);
+            }
         }
-        else
-            walk(x);
-    } }
-    for (const p of [doc, ...(doc.snapshots || []).map(s => s.project)]) {
-        walk(p.graph);
-        walk(p.groups);
     }
+    function collect(project) {
+        walk(project.graph);
+        walk(project.groups);
+    }
+    collect(doc);
+    for (const snapshot of doc.snapshots ?? []) collect(snapshot.project);
     return ids;
 }
 // Read only the stored ZIP dialect produced by our existing exporter. Verify both directories and CRC.
@@ -62,8 +66,8 @@ function pbr(record, images) { if (!validId(record.id) || !record.id.startsWith(
     throw Error('Invalid PBR ID.'); const result = makePbrAsset(record, images, record); if (Object.keys(record.channels || {}).length !== Object.keys(result.channels).length)
     throw Error('Invalid PBR channels.'); return result; }
 export async function exportPortableProject(text, store, { decode } = {}) {
-    decodeSnapshotProject(text);
-    const ids = projectAssetIds(JSON.parse(text)), records = new Map();
+    const ids = projectAssetIds(decodeSnapshotProject(text));
+    const records = new Map();
     for (const id of ids) {
         const a = await store.get(id);
         if (!a || a.id !== id)
@@ -87,7 +91,7 @@ export async function exportPortableProject(text, store, { decode } = {}) {
         manifest.push(meta);
         entries.push({ name: path(a.id), data: new Uint8Array(await blob.arrayBuffer()) });
     }
-    const portableManifest = createExportManifest({ category: 'projects', assetType: 'portable-project', name: 'HANNES Project', source: {}, files: entries.map(entry => ({ path: entry.name })), details: { portableFormat: 'terraforge-portable', portableVersion: 1, assets: manifest } });
+    const portableManifest = createExportManifest({ category: 'projects', assetType: 'portable-project', name: 'HANNES Project', source: {}, files: entries.map(entry => ({ path: entry.name })), details: { portableFormat: 'hannes-portable', portableVersion: PROJECT_VERSION, assets: manifest } });
     entries.push({ name: 'manifest.json', data: enc.encode(JSON.stringify(portableManifest)) });
     const zip = zipFiles(entries);
     if (zip.size > limit)
@@ -100,17 +104,23 @@ export async function importPortableProject(bytes, store, { decode } = {}) {
         throw Error('Missing project or manifest.');
     if (files.get('project.json').length > MAX_PROJECT_BYTES)
         throw Error('Project exceeds 32 MB.');
-    const text = dec.decode(files.get('project.json')), loaded = decodeSnapshotProject(text), ids = projectAssetIds(JSON.parse(text)), manifest = JSON.parse(dec.decode(files.get('manifest.json')));
+    const loaded = decodeSnapshotProject(dec.decode(files.get('project.json')));
+    const ids = projectAssetIds(loaded);
+    let manifest;
+    try {
+        manifest = JSON.parse(dec.decode(files.get('manifest.json')));
+    } catch {
+        throw Error('Cannot read the portable project manifest. Choose an intact HANNES project ZIP.');
+    }
     const isStandard = isHannesExportManifest(manifest) && manifest.category === 'projects' && manifest.assetType === 'portable-project';
-    const isLegacy = manifest.format === 'terraforge-portable' && manifest.version === 1;
-    if (!isStandard && !isLegacy)
+    if (!isStandard || manifest.portableFormat !== 'hannes-portable' || manifest.portableVersion !== PROJECT_VERSION)
         throw Error('Unsupported portable manifest.');
     const assets = manifest.assets;
     if (!Array.isArray(assets))
         throw Error('Invalid portable asset manifest.');
     const records = new Map();
     for (const a of assets) {
-        if (!validId(a.id) || records.has(a.id) || !['texture', 'pbr'].includes(a.kind))
+        if (!validId(a?.id) || records.has(a.id) || !['texture', 'pbr'].includes(a.kind))
             throw Error('Invalid asset manifest.');
         records.set(a.id, a);
     }

@@ -277,8 +277,8 @@ export function openTerrainLayoutStudio(node) {
     reset.classList.add("tf-dialog-auxiliary");
     apply.classList.add("tf-action-primary");
     footer.append(reset, cancel, apply);
-    body.append(hint, workspace, footer);
-    dialog.append(header, body);
+    body.append(hint, workspace);
+    dialog.append(header, body, footer);
     overlay.append(dialog);
     document.body.append(overlay);
     document.addEventListener('keydown', onKey, true);

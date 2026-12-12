@@ -1,4 +1,5 @@
-import { lessons } from "../../academy/academy-content.js";
+import { renderPresets } from "./presets.js";
+import { relatedLessons } from "../../academy/academy-content.js";
 import { registerInspectorRefresh } from "./inspector-refresh.js";
 import { openWorldStudio } from "./world/dialogs/world-studio.js";
 import { worldDimensions } from "../../engine/nodes/compositing/world/definition.js";
@@ -31,6 +32,7 @@ export function renderNodeProperties(id, pane) {
     const node = nodeAt(id), def = nodeDefinition(node);
     // Selected-node inspector: controls live in the dedicated Properties panel.
     renderTitleFields(pane, node, def);
+    renderPresets(pane, node, def);
     if (node.type === "script-heightmap") {
         const button = document.createElement("button");
         button.type = "button";
@@ -134,18 +136,25 @@ function renderTitleFields(pane, node, def) {
     helpButton.setAttribute('aria-label', 'Open Node Handbook');
     helpButton.onclick = () => document.dispatchEvent(new CustomEvent('terraforge:open-node-handbook', { detail: { type: node.type } }));
     heading.append(helpButton);
-    const lesson = lessons.find(l => l.nodes?.includes(node.type));
-    if (lesson) {
-        const academy = document.createElement('button');
-        academy.type = 'button';
-        academy.className = 'compact-help';
-        academy.textContent = '▤';
-        academy.title = `Academy: ${lesson.title}`;
-        academy.setAttribute('aria-label', academy.title);
-        academy.onclick = () => document.dispatchEvent(new CustomEvent('terraforge:open-academy', { detail: { lesson: lesson.id } }));
-        heading.append(academy);
-    }
     pane.append(heading);
+    const related = relatedLessons(node.type);
+    if (related.length) {
+        const links = document.createElement("details");
+        links.className = "related-lessons";
+        const summary = document.createElement("summary");
+        summary.title = "Related lessons (Shift+L)";
+        summary.setAttribute("aria-keyshortcuts", "Shift+L");
+        summary.textContent = "Academy · " + related.length + (related.length === 1 ? " lesson" : " lessons");
+        links.append(summary);
+        for (const lesson of related) {
+            const link = document.createElement("button");
+            link.textContent = lesson.title + " · " + lesson.minutes + " min";
+            link.title = lesson.goal;
+            link.onclick = () => document.dispatchEvent(new CustomEvent("terraforge:open-academy", {detail:{lesson:lesson.id}}));
+            links.append(link);
+        }
+        pane.append(links);
+    }
     const titleLabel = document.createElement("label");
     titleLabel.className = "property";
     titleLabel.textContent = "Node title";

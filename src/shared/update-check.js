@@ -19,7 +19,11 @@ export async function checkForUpdate({fetcher = globalThis.fetch, enabled = upda
       const response = await fetcher(API, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'});
       if (!response.ok) return null;
       const release = await response.json();
-      if (!enabled() || release.draft || release.prerelease || !isNewer(release.tag_name)) return null;
+      if (!enabled() || release.draft || release.prerelease) return null;
+      // A stable release supersedes its own release candidate.
+      const finalForCandidate = /^RC[1-9]\d*$/.test(RELEASE.channel) &&
+        [CURRENT_VERSION, 'v' + CURRENT_VERSION].includes(release.tag_name);
+      if (!finalForCandidate && !isNewer(release.tag_name)) return null;
       return {version:release.tag_name, url:'https://github.com/FrankysDevCorner/HANNES/releases/tag/'+encodeURIComponent(release.tag_name)};
     };
     return await Promise.race([request(), new Promise(resolve => {timer=setTimeout(()=>{controller.abort(); resolve(null);},timeout);})]);

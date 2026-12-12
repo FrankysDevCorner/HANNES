@@ -158,8 +158,8 @@ test('release metadata matches editor and documentation', async () => {
   assert.ok(graph.includes(label));
   assert.ok(graph.includes(`aria-label="HANNES version ${version}, ${channel}, Build ${build}"`));
   assert.ok((await read('README.md')).includes(`Version: **${version} ${channel}**`));
-  assert.equal((await read('CHANGELOG.md')).match(/^## \[([^\]]+)\]/m)?.[1], version);
-  for (const path of ['docs/ARCHITECTURE.md', 'docs/NODE-EXPORT.md', 'docs/ACADEMY.html', 'docs/PRIVACY.html']) {
+  assert.equal((await read('docs/CHANGELOG.md')).match(/^## \[([^\]]+)\]/m)?.[1], version);
+  for (const path of ['docs/development/ARCHITECTURE.md', 'docs/NODE-EXPORT.md', 'docs/ACADEMY.html', 'docs/PRIVACY.html']) {
     assert.ok((await read(path)).includes(version), path);
   }
 });
@@ -250,4 +250,233 @@ test('hydraulic erosion: finite deterministic output channels', () => {
   }
   assert.deepEqual(result,run());
   assert.deepEqual([...input.data],[0,.25,.5,1]);
+});
+
+test('visual help pairs produce finite and visibly different heightmaps', async () => {
+  const {visualPairs,exampleField} = await import('../src/editor/properties/parameters/engine-help.js');
+  for (const [type,id,a,b] of visualPairs) {
+    const x = exampleField(type,id,a), y = exampleField(type,id,b);
+    assert.equal(x.data.length,4096);
+    assert.ok(x.data.every(Number.isFinite) && y.data.every(Number.isFinite));
+    assert.ok(x.data.some((v,i) => Math.abs(v-y.data[i]) > 1/255), type + '.' + id);
+  }
+});
+
+import { normalizeSettings as projectOptions } from '../src/editor/project/project-settings.js';
+import { serializeProject as makeProjectFile } from '../src/editor/project/project.js';
+import { planSnapshot, encodeSnapshotProject, decodeSnapshotProject, makeSnapshot } from '../src/editor/project/snapshots.js';
+const emptyFile = settings => makeProjectFile({nodes:[],connections:[]},new Map(),undefined,undefined,[],{},undefined,settings);
+test('Snapshot defaults apply when protection and retention are omitted',()=>{
+  const text = emptyFile();
+  const entry = makeSnapshot(text,'Default');
+  const data = decodeSnapshotProject(encodeSnapshotProject(text,[entry]));
+  assert.equal(data.snapshots[0].name,'Default');
+  assert.equal(projectOptions(data.settings ?? {}).snapshotPolicy,'ask');
+});
+test('resolution, retention and protection survive project round trip',()=>{
+  const settings = projectOptions({terrainResolution:512,snapshotPolicy:'stop',snapshotLimit:3,snapshotWarning:75,snapshotImages:false});
+  const text = emptyFile(settings);
+  const entry = {...makeSnapshot(text,'Keep'),protected:true};
+  const data = decodeSnapshotProject(encodeSnapshotProject(text,[entry]));
+  assert.deepEqual(data.settings,settings);
+  assert.equal(data.snapshots[0].protected,true);
+  assert.throws(()=>encodeSnapshotProject(text,[{...entry,protected:'false'}]));
+});
+test('replacement skips protected entries, uses creation time and defaults to confirmation',()=>{
+  const items = ['2026-03-01','2026-01-01','2026-02-01'].map((createdAt,i)=>({createdAt,protected:i===1}));
+  const config = projectOptions({snapshotLimit:3});
+  assert.deepEqual(planSnapshot(items,config),{victim:items[2],ask:true});
+  assert.deepEqual(planSnapshot(items,{...config,snapshotPolicy:'replace'}),{victim:items[2],ask:false});
+  assert.ok(planSnapshot(items,{...config,snapshotPolicy:'stop'}).blocked);
+  assert.ok(planSnapshot(items.map(s=>({...s,protected:true})),config).blocked);
+  assert.ok(planSnapshot(items,{...config,snapshotLimit:2,snapshotPolicy:'replace'}).blocked);
+  assert.deepEqual(planSnapshot(items.slice(1),config),{});
+});
+test('invalid project options cannot enable replacement or bypass limits',()=>{
+  for (const bad of [{terrainResolution:317},{snapshotPolicy:'delete'},{snapshotImages:1},{snapshotLimit:0},{snapshotLimit:21},{snapshotWarning:-1}])
+    assert.throws(()=>projectOptions(bad));
+});
+test('failed size check leaves previous snapshots untouched',()=>{
+  const text=emptyFile();
+  const items=[makeSnapshot(text,'Keep')];
+  const oversized=JSON.stringify({...JSON.parse(text),padding:'x'.repeat(32000000)});
+  assert.throws(()=>encodeSnapshotProject(oversized,items),/32 MB/);
+  assert.equal(items[0].name,'Keep');
+});
+
+import { authoringParameters as parametersForStorage } from '../src/editor/project/terrain-resolution.js';
+import { exportPortableProject, importPortableProject, projectAssetIds } from '../src/editor/project/portable-project.js';
+
+function storageScene(seed = 42, count = 12) {
+  const nodes = Array.from({length: count}, (_, i) => ({
+    id: 'n' + i, type: 'noise',
+    parameters: {...parametersForStorage('noise'), seed: i ? i : seed},
+  }));
+  return makeProjectFile({nodes, connections: []},
+    new Map(nodes.map((n, i) => [n.id, {x: 240 * i, y: 0}])));
+}
+
+test('format 3 shares unchanged nodes and preserves independent edits through cleanup', () => {
+  const current = storageScene();
+  const items = Array.from({length: 20}, (_, i) => makeSnapshot(storageScene(100+i), 'State ' + i));
+  const compact = encodeSnapshotProject(current, items);
+  const full = JSON.stringify({...JSON.parse(current), snapshots: items});
+  assert.ok(compact.length < full.length / 2);
+  const loaded = decodeSnapshotProject(compact);
+  assert.deepEqual(loaded.snapshots, items);
+  loaded.snapshots[0].project.graph.nodes[1].parameters.seed = 999;
+  assert.equal(loaded.snapshots[1].project.graph.nodes[1].parameters.seed, 1);
+  assert.equal(loaded.graph.nodes[1].parameters.seed, 1);
+  const remaining = loaded.snapshots.slice(1).reverse();
+  assert.deepEqual(decodeSnapshotProject(encodeSnapshotProject(current, remaining)).snapshots, remaining);
+});
+
+test('repeated images, previews and snapshot-only asset IDs survive compact storage', () => {
+  const image = 'data:image/png;base64,' + 'AAAA'.repeat(1000);
+  const state = JSON.parse(storageScene());
+  const id = 'sha256:' + 'a'.repeat(64);
+  state.graph.nodes[0].parameters.textureAssetId = id;
+  state.assets['image-1'] = image;
+  const items = ['First','Second'].map(name => makeSnapshot(JSON.stringify(state), name, '', image));
+  const text = encodeSnapshotProject(emptyFile(), items);
+  assert.equal(text.split(image).length - 1, 2);
+  assert.deepEqual([...projectAssetIds(JSON.parse(text))], [id]);
+  assert.deepEqual(decodeSnapshotProject(text).snapshots, items);
+});
+
+test('obsolete projects and invalid, chained or forward references are rejected', () => {
+  const current = storageScene();
+  const entries = ['A','B'].map(name => makeSnapshot(current, name));
+  const doc = JSON.parse(encodeSnapshotProject(current, entries));
+  assert.throws(() => decodeSnapshotProject(JSON.stringify({...doc, version: 2})), /version/);
+  for (const bad of [-1, 0.1, 1, 2, 20]) {
+    doc.snapshots[1].project.graph.nodes[0] = bad;
+    assert.throws(() => decodeSnapshotProject(JSON.stringify(doc)), /reference/);
+  }
+});
+
+test('portable project uses the same snapshot codec as JSON and recovery', async () => {
+  const current = storageScene();
+  const items = [{...makeSnapshot(storageScene(11), 'Protected'), protected: true}];
+  const store = {addPortable: async records => assert.deepEqual(records, [])};
+  const zip = await exportPortableProject(encodeSnapshotProject(current, items), store);
+  const {loaded} = await importPortableProject(new Uint8Array(await zip.arrayBuffer()), store);
+  assert.deepEqual(loaded.snapshots, items);
+});
+
+test('starter presets use real parameters and preserve seeds and resolution', async () => {
+  const {examples} = await import('../src/editor/properties/starter-presets.js');
+  assert.equal(Object.keys(examples).length, 10);
+  for (const [type, presets] of Object.entries(examples)) {
+    const def = getOperation(type);
+    assert.equal(new Set(presets.map(row => row.name)).size, 2);
+    for (const row of presets) {
+      for (const [key, value] of Object.entries(row.values)) {
+        const param = def.parameters.find(p => p.id === key);
+        assert.ok(param && !['seed', 'resolution'].includes(key), type + '.' + key);
+        assert.ok(value >= param.min && value <= param.max, type + '.' + key);
+        if (param.type === 'integer') assert.ok(Number.isInteger(value));
+      }
+    }
+  }
+});
+
+test('both learning paths can use the same focused Academy lesson', async () => {
+  const {lessons, relatedLessons} = await import('../src/academy/academy-content.js');
+  const order = lessons.map(l => l.id);
+  assert.match(relatedLessons('noise')[0].title, /noise/i);
+  assert.deepEqual(relatedLessons('group'), []);
+  assert.deepEqual(lessons.map(l => l.id), order);
+});
+
+test('documentation links, images and Markdown section references resolve', async () => {
+  const {readFile, readdir, stat} = await import('node:fs/promises');
+  const root = new URL('../', import.meta.url);
+  async function check(dir) {
+    for (const entry of await readdir(dir, {withFileTypes:true})) {
+      if (entry.isDirectory()) {
+        if (dir !== root || ['docs','tests'].includes(entry.name))
+          await check(new URL(entry.name + '/', dir));
+        continue;
+      }
+      if (!entry.name.endsWith('.md')) continue;
+      const file = new URL(entry.name, dir);
+      const markdown = await readFile(file, 'utf8');
+      for (const [, ref] of markdown.matchAll(/\]\(([^)]+)\)/g)) {
+        const target = new URL(ref, file);
+        if (target.protocol !== 'file:') continue;
+        assert.ok((await stat(target)).isFile(), ref);
+        if (!target.hash || !target.pathname.endsWith('.md')) continue;
+        const sections = (await readFile(target, 'utf8')).split('\n')
+          .filter(line => /^#+ /.test(line))
+          .map(line => line.replace(/^#+ /, '').toLowerCase().replace(/[^a-z0-9 -]/g, '').replaceAll(' ', '-'));
+        assert.ok(sections.includes(target.hash.slice(1)), ref);
+      }
+    }
+  }
+  await check(root);
+});
+
+test('portable ZIP restores a texture referenced only by repeated snapshots', async () => {
+  const {prepareTexture} = await import('../src/editor/assets/asset-store.js');
+  const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+  const decode = async () => ({width:1, height:1});
+  const texture = await prepareTexture(new Blob([bytes], {type:'image/png'}), decode);
+  const scene = JSON.parse(storageScene());
+  scene.graph.nodes[0].parameters.textureAssetId = texture.id;
+  const items = ['First','Second'].map(name => makeSnapshot(JSON.stringify(scene), name));
+  const text = encodeSnapshotProject(emptyFile(), items);
+  const get = async id => id === texture.id ? texture : undefined;
+  const archive = await exportPortableProject(text, {get}, {decode});
+  const data = new Uint8Array(await archive.arrayBuffer());
+  let pending;
+  const store = {get: async () => undefined, addPortable: async rows => { pending = rows; }};
+  const result = await importPortableProject(data, store, {decode});
+  assert.deepEqual(pending.map(r => r.id), [texture.id]);
+  assert.deepEqual(result.loaded.snapshots, items);
+  assert.equal((await importPortableProject(data, {...store, get}, {decode})).reused, 1);
+  assert.deepEqual(pending, []);
+});
+
+test('offline Academy and current guides match the release and save workflow', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const {RELEASE} = await import('../src/shared/release-info.js');
+  const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+  const offline = await read('docs/ACADEMY.html');
+  assert.ok(offline.includes(RELEASE.channel + ' · Build ' + RELEASE.build));
+  for (const file of ['USER-GUIDE.md', 'QUICK-START.md']) {
+    const guide = await read('docs/' + file);
+    assert.ok(guide.includes(RELEASE.channel) && guide.includes(RELEASE.version));
+  }
+  const steps = JSON.parse(await read('src/academy/lessons.json')).flatMap(l => l.steps ?? []);
+  const saves = steps.filter(s => s.includes('Project → Save Project'));
+  assert.ok(saves.length >= 2 && saves.every(step => offline.includes(step)));
+});
+
+test('bad portable manifest fails before any Library write', async () => {
+  const {zipFiles} = await import('../src/editor/export/shared/zip-export.js');
+  const bytes = text => new TextEncoder().encode(text);
+  const zip = zipFiles([{name:'project.json',data:bytes(emptyFile())},
+    {name:'manifest.json',data:bytes('{')}]);
+  let wrote = false;
+  await assert.rejects(importPortableProject(new Uint8Array(await zip.arrayBuffer()),
+    {addPortable: async () => { wrote = true; }}), /manifest/);
+  assert.equal(wrote, false);
+});
+
+test('only a release candidate offers the final build of the same version', async () => {
+  const {RELEASE} = await import('../src/shared/release-info.js');
+  const {checkForUpdate} = await import('../src/shared/update-check.js');
+  const simulate = (tag, flags = {}) => checkForUpdate({
+    enabled: () => true,
+    fetcher: async () => ({ok:true, json:async () => ({tag_name:tag, ...flags})}),
+  });
+  const stable = 'v' + RELEASE.version;
+  const candidate = /^RC[1-9]\d*$/.test(RELEASE.channel);
+  assert.equal((await simulate(stable))?.version, candidate ? stable : undefined);
+  assert.equal(await simulate(stable, {prerelease:true}), null);
+  assert.equal(await simulate(stable, {draft:true}), null);
+  assert.equal(await simulate(stable + '-rc.2'), null);
+  assert.equal(await simulate('v1.4.1'), null);
+  assert.equal((await simulate('v2.0.0')).version, 'v2.0.0');
 });

@@ -79,7 +79,10 @@ export function openGodotExportDialog(nodeId) {
   submit.textContent = 'Export GLB';
   submit.className = 'tf-action-primary';
   buttons.append(cancel, submit);
-  panel.append(title, info, exportField('File name', name), exportField('Terrain size (meters)', size), row, buttons);
+  const content = document.createElement("div");
+  content.className = "tf-export-body";
+  content.append(info, exportField('File name', name), exportField('Terrain size (meters)', size), row);
+  panel.append(title, content, buttons);
   overlay.append(panel);
   document.body.append(overlay);
   const close = () => {

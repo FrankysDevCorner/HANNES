@@ -1,6 +1,8 @@
+import { setProjectResolution } from "./terrain-resolution.js";
+import { bindRecovery } from "./recovery.js";
 import { downloadBlob } from "../export/shared/download.js";
 import { bindSettingsDialog } from "./dialogs/settings/settings.js";
-import { bindSnapshotsDialog } from "./dialogs/snapshots/snapshots-dialog.js";
+import { bindSnapshotsDialog, setProjectSnapshots } from "./dialogs/snapshots/snapshots-dialog.js";
 import { openAssetStore } from "../assets/asset-store.js";
 import { exportPortableProject, importPortableProject, projectAssetIds } from "./portable-project.js";
 import { normalizeSettings } from "./project-settings.js";
@@ -45,6 +47,10 @@ let currentSettings = null;
 export function getProjectSettings() {
   return normalizeSettings(currentSettings ?? {});
 }
+function applyResolution() {
+  setProjectResolution(currentSettings.terrainResolution);
+  document.dispatchEvent(new Event("terraforge:terrain-resolution-changed"));
+}
 function applyPreviewDefault() {
   const control = $("terrain-material");
   if (control && currentSettings) {
@@ -53,35 +59,44 @@ function applyPreviewDefault() {
   }
 }
 export function bindProject() {
+  function configure(settings) {
+    currentSettings = normalizeSettings(settings);
+    applyResolution();
+    applyPreviewDefault();
+  }
+  document.addEventListener("hannes:capture-context", e => {
+    e.detail.projectContext = {settings:getProjectSettings(), snapshots:editorState.snapshots};
+  });
+  document.addEventListener("hannes:restore-context", e => {
+    setProjectSnapshots(e.detail.snapshots);
+    configure(e.detail.settings);
+  });
   currentSettings = normalizeSettings();
+  applyResolution();
   $("terrain-material").addEventListener("change", event => {
     if (currentSettings) currentSettings = normalizeSettings({ ...currentSettings, preview: event.currentTarget.value });
   });
   applyPreviewDefault();
-  bindSettingsDialog();
-  bindSnapshotsDialog(currentProject, applyLoadedProject);
+  bindSettingsDialog(getProjectSettings, changes => {
+    currentSettings = normalizeSettings({...currentSettings,...changes});
+    if ("terrainResolution" in changes) applyResolution();
+    document.dispatchEvent(new Event("hannes:edited"));
+  });
+  bindSnapshotsDialog(currentProject, applyLoadedProject, getProjectSettings, downloadProject);
+  bindRecovery(currentProject, applyLoadedProject);
 
   let portableBusy = false;
   $("save-project").onclick = async () => {
     if (portableBusy) return;
     portableBusy = true;
-    let db;
     try {
       const content = encodeSnapshotProject(currentProject(), editorState.snapshots);
-      if (projectAssetIds(JSON.parse(content)).size) {
-        db = await openAssetStore();
-        const blob = await exportPortableProject(content, db);
-        downloadBlob(blob, "hannes-project.zip");
-        setMessage("Project saved with library assets.");
-      } else {
-        downloadBlob(new Blob([content], { type: "application/json" }), "hannes-project.json");
-        setMessage("Project saved as JSON.");
-      }
+      await downloadProject(content,"hannes-project");
+      setMessage("Project saved.");
       document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "save" } }));
     } catch (error) {
       setMessage(`Save failed: ${error.message}`, true);
     } finally {
-      db?.close();
       portableBusy = false;
     }
   };
@@ -115,8 +130,9 @@ export function bindProject() {
       if (file.size > 512 * 1024 * 1024) throw Error('Portable project exceeds 512 MiB.');
       db = await openAssetStore();
       const { loaded, added, reused } = await importPortableProject(new Uint8Array(await file.arrayBuffer()), db);
+      document.dispatchEvent(new Event("hannes:project-switch"));
       applyLoadedProject(loaded);
-      editorState.snapshots = loaded.snapshots;
+      setProjectSnapshots(loaded.snapshots);
       history.reset();
       updateHistoryButtons();
       setMessage(`Portable project loaded: ${added} assets imported, ${reused} reused.`);
@@ -140,8 +156,9 @@ export function bindProject() {
         if (file.size > 512 * 1024 * 1024) throw Error('Portable project exceeds 512 MiB.');
         db = await openAssetStore();
         const { loaded, added, reused } = await importPortableProject(new Uint8Array(await file.arrayBuffer()), db);
+        document.dispatchEvent(new Event("hannes:project-switch"));
         applyLoadedProject(loaded);
-        editorState.snapshots = loaded.snapshots;
+        setProjectSnapshots(loaded.snapshots);
         history.reset();
         updateHistoryButtons();
         setMessage(`Project loaded: ${added} assets imported, ${reused} reused.`);
@@ -149,8 +166,9 @@ export function bindProject() {
       }
       if (file.size > MAX_PROJECT_BYTES) throw new Error("Project file exceeds 32 MB.");
       const loaded = decodeSnapshotProject(await file.text());
+      document.dispatchEvent(new Event("hannes:project-switch"));
       applyLoadedProject(loaded);
-      editorState.snapshots = loaded.snapshots;
+      setProjectSnapshots(loaded.snapshots);
       history.reset();
       updateHistoryButtons();
       setMessage(`Project loaded: ${file.name} · ${editorState.graph.nodes.length} nodes.`);
@@ -189,6 +207,7 @@ function currentProject() {
 function applyLoadedProject(loaded) {
   resetScriptExecutionPermission();
   currentSettings = normalizeSettings(loaded.settings ?? {});
+  applyResolution();
   applyPreviewDefault();
   editorState.activeGroupId = null;
   navigationStack.length = 0;
@@ -223,4 +242,14 @@ function applyLoadedProject(loaded) {
   render();
   select(null);
   evaluate();
+}
+
+async function downloadProject(content, name) {
+  if (!projectAssetIds(JSON.parse(content)).size) {
+    downloadBlob(new Blob([content], {type:"application/json"}), name+".json");
+    return;
+  }
+  const db = await openAssetStore();
+  try { downloadBlob(await exportPortableProject(content,db), name+".zip"); }
+  finally { db.close(); }
 }

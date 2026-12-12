@@ -110,7 +110,10 @@ export function openSimpleTextureExportDialog(nodeId) {
   save.classList.add("tf-action-primary"); actions.append(cancel, save);
   const godot = document.createElement("button"); godot.type = "button"; godot.textContent = "Export for Godot"; godot.onclick = () => { close(); openGodotExportDialog(nodeId); }; actions.prepend(godot);
   syncFields();
-  panel.append(title, description, previewGrid, textureHint, status, heightFormatField, textureFormatField, lightingField, advanced, lightingNote, channels, actions);
+  const content = document.createElement("div");
+  content.className = "tf-export-body";
+  content.append(description, previewGrid, textureHint, status, heightFormatField, textureFormatField, lightingField, advanced, lightingNote, channels);
+  panel.append(title, content, actions);
   overlay.append(panel);
   document.body.append(overlay);
 

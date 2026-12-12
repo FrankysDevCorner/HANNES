@@ -1,12 +1,13 @@
+import { MAX_SNAPSHOTS } from "../../project-settings.js";
 import { UPDATE_KEY, updatesEnabled } from "../../../../shared/update-check.js";
-import { TERRAIN_RESOLUTIONS, readTerrainResolution, writeTerrainResolution } from "../../terrain-resolution.js";
+import { TERRAIN_RESOLUTIONS, readTerrainResolution } from "../../terrain-resolution.js";
 import { applyUiScale, readUiScale } from "../../../../shared/ui-scale.js";
 import { MASCOT_KEY as mascotKey, mascotEnabled } from "../../../../mascot/preferences.js";
 import { bindPersonalitySettings } from '../../../../mascot/personality.js';
 import { bindVoiceSettings } from '../../../../mascot/voice.js';
 import { $ } from "../../../../shared/dom.js";
 
-export function bindSettingsDialog() {
+export function bindSettingsDialog(readSettings, updateSettings) {
   const dialog = $("project-settings-modal");
   let focusBeforeOpen = null;
   dialog.addEventListener("close", () => {
@@ -26,15 +27,31 @@ export function bindSettingsDialog() {
     uiScale.value = readUiScale();
     uiScale.addEventListener("change", () => applyUiScale(uiScale.value));
   }
-  const terrainResolution = $("app-terrain-resolution");
+  const terrainResolution = $("project-terrain-resolution");
   if (terrainResolution) {
     terrainResolution.replaceChildren(...TERRAIN_RESOLUTIONS.map(n => new Option(`${n} × ${n}`, String(n))));
     terrainResolution.value = String(readTerrainResolution());
     terrainResolution.addEventListener("change", () => {
-      terrainResolution.value = String(writeTerrainResolution(terrainResolution.value));
-      document.dispatchEvent(new Event("terraforge:terrain-resolution-changed"));
+      updateSettings({terrainResolution:Number(terrainResolution.value)});
     });
   }
+  const fields = {
+    snapshotLimit: $("snapshot-limit"), snapshotPolicy: $("snapshot-policy"),
+    snapshotWarning: $("snapshot-warning"), snapshotImages: $("snapshot-images")
+  };
+  fields.snapshotLimit.replaceChildren(...Array.from({length:MAX_SNAPSHOTS},(_,i)=>new Option(String(i+1),String(i+1))));
+  function policyNote() {
+    $("policy-note").textContent = {
+      ask:"Confirm before replacing the oldest unprotected snapshot.",
+      replace:"At the limit, each new snapshot automatically replaces the oldest unprotected one.",
+      stop:"At the limit, free a slot before creating another snapshot."
+    }[fields.snapshotPolicy.value];
+  }
+  for (const [key,field] of Object.entries(fields)) field.onchange = () => {
+    updateSettings({[key]:key === "snapshotImages" ? field.checked :
+      key === "snapshotPolicy" ? field.value : Number(field.value)});
+    policyNote();
+  };
   const tabs = [...dialog.querySelectorAll('[role="tab"]')];
   const panels = [...dialog.querySelectorAll('[role="tabpanel"]')];
   function activateTab(tab) {
@@ -96,7 +113,15 @@ export function bindSettingsDialog() {
     if (mascotToggle) mascotToggle.checked = readMascotPreference();
     if (helpMode) helpMode.value = readHelpMode();
     if (previewSelect && previewControl) previewSelect.value = previewControl.value;
+    const settings = readSettings();
+    for (const [key,field] of Object.entries(fields)) {
+      if (key === "snapshotImages") field.checked = settings[key];
+      else field.value = String(settings[key]);
+    }
+    policyNote();
     activateTab(tabs[0]);
+    $("settings-panel-project").scrollTop = 0;
+    document.dispatchEvent(new Event("hannes:settings-open"));
     if (!dialog.open) {
       focusBeforeOpen = $("project-actions-menu")?.querySelector("summary") ?? $("project-settings-action");
       dialog.showModal();

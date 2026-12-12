@@ -19,7 +19,7 @@ export function renderScriptInputs(pane, node, refreshInspector) {
     const resolution = document.createElement('input'); resolution.type='number'; resolution.min='16'; resolution.max='2048'; resolution.step='1';
     resolution.value=String(node.parameters.scriptResolution ?? 256);
     const slider = document.createElement('input'); slider.type='range'; slider.min='16'; slider.max='2048'; slider.step='1'; slider.value=resolution.value;
-    const reset = document.createElement('button'); reset.type='button'; reset.className='property-reset'; reset.textContent='↺'; reset.title='Reset resolution to app default';
+    const reset = document.createElement('button'); reset.type='button'; reset.className='property-reset'; reset.textContent='↺'; reset.title='Reset resolution to project default';
     const commitResolution = () => {
       const next=Number(resolution.value);
       if (!Number.isInteger(next) || next<16 || next>2048) {setMessage('Resolution must be 16–2048',true);return;}

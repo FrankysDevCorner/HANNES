@@ -17,18 +17,22 @@ import { renderRangeNote, renderParameterSlider } from "./numeric-controls.js";
 
 /** One parameter row: label, input control, slider, range note, expose toggle and reset. */
 export function renderParameterRow(id, pane, node, p) {
-  const wrap = document.createElement("label");
+  const wrap = document.createElement("div");
   wrap.className = "property";
   if (editorState.activeGroupId && !(node.type === "terrain-composer" && ["gridSize","tileResolution"].includes(p.id))) {
     renderGroupExposure(id, p, wrap);
   }
   const label = document.createElement("span");
-  label.textContent = p.label;
+  const caption = document.createElement("label");
+  caption.textContent = p.label;
+  caption.htmlFor = "inspector-field-" + p.id;
+  label.append(caption);
   wrap.append(label);
   const spec = parameterControlSpec(p);
   let input;
   if (p.type === "boolean") {
     input = document.createElement("input");
+    wrap.classList.add("property-boolean");
     input.type = "checkbox";
     input.checked = !!(node.parameters[p.id] ?? p.default);
   } else if (p.type === "text") {
@@ -78,6 +82,8 @@ export function renderParameterRow(id, pane, node, p) {
     if (spec.min !== undefined) input.min = spec.min;
     if (spec.max !== undefined) input.max = spec.max;
   }
+  input.id = caption.htmlFor;
+  input.setAttribute("aria-label", p.label);
   // Number inputs commit after a short idle period, without requiring blur/Tab.
   // The native change event still commits immediately on blur; a pending timer
   // is cleared so a single edit never produces two history entries.
@@ -179,6 +185,7 @@ export function renderParameterRow(id, pane, node, p) {
   if (wrap._exposeToggle) wrap.append(wrap._exposeToggle);
   fieldRow.append(input);
   wrap.append(fieldRow);
+  for (const note of wrap.querySelectorAll(":scope > small")) wrap.append(note);
   if (p.type === "number" || p.type === "integer") {
     renderRangeNote(p, wrap, spec);
   }
@@ -191,7 +198,7 @@ export function renderParameterRow(id, pane, node, p) {
     reset.type = "button";
     reset.textContent = "↺";
     reset.title = node.type !== "group" && ["resolution","tileResolution","worldResolution"].includes(p.id)
-      ? `Reset ${p.label} to app default (within node limits)`
+      ? `Reset ${p.label} to project default (within node limits)`
       : `Reset ${p.label} to default (${p.default})`;
     reset.className = "property-reset";
     reset.addEventListener("click", () => {
@@ -216,7 +223,7 @@ export function renderParameterRow(id, pane, node, p) {
   if(wrap._linkedValue !== undefined){input.value=wrap._linkedValue;for(const control of fieldRow.querySelectorAll("input,button,select"))control.disabled=true;}
   if (node.type === "script-heightmap" && p.id === "source") renderScriptExamples(pane,node,input,commitParameter);
   pane.append(wrap);
-  renderVisualHelp(node, p, wrap);
+  renderVisualHelp(node, spec, wrap);
 }
 
 function updateInverseMaskThreshold(row, id) {

@@ -129,7 +129,7 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 }
 .tf-window-scale > button {
   box-sizing:border-box; flex:0 0 auto; width:32px !important; height:32px !important; min-width:32px !important; min-height:32px !important; max-width:32px !important; max-height:32px !important; padding:0 !important; margin:0 !important;
-  border:1px solid #526273 !important; border-radius:5px; background:#303c48 !important; color:#e8edf2;
+  border:1px solid var(--tf-control-edge) !important; border-radius:var(--tf-control-radius); background:var(--tf-control-fill) !important; color:var(--tf-control-text);
   font: 16px/1 system-ui,sans-serif !important; font-variant-numeric:tabular-nums; cursor:pointer;
 }
 .tf-window-scale > button:nth-child(2) { font-size:11px !important; }

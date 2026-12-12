@@ -192,7 +192,7 @@ export function initializeNodeHandbook() {
     root.querySelector('header').addEventListener('pointerdown', e => { if (root.classList.contains('tf-window-expanded') || e.target.closest('button'))
         return; drag = { x: e.clientX, y: e.clientY, left: root.offsetLeft, top: root.offsetTop }; root.querySelector('header').setPointerCapture(e.pointerId); });
     root.querySelector('header').addEventListener('pointermove', e => { if (!drag)
-        return; root.style.left = `${Math.max(0, Math.min(clientToLayout(innerWidth) - root.offsetWidth, drag.left + clientToLayout(e.clientX - drag.x)))}px`; root.style.top = `${Math.max(0, Math.min(clientToLayout(innerHeight) - root.offsetHeight, drag.top + clientToLayout(e.clientY - drag.y)))}px`; });
+        return; root.setAttribute("data-manual-geometry", ""); root.style.left = `${Math.max(0, Math.min(clientToLayout(innerWidth) - root.offsetWidth, drag.left + clientToLayout(e.clientX - drag.x)))}px`; root.style.top = `${Math.max(0, Math.min(clientToLayout(innerHeight) - root.offsetHeight, drag.top + clientToLayout(e.clientY - drag.y)))}px`; });
     root.querySelector('header').addEventListener('pointerup', () => { if (drag) {
         drag = null;
         save();
@@ -201,7 +201,7 @@ export function initializeNodeHandbook() {
     let sizing = null;
     handle.addEventListener('pointerdown', e => { sizing = { x: e.clientX, y: e.clientY, w: root.offsetWidth, h: root.offsetHeight }; handle.setPointerCapture(e.pointerId); e.preventDefault(); });
     handle.addEventListener('pointermove', e => { if (!sizing)
-        return; root.style.width = `${Math.max(340, Math.min(clientToLayout(innerWidth) - root.offsetLeft, sizing.w + clientToLayout(e.clientX - sizing.x)))}px`; root.style.height = `${Math.max(280, Math.min(clientToLayout(innerHeight) - root.offsetTop, sizing.h + clientToLayout(e.clientY - sizing.y)))}px`; });
+        return; root.setAttribute("data-manual-geometry", ""); root.style.width = `${Math.max(340, Math.min(clientToLayout(innerWidth) - root.offsetLeft, sizing.w + clientToLayout(e.clientX - sizing.x)))}px`; root.style.height = `${Math.max(280, Math.min(clientToLayout(innerHeight) - root.offsetTop, sizing.h + clientToLayout(e.clientY - sizing.y)))}px`; });
     handle.addEventListener('pointerup', () => { if (sizing) {
         sizing = null;
         save();

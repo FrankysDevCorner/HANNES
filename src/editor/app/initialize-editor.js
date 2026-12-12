@@ -10,6 +10,8 @@ import { bindProjectMenu } from "../project/menu/project-menu.js";
 import { bindToolbarDropdowns } from "../shared/menus/dropdown.js";
 import { leaveGroup, makeGroup } from "../groups/group-navigation.js";
 import { bindViewportControls } from "./bindings/viewport-controls.js";
+import { bindPresentation } from "../../viewer/present.js";
+import { bindQuickStart } from "../graph/quick-start.js";
 import { loadDefault } from "./default-graph.js";
 import { $, history, editorState } from "./state.js";
 import { bindAssetIntake } from "../assets/asset-intake.js";
@@ -19,6 +21,10 @@ export function initializeEditor(onResult, onComparison = () => {}) {
   editorState.comparisonCallback = onComparison;
   bindOutputAndCompare();
   bindHistoryAndShortcuts();
+  document.addEventListener("hannes:edited", () => {
+    document.querySelector("#node-properties .parameter-presets[open]")
+      ?.dispatchEvent(new Event("hannes:refresh-preset"));
+  });
   bindLibrary();
   bindAssetIntake();
   const closeContextMenu = bindGraphContextMenu();
@@ -29,6 +35,8 @@ export function initializeEditor(onResult, onComparison = () => {}) {
   $("create-group").onclick = makeGroup;
   bindProject();
   bindViewportControls();
+  bindPresentation();
+  bindQuickStart();
   loadDefault();
   history.reset();
   updateHistoryButtons();

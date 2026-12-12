@@ -19,10 +19,36 @@ export function graphShortcutBlocked(event) {
 }
 
 export function editorShortcut(event) {
-  if (event.defaultPrevented || event.altKey) return;
+  if (event.defaultPrevented || event.altKey || event.isComposing) return;
   if (graphShortcutBlocked(event)) return;
   const modifier = event.ctrlKey || event.metaKey;
   const key = event.key.toLowerCase();
+  if (!document.getElementById("tf-startup")?.getClientRects().length &&
+      !document.querySelector("#terrain-presentation canvas")) {
+    if (modifier && !event.shiftKey && key === "s") {
+      event.preventDefault();
+      if (!event.repeat) document.getElementById("save-project")?.click();
+      return;
+    }
+    if (!modifier && key === "/") {
+      const search = document.getElementById("node-palette-search");
+      if (!search?.getClientRects().length) return;
+      event.preventDefault();
+      search.focus();
+      search.select();
+      return;
+    }
+    if (!modifier && event.shiftKey && (key === "p" || key === "l")) {
+      const section = key === "p" ? ".parameter-presets" : ".related-lessons";
+      const box = document.querySelector("#node-properties " + section);
+      if (!box?.getClientRects().length) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      box.open = !box.open;
+      box.querySelector("summary").focus();
+      return;
+    }
+  }
   if (modifier && !event.shiftKey && key === "c") {
     if (selection.size && copySelectedNodes()) event.preventDefault();
   } else if (modifier && !event.shiftKey && key === "x") {

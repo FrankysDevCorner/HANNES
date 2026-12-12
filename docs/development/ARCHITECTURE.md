@@ -1,6 +1,6 @@
 # HANNES — Architecture
 
-Technical reference for HANNES 1.4.1.
+Technical reference for HANNES 1.5.0 Stable.
 
 ## Runtime and startup
 
@@ -58,13 +58,13 @@ The viewer consumes evaluated results separately from graph editing. `scene.js` 
 
 `asset-resolver.js` bridges originals to runtime data URLs or pixel representations. Its conversion cache is limited to 32 entries; blobs over 1 MiB bypass that cache (this is not an assignment limit). The pixel conversion path still caps its longest axis at 1024; this is distinct from material texture resolution.
 
-R3 introduces `texture-policy.js`: 4096 pixels per axis and 64 MiB per file. Original PBR texture dimensions are retained. This is not a guarantee that every valid texture fits into every project or export.
+`texture-policy.js` sets the limits: 4096 pixels per axis and 64 MiB per file. Original PBR texture dimensions are retained. This is not a guarantee that every valid texture fits into every project or export.
 
 `project-assets.js` deduplicates recognized embedded image data into a project-local asset pool using `assetRef` references; runtime values remain data URLs. This is distinct from IndexedDB content-addressed asset IDs. `portable-project.js` collects referenced library assets and PBR children, verifies content and packages them with project JSON and a manifest. Its ZIP reader accepts the stored ZIP dialect, checks directory consistency, allowed paths and CRCs. The portable ZIP limit is 512 MiB; `snapshots.js` defines a project limit of 32,000,000 bytes and a maximum of 20 snapshots. Base64 expansion and decoded image memory remain important constraints. Do not silently relax these safeguards.
 
 ## Maintenance boundaries
 
-Preserve serialized identifiers, legacy format markers and storage keys unless an explicit migration is designed and tested. Keep engine, UI and persistence changes separate where practical. The R3 dialog uses scale-aware resizing; reuse established UI behavior rather than introducing independent resize conventions.
+Preserve serialized identifiers, legacy format markers and storage keys unless an explicit migration is designed and tested. Keep engine, UI and persistence changes separate where practical. The asset dialog uses scale-aware resizing; reuse established UI behavior rather than introducing independent resize conventions.
 
 ## Evidence and scope
 
@@ -84,3 +84,13 @@ Editor graph anchors are bound by `initializeGraphAnchors()` after workspace fra
 Shared close-button chrome belongs to `styles/shared/dialogs/dialog-actions.css`, including Material Studio, Script Studio and asset collection controls. Component styles must not reintroduce competing close-button dimensions, padding or glyph sizing. The editor loads the shared stylesheet after component styles.
 
 Keep state overrides (hidden panels, docking geometry, reduced motion and interaction guards) until their competing rules and inline styles have been verified in a browser. Do not remove `!important` solely to meet a numeric target. The legacy dock selectors remain active alongside Dock V2; they are not dead CSS.
+
+## Project format 3
+
+The project root uses `hannes-project` version 3. JSON downloads, ZIP entries and local recovery use the same snapshot codec. The active graph is standalone. A snapshot can refer to an identical value in an earlier state at the same field or node position. Index 0 refers to the active graph. Reading resolves only direct references to literal values. Mutable data is copied before edits. Large image strings can be reused because JavaScript strings are immutable.
+
+Portable import and export collect Library asset IDs from the decoded graph, group definitions and snapshots. Each portable file includes only the assets referenced by that project and their dependencies. Browser recovery uses a separate IndexedDB database per format version. It does not duplicate the Library.
+
+## Distribution
+
+The Windows launcher, editor, bundled vendor files, offline guides, screenshots, licenses and performance monitor ship together. The developer package also includes tests, development documentation and repository configuration. Run the tests from the project root.

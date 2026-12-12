@@ -241,6 +241,7 @@ export function addInternalNode(type, x, y) {
   positions.set(id, { x, y });
   render();
   select(id);
+  document.dispatchEvent(new CustomEvent("hannes:node-created", { detail: { type } }));
   document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "node", nodeId: id } }));
   evaluate();
   return id;

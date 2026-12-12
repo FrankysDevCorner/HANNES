@@ -378,6 +378,7 @@
 }
 
 .tf-library-results .asset-library-row > .asset-preview {
+  border:0; appearance:none;
   width:96px; height:96px; min-width:0; box-sizing:border-box;
   border-radius:5px; padding:0; overflow:hidden;
 }

@@ -24,7 +24,7 @@ import { captureHistory, commitHistory } from "../../project/history-controller.
 import { allTemplates, persistLibrary, persistTemplates } from "../library-store.js";
 import { addLibraryInstance, duplicateLibraryEntry, customNodeCategory, customNodeVisible, validateLibraryEntry } from "../library.js";
 
-export function insertLibraryEntry(entry, mode = "group") {
+export function insertLibraryEntry(entry, mode = "group", { singleRow = false } = {}) {
   const before = captureHistory();
   try {
     if (starterTemplates.includes(entry)) entry = materializeTemplateResolution(entry);
@@ -81,7 +81,7 @@ export function insertLibraryEntry(entry, mode = "group") {
     if (annotations.length) (parent.frames ??= []).push(...annotations);
     const rootDef = entry.groups.find((g) => g.id === entry.rootGroupId);
     nodes.forEach((n, i) => {
-      const p = insertLayout?.[rootDef.nodes[i]?.id];
+      const p = singleRow ? { x: i * 305, y: 0 } : insertLayout?.[rootDef.nodes[i]?.id];
       const terminalPosition = entry.showcase && terminal && n.id === terminal.node.id
         ? { x: mode === "nodes" && insertLayout ? Math.max(0, ...Object.values(insertLayout).map(p => p.x)) + 320 : 320, y: 0 }
         : null;

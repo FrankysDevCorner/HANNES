@@ -64,9 +64,10 @@ export function updateHistoryButtons() {
 let historyBatch = null;
 
 /** Combine existing editor operations into a single undoable action. */
-export function beginHistoryBatch() {
+export function beginHistoryBatch(projectSwitch = false) {
   if (historyBatch) throw new Error('A history batch is already active.');
   historyBatch = captureHistory();
+  if (projectSwitch) captureContext(historyBatch);
 }
 
 export function endHistoryBatch() {
@@ -79,6 +80,7 @@ export function endHistoryBatch() {
 export function commitHistory(before) {
   if (historyBatch) return;
   history.push(before, captureHistory());
+  document.dispatchEvent(new Event("hannes:edited"));
   updateHistoryButtons();
 }
 
@@ -113,10 +115,20 @@ function restoreHistory(snapshot) {
   updateHistoryButtons();
 }
 
+function captureContext(state) {
+  document.dispatchEvent(new CustomEvent("hannes:capture-context",{detail:state}));
+}
+
 export function historyStep(direction) {
   const current = captureHistory();
+  if (history.switchesProject(direction)) captureContext(current);
   const target = direction === "undo" ? history.undo(current) : history.redo(current);
   if (!target) return;
+  if (target.projectContext) {
+    document.dispatchEvent(new Event("hannes:project-switch"));
+    document.dispatchEvent(new CustomEvent("hannes:restore-context",{detail:target.projectContext}));
+  }
   restoreHistory(target);
+  document.dispatchEvent(new Event("hannes:edited"));
   setMessage(direction === "undo" ? "Undo complete." : "Redo complete.");
 }

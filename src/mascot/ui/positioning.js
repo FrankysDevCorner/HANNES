@@ -79,6 +79,23 @@ export function bindMascotPosition(root, character, panel, {
   let excavation = null;
   let excavated = false;
   let emerged = false;
+  let digTarget = null;
+  // Reserve the action row even when a large dialog leaves no room outside it.
+  function diggingPlace(point, w, h) {
+    const rows = document.querySelectorAll(
+      '.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.project-settings-form footer,.snapshot-toolbar'
+    );
+    let top = clamp(point.top, 0, innerHeight - h);
+    const left = clamp(point.left, 0, innerWidth - w);
+    const padding = 18 * uiScale();
+    for (const row of rows) {
+      const r = row.getBoundingClientRect();
+      if (!r.width || !r.height || r.top >= innerHeight || r.bottom <= 0) continue;
+      if (top + h + padding > r.top && top - 64 * uiScale() < r.bottom)
+        top = Math.min(top, r.top - h - padding);
+    }
+    return top >= 0 ? {left, top} : null;
+  }
   function emerge(origin) {
     stopExcavation();
     emerged = true;
@@ -133,7 +150,7 @@ export function bindMascotPosition(root, character, panel, {
     }, 2300);
   }
   function restoreFromMenu() {
-    stopExcavation(); excavated = false; emerged = false;
+    stopExcavation(); excavated = false; emerged = false; digTarget = null;
     root.classList.remove('hannes-obstructed');
     if (!dodgeOrigin) return;
     const origin = dodgeOrigin;
@@ -167,6 +184,12 @@ export function bindMascotPosition(root, character, panel, {
     if (drag) return;
     if (!isVisible() || !character.offsetWidth) { restoreFromMenu(); return; }
     const obstacles = activeObstacles();
+    // Keep an active inspector clear without treating it as an open menu.
+    const inspector = document.querySelector("#node-properties:has(> .property)");
+    if (inspector && inspector.getClientRects().length) {
+      const area = inspector.getBoundingClientRect();
+      if (area.width && area.height) obstacles.push(area);
+    }
     if (!obstacles.length) { restoreFromMenu(); return; }
     const current = character.getBoundingClientRect();
     const origin = dodgeOrigin || { left: current.left, top: current.top };
@@ -193,12 +216,18 @@ export function bindMascotPosition(root, character, panel, {
     for (const x of xs) for (const y of ys) candidates.push(clampPoint(x, y));
     const valid = candidates.filter(p => !overlaps(p));
     if (!valid.length) {
-      if (emerged) return;
+      const target = diggingPlace(origin, w, h);
+      if (target && digTarget && target.left === digTarget.left && target.top === digTarget.top &&
+          (emerged || excavation)) return;
+      stopExcavation();
+      excavated = false;
+      emerged = false;
+      digTarget = target;
       root.classList.add('hannes-obstructed');
-      excavate(origin, w, h);
+      if (target) excavate(target, w, h);
       return;
     }
-    stopExcavation(); excavated = false; emerged = false;
+    stopExcavation(); excavated = false; emerged = false; digTarget = null;
     root.classList.remove('hannes-obstructed');
     // Favor staying put once safely dodged; otherwise use the nearest free location.
     valid.sort((a, b) => Math.hypot(a.left - current.left, a.top - current.top) * .35 +

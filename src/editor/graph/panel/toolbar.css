@@ -49,8 +49,6 @@
 }
 /* 0.38.3: one visual language for headers, toolbar and preview controls. */
 :root {
-  --tf-control-height: 30px;
-  --tf-control-radius: 6px;
   --tf-heading-height: 35px;
 }
 .panel-heading,
@@ -104,9 +102,6 @@
 #terrain-view.terrain-expanded .terrain-heading {
   background: #192631;
   border-bottom: 1px solid var(--line);
-}
-#terrain-view .terrain-controls button {
-  min-height: 30px;
 }
 
 /* v11: The workspace toggle obeys the native hidden attribute. */

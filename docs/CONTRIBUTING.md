@@ -18,17 +18,17 @@ Open http://localhost:8000. On Windows, `start-hannes.bat` provides the same loc
 
 The proposed contribution workflow is to branch from the current main branch, keep changes focused, and submit a pull request describing the problem, solution and validation. Discuss large architectural changes before implementation. Do not include unrelated formatting changes, generated archives or private development logs. Do not commit credentials or third-party assets without redistribution rights.
 
-Use English for UI strings, documentation and user-facing errors. Follow existing module boundaries and UI conventions. Preserve node types, port IDs, project formats and storage identifiers unless an agreed migration is provided. Keep pure engine operations independent of DOM and rendering dependencies. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the component overview.
+Use English for UI strings, documentation and user-facing errors. Follow existing module boundaries and UI conventions. Preserve node types, port IDs, project formats and storage identifiers unless an agreed migration is provided. Keep pure engine operations independent of DOM and rendering dependencies. See [ARCHITECTURE.md](development/ARCHITECTURE.md) for the component overview.
 
 ## Validation
 
 Run the dependency-free regression suite with Node.js 22 from the project root:
 
 ```sh
-node --experimental-default-type=module --test tests/engine.test.mjs
+node --test tests/engine.test.mjs
 ```
 
-On Windows, `test-engine.bat` runs the same command. See [test documentation](tests/README.md) for coverage and limitations. The regression workflow runs on GitHub Actions for pushes, pull requests and manual dispatch when Actions is enabled. It uses Node.js 22 on Linux, without npm installation or deployment. Report actual manual and automated checks, including untested paths. For JavaScript syntax checking, use `node --check path/to/module.js` with Node.js 22.
+On Windows, `tests/test-engine.bat` runs the same command. See [test documentation](../tests/README.md) for coverage and limitations. With GitHub Actions enabled, pushes and pull requests run the engine suite. A manual workflow run also executes the Chromium tests. It uses Node.js 22 on Linux, without npm installation or deployment. Report actual manual and automated checks, including untested paths. For JavaScript syntax checking, use `node --check path/to/module.js` with Node.js 22.
 
 For editor changes, verify startup, graph editing, preview, project save/reopen and relevant exports. For UI changes, test supported UI scales and dialog resizing. For material changes, verify Library assignment, PBR sets, invalid inputs, project persistence and memory behavior. Include reproduction steps, browser/version and screenshots where helpful. Record any untested paths.
 

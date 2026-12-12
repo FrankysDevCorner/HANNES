@@ -2,6 +2,30 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.5.0] — Stable · Build 42.1.0.34
+
+**Project compatibility** — Version 1.5.0 uses format 3 for project files, portable ZIPs and recovery. Keep earlier versions alongside their files. Open projects from 1.4.1 and earlier in their original version.
+
+### Create and learn
+
+- Open an editable example from Quick start, try a preset or compare parameter values in Properties.
+- Follow contextual Academy lessons and inspect illustrated examples in the Node Handbook.
+- Set a working resolution for new nodes and templates in Project settings.
+
+### Compare and save
+
+- Compare two snapshot previews with a movable divider or open Present from the 3D view.
+- Protect snapshots, choose retention limits and export individual snapshots as standalone projects.
+- Restore recent drafts from local browser storage. Save a project file for an independent backup.
+- Share repeated data across snapshots and avoid parsing portable project data twice during import and export.
+
+### Interface and distribution
+
+- Keep export and Terrain Composer actions visible in compact windows. Settings retains its height across tabs.
+- Center Academy and Node Handbook on resize until manually positioned. Keep the companion away from dialog actions.
+- Align studio controls, monitor tabs and toolbar hover colors. Texture and PBR previews now share a 96 × 96 frame in Library → Assets.
+- Separate the [user guides](USER-GUIDE.md) and application from development files and tests.
+
 ## [1.4.1] — 2026-12-11
 
 ### Added

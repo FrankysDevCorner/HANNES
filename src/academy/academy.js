@@ -1,3 +1,4 @@
+import { fitWindow } from '../shared/window-resize.js';
 /** Non-modal learning companion. Does not edit, reset or evaluate the graph. */
 import { lessons, lessonTemplate, lessonNumber, renderLesson } from './academy-content.js';
 import { renderHome } from './academy-home.js';
@@ -79,27 +80,7 @@ export function initializeAcademy() {
         launcher.focus({ preventScroll: true }); }
     const expand = root.querySelector("[data-expand]");
     let restore = null;
-    function clampPosition() {
-        if (root.hidden)
-            return;
-        root.style.maxWidth = `${Math.max(0, clientToLayout(innerWidth) - 24)}px`;
-        root.style.maxHeight = `${Math.max(0, clientToLayout(innerHeight) - 24)}px`;
-        if (restore) {
-            root.style.left = "12px";
-            root.style.right = "auto";
-            root.style.top = "12px";
-            root.style.width = `${Math.max(0, clientToLayout(innerWidth) - 24)}px`;
-            root.style.height = `${Math.max(0, clientToLayout(innerHeight) - 24)}px`;
-            return;
-        }
-        if (!root.style.left) {
-            root.style.left = `${root.offsetLeft}px`;
-            root.style.right = "auto";
-        }
-        const maxX = Math.max(0, clientToLayout(innerWidth) - root.offsetWidth), maxY = Math.max(0, clientToLayout(innerHeight) - root.offsetHeight);
-        root.style.left = `${Math.max(0, Math.min(maxX, root.offsetLeft))}px`;
-        root.style.top = `${Math.max(0, Math.min(maxY, root.offsetTop))}px`;
-    }
+    const clampPosition = () => fitWindow(root);
     expand.addEventListener('click', () => {
         if (restore) {
             const previous = restore;
@@ -169,7 +150,7 @@ export function initializeAcademy() {
     header.addEventListener('pointerdown', e => { if (restore || e.button !== 0 || e.target.closest('button'))
         return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: root.offsetLeft, top: root.offsetTop }; header.setPointerCapture(e.pointerId); e.preventDefault(); });
     header.addEventListener('pointermove', e => { if (drag?.id !== e.pointerId)
-        return; root.style.right = 'auto'; root.style.left = `${drag.left + clientToLayout(e.clientX - drag.x)}px`; root.style.top = `${drag.top + clientToLayout(e.clientY - drag.y)}px`; clampPosition(); });
+        return; root.setAttribute("data-manual-geometry", ""); root.style.right = 'auto'; root.style.left = `${drag.left + clientToLayout(e.clientX - drag.x)}px`; root.style.top = `${drag.top + clientToLayout(e.clientY - drag.y)}px`; clampPosition(); });
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
         header.addEventListener(event, () => { drag = null; });
     const grip = root.querySelector('.academy-resize');
@@ -177,9 +158,7 @@ export function initializeAcademy() {
     grip.addEventListener('pointerdown', e => { if (restore || e.button !== 0)
         return; clampPosition(); resizing = { id: e.pointerId, x: e.clientX, y: e.clientY, w: root.offsetWidth, h: root.offsetHeight }; grip.setPointerCapture(e.pointerId); e.preventDefault(); });
     grip.addEventListener('pointermove', e => { if (resizing?.id !== e.pointerId)
-        return; const w = Math.max(0, clientToLayout(innerWidth) - 12), h = Math.max(0, clientToLayout(innerHeight) - 12); root.style.width = `${Math.min(w, Math.max(340, resizing.w + clientToLayout(e.clientX - resizing.x)))}px`; root.style.height = `${Math.min(h, Math.max(280, resizing.h + clientToLayout(e.clientY - resizing.y)))}px`; clampPosition(); });
+        return; root.setAttribute("data-manual-geometry", ""); const w = Math.max(0, clientToLayout(innerWidth) - 12), h = Math.max(0, clientToLayout(innerHeight) - 12); root.style.width = `${Math.min(w, Math.max(340, resizing.w + clientToLayout(e.clientX - resizing.x)))}px`; root.style.height = `${Math.min(h, Math.max(280, resizing.h + clientToLayout(e.clientY - resizing.y)))}px`; clampPosition(); });
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
         grip.addEventListener(event, () => { resizing = null; });
-    window.addEventListener('resize', clampPosition);
-    document.addEventListener('terraforge:ui-scale-changed', clampPosition);
 }
