@@ -260,7 +260,18 @@ class BrowserSmoke(unittest.TestCase):
         frequency.press('Tab')
         expect(p.locator('.preset-changes')).to_contain_text('9 → 6')
         p.click('.parameter-presets button:first-child')
-        p.click('#node-properties button[aria-label*="Asymmetry"]')
+        expect(frequency).to_have_value('6')
+        expect(p.locator('.preset-changes')).to_have_text('Already applied')
+        # Applying a preset rebuilds Properties. Scroll before clicking, since
+        # an inspector scroll deliberately dismisses any open help panel.
+        help_button = p.locator('#node-properties button[aria-label="Help: Asymmetry"]')
+        help_button.scroll_into_view_if_needed()
+        help_button.evaluate("""button => new Promise(resolve => {
+            button.scrollIntoView({block: 'center', behavior: 'instant'});
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        })""")
+        help_button.click()
+        expect(help_button).to_have_attribute('aria-expanded', 'true')
         expect(p.locator('.parameter-help-grid canvas')).to_have_count(2)
         expect(p.locator('.parameter-help-popover')).to_contain_text('Default')
         p.keyboard.press('Escape')
