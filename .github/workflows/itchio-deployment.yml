@@ -66,6 +66,27 @@ jobs:
           # Keep the Academy-linked guides and Godot screenshot.
           rm -f dist/hannes/docs/{ARCHITECTURE,ROADMAP,TECHNICAL-AUDIT,CONTRIBUTING,CHANGELOG}.md
           rm -f dist/hannes/docs/screenshots/{academy,material-studio,node-editor,welcome}.webp
+          # Bundle consecutive editor styles in place, preserving cascade order.
+          # Keep shared monitor styles and sheets with relative URLs standalone.
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          root = Path('dist/hannes')
+          index = root / 'index.html'
+          html = index.read_text()
+          links = list(re.finditer(r'<link rel="stylesheet" href="([^"]+\.css)"\s*/?>', html))
+          paths = [root / link[1] for link in links]
+          start = paths.index(root / 'styles/workspace/workspace-layout.css')
+          end = paths.index(root / 'styles/shared/expand-control.css')
+          group = paths[start:end]
+          assert group and all(not html[a.end():b.start()].strip() for a,b in zip(links[start:end-1], links[start+1:end]))
+          css = '\n'.join(path.read_text() for path in group)
+          assert not re.search(r'url\s*\(|@import|@charset', css, re.I)
+          (root / 'editor.css').write_text(css)
+          index.write_text(html[:links[start].start()] + '<link rel="stylesheet" href="editor.css">' + html[links[end-1].end():])
+          for path in group:
+              path.unlink()
+          PYTHON
           entries=$(find dist/hannes -mindepth 1 | wc -l)
           echo "Expanded itch.io entries (files + directories): $entries/1000"
           if [ "$entries" -gt 1000 ]; then
