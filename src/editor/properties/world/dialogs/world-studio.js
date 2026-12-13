@@ -92,7 +92,7 @@ export function openWorldStudio(initialNode) {
     blend.value = 20;
     blend.setAttribute('aria-label', 'Blend Width');
     blend.oninput = () => update();
-    previewTab.onclick = async () => { previewTab.disabled = true; previewTab.classList.add("tf-world-calculating"); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); try {
+    previewTab.onclick = async () => { previewTab.disabled = true; previewTab.classList.add("hannes-world-calculating"); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); try {
         if (!overlay.isConnected)
             return;
         const r = composeWorld({ worldResolution: resolution.value, worldGrid: grid.value, worldBlend: Number(blend.value), worldLayout: JSON.stringify(resizeWorldLayout(layout, Number(grid.value))), worldInputs: node.parameters.worldInputs }, { graph, groups: editorState.groups, worldId: node.id });
@@ -114,7 +114,7 @@ export function openWorldStudio(initialNode) {
     }
     finally {
         previewTab.disabled = false;
-        previewTab.classList.remove("tf-world-calculating");
+        previewTab.classList.remove("hannes-world-calculating");
     } };
     function showRules() {
         variation.replaceChildren();
@@ -362,7 +362,7 @@ export function openWorldStudio(initialNode) {
     params.append(summary, variation);
     right.append(settings, params);
     const footer = make('footer', 'world-studio-footer');
-    apply.classList.add("tf-action-primary");
+    apply.classList.add("hannes-action-primary");
     footer.append(closeButton, apply);
     addWindowClose(header, closeButton);
     body.append(left, center, right);

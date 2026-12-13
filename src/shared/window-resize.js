@@ -1,9 +1,9 @@
 import { setExpandControl } from './expand-control.js';
 import { uiScale } from './ui-scale.js';
 // Readers are freely positioned; modal studios retain their centered layout.
-const readers = '#tf-academy,#tf-node-handbook';
-const selector = `${readers},.material-studio-dialog,#tf-library-modal > .tf-library-dialog`;
-const scaleTargets = '.academy-content,.tf-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.tf-library-results';
+const readers = '#hannes-academy,#hannes-node-handbook';
+const selector = `${readers},.material-studio-dialog,#hannes-library-modal > .hannes-library-dialog`;
+const scaleTargets = '.academy-content,.hannes-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.hannes-library-results';
 const edges = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 const visible = el => el.getClientRects().length > 0;
 function bounds(el) {
@@ -16,12 +16,12 @@ function bounds(el) {
 // Keep fixed controls and the multi-column studio layouts usable while resizing.
 function minimum(el, b) {
     const reader = el.matches(readers);
-    const base = reader ? 420 : el.matches('#tf-library-modal > .tf-library-dialog') ? 680 : el.matches('.biome-studio-dialog,.terrain-layout-dialog,.world-studio-dialog') ? 960 : 860;
+    const base = reader ? 420 : el.matches('#hannes-library-modal > .hannes-library-dialog') ? 680 : el.matches('.biome-studio-dialog,.terrain-layout-dialog,.world-studio-dialog') ? 960 : 860;
     let fixedHeight = 0, fixedWidth = 0;
     for (const child of el.children) {
-        if (!visible(child) || child.matches('.tf-window-resize,.academy-resize,.tf-handbook-resize'))
+        if (!visible(child) || child.matches('.hannes-window-resize,.academy-resize,.hannes-handbook-resize'))
             continue;
-        if (!child.matches('header,footer,.academy-header,.tf-handbook-header,.academy-footer,.academy-tools,.tf-handbook-tools,.studio-dialog-actions,.material-studio-save-row,.world-studio-footer,.terrain-layout-footer,.tf-window-scale'))
+        if (!child.matches('header,footer,.academy-header,.hannes-handbook-header,.academy-footer,.academy-tools,.hannes-handbook-tools,.studio-dialog-actions,.material-studio-save-row,.world-studio-footer,.terrain-layout-footer,.hannes-window-scale'))
             continue;
         fixedHeight += child.offsetHeight;
         // scrollWidth is at least clientWidth even without overflow.
@@ -40,7 +40,7 @@ export function fitWindow(el) {
         return;
     el.style.maxWidth = `${w}px`;
     el.style.maxHeight = `${h}px`;
-    const academyExpanded = el.id === 'tf-academy' &&
+    const academyExpanded = el.id === 'hannes-academy' &&
         el.querySelector('[data-expand]')?.getAttribute('aria-pressed') === 'true';
     const min = minimum(el, { w, h });
     el.style.minWidth = `${min.w}px`;
@@ -70,16 +70,16 @@ export function fitWindow(el) {
     }
 }
 function installScale(el) {
-    if (el.querySelector('.tf-window-scale'))
+    if (el.querySelector('.hannes-window-scale'))
         return;
-    const actions = el.querySelector(':scope > header > .tf-window-header-actions, :scope > .academy-header > .academy-header-actions');
+    const actions = el.querySelector(':scope > header > .hannes-window-header-actions, :scope > .academy-header > .academy-header-actions');
     if (!actions)
         return;
     const target = el.querySelector(`:scope > :is(${scaleTargets})`);
     if (!target)
         return;
     const bar = document.createElement('div');
-    bar.className = 'tf-window-scale';
+    bar.className = 'hannes-window-scale';
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', 'Window content scaling');
     const button = (text, label) => {
@@ -96,13 +96,13 @@ function installScale(el) {
     let percent = 100;
     const apply = value => {
         percent = Math.max(70, Math.min(150, value));
-        el.style.setProperty('--tf-window-content-scale', String(percent / 100));
+        el.style.setProperty('--hannes-window-content-scale', String(percent / 100));
         reset.textContent = `${percent}%`;
         reset.setAttribute('aria-label', `Window content scale ${percent} percent. Reset to 100 percent`);
         minus.disabled = percent === 70;
         plus.disabled = percent === 150;
         fitWindow(el);
-        el.dispatchEvent(new Event('tf-window-resized'));
+        el.dispatchEvent(new Event('hannes-window-resized'));
     };
     minus.addEventListener('click', () => apply(percent - 10));
     plus.addEventListener('click', () => apply(percent + 10));
@@ -133,19 +133,19 @@ function initializeGeometry(el) {
 }
 const expanded = new WeakMap();
 function installExpand(el) {
-    if (el.id === 'tf-academy')
+    if (el.id === 'hannes-academy')
         return; // existing Academy control
     const header = el.querySelector(':scope > header');
-    const close = header?.querySelector('.tf-window-close,.material-studio-close,[data-close],#tf-library-close');
+    const close = header?.querySelector('.hannes-window-close,.material-studio-close,[data-close],#hannes-library-close');
     if (!close)
         return;
-    let button = header.querySelector('.tf-window-expand');
+    let button = header.querySelector('.hannes-window-expand');
     if (!button) {
         button = document.createElement('button');
         button.type = 'button';
-        button.className = 'tf-expand-control tf-window-expand';
+        button.className = 'hannes-expand-control hannes-window-expand';
         const actions = document.createElement('div');
-        actions.className = 'tf-window-header-actions';
+        actions.className = 'hannes-window-header-actions';
         header.append(actions);
         actions.append(button, close);
         button.addEventListener('click', () => {
@@ -154,15 +154,15 @@ function installExpand(el) {
                 expanded.delete(el);
                 for (const [key, value] of Object.entries(saved))
                     el.style[key] = value;
-                el.classList.remove('tf-window-expanded');
+                el.classList.remove('hannes-window-expanded');
             }
             else {
                 expanded.set(el, Object.fromEntries(['width', 'height', 'left', 'top', 'right'].map(key => [key, el.style[key]])));
-                el.classList.add('tf-window-expanded');
+                el.classList.add('hannes-window-expanded');
             }
             fitWindow(el);
             setExpandControl(button, expanded.has(el), 'window');
-            el.dispatchEvent(new Event('tf-window-resized'));
+            el.dispatchEvent(new Event('hannes-window-resized'));
         });
     }
     setExpandControl(button, expanded.has(el), 'window');
@@ -170,10 +170,10 @@ function installExpand(el) {
 function install(el) {
     installExpand(el);
     installScale(el);
-    if (!el.querySelector(':scope > .tf-window-resize')) {
+    if (!el.querySelector(':scope > .hannes-window-resize')) {
         for (const edge of edges) {
             const grip = document.createElement('div');
-            grip.className = `tf-window-resize tf-window-resize-${edge}`;
+            grip.className = `hannes-window-resize hannes-window-resize-${edge}`;
             grip.setAttribute('aria-hidden', 'true');
             let drag;
             grip.addEventListener('pointerdown', e => {
@@ -219,7 +219,7 @@ function install(el) {
             for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
                 grip.addEventListener(type, () => { if (!drag)
                     return; const moved = drag.moved; drag = null; if (moved)
-                    el.dispatchEvent(new Event('tf-window-resized')); });
+                    el.dispatchEvent(new Event('hannes-window-resized')); });
             el.append(grip);
         }
     }
@@ -233,6 +233,6 @@ export function initializeWindowResize() {
         return; pending = true; requestAnimationFrame(() => { pending = false; scan(); }); };
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     window.addEventListener('resize', schedule);
-    document.addEventListener('terraforge:ui-scale-changed', schedule);
+    document.addEventListener('hannes:ui-scale-changed', schedule);
     scan();
 }

@@ -1,8 +1,9 @@
-const KEY = 'terraforge-benchmark-history-v1';
+import { readSetting } from "../../../shared/storage-migration.js";
+const KEY = 'hannes-benchmark-history-v1';
 const names = { noise: 'Noise generation', complex: 'Complex graph', groups: 'Nested groups', world: 'World composition', cache: 'Cache efficiency', previews: 'Preview engine jobs', memory: 'Memory stress' };
 let history = [];
 try {
-    const value = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const value = JSON.parse(readSetting(localStorage, KEY) || '[]');
     if (Array.isArray(value))
         history = value.slice(0, 30);
 }

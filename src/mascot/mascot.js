@@ -1,3 +1,4 @@
+import { readSetting } from "../shared/storage-migration.js";
 import { updatesEnabled } from "../shared/update-check.js";
 import { clientToLayout, uiScale } from "../shared/ui-scale.js";
 import { bindMascotPosition, intersects } from "./ui/positioning.js";
@@ -12,8 +13,8 @@ import { openLibrary } from '../editor/library/dialogs/library-dialog.js';
 import { editorState, defs } from '../editor/app/state.js';
 import { defAt, nodeAt, isBoundaryId } from '../editor/graph/model.js';
 import { MASCOT_KEY as KEY, mascotEnabled } from './preferences.js';
-const HELP_MODE_KEY = 'terraforge-hannes-node-help-mode-v1';
-const WORKSPACE_VISIBLE_KEY = 'terraforge-hannes-mascot-workspace-visible-v1';
+const HELP_MODE_KEY = 'hannes-node-help-mode-v1';
+const WORKSPACE_VISIBLE_KEY = 'hannes-mascot-workspace-visible-v1';
 const tips = [
     'A small graph is easier to debug than a heroic one.',
     'A node can be useful even if it looks completely innocent.',
@@ -93,13 +94,13 @@ export function initializeMascot() {
     let enabledPreference = mascotEnabled();
     let workspaceVisible = true;
     try {
-        workspaceVisible = localStorage.getItem(WORKSPACE_VISIBLE_KEY) !== 'false';
+        workspaceVisible = readSetting(localStorage, WORKSPACE_VISIBLE_KEY) !== 'false';
     }
     catch { /* storage unavailable */ }
     // Local-only A/B preference; no project schema changes.
     let helpMode = 'manual';
     try {
-        helpMode = localStorage.getItem(HELP_MODE_KEY) === 'auto' ? 'auto' : 'manual';
+        helpMode = readSetting(localStorage, HELP_MODE_KEY) === 'auto' ? 'auto' : 'manual';
     }
     catch { }
     document.addEventListener('hannes-node-help-mode-changed', event => {
@@ -132,10 +133,10 @@ export function initializeMascot() {
     readMore.type = 'button';
     readMore.className = 'hannes-read-more';
     readMore.textContent = 'Read more';
-    readMore.addEventListener('click', () => { document.dispatchEvent(new CustomEvent('terraforge:open-node-handbook')); helpBubble.hidden = true; });
+    readMore.addEventListener('click', () => { document.dispatchEvent(new CustomEvent('hannes:open-node-handbook')); helpBubble.hidden = true; });
     helpBubble.addEventListener('click', e => { if (e.target === readMore)
         e.stopPropagation(); });
-    document.addEventListener('terraforge:node-selection-changed', () => {
+    document.addEventListener('hannes:node-selection-changed', () => {
         if (helpMode === 'auto' && visible && alarm.hidden)
             explainSelected(true);
     });
@@ -194,7 +195,7 @@ export function initializeMascot() {
             catch { }
             syncVisibility();
         });
-    document.addEventListener('terraforge:reset-hannes-workspace', () => {
+    document.addEventListener('hannes:reset-workspace', () => {
         workspaceVisible = true;
         try {
             localStorage.setItem(WORKSPACE_VISIBLE_KEY, 'true');
@@ -223,7 +224,7 @@ export function initializeMascot() {
     const handbookAction = document.createElement('button');
     handbookAction.type = 'button';
     handbookAction.textContent = '▤ Node Handbook';
-    handbookAction.addEventListener('click', () => { showPanel(false); document.dispatchEvent(new CustomEvent('terraforge:open-node-handbook')); });
+    handbookAction.addEventListener('click', () => { showPanel(false); document.dispatchEvent(new CustomEvent('hannes:open-node-handbook')); });
     root.querySelector('.hannes-actions').append(handbookAction);
     root.querySelector('[data-action="library"]').addEventListener('click', () => { showPanel(false); openLibrary(); });
     root.querySelector('[data-action="tip"]').addEventListener('click', () => { message.textContent = tips[Math.floor(Math.random() * tips.length)]; say(message.textContent); });
@@ -381,7 +382,7 @@ export function initializeMascot() {
         startAnimation();
     }
     // v30.1: event-driven personality. No graph writes and no background polling.
-    // Integrations can dispatch terraforge:mascot-action with detail.action:
+    // Integrations can dispatch hannes:mascot-action with detail.action:
     // "export", "save", "group", "calculate", "error".
     const reactions = Object.freeze({
         export: ['hannes-dance', 'Export complete. Nice work!'],
@@ -601,7 +602,7 @@ export function initializeMascot() {
         }
     }
     let waitingTimer = 0, calculationStart = 0, hadError = false;
-    document.addEventListener('terraforge:mascot-action', event => {
+    document.addEventListener('hannes:mascot-action', event => {
         const action = event.detail?.action;
         if (action === 'error') {
             clearTimeout(waitingTimer);

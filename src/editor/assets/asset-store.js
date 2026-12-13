@@ -25,10 +25,19 @@ export async function prepareTexture(file, decode = async blob => {
   const id = 'sha256:' + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
   return { id, kind: 'texture', name: file.name || 'Texture', mime: file.type, width, height, size: blob.size, createdAt: Date.now(), blob };
 }
-export function openAssetStore(factory = globalThis.indexedDB) {
+export async function openAssetStore(factory = globalThis.indexedDB) {
+  // Reuse existing stores in place to avoid duplicating large texture blobs.
+  const previous = 'terraforge-assets';
+  let name = previous;
+  try {
+    const names = (await factory.databases()).map(db => db.name);
+    if (!names.includes(previous) || names.includes('hannes-assets')) name = 'hannes-assets';
+  } catch {
+    // Older browsers may not allow database enumeration.
+  }
   return new Promise((resolve, reject) => {
     if (!factory) return reject(new Error('IndexedDB is unavailable.'));
-    const request = factory.open('terraforge-assets', 2);
+    const request = factory.open(name, 2);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });

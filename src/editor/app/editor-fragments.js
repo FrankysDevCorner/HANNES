@@ -5,8 +5,8 @@ const fragments = [
   ["workspace-actions-menu", "./workspace/menu/workspace-menu.html", "Workspace menu"],
   ["project-settings-modal", "../project/dialogs/settings/settings.html", "HANNES Settings"],
   ["snapshot-modal", "../project/dialogs/snapshots/snapshots.html", "Project Snapshots"],
-  ["tf-library-modal", "../library/dialogs/library-dialog.html", "Node Library"],
-  ["tf-template-modal", "../library/dialogs/custom-node-dialog.html", "Custom Node dialog"],
+  ["hannes-library-modal", "../library/dialogs/library-dialog.html", "Node Library"],
+  ["hannes-template-modal", "../library/dialogs/custom-node-dialog.html", "Custom Node dialog"],
   ["node-context-menu", "../graph/context-menu/context-menu.html", "Graph context menu"],
 ];
 

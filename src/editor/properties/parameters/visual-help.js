@@ -74,7 +74,7 @@ export function renderVisualHelp(node, p, wrap) {
             link.type = 'button';
             link.className = 'hannes-read-more';
             link.textContent = `Academy: ${lesson.title}`;
-            link.onclick = () => { close(); document.dispatchEvent(new CustomEvent('terraforge:open-academy', { detail: { lesson: lesson.id } })); };
+            link.onclick = () => { close(); document.dispatchEvent(new CustomEvent('hannes:open-academy', { detail: { lesson: lesson.id } })); };
             panel.append(link);
         }
         const mascot = document.querySelector('#hannes-mascot .hannes-character');

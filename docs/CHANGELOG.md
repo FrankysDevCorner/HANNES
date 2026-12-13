@@ -2,6 +2,21 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.5.1] — Stable · Build 42.1.0.35
+
+**Maintenance & Quality** — Project format 3 is unchanged. Projects saved in HANNES 1.5.0 open directly in 1.5.1. For projects from 1.4.1 or earlier, use the [release that saved them](https://github.com/FrankysDevCorner/HANNES/releases). The existing error message now directs users to earlier releases.
+
+### Naming and local data
+
+- Replaced remaining TerraForge names in the editor, starter assets, events and exports. The companion now wears an H on its helmet.
+- On the same browser profile and origin, HANNES migrates known settings, Academy progress and local libraries. Existing HANNES values take priority. An old key is removed only after the new copy is verified.
+- Existing texture and PBR libraries stay in place. This storage migration does not change the project format boundary.
+
+### Verification and distribution
+
+- Added all seven naming and migration tests to the engine CI job and Windows launcher. Both check that the two test files exist before starting Node.
+- Paired itch.io browser checks with the selected release. The published 1.5.0 build keeps its matching pre-rename test driver.
+
 ## [1.5.0] — Stable · Build 42.1.0.34
 
 **Project compatibility** — Version 1.5.0 uses format 3 for project files, portable ZIPs and recovery. Keep earlier versions alongside their files. Open projects from 1.4.1 and earlier in their original version.

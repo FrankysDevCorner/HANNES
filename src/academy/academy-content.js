@@ -5,7 +5,7 @@ import { templateTerminal } from '../editor/library/template-terminal.js';
 import { mascotEnabled } from '../mascot/preferences.js';
 import { getOperation } from '../engine/nodes/registry.js';
 export const lessons = Object.freeze(lessonData);
-export const lessonTemplate = id => starterTemplates.find(e => e.rootGroupId === `terraforge-starter-${id}`);
+export const lessonTemplate = id => starterTemplates.find(e => e.rootGroupId === `hannes-starter-${id}`);
 import { escapeText } from '../shared/html-escape.js';
 export { escapeText };
 const esc = escapeText;

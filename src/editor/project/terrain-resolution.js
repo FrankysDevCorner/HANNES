@@ -1,8 +1,9 @@
+import { readSetting } from "../../shared/storage-migration.js";
 /** Project authoring resolution with a legacy device fallback. Only new nodes/templates and explicit resets
  * consume it; the engine, saved graphs, imports and cache identities stay deterministic. */
 import { getOperation } from '../../engine/nodes/registry.js';
 
-export const TERRAIN_RESOLUTION_KEY = 'terraforge-default-terrain-resolution-v1';
+export const TERRAIN_RESOLUTION_KEY = 'hannes-default-terrain-resolution-v1';
 export const DEFAULT_TERRAIN_RESOLUTION = 256;
 // 2048 is the largest common setting for standalone scripts and 2x2 Composer tiles.
 export const TERRAIN_RESOLUTIONS = Object.freeze([128, 256, 512, 1024, 2048]);
@@ -22,7 +23,7 @@ export function readTerrainResolution(storage) {
 }
 export function legacyResolution(storage) {
   if (!storage && sessionOnly) return sessionResolution;
-  try { return normalizeTerrainResolution((storage ?? globalThis.localStorage).getItem(TERRAIN_RESOLUTION_KEY)); }
+  try { return normalizeTerrainResolution(readSetting(storage ?? globalThis.localStorage, TERRAIN_RESOLUTION_KEY)); }
   catch { return sessionResolution; }
 }
 export function writeTerrainResolution(value, storage) {

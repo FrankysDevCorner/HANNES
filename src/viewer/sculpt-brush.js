@@ -141,10 +141,10 @@ function replaceBrushCursor(verts) {
 }
 
 export function bindSculptBrush() {
-  window.addEventListener("terraforge:sculpt-availability", (event) =>
+  window.addEventListener("hannes:sculpt-availability", (event) =>
     syncSculptToolbar(event.detail),
   );
-  window.addEventListener("terraforge:crater-placement", syncCraterToolbar);
+  window.addEventListener("hannes:crater-placement", syncCraterToolbar);
 }
 
 /** Independent crater placement ring; no heightmap mutation. */

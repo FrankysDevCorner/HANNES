@@ -381,7 +381,7 @@ export async function renderAssets(pane, query = '', options = {}) {
                 const url = URL.createObjectURL(record.blob);
                 full.src = url;
                 const actions = el('footer');
-                actions.className = 'tf-dialog-actions';
+                actions.className = 'hannes-dialog-actions';
                 actions.append(button('Close', () => dialog.close()));
                 dialog.setAttribute('aria-label', a.name);
                 dialog.append(el('h3', a.name), full, el('p', `${a.width} × ${a.height} · ${a.mime} · ${(a.size / 1024).toFixed(1)} KiB`), actions);
@@ -447,7 +447,7 @@ export async function renderAssets(pane, query = '', options = {}) {
             }
             if (options.compact) {
                 card.draggable = true;
-                card.ondragstart = e => { e.dataTransfer.setData('application/x-terraforge-asset', a.id); e.dataTransfer.effectAllowed = 'copy'; };
+                card.ondragstart = e => { e.dataTransfer.setData('application/x-hannes-asset', a.id); e.dataTransfer.effectAllowed = 'copy'; };
             }
             card.append(preview, title, meta, tags, actions);
             appendAsset(card, a);
@@ -548,14 +548,14 @@ function editAssetCollection(db, existing) {
         const assets = (await db.list()).filter(a => a.kind !== 'pbr').sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
         return new Promise(resolve => {
             const dialog = el('dialog');
-            dialog.className = 'tf-library-dialog library-form-dialog asset-collection-dialog';
+            dialog.className = 'hannes-library-dialog library-form-dialog asset-collection-dialog';
             const header = el('header', existing ? 'Edit texture set' : 'Create texture set');
             const close = button('×', () => dialog.close());
             close.className = 'asset-collection-close';
             close.setAttribute('aria-label', 'Close');
             header.append(close);
             const form = el('form');
-            form.className = 'tf-template-form';
+            form.className = 'hannes-template-form';
             const nameLabel = el('label', 'Texture set name');
             const name = el('input');
             name.required = true;
@@ -582,10 +582,10 @@ function editAssetCollection(db, existing) {
             if (!assets.length)
                 picker.append(el('p', 'No textures available yet. Import images into the asset library first.'));
             const actions = el('div');
-            actions.className = 'tf-template-actions';
+            actions.className = 'hannes-template-actions';
             const cancel = button('Cancel', () => dialog.close()), save = el('button', 'Save set');
             save.type = 'submit';
-            save.className = 'tf-action-primary';
+            save.className = 'hannes-action-primary';
             save.disabled = !assets.length;
             actions.append(cancel, save);
             form.append(nameLabel, help, picker, actions);

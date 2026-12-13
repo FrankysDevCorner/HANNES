@@ -1,8 +1,9 @@
+import { readSetting } from "../../../shared/storage-migration.js";
 import { normalizeFloatingPanels } from "./floating-layout.js";
 import { DEFAULT_DOCK_TREE, normalizeDockTree, withAnalysisPanels, ANALYSIS_PANELS } from "./dock-layout.js";
 
-const WORKSPACE_KEY = "terraforge-workspace-v1";
-const DOCK_KEY = "terraforge-dock-tree-v1";
+const WORKSPACE_KEY = "hannes-workspace-v1";
+const DOCK_KEY = "hannes-dock-tree-v1";
 
 export const PANEL_WIDTHS = {
   propsWidth: { min: 240, max: 520, initial: 290 },
@@ -10,7 +11,7 @@ export const PANEL_WIDTHS = {
 };
 
 function readLayout(key) {
-  try { return JSON.parse(localStorage.getItem(key)); }
+  try { return JSON.parse(readSetting(localStorage, key)); }
   catch { return null; }
 }
 

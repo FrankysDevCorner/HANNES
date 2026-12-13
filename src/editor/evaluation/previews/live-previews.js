@@ -19,9 +19,9 @@ import { showPerformance } from "../performance/performance-report.js";
 function showBusy(jobs = []) {
   const keys = new Set(jobs.map(job => job.key));
   for (const el of document.querySelectorAll("#nodes-layer [data-id]")) {
-    el.querySelector(".node-preview")?.classList.toggle("tf-calculating", keys.has(`preview:${el.dataset.id}`));
+    el.querySelector(".node-preview")?.classList.toggle("hannes-calculating", keys.has(`preview:${el.dataset.id}`));
   }
-  document.getElementById("preview-panel")?.classList.toggle("tf-main-calculating", keys.has("main"));
+  document.getElementById("preview-panel")?.classList.toggle("hannes-main-calculating", keys.has("main"));
 }
 
 const ADD_OUTPUT = "Add a Terrain Output node from the Nodes palette.";
@@ -33,7 +33,7 @@ let previewScope = null;
 function previewHolder(id) { return [...document.querySelectorAll("#nodes-layer .graph-node[data-id]")].find(el => el.dataset.id === id)?.querySelector(".node-preview"); }
 export function evaluate({ reuseMain = false } = {}) {
   const retained = reuseMain && editorState.snapshotPreview && lastMain?.result === editorState.snapshotPreview && lastMain.outputId === editorState.selectedMainOutputId ? lastMain.entry : null;
-  document.dispatchEvent(new Event("terraforge:evaluation-started"));
+  document.dispatchEvent(new Event("hannes:evaluation-started"));
   if (!retained) editorState.snapshotPreview = null;
   const planned = planNodePreviews(previews, {
     previewJob, isVectorPreview, vectorComponentJob,
@@ -93,7 +93,7 @@ export function evaluate({ reuseMain = false } = {}) {
     cancelScriptEvaluation();
     updateHighlights([]);
     drawWires();
-    document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "failed" } }));
+    document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "failed" } }));
     showBusy();
     const insights = evaluationInsights([], [], null, 0);
     insights.rows.push(...retainedRows);
@@ -104,14 +104,14 @@ export function evaluate({ reuseMain = false } = {}) {
     return;
   }
   setMessage("Calculating previews and main graph");
-  document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "calculate" } }));
+  document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "calculate" } }));
   const dispatchStarted = performance.now();
   dispatchEvaluation(jobs, (results, worker) => {
     const insights = evaluationInsights(jobs, results, retained, performance.now() - dispatchStarted);
     insights.rows.push(...retainedRows);
     showBusy();
     updateHighlights(retained ? [...results, retained] : results);
-    document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: results.some(entry => entry.error) || !retained && !results.some(entry => entry.key === "main" && entry.result) ? "failed" : "complete" } }));
+    document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: results.some(entry => entry.error) || !retained && !results.some(entry => entry.key === "main" && entry.result) ? "failed" : "complete" } }));
     const trace = [];
     const comparisonResults = { ...comparison.errors };
     let main = retained;
@@ -172,7 +172,7 @@ export function evaluate({ reuseMain = false } = {}) {
       return;
     }
     const failedPreview = results.find(entry => entry.error && entry.key.startsWith("preview:") && previews.has(entry.key.slice(8)));
-    if (failedPreview) document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "error", message: failedPreview.error, nodeId: failedPreview.nodeId } }));
+    if (failedPreview) document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "error", message: failedPreview.error, nodeId: failedPreview.nodeId } }));
     editorState.snapshotPreview = main.result;
     lastMain = { result: main.result, outputId: editorState.selectedMainOutputId, entry: main };
     if (!retained) editorState.resultCallback(main.result);

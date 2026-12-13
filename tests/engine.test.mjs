@@ -112,7 +112,7 @@ test('editor event initialization registers each listener only once', async () =
   globalThis.document = {addEventListener: (type, handler) => events.push([type, handler])};
   try {
     modules.forEach((m,i) => {m[names[i]](); m[names[i]]();});
-    assert.deepEqual(events.map(([type]) => type), ['terraforge:node-selection-changed','keydown','terraforge:node-selection-changed','terraforge:graph-rendered','terraforge:graph-rendered','terraforge:evaluation-started']);
+    assert.deepEqual(events.map(([type]) => type), ['hannes:node-selection-changed','keydown','hannes:node-selection-changed','hannes:graph-rendered','hannes:graph-rendered','hannes:evaluation-started']);
     assert.ok(events.every(([,handler]) => typeof handler === 'function'));
   } finally { delete globalThis.document; }
 });

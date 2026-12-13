@@ -113,7 +113,7 @@ export function openMaterialStudio(node) {
     launcher?.focus?.();
   };
   const onKey = (e) => {
-    if (e.key === "Escape" && !document.querySelector("dialog[open]") && $("tf-library-modal")?.hidden) close();
+    if (e.key === "Escape" && !document.querySelector("dialog[open]") && $("hannes-library-modal")?.hidden) close();
   };
   document.addEventListener("keydown", onKey, true);
   overlay.addEventListener("pointerdown", (e) => {
@@ -248,7 +248,7 @@ export function openMaterialStudio(node) {
       label.append(nameInput);
       const save = document.createElement('button');
       save.type = 'submit';
-      save.className = 'tf-action-primary';
+      save.className = 'hannes-action-primary';
       save.textContent = 'Save';
       const cancelSave = document.createElement('button');
       cancelSave.type = 'button';
@@ -269,14 +269,14 @@ export function openMaterialStudio(node) {
     layout.className = "material-studio-layout";
     dialog.append(layout);
     const footer = document.createElement("footer");
-    footer.className = "tf-dialog-actions studio-dialog-actions";
+    footer.className = "hannes-dialog-actions studio-dialog-actions";
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.textContent = "Cancel";
     cancel.onclick = close;
     const applyButton = document.createElement("button");
     applyButton.type = "button";
-    applyButton.className = "tf-action-primary";
+    applyButton.className = "hannes-action-primary";
     applyButton.textContent = "Apply";
     applyButton.onclick = applyChanges;
     applyButton.disabled = !current().length;
@@ -292,7 +292,7 @@ export function openMaterialStudio(node) {
       copy.textContent = 'Add a layer to build a setup, or load one from the Library. The terrain stays unchanged until you Apply.';
       const add = document.createElement('button');
       add.type = 'button';
-      add.className = 'tf-action-primary';
+      add.className = 'hannes-action-primary';
       add.textContent = 'Add first layer';
       add.onclick = () => editList('add');
       const load = document.createElement('button');
@@ -452,7 +452,7 @@ export function openMaterialStudio(node) {
       choose.type = "button";
       choose.textContent = "Choose";
       choose.onclick = () => openLibraryForChannel(key, "texture");
-      const accepts = e => Array.from(e.dataTransfer?.types || []).includes("application/x-terraforge-asset");
+      const accepts = e => Array.from(e.dataTransfer?.types || []).includes("application/x-hannes-asset");
       slot.ondragover = e => {
         if (accepts(e)) {
           e.preventDefault();
@@ -463,7 +463,7 @@ export function openMaterialStudio(node) {
         if (!accepts(e)) return;
         e.preventDefault();
         assets.key = key;
-        const id = e.dataTransfer.getData("application/x-terraforge-asset");
+        const id = e.dataTransfer.getData("application/x-hannes-asset");
         const commit = captureTarget(key);
         let db;
         try {

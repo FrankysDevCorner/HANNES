@@ -1,5 +1,6 @@
+import { readSetting } from "../shared/storage-migration.js";
 // Device-local, opt-in speech. Only local system voices are eligible.
-const KEY = 'terraforge-hannes-voice-v1';
+const KEY = 'hannes-voice-v1';
 export function normalizeVoice(value = {}) {
     const number = (v, fallback, min, max) => typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : fallback;
     return { enabled: value?.enabled === true, voice: typeof value?.voice === 'string' ? value.voice : '', volume: number(value?.volume, .7, 0, 1), rate: number(value?.rate, 1, .5, 2), pitch: number(value?.pitch, 1.15, .5, 2) };
@@ -7,7 +8,7 @@ export function normalizeVoice(value = {}) {
 export function createVoice({ synth, Utterance, storage } = {}) {
     let settings = normalizeVoice();
     try {
-        settings = normalizeVoice(JSON.parse(storage.getItem(KEY)));
+        settings = normalizeVoice(JSON.parse(readSetting(storage, KEY)));
     }
     catch { }
     let active = null;

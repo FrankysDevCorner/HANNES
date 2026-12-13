@@ -2,7 +2,7 @@
 export function addWindowClose(header, cancel) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'tf-window-close';
+  button.className = 'hannes-window-close';
   button.textContent = '×';
   button.title = 'Close';
   button.setAttribute('aria-label', 'Close window');
@@ -10,7 +10,7 @@ export function addWindowClose(header, cancel) {
   const sync = () => { button.disabled = cancel.disabled; };
   new MutationObserver(sync).observe(cancel, {attributes:true, attributeFilter:['disabled']});
   sync();
-  header.classList.add('tf-window-heading');
+  header.classList.add('hannes-window-heading');
   header.append(button);
   return button;
 }

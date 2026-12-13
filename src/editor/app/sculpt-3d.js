@@ -59,7 +59,7 @@ export function get3DSculptAvailability() {
 
 export function notify3DSculptAvailability() {
   window.dispatchEvent(
-    new CustomEvent("terraforge:sculpt-availability", { detail: get3DSculptAvailability() }),
+    new CustomEvent("hannes:sculpt-availability", { detail: get3DSculptAvailability() }),
   );
 }
 

@@ -1,6 +1,6 @@
 # HANNES — Architecture
 
-Technical reference for HANNES 1.5.0 Stable.
+Technical reference for HANNES 1.5.1 Stable.
 
 ## Runtime and startup
 
@@ -46,7 +46,7 @@ flowchart TD
   G --> I[Three.js viewer]
 ```
 
-This is a conceptual flow, not a complete call graph. `evaluation-worker.js` processes jobs with a worker-local `DiagnosticCache`, returns results, execution order, profiles and cache statistics, and reports errors per job. `dispatch.js` handles worker availability and script-specific dispatch. The vector pilot is experimental and explicitly opted into via `tfVectorPilot=1`; it is not the normal evaluation path. Script execution has a dedicated permission workflow.
+This is a conceptual flow, not a complete call graph. `evaluation-worker.js` processes jobs with a worker-local `DiagnosticCache`, returns results, execution order, profiles and cache statistics, and reports errors per job. `dispatch.js` handles worker availability and script-specific dispatch. The vector pilot is experimental and explicitly opted into via `hannesVectorPilot=1`; it is not the normal evaluation path. Script execution has a dedicated permission workflow.
 
 The node registry separates declarations from executors and imports category modules. Keep DOM, canvas and Three.js dependencies out of the registry and pure algorithm implementations. Stable node type and port identifiers are important for saved projects. For an example, see `generators/noise/definition.js` and `implementation.js`. Raster and material contracts live in `src/engine/core/contracts/`.
 
@@ -54,7 +54,7 @@ The viewer consumes evaluated results separately from graph editing. `scene.js` 
 
 ## Assets and persistence
 
-`asset-store.js` validates PNG, JPEG and WebP signatures, decodes dimensions, hashes original bytes with SHA-256 and stores blobs in IndexedDB. The historical database name `terraforge-assets` is retained. Collections and assets are separate stores. Library templates and custom entries use localStorage via `library-store.js`. Browser storage is origin-specific; a local installation and hosted demo do not automatically share assets.
+`asset-store.js` validates PNG, JPEG and WebP signatures, decodes dimensions, hashes original bytes with SHA-256 and stores blobs in IndexedDB. New profiles use `hannes-assets` when database enumeration is available. Existing `terraforge-assets` stores are reused in place. If both databases exist, HANNES takes precedence. Browsers without enumeration use the original name. Collections and assets are separate stores. Library templates and custom entries use localStorage via `library-store.js`. Browser storage is origin-specific; a local installation and hosted demo do not automatically share assets.
 
 `asset-resolver.js` bridges originals to runtime data URLs or pixel representations. Its conversion cache is limited to 32 entries; blobs over 1 MiB bypass that cache (this is not an assignment limit). The pixel conversion path still caps its longest axis at 1024; this is distinct from material texture resolution.
 

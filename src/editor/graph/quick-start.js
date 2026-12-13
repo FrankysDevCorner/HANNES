@@ -19,7 +19,7 @@ export function bindQuickStart() {
   try { dismissed = localStorage.getItem(key) === "true"; } catch {}
   box.onpointerdown = box.onwheel = e => e.stopPropagation();
   for (const slug of ["quiet-ridges", "emerald-valley", "clay-island"]) {
-    const entry = starterTemplates.find(t => t.rootGroupId === "terraforge-starter-" + slug);
+    const entry = starterTemplates.find(t => t.rootGroupId === "hannes-starter-" + slug);
     if (!entry) continue;
     const button = document.createElement("button");
     button.type = "button";
@@ -36,7 +36,7 @@ export function bindQuickStart() {
     $("quick-examples").append(button);
   }
   $("quick-lesson").onclick = () => document.dispatchEvent(
-    new CustomEvent("terraforge:open-academy", { detail: { lesson: "first-terrain" } })
+    new CustomEvent("hannes:open-academy", { detail: { lesson: "first-terrain" } })
   );
   const toggle = $("quick-toggle");
   function setVisible(visible) {

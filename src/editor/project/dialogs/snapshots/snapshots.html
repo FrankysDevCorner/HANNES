@@ -1,5 +1,5 @@
-<div id="snapshot-modal" class="tf-library-overlay" hidden>
-  <section class="tf-library-dialog snapshot-dialog" role="dialog" aria-modal="true" aria-labelledby="snapshot-title">
+<div id="snapshot-modal" class="hannes-library-overlay" hidden>
+  <section class="hannes-library-dialog snapshot-dialog" role="dialog" aria-modal="true" aria-labelledby="snapshot-title">
     <header>
       <strong id="snapshot-title">Project Snapshots</strong>
       <button id="snapshot-close" aria-label="Close snapshots">✕</button>
@@ -15,12 +15,12 @@
         <label>Description<textarea id="snapshot-description" maxlength="500" rows="2"></textarea></label>
         <div class="snapshot-submit">
           <div id="snapshot-status" class="snapshot-status" role="status">Save your project file to keep these snapshots.</div>
-          <button id="snapshot-create" class="tf-action-primary" type="submit">Create snapshot</button>
+          <button id="snapshot-create" class="hannes-action-primary" type="submit">Create snapshot</button>
         </div>
       </form>
       <div class="snapshot-toolbar">
         <button id="snapshot-clean" type="button">Clean up</button>
-        <button id="snapshot-delete" class="tf-remove" type="button" hidden>Delete selected</button>
+        <button id="snapshot-delete" class="hannes-remove" type="button" hidden>Delete selected</button>
         <button id="compare-snapshots" type="button">Compare previews</button>
       </div>
       <div id="snapshot-list"></div>

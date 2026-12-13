@@ -23,7 +23,7 @@ export function bindLibrary() {
   loadTemplates();
   migrateSavedTemplatesToCustomNodes();
   for (const category of CUSTOM_NODE_CATEGORIES) {
-    for (const id of ["tf-template-category", "tf-library-custom-category"]) {
+    for (const id of ["hannes-template-category", "hannes-library-custom-category"]) {
       const option = document.createElement("option");
       option.value = option.textContent = category;
       $(id).append(option);
@@ -32,50 +32,50 @@ export function bindLibrary() {
   for (const category of new Set([...TEMPLATE_CATEGORIES, ...editorState.userTemplates.map(e => e.category).filter(Boolean)])) {
     const option = document.createElement("option");
     option.value = option.textContent = category;
-    $("tf-library-category").append(option);
+    $("hannes-library-category").append(option);
   }
-  document.addEventListener("terraforge:browse-node-templates", event => {
+  document.addEventListener("hannes:browse-node-templates", event => {
     if (typeof event.detail?.type !== "string") return;
     editorState.libraryTab = "templates";
-    $("tf-library-level").value = "";
-    $("tf-library-category").value = "";
-    $("tf-library-search").value = `node:${event.detail.type}`;
+    $("hannes-library-level").value = "";
+    $("hannes-library-category").value = "";
+    $("hannes-library-search").value = `node:${event.detail.type}`;
     openLibrary();
   });
-  document.addEventListener("terraforge:browse-academy-template", event => {
+  document.addEventListener("hannes:browse-academy-template", event => {
     const id = event.detail?.id;
-    if (typeof id !== "string" || !id.startsWith("terraforge-starter-")) return;
+    if (typeof id !== "string" || !id.startsWith("hannes-starter-")) return;
     closeLibrary();
     editorState.libraryTab = "templates";
-    $("tf-library-level").value = "";
-    $("tf-library-category").value = "";
-    $("tf-library-search").value = `template:${id}`;
+    $("hannes-library-level").value = "";
+    $("hannes-library-category").value = "";
+    $("hannes-library-search").value = `template:${id}`;
     openLibrary();
     $("toggle-node-palette").setAttribute("aria-expanded", "true");
   });
   renderPresets();
-  $("tf-library-close").onclick = closeLibrary;
-  $("tf-library-modal").addEventListener("click", (event) => {
-    if (event.target === $("tf-library-modal")) closeLibrary();
+  $("hannes-library-close").onclick = closeLibrary;
+  $("hannes-library-modal").addEventListener("click", (event) => {
+    if (event.target === $("hannes-library-modal")) closeLibrary();
   });
-  $("tf-library-templates").onclick = () => {
+  $("hannes-library-templates").onclick = () => {
     editorState.libraryTab = "templates";
     renderLibrary();
   };
-  $("tf-library-custom").onclick = () => {
+  $("hannes-library-custom").onclick = () => {
     editorState.libraryTab = "custom";
     renderLibrary();
   };
-  $("tf-library-scripts").onclick = () => { editorState.libraryTab = "scripts"; renderLibrary(); };
-  if ($("tf-library-assets")) $("tf-library-assets").onclick = () => { editorState.libraryTab = "assets"; renderLibrary(); };
-  $("tf-library-script-category").onchange = renderLibrary;
-  $("tf-library-search").oninput = renderLibrary;
-  $("tf-library-level").onchange = renderLibrary;
-  $("tf-library-category").onchange = renderLibrary;
-  $("tf-library-custom-category").onchange = renderLibrary;
-  $("tf-library-show-hidden").onchange = renderLibrary;
+  $("hannes-library-scripts").onclick = () => { editorState.libraryTab = "scripts"; renderLibrary(); };
+  if ($("hannes-library-assets")) $("hannes-library-assets").onclick = () => { editorState.libraryTab = "assets"; renderLibrary(); };
+  $("hannes-library-script-category").onchange = renderLibrary;
+  $("hannes-library-search").oninput = renderLibrary;
+  $("hannes-library-level").onchange = renderLibrary;
+  $("hannes-library-category").onchange = renderLibrary;
+  $("hannes-library-custom-category").onchange = renderLibrary;
+  $("hannes-library-show-hidden").onchange = renderLibrary;
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !$("tf-library-modal").hidden) {
+    if (event.key === "Escape" && !$("hannes-library-modal").hidden) {
       closeLibrary();
       event.stopPropagation();
     }

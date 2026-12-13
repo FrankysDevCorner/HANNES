@@ -17,7 +17,7 @@ import { $, minimap, nodesLayer, positions, selection, stage, editorState } from
 
 export function bindViewportControls() {
   window.addEventListener("resize", drawWires);
-  document.addEventListener("terraforge:ui-scale-changed", () => requestAnimationFrame(() => drawWires()));
+  document.addEventListener("hannes:ui-scale-changed", () => requestAnimationFrame(() => drawWires()));
   $("toggle-frames").onchange = (e) => {
     editorState.framesVisible = e.target.checked;
     if (!editorState.framesVisible && editorState.selectedFrame) showProperties(null);
@@ -118,7 +118,7 @@ export function bindViewportControls() {
     if (
       event.code !== "Space" ||
       event.repeat ||
-      event.target.closest?.("input,textarea,select,[contenteditable=true],#tf-academy")
+      event.target.closest?.("input,textarea,select,[contenteditable=true],#hannes-academy")
     )
       return;
     spaceHeld = true;
@@ -214,7 +214,7 @@ export function bindViewportControls() {
         updateGroupButton();
       }
       showProperties(editorState.selected);
-      document.dispatchEvent(new CustomEvent('terraforge:node-selection-changed', { detail: { id: editorState.selected } }));
+      document.dispatchEvent(new CustomEvent('hannes:node-selection-changed', { detail: { id: editorState.selected } }));
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);

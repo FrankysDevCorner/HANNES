@@ -19,7 +19,7 @@ export function applyTerrainMaterial(heightmapData) {
   // Reset the compiled shader hook before changing modes; force a distinct
   // cache key for the next material program, including repeated mode changes.
   view.material.onBeforeCompile = () => { };
-  view.material.customProgramCacheKey = () => "terraforge-classic-v2";
+  view.material.customProgramCacheKey = () => "hannes-classic-v2";
   view.material.vertexColors = false;
   view.material.color.setRGB(1, 1, 1);
   view.material.roughness = 1;

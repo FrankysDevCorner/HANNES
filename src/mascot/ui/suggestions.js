@@ -9,7 +9,7 @@ export function bindSuggestions(root, message, { isVisible, showPanel }) {
   // Suggestions use the editor's normal creation and connection validation.
   let selectedPort = null;
   const suggestions = root.querySelector('.hannes-suggestions');
-  document.addEventListener('terraforge:port-select', event => {
+  document.addEventListener('hannes:port-select', event => {
     const { node, port, side } = event.detail || {};
     if (!isVisible() || !node || !port || !['input', 'output'].includes(side)) return;
     selectedPort = { node, port, side, graph: visibleGraph() };

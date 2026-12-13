@@ -116,7 +116,7 @@ export function openAssetLibrary(commit) {
 export function openMaterialAssets({ commit = null, initialKind = '', includePbr = true, includePresets = true } = {}) {
   assetTarget = { commit, initialKind, includePbr, includePresets };
   editorState.libraryTab = 'assets';
-  $("tf-library-search").value = '';
+  $("hannes-library-search").value = '';
   openLibrary();
 }
 let scriptTarget = null;
@@ -124,8 +124,8 @@ export function openScriptLibrary(node, input, commit) {
   assetTarget = null;
   scriptTarget = { node, input, commit, groupId: editorState.activeGroupId };
   editorState.libraryTab = "scripts";
-  $("tf-library-search").value = "";
-  $("tf-library-script-category").value = "";
+  $("hannes-library-search").value = "";
+  $("hannes-library-script-category").value = "";
   openLibrary();
 }
 export async function saveScript(node, source) {
@@ -158,7 +158,7 @@ function insertScript(entry) {
   return true;
 }
 function renderScripts(pane) {
-  const tools = $("tf-library-script-tools");
+  const tools = $("hannes-library-script-tools");
   let saved = [];
   try {
     saved = readScripts(localStorage);
@@ -190,13 +190,13 @@ function renderScripts(pane) {
     }
   };
   tools.append(importButton, file);
-  const filter = $("tf-library-script-category"), previous = filter.value;
+  const filter = $("hannes-library-script-category"), previous = filter.value;
   filter.replaceChildren(new Option("All categories", ""), ...Array.from(new Set([...scriptExamples.map(e => e.category), "My Scripts"]), c => new Option(c, c)));
   filter.value = previous;
   const target = scriptTarget;
-  const hint = $("tf-library-script-hint");
+  const hint = $("hannes-library-script-hint");
   hint.textContent = target ? "Load source into the existing node, or insert a new Script Node. Saved configurations are restored only when inserting a new node." : "Insert a ready-to-edit Script Node. Input-processing scripts need connected terrain. Built-in thumbnails use a sample terrain where needed.";
-  const matches = filterScripts(entries, $("tf-library-search").value, filter.value);
+  const matches = filterScripts(entries, $("hannes-library-search").value, filter.value);
   for (const entry of matches) {
     const item = document.createElement("div");
     item.className = "library-entry";
@@ -262,16 +262,16 @@ function renderScripts(pane) {
   }
 }
 export function openLibrary() {
-  $("tf-library-modal").hidden = false;
+  $("hannes-library-modal").hidden = false;
   renderLibrary();
-  $("tf-library-search").focus();
+  $("hannes-library-search").focus();
 }
 
 export function closeLibrary() {
   scriptTarget = null;
   assetTarget = null;
-  $("tf-library-modal").style.zIndex = "";
-  $("tf-library-modal").hidden = true;
+  $("hannes-library-modal").style.zIndex = "";
+  $("hannes-library-modal").hidden = true;
   $("toggle-node-palette").setAttribute("aria-expanded", "false");
 }
 
@@ -353,7 +353,7 @@ function libraryItem(entry, { savedIndex = null } = {}) {
     downloadJSON({
       manifest: createExportManifest({ category: "node-library", assetType: "node-group", name: entry.name, source: { libraryTab: editorState.libraryTab }, files: [{ path: "payload", encoding: "JSON node group" }] }),
       payload: entry,
-    }, `terraforge-${entry.name.replace(/[^a-z0-9_-]/gi, "-")}.json`);
+    }, `hannes-${entry.name.replace(/[^a-z0-9_-]/gi, "-")}.json`);
   actions.append(download);
   if (savedIndex !== null) {
     if (editorState.libraryTab === "custom") {
@@ -402,7 +402,7 @@ export function renderPresets() {
 }
 
 export function renderLibrary() {
-  const pane = $("tf-library-results");
+  const pane = $("hannes-library-results");
   pane.replaceChildren();
   $("assets-import-json-control")?.remove();
   $("assets-filter-host").replaceChildren();
@@ -412,23 +412,23 @@ export function renderLibrary() {
   $("assets-add-open").hidden = !assets;
   $("assets-library-actions").hidden = !assets;
   $("assets-filter-host").hidden = !assets;
-  $("tf-library-custom-actions").hidden = !custom;
-  $("tf-library-script-hint").hidden = !scripts;
-  $("tf-library-modal").classList.toggle("assets-mode", assets);
-  $("tf-library-assets")?.classList.toggle("active", assets);
-  $("tf-library-scripts").classList.toggle("active", scripts);
-  $("tf-library-script-category").hidden = !scripts;
-  const scriptTools = $("tf-library-script-tools");
+  $("hannes-library-custom-actions").hidden = !custom;
+  $("hannes-library-script-hint").hidden = !scripts;
+  $("hannes-library-modal").classList.toggle("assets-mode", assets);
+  $("hannes-library-assets")?.classList.toggle("active", assets);
+  $("hannes-library-scripts").classList.toggle("active", scripts);
+  $("hannes-library-script-category").hidden = !scripts;
+  const scriptTools = $("hannes-library-script-tools");
   scriptTools.replaceChildren();
   scriptTools.hidden = !scripts;
-  $("tf-library-templates").classList.toggle("active", !custom && !scripts && !assets);
-  $("tf-library-custom").classList.toggle("active", custom);
-  $("tf-library-manage").hidden = !custom;
-  $("tf-library-level").hidden = custom || scripts || assets;
-  $("tf-library-category").hidden = custom || scripts || assets;
+  $("hannes-library-templates").classList.toggle("active", !custom && !scripts && !assets);
+  $("hannes-library-custom").classList.toggle("active", custom);
+  $("hannes-library-manage").hidden = !custom;
+  $("hannes-library-level").hidden = custom || scripts || assets;
+  $("hannes-library-category").hidden = custom || scripts || assets;
   if (assets) {
     const target = assetTarget;
-    void renderAssets(pane, $("tf-library-search").value.trim(), {      
+    void renderAssets(pane, $("hannes-library-search").value.trim(), {
 inUse: id => referencesAsset([editorState.graph, editorState.groups], id), select: target?.commit ? async record => {
         if (assetTarget !== target) throw Error("Asset selection expired.");
         await target.commit(record, () => assetTarget === target);
@@ -453,10 +453,10 @@ inUse: id => referencesAsset([editorState.graph, editorState.groups], id), selec
         savedIndex: index,
       })),
     ];
-  const query = $("tf-library-search").value.trim().toLowerCase();
-  const level = custom ? "" : $("tf-library-level").value;
-  const category = custom ? $("tf-library-custom-category").value : $("tf-library-category").value;
-  const showHidden = custom && $("tf-library-show-hidden").checked;
+  const query = $("hannes-library-search").value.trim().toLowerCase();
+  const level = custom ? "" : $("hannes-library-level").value;
+  const category = custom ? $("hannes-library-custom-category").value : $("hannes-library-category").value;
+  const showHidden = custom && $("hannes-library-show-hidden").checked;
   const filtered = entries.filter(({ entry }) =>
     (!level || entry.learningLevel === level) &&
     (!custom || showHidden || customNodeVisible(entry)) &&

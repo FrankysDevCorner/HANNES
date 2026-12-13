@@ -35,7 +35,7 @@ export function disconnectMenu(event, label, run) {
   const sections = Array.isArray(label) ? label : [{ id: "connection", items: [{ id: "connection.disconnect", label, icon: "disconnect", run }] }];
   event.preventDefault();
   event.stopPropagation();
-  event.currentTarget.dispatchEvent(new CustomEvent("terraforge:disconnect-menu", {
+  event.currentTarget.dispatchEvent(new CustomEvent("hannes:disconnect-menu", {
     bubbles: true, detail: { clientX: event.clientX, clientY: event.clientY, sections },
   }));
 }
@@ -97,7 +97,7 @@ export function attachPortInteraction(dot, id, port, side) {
     if (performance.now() < editorState.suppressPortClickUntil) return;
     // A simple click opens a type-filtered node picker; dragging still connects ports.
     editorState.pending = null;
-    dot.dispatchEvent(new CustomEvent("terraforge:port-select", {
+    dot.dispatchEvent(new CustomEvent("hannes:port-select", {
       bubbles: true,
       detail: { node: id, port, side, clientX: event.clientX, clientY: event.clientY },
     }));
@@ -394,7 +394,7 @@ export function updateWireFocus() {
 let eventsInitialized = false;
 export function initializeWireEvents() {
   if (eventsInitialized) return;
-  document.addEventListener('terraforge:node-selection-changed', updateWireFocus);
+  document.addEventListener('hannes:node-selection-changed', updateWireFocus);
   eventsInitialized = true;
 }
 

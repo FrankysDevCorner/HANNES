@@ -66,8 +66,8 @@ export async function editPbr(db, previous = null, draft = null) {
   save.type = 'submit';
   cancel.onclick = () => dialog.close();
   const actions = el('footer');
-  actions.className = 'tf-dialog-actions';
-  save.className = 'tf-action-primary';
+  actions.className = 'hannes-dialog-actions';
+  save.className = 'hannes-action-primary';
   actions.append(cancel, save);
   form.append(layout, status, actions);
   dialog.append(el('h2', 'PBR Asset Editor'), form);

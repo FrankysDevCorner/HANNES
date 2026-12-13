@@ -16,10 +16,10 @@ export async function openTerrainWizard() {
     busy = true;
     try {
         const size = legacyResolution();
-        const result = await libraryDialog('New Project', [{ key: 'terrain', label: 'Starting terrain', options: [{ label: 'Empty graph', value: '' }, ...choices.map(([value, label]) => ({ value, label, preview: `./assets/template-thumbnails/terraforge-starter-${value}.png` }))] }], 'Create', `Start from scratch or create an editable terrain graph. Default resolution: ${size} × ${size}.`);
+        const result = await libraryDialog('New Project', [{ key: 'terrain', label: 'Starting terrain', options: [{ label: 'Empty graph', value: '' }, ...choices.map(([value, label]) => ({ value, label, preview: `./assets/template-thumbnails/hannes-starter-${value}.png` }))] }], 'Create', `Start from scratch or create an editable terrain graph. Default resolution: ${size} × ${size}.`);
         if (!result)
             return;
-        const entry = starterTemplates.find(e => e.rootGroupId === `terraforge-starter-${result.terrain}`);
+        const entry = starterTemplates.find(e => e.rootGroupId === `hannes-starter-${result.terrain}`);
         if (result.terrain && !entry)
             throw Error('Terrain template unavailable.');
         if ((editorState.graph.nodes.length || editorState.groups.length || editorState.graph.frames?.length || editorState.snapshots.length) && !await libraryConfirm('Replace graph', 'Start a new project with an empty snapshot list? Save your project first if needed. You can undo this action.', 'Replace'))

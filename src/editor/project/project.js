@@ -47,8 +47,9 @@ export function serializeProject(
 }
 export function validateProject(document) {
   check(object(document), "expected an object");
-  check(document.format === PROJECT_FORMAT, `expected a HANNES project in format ${PROJECT_VERSION}. Open older files in their original build.`);
-  check(document.version === PROJECT_VERSION, `unsupported project version. This build reads format ${PROJECT_VERSION}.`);
+  const guidance = "For older projects, use the version that saved the file. Earlier releases: https://github.com/FrankysDevCorner/HANNES/releases";
+  check(document.format === PROJECT_FORMAT, `expected a HANNES project in format ${PROJECT_VERSION}. ${guidance}`);
+  check(document.version === PROJECT_VERSION, `unsupported project version. This build opens only format ${PROJECT_VERSION}. ${guidance}`);
   validateProjectAssets(document);
   if (document.settings !== undefined) normalizeSettings(document.settings);
   if (document.seamless !== undefined) seamlessSettings(document.seamless);

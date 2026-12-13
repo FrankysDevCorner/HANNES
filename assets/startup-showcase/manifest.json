@@ -2,7 +2,7 @@
   {
     "id": "emerald-valley",
     "name": "Emerald Valley",
-    "template": "terraforge-starter-emerald-valley",
+    "template": "hannes-starter-emerald-valley",
     "width": 256,
     "height": 256,
     "image": "emerald-valley.webp",
@@ -11,7 +11,7 @@
   {
     "id": "frozen-kingdom",
     "name": "Frozen Kingdom",
-    "template": "terraforge-starter-frozen-kingdom",
+    "template": "hannes-starter-frozen-kingdom",
     "width": 256,
     "height": 256,
     "image": "frozen-kingdom.webp",
@@ -20,7 +20,7 @@
   {
     "id": "painted-canyon",
     "name": "The Painted Canyon",
-    "template": "terraforge-starter-painted-canyon",
+    "template": "hannes-starter-painted-canyon",
     "width": 256,
     "height": 256,
     "image": "painted-canyon.webp",
@@ -29,7 +29,7 @@
   {
     "id": "forgotten-paradise",
     "name": "Forgotten Paradise",
-    "template": "terraforge-starter-forgotten-paradise",
+    "template": "hannes-starter-forgotten-paradise",
     "width": 256,
     "height": 256,
     "image": "forgotten-paradise.webp",
@@ -38,7 +38,7 @@
   {
     "id": "river-mouth",
     "name": "Where Rivers Meet",
-    "template": "terraforge-starter-river-mouth",
+    "template": "hannes-starter-river-mouth",
     "width": 256,
     "height": 256,
     "image": "river-mouth.webp",
@@ -47,7 +47,7 @@
   {
     "id": "inferno",
     "name": "Inferno",
-    "template": "terraforge-starter-inferno",
+    "template": "hannes-starter-inferno",
     "width": 256,
     "height": 256,
     "image": "inferno.webp",
@@ -56,7 +56,7 @@
   {
     "id": "lunar-basin",
     "name": "Lunar Basin",
-    "template": "terraforge-starter-lunar-basin",
+    "template": "hannes-starter-lunar-basin",
     "width": 256,
     "height": 256,
     "image": "lunar-basin.webp",
@@ -65,7 +65,7 @@
   {
     "id": "terraced-kingdom",
     "name": "Terraced Kingdom",
-    "template": "terraforge-starter-terraced-kingdom",
+    "template": "hannes-starter-terraced-kingdom",
     "width": 256,
     "height": 256,
     "image": "terraced-kingdom.webp",
@@ -74,7 +74,7 @@
   {
     "id": "crystal-frontier",
     "name": "Crystal Frontier",
-    "template": "terraforge-starter-crystal-frontier",
+    "template": "hannes-starter-crystal-frontier",
     "width": 256,
     "height": 256,
     "image": "crystal-frontier.webp",
@@ -83,7 +83,7 @@
   {
     "id": "silk-sea",
     "name": "Silk Sea",
-    "template": "terraforge-starter-silk-sea",
+    "template": "hannes-starter-silk-sea",
     "width": 256,
     "height": 256,
     "image": "silk-sea.webp",
@@ -92,7 +92,7 @@
   {
     "id": "ancient-civilization",
     "name": "Ancient Civilization",
-    "template": "terraforge-starter-ancient-civilization",
+    "template": "hannes-starter-ancient-civilization",
     "width": 256,
     "height": 256,
     "image": "ancient-civilization.webp",
@@ -101,7 +101,7 @@
   {
     "id": "autumn-frontier",
     "name": "Autumn Frontier",
-    "template": "terraforge-starter-autumn-frontier",
+    "template": "hannes-starter-autumn-frontier",
     "width": 256,
     "height": 256,
     "image": "autumn-frontier.webp",

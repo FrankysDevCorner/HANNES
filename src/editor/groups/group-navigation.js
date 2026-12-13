@@ -93,7 +93,7 @@ export async function makeGroup() {
     updateGroupButton();
     commitHistory(before);
     setMessage(`Created ${trimmedName} from ${chosen.length} nodes.`);
-    document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "group" } }));
+    document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "group" } }));
   } catch (error) {
     setMessage(error.message, true);
   }
@@ -242,7 +242,7 @@ export function addInternalNode(type, x, y) {
   render();
   select(id);
   document.dispatchEvent(new CustomEvent("hannes:node-created", { detail: { type } }));
-  document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "node", nodeId: id } }));
+  document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "node", nodeId: id } }));
   evaluate();
   return id;
 }

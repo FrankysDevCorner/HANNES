@@ -14,7 +14,7 @@ const categoryFor = categoryForOperation;
 // direct new workflows through the unified Height Material Layers node.
 const retiredNodeTypes = new Set(["biome-material-blend", "pbr-material-layers", "material-blend"]);
 export const availableDefinitions = () => [...defs.values()].filter((def) => !retiredNodeTypes.has(def.type) && isNodeAllowed(def.type, editorState.activeGroupId));
-export const FAVORITES_KEY = "terraforge-node-favorites-v1";
+export const FAVORITES_KEY = "hannes-node-favorites-v1";
 // Custom favorites use the immutable saved group snapshot, not its display name/category.
 const customFavoriteKey = (entry) => {
   const source = JSON.stringify([entry.rootGroupId, entry.groups]);

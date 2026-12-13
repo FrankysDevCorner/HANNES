@@ -1,7 +1,7 @@
 import { dockPanel, layoutDockRects, visibleDockTree, resizeAdjacentDockPanels } from './dock-layout.js';
 import { clampFloatingRect, initialFloatingRect, moveFloatingRect } from './floating-layout.js';
 import { clientToLayout } from '../../../shared/ui-scale.js';
-const DOCK_TYPE = 'application/x-terraforge-dock';
+const DOCK_TYPE = 'application/x-hannes-dock';
 const splitAt = (tree, path) => path.reduce((node, key) => node[key], tree);
 const keyOf = path => path.join('/') || 'root';
 export function createDockUI(main, panels, { getTree, setTree, getFloating, setFloating, dockAt }) {
@@ -45,7 +45,7 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
             raise(id);
             windowDrag = { id, pointer: event.pointerId, rect: { ...floating[id] }, x: event.clientX, y: event.clientY };
             handle.setPointerCapture(event.pointerId);
-            document.body.classList.add('tf-dock-resizing');
+            document.body.classList.add('hannes-dock-resizing');
         });
         handle.addEventListener('pointermove', event => {
             if (windowDrag?.id !== id || windowDrag.pointer !== event.pointerId || !floating[id])
@@ -58,13 +58,13 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
             if (windowDrag?.id !== id || windowDrag.pointer !== event.pointerId)
                 return;
             windowDrag = null;
-            document.body.classList.remove('tf-dock-resizing');
+            document.body.classList.remove('hannes-dock-resizing');
             setFloating(getFloating());
         };
         for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
             handle.addEventListener(type, finish);
     }
-    const clear = () => { overlays.forEach(o => { o.parentElement?.classList.remove('tf-dock-target'); o.remove(); }); overlays.length = 0; document.body.classList.remove('tf-docking'); source = null; };
+    const clear = () => { overlays.forEach(o => { o.parentElement?.classList.remove('hannes-dock-target'); o.remove(); }); overlays.length = 0; document.body.classList.remove('hannes-docking'); source = null; };
     function resize(split, ratio, duringDrag = false) {
         const tree = getTree();
         // The full tree retains hidden panels. Preserve adjacent-leaf behavior only
@@ -83,7 +83,7 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
     }
     function makeHandle(key, horizontal) {
         const handle = document.createElement('div');
-        handle.className = `tf-dock-resizer tf-dock-resizer-${horizontal ? 'horizontal' : 'vertical'}`;
+        handle.className = `hannes-dock-resizer hannes-dock-resizer-${horizontal ? 'horizontal' : 'vertical'}`;
         handle.setAttribute('role', 'separator');
         handle.setAttribute('aria-label', `Resize ${horizontal ? 'columns' : 'rows'}`);
         handle.setAttribute('aria-orientation', horizontal ? 'vertical' : 'horizontal');
@@ -98,8 +98,8 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
             event.preventDefault();
             handle.setPointerCapture(event.pointerId);
             activeDrag = { key, pointer: event.pointerId, split, start: horizontal ? event.clientX : event.clientY };
-            handle.classList.add('tf-dock-resizer-dragging');
-            document.body.classList.add('tf-dock-resizing');
+            handle.classList.add('hannes-dock-resizer-dragging');
+            document.body.classList.add('hannes-dock-resizing');
         });
         handle.addEventListener('pointermove', event => {
             if (activeDrag?.key !== key || activeDrag.pointer !== event.pointerId)
@@ -112,8 +112,8 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
             if (activeDrag?.key !== key || activeDrag.pointer !== event.pointerId)
                 return;
             activeDrag = null;
-            handle.classList.remove('tf-dock-resizer-dragging');
-            document.body.classList.remove('tf-dock-resizing');
+            handle.classList.remove('hannes-dock-resizer-dragging');
+            document.body.classList.remove('hannes-dock-resizing');
             setTree(getTree());
         };
         for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
@@ -145,14 +145,14 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
         floating = expanded || compact ? {} : Object.fromEntries(Object.entries(saved).filter(([id]) => shown.has(id)).map(([id, rect]) => [id, clampFloatingRect(rect, bounds)]));
         visible = new Set([...shown].filter(id => !floating[id]));
         const projected = visibleDockTree(tree, visible);
-        main.classList.toggle('tf-dock-stacked', stacked);
+        main.classList.toggle('hannes-dock-stacked', stacked);
         const geometry = layoutDockRects(projected, bounds);
         for (const [id, el] of Object.entries(elements)) {
             const isFloating = Boolean(floating[id]);
             const box = floating[id] || geometry.panels[id];
             el.hidden = !box;
-            el.classList.toggle('tf-floating-panel', isFloating);
-            el.style.setProperty('--tf-float-z', String(300 + Object.keys(floating).indexOf(id)));
+            el.classList.toggle('hannes-floating-panel', isFloating);
+            el.style.setProperty('--hannes-float-z', String(300 + Object.keys(floating).indexOf(id)));
             const { button, handle, grips } = controls.get(id);
             handle.draggable = !isFloating;
             handle.title = isFloating ? 'Drag to move floating panel' : 'Drag to a highlighted docking edge';
@@ -177,7 +177,7 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
         for (const [key, split] of currentSplits) {
             const horizontal = split.axis === 'horizontal';
             let handle = handles.get(key);
-            if (handle && !handle.classList.contains(`tf-dock-resizer-${horizontal ? 'horizontal' : 'vertical'}`)) {
+            if (handle && !handle.classList.contains(`hannes-dock-resizer-${horizontal ? 'horizontal' : 'vertical'}`)) {
                 handle.remove();
                 handle = null;
             }
@@ -192,21 +192,21 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
     function begin(name) {
         clear();
         source = name;
-        document.body.classList.add('tf-docking');
+        document.body.classList.add('hannes-docking');
         for (const [target, el] of Object.entries(elements)) {
             if (target === name || !visible.has(target))
                 continue;
             const overlay = document.createElement('div');
-            overlay.className = 'tf-dock-overlay';
+            overlay.className = 'hannes-dock-overlay';
             overlay.setAttribute('aria-hidden', 'true');
             for (const side of ['left', 'right', 'top', 'bottom']) {
                 const zone = document.createElement('div');
-                zone.className = `tf-dock-zone tf-dock-${side}`;
+                zone.className = `hannes-dock-zone hannes-dock-${side}`;
                 zone.textContent = side[0].toUpperCase() + side.slice(1);
                 zone.dataset.dockSide = side;
                 zone.dataset.dockTarget = target;
-                zone.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move'; overlays.forEach(o => o.querySelectorAll('.tf-dock-hover').forEach(z => z.classList.remove('tf-dock-hover'))); zone.classList.add('tf-dock-hover'); });
-                zone.addEventListener('dragleave', () => zone.classList.remove('tf-dock-hover'));
+                zone.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move'; overlays.forEach(o => o.querySelectorAll('.hannes-dock-hover').forEach(z => z.classList.remove('hannes-dock-hover'))); zone.classList.add('hannes-dock-hover'); });
+                zone.addEventListener('dragleave', () => zone.classList.remove('hannes-dock-hover'));
                 zone.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer.getData(DOCK_TYPE) === source) {
                     const id = source;
                     clear();
@@ -216,7 +216,7 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
                     clear(); });
                 overlay.append(zone);
             }
-            el.classList.add('tf-dock-target');
+            el.classList.add('hannes-dock-target');
             el.append(overlay);
             overlays.push(overlay);
         }
@@ -225,7 +225,7 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
         const handle = el.querySelector('.dock-handle');
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'tf-float-toggle';
+        button.className = 'hannes-float-toggle';
         handle.after(button);
         let dockGesture = null, suppressClick = false;
         button.addEventListener('click', event => {
@@ -246,7 +246,7 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
             dockGesture = { pointer: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
             button.setPointerCapture(event.pointerId);
         });
-        const zoneAt = event => document.elementFromPoint(event.clientX, event.clientY)?.closest('.tf-dock-zone');
+        const zoneAt = event => document.elementFromPoint(event.clientX, event.clientY)?.closest('.hannes-dock-zone');
         button.addEventListener('pointermove', event => {
             if (dockGesture?.pointer !== event.pointerId)
                 return;
@@ -258,8 +258,8 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
                 return;
             const target = zoneAt(event);
             for (const overlay of overlays)
-                for (const zone of overlay.querySelectorAll('.tf-dock-zone'))
-                    zone.classList.toggle('tf-dock-hover', zone === target);
+                for (const zone of overlay.querySelectorAll('.hannes-dock-zone'))
+                    zone.classList.toggle('hannes-dock-hover', zone === target);
         });
         const finishDockGesture = event => {
             if (dockGesture?.pointer !== event.pointerId)
@@ -280,7 +280,7 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
         const grips = [];
         for (const edge of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
             const grip = document.createElement('div');
-            grip.className = `tf-float-resize tf-float-${edge}`;
+            grip.className = `hannes-float-resize hannes-float-${edge}`;
             grip.hidden = true;
             grip.setAttribute('aria-hidden', 'true');
             el.append(grip);
@@ -297,7 +297,7 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
                 return;
             }
             e.dataTransfer.setData(DOCK_TYPE, name);
-            e.dataTransfer.setData('text/plain', `terraforge-dock:${name}`);
+            e.dataTransfer.setData('text/plain', `hannes-dock:${name}`);
             e.dataTransfer.effectAllowed = 'move';
             begin(name);
         };

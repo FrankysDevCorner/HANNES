@@ -18,7 +18,7 @@ function disableWorker() {
 // Explicit experimental opt-in; no change to normal editor evaluations.
 // URL flag is intentionally session-local and does not alter saved projects.
 export function vectorPilotOptIn() {
-  return typeof location !== "undefined" && new URLSearchParams(location.search).get("tfVectorPilot") === "1";
+  return typeof location !== "undefined" && new URLSearchParams(location.search).get("hannesVectorPilot") === "1";
 }
 
 // Restrict script detection to the dependencies of the requested output.

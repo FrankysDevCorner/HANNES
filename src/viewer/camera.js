@@ -136,7 +136,7 @@ export function initCameraControls() {
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && craterPlacementTarget()) { cancelCraterPlacement(); updateCraterCursor(null); }
   });
-  window.addEventListener("terraforge:crater-placement", () => {
+  window.addEventListener("hannes:crater-placement", () => {
     if (craterPlacementTarget()) { $("terrain-sculpt-enable").checked = false; updateBrushCursor(null); }
     else updateCraterCursor(null);
     syncCraterToolbar();

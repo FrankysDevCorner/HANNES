@@ -59,23 +59,23 @@ export function openProjectExportDialog(nodeId, portId) {
                 albedoSources.push({ nodeId: node.id, portId: port.id, label: `${node.title || def.label || node.type} (${node.id}) · ${port.label || port.id}` });
     }
     const overlay = document.createElement("div");
-    overlay.className = "tf-export-overlay";
+    overlay.className = "hannes-export-overlay";
     overlay.setAttribute("role", "presentation");
     const panel = document.createElement("section");
-    panel.className = "tf-export-dialog";
+    panel.className = "hannes-export-dialog";
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", "Project export");
     const heading = document.createElement("h2");
     heading.textContent = "Project Export";
     const content = document.createElement("div");
-    content.className = "tf-export-body";
+    content.className = "hannes-export-body";
     panel.append(heading, content);
     const info = document.createElement("p");
     info.textContent = "Height drives the preview. Optional map inputs supply export channels; unconnected maps may be derived from Height. Only connected upstream branches are listed.";
     content.append(info);
     const sourceGrid = document.createElement("div");
-    sourceGrid.className = "tf-export-source-grid";
+    sourceGrid.className = "hannes-export-source-grid";
     content.append(sourceGrid);
     const field = (label, control) => sourceGrid.append(exportField(label, control));
     const name = document.createElement("input");
@@ -143,7 +143,7 @@ export function openProjectExportDialog(nodeId, portId) {
     const previewCards = {};
     for (const [i, channel] of previewNames.entries()) {
         const card = document.createElement("div");
-        card.className = "tf-export-preview-card";
+        card.className = "hannes-export-preview-card";
         const canvas = document.createElement("canvas");
         canvas.width = 144;
         canvas.height = 144;
@@ -162,10 +162,10 @@ export function openProjectExportDialog(nodeId, portId) {
         context.clearRect(0, 0, canvas.width, canvas.height);
         if (!map) {
             status.textContent = label || "No data";
-            card.classList.add("tf-preview-error");
+            card.classList.add("hannes-preview-error");
             return;
         }
-        card.classList.remove("tf-preview-error");
+        card.classList.remove("hannes-preview-error");
         const scratch = document.createElement("canvas");
         scratch.width = map.width;
         scratch.height = map.height;
@@ -177,7 +177,7 @@ export function openProjectExportDialog(nodeId, portId) {
         status.textContent = `${map.width} × ${map.height} · Ready`;
         canvas.onclick = () => {
             const viewer = document.createElement("div");
-            viewer.className = "tf-export-preview-zoom";
+            viewer.className = "hannes-export-preview-zoom";
             const large = document.createElement("canvas");
             large.width = map.width;
             large.height = map.height;
@@ -227,25 +227,25 @@ export function openProjectExportDialog(nodeId, portId) {
     const enabled = {};
     for (const channel of ["Height", "Albedo", "Normal", "Bump", "Roughness"]) {
         const label = document.createElement("label");
-        label.className = "tf-export-check";
+        label.className = "hannes-export-check";
         const check = document.createElement("input");
         check.type = "checkbox";
         check.checked = true;
         enabled[channel] = check;
         label.append(check, document.createTextNode(` ${channel}`));
         content.append(label);
-        check.addEventListener("change", () => { previewCards[channel].card.classList.toggle("tf-preview-disabled", !check.checked); });
+        check.addEventListener("change", () => { previewCards[channel].card.classList.toggle("hannes-preview-disabled", !check.checked); });
     }
     // Only explicitly selected channels are exported; no secondary package flags.
     const buttons = document.createElement("div");
-    buttons.className = "tf-export-buttons";
+    buttons.className = "hannes-export-buttons";
     const cancel = document.createElement("button");
     cancel.textContent = "Cancel";
     cancel.type = "button";
     const submit = document.createElement("button");
     submit.textContent = "Export";
     submit.type = "button";
-    submit.classList.add("tf-action-primary");
+    submit.classList.add("hannes-action-primary");
     buttons.append(cancel, submit);
     const godot = document.createElement("button");
     godot.type = "button";

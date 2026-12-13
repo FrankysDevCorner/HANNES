@@ -83,12 +83,12 @@ main > #preview-panel {
   height: auto;
   min-height: 160px;
 }
-.tf-library-dialog > header,
-.tf-library-tabs,
-.tf-library-tools {
+.hannes-library-dialog > header,
+.hannes-library-tabs,
+.hannes-library-tools {
   flex: 0 0 auto;
 }
-.tf-library-results {
+.hannes-library-results {
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -102,7 +102,7 @@ main > #preview-panel {
   min-width: 0;
   overflow-x: hidden;
 }
-.tf-library-results {
+.hannes-library-results {
   scrollbar-gutter: stable;
   padding-right: 24px;
 }
@@ -126,7 +126,7 @@ body > header strong {
   font-size: 15px;
 }
 body > header span {
-  font-size: var(--tf-font-small);
+  font-size: var(--hannes-font-small);
 }
 .editor-canvas-column > .performance-details {
   margin: 3px 0 0;
@@ -207,11 +207,11 @@ body > header span {
 /* 0.75.2: final panel spacing and preview selector corners. */
 /* Shared scroll gutter: search and categories use the same content box. */
 #editor-library-rail, #editor-library-rail.collapsed { padding-top: 4px; }
-#editor-library-rail > .library-rail-heading { height: var(--tf-control-height); }
+#editor-library-rail > .library-rail-heading { height: var(--hannes-control-height); }
 #collapse-library-rail {
-  height: var(--tf-control-height); width: var(--tf-control-height);
-  min-height: var(--tf-control-height); padding: 0;
-  border-radius: var(--tf-control-radius); line-height: 1;
+  height: var(--hannes-control-height); width: var(--hannes-control-height);
+  min-height: var(--hannes-control-height); padding: 0;
+  border-radius: var(--hannes-control-radius); line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
 }
 #editor-library-rail > #node-palette {
@@ -276,14 +276,14 @@ body > header span {
 }
 
 /* v30.78: shared panel header and graph/library alignment. */
-:root { --tf-heading-height: calc(var(--tf-control-height) + 11px); }
+:root { --hannes-heading-height: calc(var(--hannes-control-height) + 11px); }
 .graph-panel-header,
 #props-panel > .dock-handle,
 #preview-panel > .preview-panel-header {
   box-sizing: border-box;
-  flex: 0 0 var(--tf-heading-height);
-  height: var(--tf-heading-height);
-  min-height: var(--tf-heading-height);
+  flex: 0 0 var(--hannes-heading-height);
+  height: var(--hannes-heading-height);
+  min-height: var(--hannes-heading-height);
   margin: 0 0 12px;
   padding: 0 0 10px;
   border-bottom: 1px solid var(--line);

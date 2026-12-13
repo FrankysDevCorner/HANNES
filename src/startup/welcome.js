@@ -1,18 +1,18 @@
 /** Explicit entry gate. The decorative showcase never starts the editor. */
 export function initializeWelcome(startEditor, doc = document) {
   const byId = id => doc.getElementById(id);
-  const startup = byId('tf-startup');
-  const enter = byId('tf-startup-enter');
-  const progress = byId('tf-startup-progress');
-  const status = byId('tf-startup-status');
-  const error = byId('tf-startup-error');
-  const retry = byId('tf-startup-retry');
-  const loading = byId('tf-startup-loading');
+  const startup = byId('hannes-startup');
+  const enter = byId('hannes-startup-enter');
+  const progress = byId('hannes-startup-progress');
+  const status = byId('hannes-startup-status');
+  const error = byId('hannes-startup-error');
+  const retry = byId('hannes-startup-retry');
+  const loading = byId('hannes-startup-loading');
   const background = [...doc.querySelectorAll('body > header, body > main')];
   let starting = false;
   const win = doc.defaultView;
-  const track = byId('tf-showcase-track');
-  const pages = [...track.querySelectorAll('.tf-welcome-gallery')];
+  const track = byId('hannes-showcase-track');
+  const pages = [...track.querySelectorAll('.hannes-welcome-gallery')];
   const reduced = win.matchMedia?.('(prefers-reduced-motion: reduce)');
   let page = 0, direction = 1, timer = null;
   const stopSlide = () => { if (timer !== null) win.clearTimeout(timer); timer = null; };
@@ -35,7 +35,7 @@ export function initializeWelcome(startEditor, doc = document) {
   const motionPreference = () => { showPage(page); schedule(); };
   showPage(0);
   reduced?.addEventListener('change', motionPreference);
-  const visibility = () => { startup.classList.toggle('tf-tab-hidden', doc.hidden); schedule(); };
+  const visibility = () => { startup.classList.toggle('hannes-tab-hidden', doc.hidden); schedule(); };
   doc.addEventListener('visibilitychange', visibility);
   visibility();
   retry.addEventListener('click', () => doc.defaultView.location.reload());
@@ -58,7 +58,7 @@ export function initializeWelcome(startEditor, doc = document) {
     enter.disabled = true;
     stopSlide();
     reduced?.removeEventListener('change', motionPreference);
-    startup.classList.add('tf-motion-paused');
+    startup.classList.add('hannes-motion-paused');
     loading.hidden = false;
     status.focus();
     try {

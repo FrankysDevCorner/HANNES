@@ -14,7 +14,7 @@ export function heightmapToLayerMap(field) {
   const metadata={...(field.metadata??{})};
   delete metadata.sourceColorProjection;
   metadata.sourceColorImage={width,height,data:rgba};
-  metadata.layerMap={type:"hypsometric",palette:"terraforge-default"};
+  metadata.layerMap={type:"hypsometric",palette:"hannes-default"};
   metadata.operation="heightmap-to-layer-map";
   return {width,height,data:new Float32Array(data),metadata};
 }

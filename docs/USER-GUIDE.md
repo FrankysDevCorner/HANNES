@@ -1,4 +1,4 @@
-# HANNES 1.5.0 — User Guide
+# HANNES 1.5.1 — User Guide
 
 **Stable · English interface**
 
@@ -103,7 +103,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.5.0 Stable opens format 3 projects, including files from previews R7 through R9 and the 1.5.0 release candidates. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.5.1 Stable opens format 3 projects, including files from previews R7 through R9 and HANNES 1.5.0 and its release candidates. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 

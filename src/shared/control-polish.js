@@ -6,7 +6,7 @@ export function initializeControlPolish() {
       convertControlIcon(button);
       const label = button.textContent.trim();
       const iconOnly = !label && button.querySelector('svg,img');
-      button.classList.toggle('tf-single-control', !button.matches('.hannes-character, .asset-preview') && (Array.from(label).length === 1 || Boolean(iconOnly)));
+      button.classList.toggle('hannes-single-control', !button.matches('.hannes-character, .asset-preview') && (Array.from(label).length === 1 || Boolean(iconOnly)));
     }
   };
   let queued = false;

@@ -3,12 +3,12 @@ import { addWindowClose } from './window-close.js';
 export function libraryDialog(title, fields = [], action = 'Save', message = '') {
     return new Promise(resolve => {
         const dialog = document.createElement('dialog');
-        dialog.className = 'tf-library-dialog tf-template-dialog library-form-dialog';
+        dialog.className = 'hannes-library-dialog hannes-template-dialog library-form-dialog';
         const header = document.createElement('header');
         header.textContent = title;
         dialog.setAttribute('aria-label', title);
         const form = document.createElement('form');
-        form.className = 'tf-template-form';
+        form.className = 'hannes-template-form';
         if (message) {
             const p = document.createElement('p');
             p.textContent = message;
@@ -54,7 +54,7 @@ export function libraryDialog(title, fields = [], action = 'Save', message = '')
             }
         }
         const actions = document.createElement('div');
-        actions.className = 'tf-template-actions';
+        actions.className = 'hannes-template-actions';
         const cancel = document.createElement('button');
         cancel.type = 'button';
         cancel.textContent = 'Cancel';
@@ -64,7 +64,7 @@ export function libraryDialog(title, fields = [], action = 'Save', message = '')
         const save = document.createElement('button');
         save.type = 'submit';
         save.textContent = action;
-        save.className = /^(delete|remove)$/i.test(action) ? 'tf-action-danger' : 'tf-action-primary';
+        save.className = /^(delete|remove)$/i.test(action) ? 'hannes-action-danger' : 'hannes-action-primary';
         actions.append(cancel, save);
         form.append(actions);
         dialog.append(header, form);

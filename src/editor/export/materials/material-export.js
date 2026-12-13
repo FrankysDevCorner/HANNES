@@ -125,7 +125,7 @@ export function materialExportData(terrain, sampleTexture = () => null, options 
 }
 export function materialExportManifest(bundle) {
   return {
-    format: "terraforge-material-export",
+    format: "hannes-material-export",
     version: 1,
     width: bundle.width,
     height: bundle.height,

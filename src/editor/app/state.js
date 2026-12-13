@@ -32,8 +32,8 @@ export const previews = new Set();
 export const vectorPreviewModes = new Map();
 export let framesLayer;
 export const compareChoice = { before: "", after: "" };
-export const LIBRARY_STORAGE_KEY = "terraforge-node-library-v1";
-export const TEMPLATE_STORAGE_KEY = "terraforge-templates-v1";
+export const LIBRARY_STORAGE_KEY = "hannes-node-library-v1";
+export const TEMPLATE_STORAGE_KEY = "hannes-templates-v1";
 
 /** Mutable editor state shared across modules (was module-level `let` variables). */
 export const editorState = {

@@ -24,8 +24,8 @@ class BrowserSmoke(unittest.TestCase):
                                  p.locator('#auto-arrange').bounding_box()['y'])
         p.click('#quick-blank')
         p.reload()
-        p.click('#tf-startup-enter')
-        expect(p.locator('#tf-startup')).to_be_hidden(timeout=30000)
+        p.click('#hannes-startup-enter')
+        expect(p.locator('#hannes-startup')).to_be_hidden(timeout=30000)
         expect(p.locator('#quick-start')).to_be_hidden()
         p.click('#project-actions-menu summary')
         p.click('#project-settings-action')
@@ -56,7 +56,7 @@ class BrowserSmoke(unittest.TestCase):
         create('Erosion test')
         create('Material study')
         create('Green hills')
-        p.click('dialog[open] .tf-template-actions button:first-child')
+        p.click('dialog[open] .hannes-template-actions button:first-child')
         titles = p.locator('.snapshot-entry strong')
         expect(titles).to_have_text(['Material study','Erosion test','Initial terrain'])
         create('Green hills')
@@ -195,14 +195,14 @@ class BrowserSmoke(unittest.TestCase):
         p.select_option('#recovery-interval','5')
         p.select_option('#recovery-limit','5')
         p.select_option('#recovery-limit','1')
-        p.click('dialog.library-form-dialog[open] .tf-template-actions button:first-child')
+        p.click('dialog.library-form-dialog[open] .hannes-template-actions button:first-child')
         expect(p.locator('#recovery-limit')).to_have_value('5')
         p.uncheck('#recovery-enabled')
         expect(p.locator('#recovery-interval')).to_be_disabled()
         p.click('#project-settings-close')
         p.reload()
-        p.click('#tf-startup-enter')
-        p.wait_for_selector('#tf-startup',state='hidden')
+        p.click('#hannes-startup-enter')
+        p.wait_for_selector('#hannes-startup',state='hidden')
         settings()
         expect(p.locator('#recovery-enabled')).not_to_be_checked()
         expect(p.locator('#recovery-interval')).to_have_value('5')
@@ -216,8 +216,8 @@ class BrowserSmoke(unittest.TestCase):
         lesson = p.locator('.related-lessons button').first
         expect(lesson).to_contain_text('Noise')
         lesson.click()
-        expect(p.locator('#tf-academy article')).to_contain_text('Noise')
-        p.click('#tf-academy [data-close]')
+        expect(p.locator('#hannes-academy article')).to_contain_text('Noise')
+        p.click('#hannes-academy [data-close]')
         p.click('.related-lessons summary')
         p.click('.parameter-presets summary')
         p.click('.parameter-presets button:nth-child(2)')
@@ -313,8 +313,8 @@ class BrowserSmoke(unittest.TestCase):
         p.wait_for_function('document.querySelector("#recovery-last").dataset.time')
         p.wait_for_timeout(1200)
         p.reload()
-        p.click('#tf-startup-enter')
-        p.wait_for_selector('#tf-startup',state='hidden')
+        p.click('#hannes-startup-enter')
+        p.wait_for_selector('#hannes-startup',state='hidden')
         p.click('#recovery-hint')
         expect(p.locator("#settings-panel-project")).to_be_visible()
         p.click('.drafts button:first-of-type')
@@ -337,9 +337,9 @@ class BrowserSmoke(unittest.TestCase):
             expect(p.locator('#quick-start')).to_be_visible()
             expect(p.locator('#nodes-layer > .graph-node')).to_have_count(0)
         p.locator('#quick-lesson').click()
-        expect(p.locator('#tf-academy')).to_be_visible()
-        expect(p.locator('#tf-academy')).to_contain_text('Your First Terrain')
-        p.locator('#tf-academy [data-close]').click()
+        expect(p.locator('#hannes-academy')).to_be_visible()
+        expect(p.locator('#hannes-academy')).to_contain_text('Your First Terrain')
+        p.locator('#hannes-academy [data-close]').click()
         p.locator('#quick-blank').click()
         expect(p.locator('#quick-start')).to_be_hidden()
         expect(p.locator('#workspace-actions-menu #quick-toggle')).to_have_count(0)
@@ -391,10 +391,10 @@ class BrowserSmoke(unittest.TestCase):
         self.page.on('pageerror', lambda error: self.errors.append(str(error)))
         context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(self.url) else route.abort())
         self.page.goto(self.url)
-        expect(self.page.locator('#tf-startup-enter')).to_be_enabled(timeout=30000)
-        self.page.locator('#tf-startup-enter').click()
+        expect(self.page.locator('#hannes-startup-enter')).to_be_enabled(timeout=30000)
+        self.page.locator('#hannes-startup-enter').click()
         expect(self.page.locator('#graph-stage')).to_be_visible(timeout=30000)
-        expect(self.page.locator('#tf-startup')).to_be_hidden(timeout=30000)
+        expect(self.page.locator('#hannes-startup')).to_be_hidden(timeout=30000)
 
     def tearDown(self):
         self.assertEqual(self.errors, [], 'Uncaught browser errors')
@@ -413,14 +413,14 @@ class BrowserSmoke(unittest.TestCase):
         for name in ['academy', 'node-handbook']:
             p.set_viewport_size({'width': 1920, 'height': 1080})
             p.locator('#' + name + '-open').evaluate('button => button.click()')
-            reader = p.locator('#tf-' + name)
+            reader = p.locator('#hannes-' + name)
             expect(reader).to_be_visible()
             p.set_viewport_size({'width': 1280, 'height': 720})
             p.wait_for_function("""id => {
                 const b = document.getElementById(id).getBoundingClientRect();
                 return Math.abs(b.x - (innerWidth - b.width)/2) < 1 &&
                     Math.abs(b.y - (innerHeight - b.height)/2) < 1 && b.y >= 0;
-            }""", arg='tf-' + name)
+            }""", arg='hannes-' + name)
             reader.locator('[data-close]').first.click()
 
         p.evaluate("""async () => {
@@ -442,23 +442,23 @@ class BrowserSmoke(unittest.TestCase):
                     Object.assign(state.graph.nodes[1], {type:'output', parameters:authoringParameters('output')});
                     openProjectExportDialog('terrain-output-simple', 'heightmap');
                 }""")
-            panel = p.locator('.tf-export-dialog')
-            body = panel.locator('.tf-export-body')
-            buttons = panel.locator('.tf-export-buttons button')
+            panel = p.locator('.hannes-export-dialog')
+            body = panel.locator('.hannes-export-body')
+            buttons = panel.locator('.hannes-export-buttons button')
             expect(buttons).to_have_count(3)
             for end in [False, True]:
                 body.evaluate('(el, end) => el.scrollTop = end ? el.scrollHeight : 0', end)
                 self.assertTrue(buttons.evaluate_all("""items => items.every(button => {
                     const r = button.getBoundingClientRect();
-                    const panel = button.closest('.tf-export-dialog').getBoundingClientRect();
+                    const panel = button.closest('.hannes-export-dialog').getBoundingClientRect();
                     return r.height > 0 && r.top >= Math.max(0, panel.top) &&
                         r.bottom <= Math.min(innerHeight, panel.bottom);
                 })"""))
-            panel.locator('.tf-window-close').click()
+            panel.locator('.hannes-window-close').click()
 
     def test_startup(self):
         expect(self.page.locator('#node-palette-search')).to_be_visible()
-        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.0 · Stable · Build 42.1.0.34')
+        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.1 · Stable · Build 42.1.0.35')
 
     def test_asset_preview_sizes(self):
         p = self.page
@@ -466,7 +466,7 @@ class BrowserSmoke(unittest.TestCase):
             const {openAssetStore, prepareTexture} = await import('/src/editor/assets/asset-store.js');
             const {makeThumbnail} = await import('/src/editor/assets/asset-visual.js');
             const db = await openAssetStore();
-            const blob = await (await fetch('/assets/template-thumbnails/terraforge-starter-abyss.png')).blob();
+            const blob = await (await fetch('/assets/template-thumbnails/hannes-starter-abyss.png')).blob();
             const texture = await prepareTexture(new File([blob], 'Abyss.png', {type:'image/png'}));
             texture.thumbnail = await makeThumbnail(texture.blob);
             await db.add(texture);
@@ -474,7 +474,7 @@ class BrowserSmoke(unittest.TestCase):
             if (result.error) throw Error(result.error);
         }""")
         p.click('#toggle-node-palette')
-        p.click('#tf-library-assets')
+        p.click('#hannes-library-assets')
         previews = p.locator('.asset-library-row > .asset-preview img')
         expect(previews).to_have_count(2)
         previews.evaluate_all('images => Promise.all(images.map(img => img.decode()))')
@@ -489,17 +489,17 @@ class BrowserSmoke(unittest.TestCase):
             self.assertEqual(sizes, [[96, 96, 0, 0]] * 2)
         p.click('.asset-library-row > button.asset-preview')
         expect(p.locator('.asset-detail img')).to_be_visible()
-        p.click('.asset-detail .tf-window-close')
+        p.click('.asset-detail .hannes-window-close')
         expect(p.locator('.asset-detail')).to_have_count(0)
 
     def test_library(self):
         self.page.locator('#toggle-node-palette').click()
-        expect(self.page.locator('#tf-library-modal')).to_be_visible()
-        self.page.locator('#tf-library-close').click()
-        expect(self.page.locator('#tf-library-modal')).to_be_hidden()
+        expect(self.page.locator('#hannes-library-modal')).to_be_visible()
+        self.page.locator('#hannes-library-close').click()
+        expect(self.page.locator('#hannes-library-modal')).to_be_hidden()
 
     def test_learning_windows(self):
-        for trigger, window in [('academy-open', 'tf-academy'), ('node-handbook-open', 'tf-node-handbook')]:
+        for trigger, window in [('academy-open', 'hannes-academy'), ('node-handbook-open', 'hannes-node-handbook')]:
             self.page.locator('#' + trigger).click()
             expect(self.page.locator('#' + window)).to_be_visible()
             self.page.locator('#' + window + ' [data-close]').click()
