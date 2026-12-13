@@ -1,10 +1,10 @@
 /* Base typography, colors, panels and controls. */
 :root {
-  --tf-ui-scale: 1;
-  --tf-font-small: 12px;
-  --tf-font-control: 13px;
-  --tf-font-body: 14px;
-  --tf-font-heading: 15px;
+  --hannes-ui-scale: 1;
+  --hannes-font-small: 12px;
+  --hannes-font-control: 13px;
+  --hannes-font-body: 14px;
+  --hannes-font-heading: 15px;
   color-scheme: dark;
   --bg: #101318;
   --panel: #191f27;
@@ -13,7 +13,7 @@
   --accent: #8dc7a3;
 }
 html {
-  zoom: var(--tf-ui-scale);
+  zoom: var(--hannes-ui-scale);
 }
 * {
   box-sizing: border-box;
@@ -21,11 +21,11 @@ html {
 body {
   margin: 0;
   width: 100%;
-  min-height: calc(100vh / var(--tf-ui-scale));
+  min-height: calc(100vh / var(--hannes-ui-scale));
   background: var(--bg);
   color: #e8edf2;
   font:
-    var(--tf-font-body)/1.45 system-ui,
+    var(--hannes-font-body)/1.45 system-ui,
     sans-serif;
 }
 header {
@@ -46,7 +46,7 @@ body > header {
   flex-wrap: wrap;
 }
 body > header .product-tagline {
-  font-size: var(--tf-font-control);
+  font-size: var(--hannes-font-control);
 }
 main {
   padding: 14px;
@@ -67,7 +67,7 @@ main {
   padding: 14px;
 }
 h2 {
-  font-size: var(--tf-font-control);
+  font-size: var(--hannes-font-control);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--muted);
@@ -101,5 +101,5 @@ button.danger {
 }
 
 /* Keep native controls and secondary text aligned with the UI type scale. */
-button, input, select, textarea { font-family: inherit; font-size: var(--tf-font-control); }
-small { font-size: var(--tf-font-small); }
+button, input, select, textarea { font-family: inherit; font-size: var(--hannes-font-control); }
+small { font-size: var(--hannes-font-small); }

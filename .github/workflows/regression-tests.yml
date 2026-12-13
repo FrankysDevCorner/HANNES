@@ -23,7 +23,10 @@ jobs:
         with:
           node-version: '22'
       - name: Run regression tests
-        run: node --experimental-default-type=module --test tests/engine.test.mjs
+        run: |
+          test -f tests/engine.test.mjs
+          test -f tests/naming.test.mjs
+          node --experimental-default-type=module --test tests/engine.test.mjs tests/naming.test.mjs
   browser:
     if: github.event_name == 'workflow_dispatch'
     name: Browser smoke tests (Chromium)

@@ -1,3 +1,4 @@
+import { readSetting } from "../../../../shared/storage-migration.js";
 import { MAX_SNAPSHOTS } from "../../project-settings.js";
 import { UPDATE_KEY, updatesEnabled } from "../../../../shared/update-check.js";
 import { TERRAIN_RESOLUTIONS, readTerrainResolution } from "../../terrain-resolution.js";
@@ -84,9 +85,9 @@ export function bindSettingsDialog(readSettings, updateSettings) {
     previewControl.addEventListener('change', () => { previewSelect.value = previewControl.value; });
   }
   const helpMode = $('hannes-help-mode');
-  const helpModeKey = 'terraforge-hannes-node-help-mode-v1';
+  const helpModeKey = 'hannes-node-help-mode-v1';
   function readHelpMode() {
-    try { return localStorage.getItem(helpModeKey) === 'auto' ? 'auto' : 'manual'; } catch { return 'manual'; }
+    try { return readSetting(localStorage, helpModeKey) === 'auto' ? 'auto' : 'manual'; } catch { return 'manual'; }
   }
   if (helpMode) {
     helpMode.value = readHelpMode();

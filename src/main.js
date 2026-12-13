@@ -1,5 +1,7 @@
+import { migrateSettings } from "./shared/storage-migration.js";
 import { initializeWindowResize } from "./shared/window-resize.js";
 import { applyUiScale, readUiScale } from "./shared/ui-scale.js";
+migrateSettings();
 applyUiScale(readUiScale(), false);
 import { initializeWelcome } from './startup/welcome.js';
 

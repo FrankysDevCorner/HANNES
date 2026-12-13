@@ -71,7 +71,7 @@ export function bindAssetIntake() {
             db?.close();
         } };
         const actions = el("footer");
-        actions.className = "tf-dialog-actions";
+        actions.className = "hannes-dialog-actions";
         actions.append(close);
         dialog.append(title, intro, textureButton, files, pbrButton, status, actions);
         addWindowClose(title, close);

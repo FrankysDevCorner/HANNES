@@ -14,24 +14,24 @@ export function openTemplateDialog(index = null, groupId = null) {
   pendingGroupId = groupId;
   editorState.editingTemplateIndex = index;
   const entry = index === null ? null : editorState.libraryEntries[index];
-  $("tf-template-title").textContent = entry ? "Edit Custom Node" : "Save Node Group as Custom Node";
-  $("tf-template-name").value =
+  $("hannes-template-title").textContent = entry ? "Edit Custom Node" : "Save Node Group as Custom Node";
+  $("hannes-template-name").value =
     entry?.name ??
     (groupId ? (groupById(groupId)?.name ?? "My Custom Node") : null) ??
     (editorState.activeGroupId
       ? `${groupById(editorState.activeGroupId).name ?? "Group"} Template`
       : "My Custom Node");
-  $("tf-template-description").value = entry?.description ?? "";
-  $("tf-template-mode").value = groupId ? "group" : (entry?.defaultInsertionMode ?? "nodes");
-  $("tf-template-mode").closest("label").hidden = Boolean(groupId);
-  $("tf-template-category").value = customNodeCategory(entry);
-  $("tf-template-visible").checked = customNodeVisible(entry);
-  $("tf-template-modal").hidden = false;
-  $("tf-template-name").focus();
+  $("hannes-template-description").value = entry?.description ?? "";
+  $("hannes-template-mode").value = groupId ? "group" : (entry?.defaultInsertionMode ?? "nodes");
+  $("hannes-template-mode").closest("label").hidden = Boolean(groupId);
+  $("hannes-template-category").value = customNodeCategory(entry);
+  $("hannes-template-visible").checked = customNodeVisible(entry);
+  $("hannes-template-modal").hidden = false;
+  $("hannes-template-name").focus();
 }
 
 export function closeTemplateDialog() {
-  $("tf-template-modal").hidden = true;
+  $("hannes-template-modal").hidden = true;
   editorState.editingTemplateIndex = null;
   pendingGroupId = null;
 }
@@ -43,18 +43,18 @@ export function saveSelectedGroupToLibrary() {
 }
 
 export function bindCustomNodeDialog(openLibrary) {
-  $("tf-template-close").onclick = closeTemplateDialog;
-  $("tf-template-cancel").onclick = closeTemplateDialog;
-  $("tf-template-modal").addEventListener("click", (event) => {
-    if (event.target === $("tf-template-modal")) closeTemplateDialog();
+  $("hannes-template-close").onclick = closeTemplateDialog;
+  $("hannes-template-cancel").onclick = closeTemplateDialog;
+  $("hannes-template-modal").addEventListener("click", (event) => {
+    if (event.target === $("hannes-template-modal")) closeTemplateDialog();
   });
-  $("tf-template-form").addEventListener("submit", (event) => {
+  $("hannes-template-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const name = $("tf-template-name").value.trim();
-    const description = $("tf-template-description").value.trim();
-    const defaultInsertionMode = $("tf-template-mode").value;
-    const category = $("tf-template-category").value;
-    const visible = $("tf-template-visible").checked;
+    const name = $("hannes-template-name").value.trim();
+    const description = $("hannes-template-description").value.trim();
+    const defaultInsertionMode = $("hannes-template-mode").value;
+    const category = $("hannes-template-category").value;
+    const visible = $("hannes-template-visible").checked;
     try {
       const entry =
         editorState.editingTemplateIndex === null
@@ -104,7 +104,7 @@ export function bindCustomNodeDialog(openLibrary) {
       render();
       closeTemplateDialog();
       editorState.libraryTab = "custom";
-      $("tf-library-search").value = "";
+      $("hannes-library-search").value = "";
       openLibrary();
       setMessage(`Saved custom node ${name} to your local library.`);
     } catch (error) {
@@ -112,7 +112,7 @@ export function bindCustomNodeDialog(openLibrary) {
     }
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !$("tf-template-modal").hidden) {
+    if (event.key === "Escape" && !$("hannes-template-modal").hidden) {
       closeTemplateDialog();
       event.stopPropagation();
     }

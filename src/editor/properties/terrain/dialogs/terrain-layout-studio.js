@@ -74,7 +74,7 @@ export function openTerrainLayoutStudio(node) {
     function queuePreview() {
         clearTimeout(previewTimer);
         previewStatus.textContent = 'Updating preview';
-        previewStatus.classList.add('tf-local-busy');
+        previewStatus.classList.add('hannes-local-busy');
         previewTimer = setTimeout(() => {
             if (closed)
                 return;
@@ -94,7 +94,7 @@ export function openTerrainLayoutStudio(node) {
                 previewStatus.textContent = 'Preview unavailable · check tile inputs';
             }
             finally {
-                previewStatus.classList.remove('tf-local-busy');
+                previewStatus.classList.remove('hannes-local-busy');
             }
         }, 120);
     }
@@ -274,8 +274,8 @@ export function openTerrainLayoutStudio(node) {
         controls.set(p.id, { input, slider });
     }
     syncControls();
-    reset.classList.add("tf-dialog-auxiliary");
-    apply.classList.add("tf-action-primary");
+    reset.classList.add("hannes-dialog-auxiliary");
+    apply.classList.add("hannes-action-primary");
     footer.append(reset, cancel, apply);
     body.append(hint, workspace);
     dialog.append(header, body, footer);

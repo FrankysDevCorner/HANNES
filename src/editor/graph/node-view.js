@@ -115,7 +115,7 @@ export function render() {
   renderFrames();
   drawWires();
   // Notify optional viewers after the graph UI has been rebuilt.
-  document.dispatchEvent(new Event("terraforge:graph-rendered"));
+  document.dispatchEvent(new Event("hannes:graph-rendered"));
 }
 
 /** Creates the DOM element of one graph node: header, ports, preview and interaction handlers. */

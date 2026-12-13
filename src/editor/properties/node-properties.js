@@ -134,7 +134,7 @@ function renderTitleFields(pane, node, def) {
     helpButton.textContent = '?';
     helpButton.title = def.description || 'Open Node Handbook';
     helpButton.setAttribute('aria-label', 'Open Node Handbook');
-    helpButton.onclick = () => document.dispatchEvent(new CustomEvent('terraforge:open-node-handbook', { detail: { type: node.type } }));
+    helpButton.onclick = () => document.dispatchEvent(new CustomEvent('hannes:open-node-handbook', { detail: { type: node.type } }));
     heading.append(helpButton);
     pane.append(heading);
     const related = relatedLessons(node.type);
@@ -150,7 +150,7 @@ function renderTitleFields(pane, node, def) {
             const link = document.createElement("button");
             link.textContent = lesson.title + " · " + lesson.minutes + " min";
             link.title = lesson.goal;
-            link.onclick = () => document.dispatchEvent(new CustomEvent("terraforge:open-academy", {detail:{lesson:lesson.id}}));
+            link.onclick = () => document.dispatchEvent(new CustomEvent("hannes:open-academy", {detail:{lesson:lesson.id}}));
             links.append(link);
         }
         pane.append(links);

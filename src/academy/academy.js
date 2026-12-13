@@ -1,3 +1,4 @@
+import { readSetting } from "../shared/storage-migration.js";
 import { fitWindow } from '../shared/window-resize.js';
 /** Non-modal learning companion. Does not edit, reset or evaluate the graph. */
 import { lessons, lessonTemplate, lessonNumber, renderLesson } from './academy-content.js';
@@ -5,16 +6,16 @@ import { renderHome } from './academy-home.js';
 import { mountExperiment } from './experiments.js';
 import { clientToLayout } from '../shared/ui-scale.js';
 import { setExpandControl } from '../shared/expand-control.js';
-const KEY = 'terraforge-academy-progress-v1';
+const KEY = 'hannes-academy-progress-v1';
 export function initializeAcademy() {
-    if (document.getElementById('tf-academy'))
+    if (document.getElementById('hannes-academy'))
         return;
     const launcher = document.getElementById('academy-open');
     if (!launcher)
         return;
     let current = 0, completed = new Set(), storageAvailable = true;
     try {
-        const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+        const saved = JSON.parse(readSetting(localStorage, KEY) || 'null');
         const index = lessons.findIndex(l => l.id === saved?.lesson);
         if (index >= 0)
             current = index;
@@ -24,10 +25,10 @@ export function initializeAcademy() {
         storageAvailable = false;
     }
     const root = document.createElement('aside');
-    root.id = 'tf-academy';
+    root.id = 'hannes-academy';
     root.hidden = true;
     root.setAttribute('aria-label', 'HANNES Academy');
-    root.innerHTML = `<div class="academy-header"><strong>HANNES Academy</strong><div class="academy-header-actions"><button type="button" data-expand class="tf-expand-control" aria-label="Expand Academy" title="Expand Academy" aria-pressed="false"></button><button type="button" data-close aria-label="Close Academy" title="Close Academy">×</button></div></div><div class="academy-tools"><div class="academy-navigation"><button type="button" data-home>⌂ Academy home</button><label>Lesson <select data-lesson aria-label="Select lesson"></select></label></div><div class="academy-progress"><progress max="${lessons.length}" value="0" aria-label="Completed lessons"></progress><span data-progress aria-live="polite"></span></div><a href="./docs/ACADEMY.html" target="_blank" rel="noopener">Open complete offline guide ↗</a></div><article class="academy-content" tabindex="0"></article><div class="academy-footer"><button type="button" data-prev>← Previous</button><button type="button" data-complete aria-pressed="false">Mark complete</button><button type="button" data-next>Next →</button></div><div class="academy-resize" aria-hidden="true" title="Resize Academy"></div>`;
+    root.innerHTML = `<div class="academy-header"><strong>HANNES Academy</strong><div class="academy-header-actions"><button type="button" data-expand class="hannes-expand-control" aria-label="Expand Academy" title="Expand Academy" aria-pressed="false"></button><button type="button" data-close aria-label="Close Academy" title="Close Academy">×</button></div></div><div class="academy-tools"><div class="academy-navigation"><button type="button" data-home>⌂ Academy home</button><label>Lesson <select data-lesson aria-label="Select lesson"></select></label></div><div class="academy-progress"><progress max="${lessons.length}" value="0" aria-label="Completed lessons"></progress><span data-progress aria-live="polite"></span></div><a href="./docs/ACADEMY.html" target="_blank" rel="noopener">Open complete offline guide ↗</a></div><article class="academy-content" tabindex="0"></article><div class="academy-footer"><button type="button" data-prev>← Previous</button><button type="button" data-complete aria-pressed="false">Mark complete</button><button type="button" data-next>Next →</button></div><div class="academy-resize" aria-hidden="true" title="Resize Academy"></div>`;
     document.body.append(root);
     const picker = root.querySelector('[data-lesson]'), article = root.querySelector('article'), progress = root.querySelector('progress'), status = root.querySelector('[data-progress]'), done = root.querySelector('[data-complete]'), prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
     function save() {
@@ -94,7 +95,7 @@ export function initializeAcademy() {
         clampPosition();
     });
     function open() {
-        document.dispatchEvent(new Event('terraforge:academy-opened'));
+        document.dispatchEvent(new Event('hannes:academy-opened'));
         root.hidden = false;
         launcher.setAttribute('aria-expanded', 'true');
         clampPosition();
@@ -105,7 +106,7 @@ export function initializeAcademy() {
     showHome();
     root.querySelector("[data-home]").addEventListener("click", showHome);
     launcher.addEventListener('click', () => root.hidden ? open() : close(true));
-    document.addEventListener('terraforge:open-academy', e => { const index = lessons.findIndex(l => l.id === e.detail?.lesson); if (index >= 0)
+    document.addEventListener('hannes:open-academy', e => { const index = lessons.findIndex(l => l.id === e.detail?.lesson); if (index >= 0)
         showLesson(index); open(); });
     root.querySelector('[data-close]').addEventListener('click', () => close(true));
     picker.addEventListener('change', () => showLesson(Number(picker.value)));
@@ -133,17 +134,17 @@ export function initializeAcademy() {
             if (!entry)
                 return;
             close();
-            document.dispatchEvent(new CustomEvent('terraforge:browse-academy-template', { detail: { id: entry.rootGroupId } }));
+            document.dispatchEvent(new CustomEvent('hannes:browse-academy-template', { detail: { id: entry.rootGroupId } }));
         }
         else if (button.dataset.node) {
             close();
-            document.dispatchEvent(new CustomEvent('terraforge:open-node-handbook', { detail: { type: button.dataset.node } }));
+            document.dispatchEvent(new CustomEvent('hannes:open-node-handbook', { detail: { type: button.dataset.node } }));
         }
     });
     // Avoid overlapping the Library or Handbook when launched from the toolbar.
     document.getElementById('node-handbook-open')?.addEventListener('click', () => close());
     document.getElementById('toggle-node-palette')?.addEventListener('click', () => close());
-    document.addEventListener('terraforge:open-node-handbook', () => close());
+    document.addEventListener('hannes:open-node-handbook', () => close());
     // The reader is movable, but does not participate in the workspace docking tree.
     const header = root.querySelector('.academy-header');
     let drag = null;

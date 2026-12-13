@@ -58,7 +58,7 @@ export function openScriptEditor(node) {
     launcher?.focus?.();
   }
   function onKey(event) {
-    if (event.key === 'Escape' && !document.querySelector('dialog[open]') && document.getElementById('tf-library-modal')?.hidden) {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]') && document.getElementById('hannes-library-modal')?.hidden) {
       event.stopPropagation();
       close();
     }
@@ -97,10 +97,10 @@ export function openScriptEditor(node) {
   refresh();
   layout.append(code, controls);
   const footer = document.createElement('footer');
-  footer.className = 'tf-dialog-actions studio-dialog-actions';
+  footer.className = 'hannes-dialog-actions studio-dialog-actions';
   status.textContent = 'Source changes require Apply. Port and parameter edits apply immediately.';
   const apply = button('Apply', applySource);
-  apply.className = 'tf-action-primary';
+  apply.className = 'hannes-action-primary';
   footer.append(status, button('Close', close), apply);
   dialog.append(header, layout, footer);
   overlay.append(dialog);

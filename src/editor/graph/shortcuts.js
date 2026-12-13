@@ -10,10 +10,10 @@ export function graphShortcutBlocked(event) {
   const target = event.target;
   if (
     target instanceof Element &&
-    target.closest('input,textarea,select,[contenteditable], [role="dialog"], .modal, #tf-academy')
+    target.closest('input,textarea,select,[contenteditable], [role="dialog"], .modal, #hannes-academy')
   )
     return true;
-  return [...document.querySelectorAll('.tf-modal, .modal, [role="dialog"]')].some(
+  return [...document.querySelectorAll('.hannes-modal, .modal, [role="dialog"]')].some(
     (dialog) => !dialog.closest("[hidden]") && dialog.getClientRects().length > 0,
   );
 }
@@ -23,7 +23,7 @@ export function editorShortcut(event) {
   if (graphShortcutBlocked(event)) return;
   const modifier = event.ctrlKey || event.metaKey;
   const key = event.key.toLowerCase();
-  if (!document.getElementById("tf-startup")?.getClientRects().length &&
+  if (!document.getElementById("hannes-startup")?.getClientRects().length &&
       !document.querySelector("#terrain-presentation canvas")) {
     if (modifier && !event.shiftKey && key === "s") {
       event.preventDefault();

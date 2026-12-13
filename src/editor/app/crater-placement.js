@@ -13,7 +13,7 @@ export function craterPlacementRadius() {
 export function cancelCraterPlacement() {
   if (!targetId) return;
   targetId = null;
-  window.dispatchEvent(new Event('terraforge:crater-placement'));
+  window.dispatchEvent(new Event('hannes:crater-placement'));
 }
 export function beginCraterPlacement(id) {
   const node = editorState.graph.nodes.find(n => n.id === id && n.type === 'crater-stamp');
@@ -22,7 +22,7 @@ export function beginCraterPlacement(id) {
     return false;
   }
   targetId = id;
-  window.dispatchEvent(new Event('terraforge:crater-placement'));
+  window.dispatchEvent(new Event('hannes:crater-placement'));
   setMessage('Click terrain to place crater. Uncheck Place Crater in 3D or press Escape to finish.');
   return true;
 }

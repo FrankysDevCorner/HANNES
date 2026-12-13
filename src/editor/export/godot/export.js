@@ -46,9 +46,9 @@ export async function godotImages(terrain) {
 export function openGodotExportDialog(nodeId) {
   const graph = visibleGraph();
   const overlay = document.createElement('div');
-  overlay.className = 'tf-export-overlay';
+  overlay.className = 'hannes-export-overlay';
   const panel = document.createElement('section');
-  panel.className = 'tf-export-dialog';
+  panel.className = 'hannes-export-dialog';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-label', 'Export for Godot');
@@ -69,18 +69,18 @@ export function openGodotExportDialog(nodeId) {
   collision.type = 'checkbox';
   collision.checked = true;
   const row = document.createElement('label');
-  row.className = 'tf-export-check';
+  row.className = 'hannes-export-check';
   row.append(collision, document.createTextNode(' Generate static collision'));
   const buttons = document.createElement('div');
-  buttons.className = 'tf-export-buttons';
+  buttons.className = 'hannes-export-buttons';
   const cancel = document.createElement('button');
   cancel.textContent = 'Cancel';
   const submit = document.createElement('button');
   submit.textContent = 'Export GLB';
-  submit.className = 'tf-action-primary';
+  submit.className = 'hannes-action-primary';
   buttons.append(cancel, submit);
   const content = document.createElement("div");
-  content.className = "tf-export-body";
+  content.className = "hannes-export-body";
   content.append(info, exportField('File name', name), exportField('Terrain size (meters)', size), row);
   panel.append(title, content, buttons);
   overlay.append(panel);

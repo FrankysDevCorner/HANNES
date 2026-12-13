@@ -49,15 +49,15 @@ export function createSplatMaterial(heightmapData, triplanar = true) {
     terrainPbrTextures.push(tex);
     return tex;
   });
-  const uniforms = { tfWeights: { value: weightTex } };
+  const uniforms = { hannesWeights: { value: weightTex } };
   for (let i = 0; i < 4; i++) {
-    uniforms[`tfLayer${i}`] = { value: textures[i] || textures[0] };
+    uniforms[`hannesLayer${i}`] = { value: textures[i] || textures[0] };
     const stop = stops[i];
-    uniforms[`tfVariation${i}`] = { value: textureVariation(stop) };
+    uniforms[`hannesVariation${i}`] = { value: textureVariation(stop) };
     const scale = Number(stop?.textureScale);
     const rotation = Number(stop?.textureRotation);
     const a = (Number.isFinite(rotation) ? rotation : 0) * Math.PI / 180;
-    uniforms[`tfTransform${i}`] = { value: new THREE.Vector3(
+    uniforms[`hannesTransform${i}`] = { value: new THREE.Vector3(
       Number.isFinite(scale) && scale > 0 ? Math.min(128, Math.max(.05, scale)) : 1,
       Math.cos(a), Math.sin(a)) };
   }
@@ -65,73 +65,73 @@ export function createSplatMaterial(heightmapData, triplanar = true) {
     Object.assign(shader.uniforms, uniforms);
     // Object-space position/normal keep the projection stable while orbiting the camera.
     shader.vertexShader = shader.vertexShader.replace('void main() {', `
-      varying vec2 tfUv;
-      varying vec3 tfPosition;
-      varying vec3 tfNormal;
+      varying vec2 hannesUv;
+      varying vec3 hannesPosition;
+      varying vec3 hannesNormal;
       void main() {
-        tfUv = uv;
-        tfPosition = position;
-        tfNormal = normalize(normal);
+        hannesUv = uv;
+        hannesPosition = position;
+        hannesNormal = normalize(normal);
     `);
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', `
-      varying vec2 tfUv;
-      varying vec3 tfPosition;
-      varying vec3 tfNormal;
-      uniform sampler2D tfWeights;
-      uniform sampler2D tfLayer0; uniform sampler2D tfLayer1;
-      uniform sampler2D tfLayer2; uniform sampler2D tfLayer3;
-      uniform vec3 tfTransform0; uniform vec3 tfTransform1;
-      uniform vec3 tfTransform2; uniform vec3 tfTransform3;
-      uniform float tfVariation0, tfVariation1, tfVariation2, tfVariation3;
-      vec2 tfTile(vec2 uv, vec3 t) {
+      varying vec2 hannesUv;
+      varying vec3 hannesPosition;
+      varying vec3 hannesNormal;
+      uniform sampler2D hannesWeights;
+      uniform sampler2D hannesLayer0; uniform sampler2D hannesLayer1;
+      uniform sampler2D hannesLayer2; uniform sampler2D hannesLayer3;
+      uniform vec3 hannesTransform0; uniform vec3 hannesTransform1;
+      uniform vec3 hannesTransform2; uniform vec3 hannesTransform3;
+      uniform float hannesVariation0, hannesVariation1, hannesVariation2, hannesVariation3;
+      vec2 hannesTile(vec2 uv, vec3 t) {
         vec2 p = uv - 0.5;
         return vec2(p.x*t.y-p.y*t.z, p.x*t.z+p.y*t.y)*t.x + 0.5;
       }
       // Terrain plane spans [-1,1] in X/Z. Each projection uses the same
       // tile density, so cliff faces don't stretch the top-down texture.
-      float tfHash(vec2 p,float k) { float n=mod(dot(p,vec2(37.0,57.0))+k*101.0,251.0); return mod(n*n,251.0)/251.0; }
-      vec3 tfSample(sampler2D tex,vec2 p,float amount) {
+      float hannesHash(vec2 p,float k) { float n=mod(dot(p,vec2(37.0,57.0))+k*101.0,251.0); return mod(n*n,251.0)/251.0; }
+      vec3 hannesSample(sampler2D tex,vec2 p,float amount) {
         if(amount<=0.0) return texture2D(tex,p).rgb;
         vec2 cell=floor(p), f=smoothstep(vec2(0.0),vec2(1.0),fract(p));
         vec3 result=vec3(0.0);
         for(int j=0;j<2;j++) for(int i=0;i<2;i++) {
           vec2 q=cell+vec2(float(i),float(j));
-          vec2 offset=vec2(tfHash(q,0.0),tfHash(q,1.0))-.5;
+          vec2 offset=vec2(hannesHash(q,0.0),hannesHash(q,1.0))-.5;
           float w=(i==0?1.0-f.x:f.x)*(j==0?1.0-f.y:f.y);
           result+=texture2D(tex,p+amount*offset).rgb*w;
         }
         return result;
       }
-      vec3 tfTriplanar(sampler2D tex, vec3 t, vec3 blend,float amount) {
-        vec3 p = tfPosition * 0.5 + 0.5;
-        vec3 x = tfSample(tex, tfTile(vec2(p.z, p.y), t),amount);
-        vec3 y = tfSample(tex, tfTile(vec2(p.x, 1.0-p.z), t),amount);
-        vec3 z = tfSample(tex, tfTile(vec2(p.x, p.y), t),amount);
+      vec3 hannesTriplanar(sampler2D tex, vec3 t, vec3 blend,float amount) {
+        vec3 p = hannesPosition * 0.5 + 0.5;
+        vec3 x = hannesSample(tex, hannesTile(vec2(p.z, p.y), t),amount);
+        vec3 y = hannesSample(tex, hannesTile(vec2(p.x, 1.0-p.z), t),amount);
+        vec3 z = hannesSample(tex, hannesTile(vec2(p.x, p.y), t),amount);
         return x * blend.x + y * blend.y + z * blend.z;
       }
       void main() {`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', triplanar ? `
-      vec4 tfW = texture2D(tfWeights, tfUv);
-      vec3 tfBlend = pow(abs(normalize(tfNormal)), vec3(4.0));
-      tfBlend /= max(dot(tfBlend, vec3(1.0)), 0.00001);
-      vec3 tfColor = tfTriplanar(tfLayer0, tfTransform0, tfBlend,tfVariation0) * tfW.r
-        + tfTriplanar(tfLayer1, tfTransform1, tfBlend,tfVariation1) * tfW.g
-        + tfTriplanar(tfLayer2, tfTransform2, tfBlend,tfVariation2) * tfW.b
-        + tfTriplanar(tfLayer3, tfTransform3, tfBlend,tfVariation3) * tfW.a;
-      diffuseColor.rgb *= tfColor;
+      vec4 hannesW = texture2D(hannesWeights, hannesUv);
+      vec3 hannesBlend = pow(abs(normalize(hannesNormal)), vec3(4.0));
+      hannesBlend /= max(dot(hannesBlend, vec3(1.0)), 0.00001);
+      vec3 hannesColor = hannesTriplanar(hannesLayer0, hannesTransform0, hannesBlend,hannesVariation0) * hannesW.r
+        + hannesTriplanar(hannesLayer1, hannesTransform1, hannesBlend,hannesVariation1) * hannesW.g
+        + hannesTriplanar(hannesLayer2, hannesTransform2, hannesBlend,hannesVariation2) * hannesW.b
+        + hannesTriplanar(hannesLayer3, hannesTransform3, hannesBlend,hannesVariation3) * hannesW.a;
+      diffuseColor.rgb *= hannesColor;
     ` : `
-      vec4 tfW = texture2D(tfWeights, tfUv);
-      vec3 tfColor = tfSample(tfLayer0, tfTile(tfUv, tfTransform0),tfVariation0) * tfW.r
-        + tfSample(tfLayer1, tfTile(tfUv, tfTransform1),tfVariation1) * tfW.g
-        + tfSample(tfLayer2, tfTile(tfUv, tfTransform2),tfVariation2) * tfW.b
-        + tfSample(tfLayer3, tfTile(tfUv, tfTransform3),tfVariation3) * tfW.a;
-      diffuseColor.rgb *= tfColor;
+      vec4 hannesW = texture2D(hannesWeights, hannesUv);
+      vec3 hannesColor = hannesSample(hannesLayer0, hannesTile(hannesUv, hannesTransform0),hannesVariation0) * hannesW.r
+        + hannesSample(hannesLayer1, hannesTile(hannesUv, hannesTransform1),hannesVariation1) * hannesW.g
+        + hannesSample(hannesLayer2, hannesTile(hannesUv, hannesTransform2),hannesVariation2) * hannesW.b
+        + hannesSample(hannesLayer3, hannesTile(hannesUv, hannesTransform3),hannesVariation3) * hannesW.a;
+      diffuseColor.rgb *= hannesColor;
     `);
   };
   // A fresh program is needed whenever the texture/uniform objects are rebuilt.
   // Otherwise Three.js can reuse a cached shader bound to disposed textures.
   const revision = materialShaderRevision;
-  view.material.customProgramCacheKey = () => `terraforge-splat-${triplanar ? 'triplanar' : 'planar'}-${revision}`;
+  view.material.customProgramCacheKey = () => `hannes-splat-${triplanar ? 'triplanar' : 'planar'}-${revision}`;
   view.material.map = null;
   view.material.normalMap = null;
   view.material.roughnessMap = null;

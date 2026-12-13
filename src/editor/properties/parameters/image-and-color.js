@@ -16,7 +16,7 @@ export function renderImageUpload(pane, node, parameter) {
   const current=node.parameters[parameter.id]??"";
   const dimensions=/^(\d+):(\d+):/.exec(current);
   info.textContent=dimensions?`Embedded image: ${dimensions[1]} × ${dimensions[2]}`:"No image selected";
-  const clear=document.createElement("button");clear.type="button";clear.className="tf-remove";clear.textContent="Remove image";
+  const clear=document.createElement("button");clear.type="button";clear.className="hannes-remove";clear.textContent="Remove image";
   clear.disabled=!current;
   clear.addEventListener("click",()=>{
     const ok=commitGroupEdit(()=>{node.parameters[parameter.id]="";delete node.parameters[`${parameter.id}AssetId`];});

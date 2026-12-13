@@ -1,3 +1,4 @@
+import { readSetting } from "../../../shared/storage-migration.js";
 import { fillNodeCategories, FAVORITES_KEY } from "./node-catalog.js";
 import { openLibrary } from "../../library/dialogs/library-dialog.js";
 import { $, defs, stage, editorState } from "../../app/state.js";
@@ -5,7 +6,7 @@ import { $, defs, stage, editorState } from "../../app/state.js";
 export function bindNodePalette(closeContextMenu) {
   let favoriteTypes = new Set();
   try {
-    const stored = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    const stored = JSON.parse(readSetting(localStorage, FAVORITES_KEY) || "[]");
     if (Array.isArray(stored)) favoriteTypes = new Set(stored.filter((type) => defs.has(type) || (typeof type === "string" && type.startsWith("custom:"))));
   } catch {}
   function toggleFavorite(type) {
@@ -57,7 +58,7 @@ export function bindNodePalette(closeContextMenu) {
       else first.focus();
     }
   });
-  document.addEventListener("terraforge:library-changed", refreshPalette);
+  document.addEventListener("hannes:library-changed", refreshPalette);
 
   document.addEventListener("hannes:node-created", event => {
     const type = event.detail.type;
@@ -71,16 +72,16 @@ export function bindNodePalette(closeContextMenu) {
   });
   const rail = $("editor-library-rail");
   const collapseRail = $("collapse-library-rail");
-  const railKey = "terraforge-library-rail-collapsed";
+  const railKey = "hannes-library-rail-collapsed";
   try {
-    rail.classList.toggle("collapsed", localStorage.getItem(railKey) === "true");
+    rail.classList.toggle("collapsed", readSetting(localStorage, railKey) === "true");
   } catch {}
   function syncRail() {
     const collapsed = rail.classList.contains("collapsed");
     collapseRail.title = collapsed ? "Expand node palette" : "Collapse node palette";
     collapseRail.setAttribute("aria-label", collapseRail.title);
     collapseRail.setAttribute("aria-expanded", String(!rail.classList.contains("collapsed")));
-    $("toggle-node-palette").setAttribute("aria-expanded", String(!$("tf-library-modal").hidden));
+    $("toggle-node-palette").setAttribute("aria-expanded", String(!$("hannes-library-modal").hidden));
   }
   syncRail();
   collapseRail.onclick = () => {

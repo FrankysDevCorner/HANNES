@@ -18,7 +18,7 @@ export function requestScriptExecutionPermission() {
   if (typeof document === "undefined" || !document.body) return Promise.resolve(false);
 
   const dialog = document.createElement("dialog");
-  dialog.className = "tf-library-dialog script-execution-permission";
+  dialog.className = "hannes-library-dialog script-execution-permission";
   dialog.setAttribute("aria-labelledby", "script-execution-title");
 
   const heading = document.createElement("header");
@@ -31,13 +31,13 @@ export function requestScriptExecutionPermission() {
   message.textContent = "This project contains Script Nodes that execute custom JavaScript in a worker. A worker is not a security sandbox and may access browser APIs such as network requests. Only run scripts from sources you trust.";
 
   const actions = document.createElement("footer");
-  actions.className = "tf-template-actions";
+  actions.className = "hannes-template-actions";
   const deny = document.createElement("button");
   deny.type = "button";
   deny.textContent = "Keep scripts disabled";
   const allow = document.createElement("button");
   allow.type = "button";
-  allow.className = "tf-action-primary";
+  allow.className = "hannes-action-primary";
   allow.textContent = "Run scripts for this project";
   actions.append(deny, allow);
   dialog.append(heading, message, actions);

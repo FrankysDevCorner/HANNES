@@ -45,7 +45,7 @@ export async function exportMaterialPresetPackage({ name, layers, source }) {
         delete layer.pbrSetId;
         delete layer.pbrSetName;
     }
-    const material = { format: "terraforge-material-preset", version: 1, name, layers: exportedLayers };
+    const material = { format: "hannes-material-preset", version: 1, name, layers: exportedLayers };
     const files = [{ name: "material.json", data: encoder.encode(JSON.stringify(material, null, 2)) }, ...imageFiles];
     const manifest = createExportManifest({
         category: "material-presets", assetType: "material-preset", name,
@@ -76,7 +76,7 @@ export async function importMaterialPresetPackage(file, expectedCategory = "") {
             throw new Error("Material manifest lists missing or duplicate files.");
         if (entries.size !== declared.length + 1 || !declared.some(item => item.path === "material.json"))
             throw new Error("Material ZIP contains files not listed in its manifest.");
-        if (material?.format !== "terraforge-material-preset" || material.version !== 1)
+        if (!["hannes-material-preset", "terraforge-material-preset"].includes(material?.format) || material.version !== 1)
             throw new Error("Unsupported material.json format.");
         layers = material.layers;
     }
@@ -95,7 +95,7 @@ export async function importMaterialPresetPackage(file, expectedCategory = "") {
             layers = document?.payload?.layers;
             material = document?.payload;
         }
-        else if (document?.format === "terraforge-material-preset" && document.version === 1) {
+        else if (["hannes-material-preset", "terraforge-material-preset"].includes(document?.format) && document.version === 1) {
             manifest = { category: "material-presets", assetType: "material-preset", name: document.name };
             layers = document.layers;
             material = document;

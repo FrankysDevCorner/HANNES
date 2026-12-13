@@ -60,8 +60,8 @@ function scheduleMaterialChannels() {
 let eventsInitialized = false;
 export function initializeMaterialChannelEvents() {
   if (eventsInitialized) return;
-  document.addEventListener("terraforge:graph-rendered", scheduleMaterialChannels);
-  document.addEventListener("terraforge:evaluation-started", scheduleMaterialChannels);
+  document.addEventListener("hannes:graph-rendered", scheduleMaterialChannels);
+  document.addEventListener("hannes:evaluation-started", scheduleMaterialChannels);
   eventsInitialized = true;
 }
 

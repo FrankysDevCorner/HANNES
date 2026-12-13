@@ -202,7 +202,7 @@ export function bindSnapshotsDialog(currentProject, applyLoadedProject, settings
         setMessage("Snapshot restored: "+entry.name);
       } catch (error) { status(error.message); }
     });
-    const discard = button("Delete",()=>remove([entry]),"tf-remove");
+    const discard = button("Delete",()=>remove([entry]),"hannes-remove");
     discard.disabled = !!entry.protected;
     actions.append(protect,save,restore,discard);
     return row;

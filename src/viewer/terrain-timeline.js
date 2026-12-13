@@ -99,7 +99,7 @@ export function initializeTerrainTimeline() {
         }
     }
     syncAvailability();
-    document.addEventListener("terraforge:graph-rendered", syncAvailability);
+    document.addEventListener("hannes:graph-rendered", syncAvailability);
     $("timeline-capture").addEventListener("click", () => {
         refreshNodes();
         const graph = expandGroups(editorState.graph, editorState.groups);

@@ -1,4 +1,5 @@
-const KEY = 'terraforge-hannes-personality-v1';
+import { readSetting } from "../shared/storage-migration.js";
+const KEY = 'hannes-personality-v1';
 export function normalizePersonality(v = {}) {
   return { enabled: v?.enabled !== false, frequency: ['quiet','normal','chatty','foreman'].includes(v?.frequency) ? v.frequency : 'quiet', cheekiness: Number.isFinite(v?.cheekiness) ? Math.max(0,Math.min(100,v.cheekiness)) : 65 };
 }
@@ -14,7 +15,7 @@ const lines = {
 };
 export function createPersonality({storage, random = Math.random, now = Date.now} = {}) {
   let settings = normalizePersonality();
-  try { settings = normalizePersonality(JSON.parse(storage.getItem(KEY))); } catch {}
+  try { settings = normalizePersonality(JSON.parse(readSetting(storage, KEY))); } catch {}
   let last = -Infinity; const seen = new Map();
   return { get settings(){return {...settings};}, update(v){settings=normalizePersonality({...settings,...v}); try{storage.setItem(KEY,JSON.stringify(settings));}catch{}}, comment(action) {
     const pool=lines[action], time=now();

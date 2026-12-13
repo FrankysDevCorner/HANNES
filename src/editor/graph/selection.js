@@ -30,7 +30,7 @@ export function toggleSelection(id) {
   updateGroupButton();
   notify3DSculptAvailability();
   if (selection.has(id)) focusPreviewTarget(id);
-  document.dispatchEvent(new CustomEvent('terraforge:node-selection-changed', { detail: { id: editorState.selected } }));
+  document.dispatchEvent(new CustomEvent('hannes:node-selection-changed', { detail: { id: editorState.selected } }));
 }
 
 export function select(id) {
@@ -45,7 +45,7 @@ export function select(id) {
   showProperties(id);
   notify3DSculptAvailability();
   focusPreviewTarget(id);
-  document.dispatchEvent(new CustomEvent('terraforge:node-selection-changed', { detail: { id } }));
+  document.dispatchEvent(new CustomEvent('hannes:node-selection-changed', { detail: { id } }));
 }
 
 export function showProperties(id) {

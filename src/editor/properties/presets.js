@@ -25,7 +25,7 @@ export function renderPresets(pane, node, def) {
   const defaults = examples[node.type] ?? [];
   const box = document.createElement("details");
   box.className = "parameter-presets";
-  box.innerHTML = '<summary title="Parameter presets (Shift+P)" aria-keyshortcuts="Shift+P">Parameter presets</summary><select aria-label="Choose preset"></select><output class="preset-changes" aria-live="polite"></output><div><button>Apply</button><button>Save as…</button><button class="tf-remove">Delete</button></div><small>Local settings only. Resolution, images and custom data stay unchanged.</small>';
+  box.innerHTML = '<summary title="Parameter presets (Shift+P)" aria-keyshortcuts="Shift+P">Parameter presets</summary><select aria-label="Choose preset"></select><output class="preset-changes" aria-live="polite"></output><div><button>Apply</button><button>Save as…</button><button class="hannes-remove">Delete</button></div><small>Local settings only. Resolution, images and custom data stay unchanged.</small>';
   const list = box.querySelector("select");
   const [apply,save,remove] = box.querySelectorAll("button");
   const read = () => {

@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Existing stable release tag
         required: true
-        default: v1.5.0
+        default: v1.5.1
         type: string
       upload_to_itch:
         description: Explicitly upload after successful checks
@@ -46,12 +46,12 @@ jobs:
       - run: python -m pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
       # The v1.5.0 test driver can click while Properties is still scrolling.
-      # Use the synchronized driver only for this exact release. All runtime
-      # files and the package job still use the published commit.
+      # Only this exact release needs the pinned driver with tf-* selectors.
+      # Later releases keep their own driver, including the renamed hannes-* selectors.
       - uses: actions/checkout@v4
         if: steps.release.outputs.sha == '4b01f867156fa539b93f70eabee13963d63f36f9'
         with:
-          ref: ${{ github.sha }}
+          ref: 5992cb76444d232a34118046d22fd9381c00ed94  # Pre-rename driver with the scroll fix
           sparse-checkout: tests/browser_smoke.py
           sparse-checkout-cone-mode: false
           path: browser-driver

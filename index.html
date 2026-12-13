@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-    <title>HANNES v1.5.0 · Stable · Build 42.1.0.34</title>
+    <title>HANNES v1.5.1 · Stable · Build 42.1.0.35</title>
     <link rel="stylesheet" href="styles/foundation/base.css">
     <link rel="stylesheet" href="src/editor/graph/panel/canvas-and-nodes.css">
     <link rel="stylesheet" href="src/editor/properties/panel/inspector-base.css">
@@ -59,93 +59,93 @@
   </head>
 
   <body>
-    <section id="tf-startup" aria-labelledby="tf-startup-title">
-      <div class="tf-welcome-shell">
-        <div class="tf-welcome-top">
-          <span class="tf-welcome-mark"><span class="tf-brand-lockup"><img class="tf-welcome-logo" src="assets/favicon.svg" alt=""> <b>HANNES</b></span> <span> / </span> Heightmap Advanced Node Network Editing System</span>
-          <div class="tf-welcome-meta">
-            <span class="tf-welcome-version">Version 1.5.0 Stable · Build 42.1.0.34</span>
-            <a class="tf-welcome-github" href="https://github.com/FrankysDevCorner/HANNES" target="_blank" rel="noopener noreferrer" aria-label="HANNES on GitHub (opens in a new tab)" title="View source on GitHub">
+    <section id="hannes-startup" aria-labelledby="hannes-startup-title">
+      <div class="hannes-welcome-shell">
+        <div class="hannes-welcome-top">
+          <span class="hannes-welcome-mark"><span class="hannes-brand-lockup"><img class="hannes-welcome-logo" src="assets/favicon.svg" alt=""> <b>HANNES</b></span> <span> / </span> Heightmap Advanced Node Network Editing System</span>
+          <div class="hannes-welcome-meta">
+            <span class="hannes-welcome-version">Version 1.5.1 Stable · Build 42.1.0.35</span>
+            <a class="hannes-welcome-github" href="https://github.com/FrankysDevCorner/HANNES" target="_blank" rel="noopener noreferrer" aria-label="HANNES on GitHub (opens in a new tab)" title="View source on GitHub">
               <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
               <span>GitHub</span>
             </a>
           </div>
         </div>
-        <div class="tf-welcome-layout">
-          <div class="tf-startup-inner">
-            <div class="tf-welcome-eyebrow">PROCEDURAL TERRAIN STUDIO</div>
-            <h1 id="tf-startup-title">Create. Learn.<br><em>Explore.</em></h1>
-            <p class="tf-welcome-intro">Create landscapes and terrain assets for real projects. Explore procedural generation and discover the algorithms behind your terrain with the integrated Academy.</p>
-            <div class="tf-welcome-actions">
-              <button id="tf-startup-enter" type="button" disabled>Enter Editor <span aria-hidden="true">→</span></button>
-              <a class="tf-welcome-academy" href="docs/ACADEMY.html" target="_blank" rel="noopener">Explore Academy <span aria-hidden="true">↗</span></a>
+        <div class="hannes-welcome-layout">
+          <div class="hannes-startup-inner">
+            <div class="hannes-welcome-eyebrow">PROCEDURAL TERRAIN STUDIO</div>
+            <h1 id="hannes-startup-title">Create. Learn.<br><em>Explore.</em></h1>
+            <p class="hannes-welcome-intro">Create landscapes and terrain assets for real projects. Explore procedural generation and discover the algorithms behind your terrain with the integrated Academy.</p>
+            <div class="hannes-welcome-actions">
+              <button id="hannes-startup-enter" type="button" disabled>Enter Editor <span aria-hidden="true">→</span></button>
+              <a class="hannes-welcome-academy" href="docs/ACADEMY.html" target="_blank" rel="noopener">Explore Academy <span aria-hidden="true">↗</span></a>
             </div>
-            <div id="tf-startup-loading" hidden>
-              <progress id="tf-startup-progress" class="tf-startup-progress" max="4" value="0" aria-label="Startup progress"></progress>
-              <span id="tf-startup-status" role="status" aria-live="polite" tabindex="-1"></span>
+            <div id="hannes-startup-loading" hidden>
+              <progress id="hannes-startup-progress" class="hannes-startup-progress" max="4" value="0" aria-label="Startup progress"></progress>
+              <span id="hannes-startup-status" role="status" aria-live="polite" tabindex="-1"></span>
             </div>
-            <div id="tf-startup-error" role="alert" hidden></div>
-            <button id="tf-startup-retry" type="button" hidden>Reload HANNES</button>
+            <div id="hannes-startup-error" role="alert" hidden></div>
+            <button id="hannes-startup-retry" type="button" hidden>Reload HANNES</button>
             <noscript><p>JavaScript is required to start the editor. You can still read the Academy.</p></noscript>
-            <aside class="tf-welcome-local" aria-label="Local-first privacy">
+            <aside class="hannes-welcome-local" aria-label="Local-first privacy">
               <strong>Your terrain. Your data.</strong>
               <p>All built-in terrain processing happens in your browser. No cloud account, no automatic uploads, no remote telemetry.</p>
               <p>Save projects and exports as local files. Libraries and preferences stay in this browser. <a href="docs/PRIVACY.html" target="_blank" rel="noopener">How local storage works ↗</a></p>
             </aside>
           </div>
-          <div class="tf-welcome-showcase" aria-label="Terrain showcase">
-            <div class="tf-welcome-viewport">
-              <div id="tf-showcase-track" class="tf-welcome-track">
-                <div class="tf-welcome-gallery" id="tf-showcase-page-0">
-            <figure class="tf-welcome-tile">
+          <div class="hannes-welcome-showcase" aria-label="Terrain showcase">
+            <div class="hannes-welcome-viewport">
+              <div id="hannes-showcase-track" class="hannes-welcome-track">
+                <div class="hannes-welcome-gallery" id="hannes-showcase-page-0">
+            <figure class="hannes-welcome-tile">
               <img src="assets/startup-showcase/emerald-valley.webp" width="700" height="520" alt="Green mountain ridges on a floating terrain tile" decoding="async">
               <figcaption><span>MOUNTAINS</span><strong>Emerald Valley</strong></figcaption>
             </figure>
-            <figure class="tf-welcome-tile">
+            <figure class="hannes-welcome-tile">
               <img src="assets/startup-showcase/frozen-kingdom.webp" width="700" height="520" alt="Snowy peaks and a deep blue fjord" decoding="async">
               <figcaption><span>FJORDS</span><strong>Frozen Kingdom</strong></figcaption>
             </figure>
-            <figure class="tf-welcome-tile">
+            <figure class="hannes-welcome-tile">
               <img src="assets/startup-showcase/painted-canyon.webp" width="700" height="520" alt="Layered sandstone mesas and eroded canyon walls" decoding="async">
               <figcaption><span>BADLANDS</span><strong>The Painted Canyon</strong></figcaption>
             </figure>
-            <figure class="tf-welcome-tile">
+            <figure class="hannes-welcome-tile">
               <img src="assets/startup-showcase/forgotten-paradise.webp" width="700" height="520" alt="Green atolls surrounded by turquoise ocean relief" decoding="async">
               <figcaption><span>ISLANDS</span><strong>Forgotten Paradise</strong></figcaption>
             </figure>
                 </div>
-                <div class="tf-welcome-gallery" id="tf-showcase-page-1" aria-hidden="true">
-                  <figure class="tf-welcome-tile">
+                <div class="hannes-welcome-gallery" id="hannes-showcase-page-1" aria-hidden="true">
+                  <figure class="hannes-welcome-tile">
                     <img src="assets/startup-showcase/river-mouth.webp" width="700" height="520" alt="River valleys and branching waterways" decoding="async">
                     <figcaption><span>RIVERS</span><strong>Where Rivers Meet</strong></figcaption>
                   </figure>
-                  <figure class="tf-welcome-tile">
+                  <figure class="hannes-welcome-tile">
                     <img src="assets/startup-showcase/inferno.webp" width="700" height="520" alt="Dark volcanic terrain with fiery colors" decoding="async">
                     <figcaption><span>VOLCANIC</span><strong>Inferno</strong></figcaption>
                   </figure>
-                  <figure class="tf-welcome-tile">
+                  <figure class="hannes-welcome-tile">
                     <img src="assets/startup-showcase/lunar-basin.webp" width="700" height="520" alt="Gray lunar craters and ridges" decoding="async">
                     <figcaption><span>CRATERS</span><strong>Lunar Basin</strong></figcaption>
                   </figure>
-                  <figure class="tf-welcome-tile">
+                  <figure class="hannes-welcome-tile">
                     <img src="assets/startup-showcase/terraced-kingdom.webp" width="700" height="520" alt="Layered green and ochre terraces" decoding="async">
                     <figcaption><span>TERRACES</span><strong>Terraced Kingdom</strong></figcaption>
                   </figure>
                 </div>
-                <div class="tf-welcome-gallery" id="tf-showcase-page-2" aria-hidden="true">
-                  <figure class="tf-welcome-tile">
+                <div class="hannes-welcome-gallery" id="hannes-showcase-page-2" aria-hidden="true">
+                  <figure class="hannes-welcome-tile">
                     <img src="assets/startup-showcase/crystal-frontier.webp" width="700" height="520" alt="Sharp blue and violet crystalline peaks" decoding="async">
                     <figcaption><span>CRYSTALLINE</span><strong>Crystal Frontier</strong></figcaption>
                   </figure>
-                  <figure class="tf-welcome-tile">
+                  <figure class="hannes-welcome-tile">
                     <img src="assets/startup-showcase/silk-sea.webp" width="700" height="520" alt="Golden rippling sand ridges" decoding="async">
                     <figcaption><span>DUNES</span><strong>Silk Sea</strong></figcaption>
                   </figure>
-                  <figure class="tf-welcome-tile">
+                  <figure class="hannes-welcome-tile">
                     <img src="assets/startup-showcase/ancient-civilization.webp" width="700" height="520" alt="Geometric sandstone structures on a green terrain base" decoding="async">
                     <figcaption><span>STRUCTURES</span><strong>Ancient Civilization</strong></figcaption>
                   </figure>
-                  <figure class="tf-welcome-tile">
+                  <figure class="hannes-welcome-tile">
                     <img src="assets/startup-showcase/autumn-frontier.webp" width="700" height="520" alt="Copper and amber mountain ridges" decoding="async">
                     <figcaption><span>HIGHLANDS</span><strong>Autumn Frontier</strong></figcaption>
                   </figure>
@@ -154,10 +154,10 @@
             </div>
           </div>
         </div>
-        <section class="tf-welcome-godot" aria-labelledby="tf-welcome-godot-title">
+        <section class="hannes-welcome-godot" aria-labelledby="hannes-welcome-godot-title">
           <div>
-            <div class="tf-welcome-eyebrow">OPEN SOURCE MEETS OPEN SOURCE</div>
-            <h2 id="tf-welcome-godot-title">Create in HANNES. Build in Godot.</h2>
+            <div class="hannes-welcome-eyebrow">OPEN SOURCE MEETS OPEN SOURCE</div>
+            <h2 id="hannes-welcome-godot-title">Create in HANNES. Build in Godot.</h2>
             <p>Great tools can complement each other. HANNES embraces the open-source ecosystem with dedicated export support for the Godot Engine.</p>
             <p>Create your terrain in HANNES, export a Godot-ready GLB file, and drag it into your Godot project. Start building your world.</p>
             <p>Terrain geometry, embedded textures, materials, and optional static collision — all through the open glTF 2.0 standard.</p>
@@ -170,9 +170,9 @@
             <figcaption>Actual terrain import and scene placement in Godot 4.7.2 stable.</figcaption>
           </figure>
         </section>
-        <div class="tf-welcome-bottom">
-          <span>Easy to learn. Powerful by design. <span class="tf-welcome-license">· MIT License</span></span>
-          <div class="tf-welcome-gallery-note"><span>Built-in template geometry · Illustrative colors and lighting</span></div>
+        <div class="hannes-welcome-bottom">
+          <span>Easy to learn. Powerful by design. <span class="hannes-welcome-license">· MIT License</span></span>
+          <div class="hannes-welcome-gallery-note"><span>Built-in template geometry · Illustrative colors and lighting</span></div>
         </div>
       </div>
     </section>
@@ -189,8 +189,8 @@
 
     <template data-fragment-slot="project-settings-modal"></template>
     <template data-fragment-slot="snapshot-modal"></template>
-    <template data-fragment-slot="tf-library-modal"></template>
-    <template data-fragment-slot="tf-template-modal"></template>
+    <template data-fragment-slot="hannes-library-modal"></template>
+    <template data-fragment-slot="hannes-template-modal"></template>
     <template data-fragment-slot="node-context-menu"></template>
     <script type="module" src="./src/error-bootstrap.js"></script>
     <script type="module" src="./src/main.js"></script>

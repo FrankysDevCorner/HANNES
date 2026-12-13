@@ -9,7 +9,7 @@ export function renderMaterialPreviews(previews, layer) {
   preview.setAttribute("aria-label", "Live material texture preview");
   previews.append(preview);
   const busy = document.createElement("span");
-  busy.className = "tf-local-busy"; busy.textContent = "Calculating material preview"; busy.hidden = true; previews.prepend(busy);
+  busy.className = "hannes-local-busy"; busy.textContent = "Calculating material preview"; busy.hidden = true; previews.prepend(busy);
   let pending = 0;
   const begin = () => { pending++; busy.hidden = false; };
   const end = () => { pending--; busy.hidden = pending === 0; };

@@ -133,7 +133,7 @@ export function nodeActionSections(node) {
     ]),
     section("help", "Help", [
       action("node.handbook", "Node Handbook", "book", () => {
-        document.dispatchEvent(new CustomEvent("terraforge:open-node-handbook", { detail: { type: node.type } }));
+        document.dispatchEvent(new CustomEvent("hannes:open-node-handbook", { detail: { type: node.type } }));
       }),
     ]),
     section("delete", null, [

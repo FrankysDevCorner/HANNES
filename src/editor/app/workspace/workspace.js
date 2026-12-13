@@ -7,7 +7,7 @@ import { loadWorkspaceLayout, saveWorkspaceLayout, workspaceLayout } from './lay
 export function initializeWorkspace(panels, { onResize = () => {} } = {}) {
   const main = document.querySelector('main');
   let layout = loadWorkspaceLayout(), resizeFrame = 0;
-  main.classList.add('tf-dock-active', 'tf-dock-v2');
+  main.classList.add('hannes-dock-active', 'hannes-dock-v2');
   for (const [id, panel] of Object.entries(panels)) panel.element.dataset.dockPanel = id;
   const toggles = { props: $('toggle-props'), previews: $('toggle-previews'), ...Object.fromEntries(ANALYSIS_PANELS.map(id => [id, $(`toggle-${id}`)])) };
   const expands = { editor: $('maximize-editor'), previews: $('terrain-expand'), props: main.querySelector('[data-expand="props"]'), ...Object.fromEntries(ANALYSIS_PANELS.map(id => [id, main.querySelector(`[data-expand="${id}"]`)])) };
@@ -44,7 +44,7 @@ export function initializeWorkspace(panels, { onResize = () => {} } = {}) {
     for (const [id, button] of Object.entries(expands)) {
       setExpandControl(button, expanded === id, panels[id].title, 'Esc');
     }
-    main.classList.toggle('tf-single-dock', Boolean(expanded));
+    main.classList.toggle('hannes-single-dock', Boolean(expanded));
     dock.render(layout.dockTree, new Set(expanded ? [expanded] : Object.keys(panels).filter(isVisible)), expanded);
     if (!resizeFrame) resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; onResize(); });
   }
@@ -60,14 +60,14 @@ export function initializeWorkspace(panels, { onResize = () => {} } = {}) {
     if (event.key !== 'Escape' || event.defaultPrevented || !layout.expanded) return;
     event.preventDefault(); const button = expands[layout.expanded]; update({ expanded: null }); button?.focus();
   });
-  $('reset-workspace').onclick = () => { update(workspaceLayout()); document.dispatchEvent(new Event('terraforge:reset-hannes-workspace')); };
-  document.addEventListener('terraforge:show-workspace-panel', event => {
+  $('reset-workspace').onclick = () => { update(workspaceLayout()); document.dispatchEvent(new Event('hannes:reset-workspace')); };
+  document.addEventListener('hannes:show-workspace-panel', event => {
     const id = event.detail;
     if (!ANALYSIS_PANELS.includes(id)) return;
     update({ analysisVisible: { ...layout.analysisVisible, [id]: true }, expanded: null });
   });
   window.addEventListener('resize', apply);
-  document.addEventListener('terraforge:ui-scale-changed', apply);
+  document.addEventListener('hannes:ui-scale-changed', apply);
   new ResizeObserver(apply).observe(main);
   apply();
 }

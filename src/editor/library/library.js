@@ -6,7 +6,7 @@ import { validFrames } from "../graph/frames.js";
 import { expandGroups } from "../../engine/groups/groups.js";
 import { isHannesExportManifest } from "../export/shared/export-manifest.js";
 
-export const LIBRARY_FORMAT = "terraforge-node-library";
+export const LIBRARY_FORMAT = "hannes-node-library";
 export const LIBRARY_VERSION = 1;
 export const CUSTOM_NODE_CATEGORIES = Object.freeze([
   "Custom Nodes", "Generators", "Modifiers", "Scripting", "Math & Values",
@@ -67,7 +67,7 @@ export function validateLibraryEntry(entry) {
   ensure(
     entry &&
       typeof entry === "object" &&
-      entry.format === LIBRARY_FORMAT &&
+      [LIBRARY_FORMAT, "terraforge-node-library"].includes(entry.format) &&
       entry.version === LIBRARY_VERSION,
     "unsupported entry format",
   );
@@ -139,7 +139,7 @@ export function parseLibraryEntry(text) {
       throw new Error("Library: JSON manifest does not describe a node-library group.");
     value=value.payload;
   }
-  return clone(validateLibraryEntry(value));
+  return { ...clone(validateLibraryEntry(value)), format: LIBRARY_FORMAT };
 }
 export function installLibraryEntry(entry, existingGroups) {
   validateLibraryEntry(entry);

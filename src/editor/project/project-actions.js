@@ -49,7 +49,7 @@ export function getProjectSettings() {
 }
 function applyResolution() {
   setProjectResolution(currentSettings.terrainResolution);
-  document.dispatchEvent(new Event("terraforge:terrain-resolution-changed"));
+  document.dispatchEvent(new Event("hannes:terrain-resolution-changed"));
 }
 function applyPreviewDefault() {
   const control = $("terrain-material");
@@ -93,7 +93,7 @@ export function bindProject() {
       const content = encodeSnapshotProject(currentProject(), editorState.snapshots);
       await downloadProject(content,"hannes-project");
       setMessage("Project saved.");
-      document.dispatchEvent(new CustomEvent("terraforge:mascot-action", { detail: { action: "save" } }));
+      document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "save" } }));
     } catch (error) {
       setMessage(`Save failed: ${error.message}`, true);
     } finally {

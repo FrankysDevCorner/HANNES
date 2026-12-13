@@ -8,7 +8,7 @@ export function openNodeAppearance(node) {
     const initial = normalizeAppearance(node.appearance);
     const dialog = document.createElement('dialog');
     dialog.className = 'node-appearance-dialog';
-    dialog.innerHTML = `<form method="dialog"><h3>Node Appearance</h3><label><input type="checkbox" name="custom"> Custom header color</label><label>Color <input type="color" name="color"></label><div class="appearance-swatches"></div><label>Icon <select name="icon"><option value="">Default (none)</option></select></label><div class="appearance-actions"><button type="button" class="appearance-reset tf-dialog-auxiliary">Reset</button><button type="button" class="appearance-cancel">Cancel</button><button class="tf-action-primary" value="apply">Apply</button></div></form>`;
+    dialog.innerHTML = `<form method="dialog"><h3>Node Appearance</h3><label><input type="checkbox" name="custom"> Custom header color</label><label>Color <input type="color" name="color"></label><div class="appearance-swatches"></div><label>Icon <select name="icon"><option value="">Default (none)</option></select></label><div class="appearance-actions"><button type="button" class="appearance-reset hannes-dialog-auxiliary">Reset</button><button type="button" class="appearance-cancel">Cancel</button><button class="hannes-action-primary" value="apply">Apply</button></div></form>`;
     const form = dialog.querySelector('form');
     const { custom, color, icon } = form.elements;
     custom.checked = !!initial.color;

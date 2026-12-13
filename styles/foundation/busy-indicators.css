@@ -1,6 +1,6 @@
-.node-preview.tf-calculating::after,
-.tf-main-calculating .preview-panel-header::after,
-.tf-world-calculating::before {
+.node-preview.hannes-calculating::after,
+.hannes-main-calculating .preview-panel-header::after,
+.hannes-world-calculating::before {
   content: "";
   display: inline-block;
   width: 16px;
@@ -8,24 +8,24 @@
   border: 2px solid #526473;
   border-top-color: #a6d6ef;
   border-radius: 50%;
-  animation: tf-busy-spin .8s linear infinite;
+  animation: hannes-busy-spin .8s linear infinite;
   vertical-align: middle;
   margin: 6px;
 }
 
-@keyframes tf-busy-spin {
+@keyframes hannes-busy-spin {
   to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .node-preview.tf-calculating::after,
-  .tf-main-calculating .preview-panel-header::after,
-  .tf-world-calculating::before {
+  .node-preview.hannes-calculating::after,
+  .hannes-main-calculating .preview-panel-header::after,
+  .hannes-world-calculating::before {
     animation: none;
   }
 }
 
-.tf-local-busy:not([hidden])::before {
+.hannes-local-busy:not([hidden])::before {
   content: "";
   display: inline-block;
   width: 12px;
@@ -33,13 +33,13 @@
   border: 2px solid #526473;
   border-top-color: #a6d6ef;
   border-radius: 50%;
-  animation: tf-busy-spin .8s linear infinite;
+  animation: hannes-busy-spin .8s linear infinite;
   vertical-align: middle;
   margin-right: 7px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tf-local-busy::before {
+  .hannes-local-busy::before {
     animation: none;
   }
 }

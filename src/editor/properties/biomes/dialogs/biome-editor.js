@@ -52,7 +52,7 @@ export function openBiomeEditor(node) {
       assets.key = key;
       draw();
     };
-    const accepts = e => Array.from(e.dataTransfer?.types || []).includes("application/x-terraforge-asset");
+    const accepts = e => Array.from(e.dataTransfer?.types || []).includes("application/x-hannes-asset");
     button.ondragover = e => {
       if (accepts(e)) {
         e.preventDefault();
@@ -64,7 +64,7 @@ export function openBiomeEditor(node) {
       e.preventDefault();
       assets.key = key;
       const commit = captureTarget(key);
-      const id = e.dataTransfer.getData("application/x-terraforge-asset");
+      const id = e.dataTransfer.getData("application/x-hannes-asset");
       let db;
       try {
         db = await openAssetStore();
@@ -493,7 +493,7 @@ label, value: d[key], defaultValue: def, onCommit: value => {
     maskHint.textContent = d.mode === "mask" ? `Connect a mask to Biome ${selected + 1} mask. White = biome, black = base surface.` : d.mode === "slope" ? "0 = flat, 1 = vertical (normalized terrain). Later biomes take priority." : "Later biomes take priority where regions overlap.";
     fields.append(maskHint);
     const footer = document.createElement("div");
-    footer.className = "tf-dialog-actions studio-dialog-actions";
+    footer.className = "hannes-dialog-actions studio-dialog-actions";
     const cancel = document.createElement("button");
     cancel.textContent = "Cancel";
     cancel.onclick = close;
@@ -502,7 +502,7 @@ label, value: d[key], defaultValue: def, onCommit: value => {
     const apply = document.createElement("button");
     apply.textContent = "Apply";
     apply.onclick = save;
-    apply.classList.add("tf-action-primary");
+    apply.classList.add("hannes-action-primary");
     footer.append(cancel, apply);
     layout.append(fields);
     dialog.append(footer);

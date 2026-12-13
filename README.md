@@ -45,7 +45,7 @@ Learn at your own pace with guided lessons, practical templates and step-by-step
 
 ## Terrain showcase
 
-These seven examples use **project format 2**. Open the downloadable JSON files in HANNES 1.4.1. In 1.5.0, use Quick start or Library → Templates for editable landscapes.
+These seven examples use **project format 2**. Open the downloadable JSON files in HANNES 1.4.1. In 1.5.1, use Quick start or Library → Templates for editable landscapes.
 
 | Alpine Majesty | Crimson Mesa |
 | :---: | :---: |
@@ -93,9 +93,9 @@ The roots of HANNES go back to experiments with terrain generation around 2007�
 
 ## Project status
 
-> **Project compatibility** — HANNES 1.5.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+> **Project compatibility** — HANNES 1.5.1 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.1. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
 
-Version: **1.5.0 Stable**. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.5.1 Stable**. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 

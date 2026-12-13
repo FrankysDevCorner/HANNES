@@ -10,7 +10,7 @@ export function renderSculptPainter(node, pane) {
     const isMask = node.type === "mask-painter" || (isField && !["height", "scalar"].includes(node.parameters.fieldMode ?? "mask"));
     const title = document.createElement("p");
     title.textContent = isField ? (isMask ? "Paint grayscale values (black = 0, white = 1). Mask and material-weight are control fields, not terrain heights. Strokes saved in project." : "Paint height/scalar field · strokes saved in project") : isMask ? "Paint mask · strokes are saved with the project" : "Paint on this layer · strokes are saved with the project";
-    title.style.cssText = "font-size:var(--tf-font-small);color:#a8b9c7;margin:8px 0";
+    title.style.cssText = "font-size:var(--hannes-font-small);color:#a8b9c7;margin:8px 0";
     pane.append(title);
     const controls = document.createElement("div");
     controls.className = "property-editor-grid";

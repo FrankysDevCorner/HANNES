@@ -1,5 +1,6 @@
+import { readSetting } from "../../shared/storage-migration.js";
 import { clientToLayout, uiScale } from "../../shared/ui-scale.js";
-const POSITION_KEY = 'terraforge-hannes-mascot-position-v1';
+const POSITION_KEY = 'hannes-mascot-position-v1';
 
 export function intersects(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
@@ -12,7 +13,7 @@ export function bindMascotPosition(root, character, panel, {
   // Position is stored as viewport-relative coordinates for different window sizes.
   let position = null;
   try {
-    const saved = JSON.parse(localStorage.getItem(POSITION_KEY) || 'null');
+    const saved = JSON.parse(readSetting(localStorage, POSITION_KEY) || 'null');
     if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y) &&
         saved.x >= 0 && saved.x <= 1 && saved.y >= 0 && saved.y <= 1) position = saved;
   } catch { /* ignore invalid or inaccessible storage */ }
@@ -53,16 +54,16 @@ export function bindMascotPosition(root, character, panel, {
   const obstacleSelector = [
     '#node-context-menu',
     'details.toolbar-dropdown[open] > .toolbar-dropdown-content',
-    '.tf-library-overlay:not([hidden]) .tf-library-dialog',
+    '.hannes-library-overlay:not([hidden]) .hannes-library-dialog',
     '[role="dialog"]:not([hidden])',
     '[role="alertdialog"]:not([hidden])',
     'dialog[open]',
-    '#tf-academy:not([hidden])',
-    '.tf-floating-panel',
+    '#hannes-academy:not([hidden])',
+    '.hannes-floating-panel',
     '#preview-panel.terrain-expanded',
-    '.tf-library-dialog',
+    '.hannes-library-dialog',
     '.material-studio-dialog',
-    '.tf-export-dialog',
+    '.hannes-export-dialog',
     '[role="menu"]:not([hidden])',
     '[data-hannes-obstacle]:not([hidden])'
   ].join(', ');
@@ -83,7 +84,7 @@ export function bindMascotPosition(root, character, panel, {
   // Reserve the action row even when a large dialog leaves no room outside it.
   function diggingPlace(point, w, h) {
     const rows = document.querySelectorAll(
-      '.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.project-settings-form footer,.snapshot-toolbar'
+      '.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.project-settings-form footer,.snapshot-toolbar'
     );
     let top = clamp(point.top, 0, innerHeight - h);
     const left = clamp(point.left, 0, innerWidth - w);
@@ -247,7 +248,7 @@ export function bindMascotPosition(root, character, panel, {
     if (records.some(record => !root.contains(record.target) || record.target === character && record.attributeName === 'hidden')) scheduleMenuDodge();
   });
   menuObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open', 'class', 'style', 'aria-expanded'], childList: true });
-  document.addEventListener('terraforge:context-menu-visibility', scheduleMenuDodge);
+  document.addEventListener('hannes:context-menu-visibility', scheduleMenuDodge);
   document.addEventListener('toggle', scheduleMenuDodge, true);
   document.addEventListener('close', scheduleMenuDodge, true);
   document.addEventListener('pointermove', event => { if (event.buttons && !drag) scheduleMenuDodge(); }, true);
@@ -304,6 +305,6 @@ export function bindMascotPosition(root, character, panel, {
     scheduleMenuDodge();
   };
   window.addEventListener('resize', reposition);
-  document.addEventListener('terraforge:ui-scale-changed', reposition);
+  document.addEventListener('hannes:ui-scale-changed', reposition);
   return { activeObstacles, restoreFromMenu, isDragging: () => drag !== null };
 }

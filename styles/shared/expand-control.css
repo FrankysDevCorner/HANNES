@@ -1,19 +1,19 @@
 /* Shared compact panel controls: expand/restore and float/dock. */
-button.tf-expand-control,
-button.tf-float-toggle {
+button.hannes-expand-control,
+button.hannes-float-toggle {
   box-sizing: border-box;
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: var(--tf-control-height, 30px);
-  height: var(--tf-control-height, 30px);
-  min-width: var(--tf-control-height, 30px);
-  min-height: var(--tf-control-height, 30px);
+  width: var(--hannes-control-height, 30px);
+  height: var(--hannes-control-height, 30px);
+  min-width: var(--hannes-control-height, 30px);
+  min-height: var(--hannes-control-height, 30px);
   padding: 0;
   line-height: 1;
 }
-.tf-expand-control::before,
-.tf-float-toggle::before {
+.hannes-expand-control::before,
+.hannes-float-toggle::before {
   content: "";
   display: block;
   justify-self: center;
@@ -23,39 +23,39 @@ button.tf-float-toggle {
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.tf-expand-control[aria-pressed="true"]::before {
+.hannes-expand-control[aria-pressed="true"]::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h6V3m12 6h-6V3M9 21v-6H3m12 6v-6h6'/%3E%3C/svg%3E");
 }
-.tf-float-toggle::before {
+.hannes-float-toggle::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M7 7h10v10'/%3E%3C/svg%3E");
 }
-.tf-float-toggle[aria-pressed="true"]::before {
+.hannes-float-toggle[aria-pressed="true"]::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7 7 17M7 7v10h10'/%3E%3C/svg%3E");
 }
-.tf-expand-control:focus-visible, .tf-float-toggle:focus-visible { outline: 2px solid var(--accent, #8dc4e7); outline-offset: 2px; }
+.hannes-expand-control:focus-visible, .hannes-float-toggle:focus-visible { outline: 2px solid var(--accent, #8dc4e7); outline-offset: 2px; }
 @media (forced-colors: active) {
-  .tf-expand-control::before, .tf-float-toggle::before { forced-color-adjust: none; background: ButtonText; }
+  .hannes-expand-control::before, .hannes-float-toggle::before { forced-color-adjust: none; background: ButtonText; }
 }
 
 /* Keep the window controls together, including when a studio header wraps. */
-:is(.tf-window-header-actions,.academy-header-actions) {
+:is(.hannes-window-header-actions,.academy-header-actions) {
   display:flex; align-items:center; justify-content:flex-end; gap:6px;
   flex:0 0 auto; margin-inline-start:auto;
 }
-:is(.tf-window-header-actions,.academy-header-actions) > button {
+:is(.hannes-window-header-actions,.academy-header-actions) > button {
   box-sizing:border-box !important; flex:0 0 32px !important;
   width:32px !important; height:32px !important;
   min-width:32px !important; min-height:32px !important;
   max-width:32px !important; max-height:32px !important;
   margin:0 !important; padding:0 !important;
-  border:1px solid #526273 !important; border-radius:var(--tf-dialog-action-radius) !important;
-  background:var(--tf-dialog-secondary) !important; color:#e8edf2 !important;
+  border:1px solid #526273 !important; border-radius:var(--hannes-dialog-action-radius) !important;
+  background:var(--hannes-dialog-secondary) !important; color:#e8edf2 !important;
 }
-:is(.tf-window-header-actions,.academy-header-actions) > .tf-expand-control:hover {
+:is(.hannes-window-header-actions,.academy-header-actions) > .hannes-expand-control:hover {
   border-color:var(--accent,#8dc4e7) !important;
 }
 /* Workspace panels keep their existing float/dock and hide actions. */
-:is(.graph-panel-header,.analysis-panel-header,.preview-panel-header) > .tf-expand-control {
+:is(.graph-panel-header,.analysis-panel-header,.preview-panel-header) > .hannes-expand-control {
   margin-inline-start:auto;
 }
-.analysis-panel-header > .tf-expand-control + [data-hide] { margin-inline-start:0; }
+.analysis-panel-header > .hannes-expand-control + [data-hide] { margin-inline-start:0; }

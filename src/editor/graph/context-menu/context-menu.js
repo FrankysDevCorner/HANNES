@@ -20,7 +20,7 @@ export function bindGraphContextMenu() {
     menu.hidden = true;
     for (const submenu of menu.querySelectorAll(".context-submenu[open]")) submenu.open = false;
     portPicker = null;
-    document.dispatchEvent(new CustomEvent("terraforge:context-menu-visibility", { detail: { open: false } }));
+    document.dispatchEvent(new CustomEvent("hannes:context-menu-visibility", { detail: { open: false } }));
   }
 
   function refit() {
@@ -36,7 +36,7 @@ export function bindGraphContextMenu() {
     anchor = { x: clientX, y: clientY };
     menu.hidden = false;
     refit();
-    document.dispatchEvent(new CustomEvent("terraforge:context-menu-visibility", { detail: { open: true, menu } }));
+    document.dispatchEvent(new CustomEvent("hannes:context-menu-visibility", { detail: { open: true, menu } }));
   }
 
   function refreshPortChoices() {
@@ -54,11 +54,11 @@ export function bindGraphContextMenu() {
 
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(refit).observe(menu);
   window.addEventListener("resize", refit);
-  document.addEventListener("terraforge:ui-scale-changed", refit);
+  document.addEventListener("hannes:ui-scale-changed", refit);
   menu.addEventListener("scroll", () => positionSubmenus(menu));
   search.addEventListener("input", refreshPortChoices);
 
-  stage.addEventListener("terraforge:port-select", event => {
+  stage.addEventListener("hannes:port-select", event => {
     const { node, port, side, clientX, clientY } = event.detail;
     const point = stagePoint({ clientX, clientY });
     const { x, y, zoom } = editorState.viewport;
@@ -79,7 +79,7 @@ export function bindGraphContextMenu() {
     search.focus();
   });
 
-  stage.addEventListener("terraforge:disconnect-menu", event => {
+  stage.addEventListener("hannes:disconnect-menu", event => {
     const { clientX, clientY, sections } = event.detail;
     showActions({ clientX, clientY }, sections, true);
   });

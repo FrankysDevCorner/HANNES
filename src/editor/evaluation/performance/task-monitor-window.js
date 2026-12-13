@@ -70,14 +70,14 @@ $('tabs').addEventListener('click', e => { if (!e.target.dataset.tab)
     return; tab = e.target.dataset.tab; for (const b of document.querySelectorAll('[data-tab]'))
     b.setAttribute('aria-pressed', String(b.dataset.tab === tab)); render(); });
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; $('pause').setAttribute('aria-pressed', String(paused)); };
-window.addEventListener('message', e => { if (e.source !== window.opener || e.origin !== location.origin || e.data?.type !== 'tf-monitor-data' || paused)
+window.addEventListener('message', e => { if (e.source !== window.opener || e.origin !== location.origin || e.data?.type !== 'hannes-monitor-data' || paused)
     return; data = e.data; last = Date.now(); if (tab !== 'benchmark')
     render(); });
 function tick() { if (!window.opener || window.opener.closed) {
     $('connection').textContent = 'Editor disconnected';
     return;
 } $('connection').textContent = paused ? 'Paused' : Date.now() - last < 3500 ? '● Connected' : 'Waiting for editor'; if (!paused)
-    window.opener.postMessage('tf-monitor-request', location.origin); }
+    window.opener.postMessage('hannes-monitor-request', location.origin); }
 render();
 tick();
 setInterval(tick, 1000);

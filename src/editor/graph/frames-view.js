@@ -46,7 +46,7 @@ function selectFrame(frame, redraw = true) {
   for (const el of nodesLayer.children) el.classList.remove("selected");
   updateGroupButton();
   notify3DSculptAvailability();
-  document.dispatchEvent(new CustomEvent('terraforge:node-selection-changed', { detail: { id: editorState.selected } }));
+  document.dispatchEvent(new CustomEvent('hannes:node-selection-changed', { detail: { id: editorState.selected } }));
   if (redraw) renderFrames();
   else for (const el of framesLayer.children) el.classList.remove("selected-frame");
   const pane = $("node-properties");

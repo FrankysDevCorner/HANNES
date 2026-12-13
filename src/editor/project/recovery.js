@@ -226,7 +226,7 @@ export function bindRecovery(currentProject, apply) {
         const open = document.createElement("button"), del = document.createElement("button");
         open.type = del.type = "button";
         open.textContent = "Restore";
-        del.className = "tf-remove";
+        del.className = "hannes-remove";
         del.textContent = "Delete";
         open.onclick = () => restore(row);
         del.onclick = () => remove(row);

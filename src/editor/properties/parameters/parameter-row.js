@@ -237,7 +237,7 @@ function updateInverseMaskThreshold(row, id) {
 let eventsInitialized = false;
 export function initializeParameterRowEvents() {
   if (eventsInitialized) return;
-  document.addEventListener("terraforge:graph-rendered", () => {
+  document.addEventListener("hannes:graph-rendered", () => {
     const row = document.querySelector("#node-properties [data-inverse-mask-threshold]");
     if (row && row.dataset.inverseMaskThreshold === editorState.selected)
       updateInverseMaskThreshold(row, editorState.selected);

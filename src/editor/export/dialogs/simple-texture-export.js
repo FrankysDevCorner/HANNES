@@ -19,9 +19,9 @@ export function openSimpleTextureExportDialog(nodeId) {
   const edge = graph.connections.find(e => e.to?.node === nodeId && e.to?.input === "heightmap");
   if (!edge) return setMessage("Connect a Heightmap to Terrain Output (Simple) first.", true);
   const overlay = document.createElement("div");
-  overlay.className = "tf-export-overlay";
+  overlay.className = "hannes-export-overlay";
   const panel = document.createElement("section");
-  panel.className = "tf-export-dialog tf-simple-export-dialog";
+  panel.className = "hannes-export-dialog hannes-simple-export-dialog";
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-label", "Terrain Texture Export");
@@ -30,10 +30,10 @@ export function openSimpleTextureExportDialog(nodeId) {
   const description = document.createElement("p");
   description.textContent = "Export the Heightmap and/or a top-down color texture with optional baked surface lighting.";
   const previewGrid = document.createElement("div");
-  previewGrid.className = "tf-simple-preview-grid";
+  previewGrid.className = "hannes-simple-preview-grid";
   function previewCard(label) {
     const card = document.createElement("div");
-    card.className = "tf-simple-preview-card";
+    card.className = "hannes-simple-preview-card";
     const heading = document.createElement("span");
     heading.textContent = label;
     const canvas = document.createElement("canvas");
@@ -46,7 +46,7 @@ export function openSimpleTextureExportDialog(nodeId) {
   const heightPreview = previewCard("Heightmap");
   const texturePreview = previewCard("Texture / Colormap");
   const textureHint = document.createElement("p");
-  textureHint.className = "tf-simple-texture-hint";
+  textureHint.className = "hannes-simple-texture-hint";
   textureHint.textContent = "Connect a Material node to enable texture / colormap export.";
   const status = document.createElement("p");
   status.setAttribute("role", "status");
@@ -56,11 +56,11 @@ export function openSimpleTextureExportDialog(nodeId) {
     const option = document.createElement("option"); option.value = value; option.textContent = label; format.append(option);
   }
   const channels = document.createElement("div");
-  channels.className = "tf-export-channels";
+  channels.className = "hannes-export-channels";
   const heightCheck = document.createElement("input"); heightCheck.type = "checkbox"; heightCheck.checked = true;
   const textureCheck = document.createElement("input"); textureCheck.type = "checkbox"; textureCheck.checked = true;
   for (const [check, label] of [[heightCheck, "Heightmap"], [textureCheck, "Color Texture"]]) {
-    const row = document.createElement("label"); row.className = "tf-export-check";
+    const row = document.createElement("label"); row.className = "hannes-export-check";
     row.append(check, document.createTextNode(` ${label}`)); channels.append(row);
   }
   const heightFormat = document.createElement("select");
@@ -106,12 +106,12 @@ export function openSimpleTextureExportDialog(nodeId) {
   addWindowClose(title, cancel);
 
   overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
-  actions.className = "tf-export-buttons";
-  save.classList.add("tf-action-primary"); actions.append(cancel, save);
+  actions.className = "hannes-export-buttons";
+  save.classList.add("hannes-action-primary"); actions.append(cancel, save);
   const godot = document.createElement("button"); godot.type = "button"; godot.textContent = "Export for Godot"; godot.onclick = () => { close(); openGodotExportDialog(nodeId); }; actions.prepend(godot);
   syncFields();
   const content = document.createElement("div");
-  content.className = "tf-export-body";
+  content.className = "hannes-export-body";
   content.append(description, previewGrid, textureHint, status, heightFormatField, textureFormatField, lightingField, advanced, lightingNote, channels);
   panel.append(title, content, actions);
   overlay.append(panel);
@@ -156,14 +156,14 @@ export function openSimpleTextureExportDialog(nodeId) {
       if (generation !== previewGeneration || !overlay.isConnected) return;
       hasTexture = false;
       textureHint.hidden = false;
-      texturePreview.card.classList.add("tf-simple-preview-unavailable");
+      texturePreview.card.classList.add("hannes-simple-preview-unavailable");
       syncFields();
     }
   }
   save.onclick = async () => {
     if (!terrain || (!heightCheck.checked && !textureCheck.checked)) return;
     save.disabled = true;
-    status.classList.add("tf-local-busy"); status.textContent = "Preparing export";
+    status.classList.add("hannes-local-busy"); status.textContent = "Preparing export";
     try {
       await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
       if (!overlay.isConnected) return;
@@ -183,7 +183,7 @@ export function openSimpleTextureExportDialog(nodeId) {
       const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error("Texture encoding failed")), mime, 0.95));
       if (blob.type !== mime) throw new Error(`${format.value.toUpperCase()} encoding is not supported by this browser`);
       const color = new Uint8Array(await blob.arrayBuffer());
-      const stem = `terraforge-${nodeId}`;
+      const stem = `hannes-${nodeId}`;
       const outputFiles=[{name:`color-texture.${format.value}`,data:color}];
       if (heightCheck.checked) {
         let heightBytes, heightName;
@@ -211,13 +211,13 @@ export function openSimpleTextureExportDialog(nodeId) {
       status.textContent = `Export failed: ${error.message}`;
       setMessage(status.textContent, true);
       save.disabled = false;
-    } finally { status.classList.remove("tf-local-busy"); }
+    } finally { status.classList.remove("hannes-local-busy"); }
   };
-  status.classList.add("tf-local-busy");
+  status.classList.add("hannes-local-busy");
   dispatchEvaluation([{ key: "simple-texture", phase: "Texture preview", graph, outputNodeId: nodeId }], async results => {
     if (!overlay.isConnected) return;
     const entry = results.find(r => r.key === "simple-texture");
-    if (!entry?.result) { status.classList.remove("tf-local-busy"); status.textContent = `Evaluation failed: ${entry?.error ?? "No terrain"}`; return; }
+    if (!entry?.result) { status.classList.remove("hannes-local-busy"); status.textContent = `Evaluation failed: ${entry?.error ?? "No terrain"}`; return; }
     terrain = entry.result;
     try {
       const stops = terrain.metadata?.materialLayers;
@@ -226,13 +226,13 @@ export function openSimpleTextureExportDialog(nodeId) {
       drawHeightPreview();
       hasTexture = Boolean(stops?.length || terrain.metadata?.sourceColorImage);
       textureHint.hidden = hasTexture;
-      texturePreview.card.classList.toggle("tf-simple-preview-unavailable", !hasTexture);
+      texturePreview.card.classList.toggle("hannes-simple-preview-unavailable", !hasTexture);
       if (hasTexture) {
         textureCheck.checked = true;
         await refreshPreview();
       }
       status.textContent = `Source terrain ${terrain.width} × ${terrain.height}`;
       syncFields();
-    } catch (error) { status.textContent = error.message; syncFields(); } finally { status.classList.remove("tf-local-busy"); }
+    } catch (error) { status.textContent = error.message; syncFields(); } finally { status.classList.remove("hannes-local-busy"); }
   });
 }

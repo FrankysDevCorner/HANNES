@@ -1,52 +1,52 @@
-<div id="tf-library-modal" class="tf-library-overlay" hidden>
-  <section class="tf-library-dialog" role="dialog" aria-modal="true" aria-labelledby="tf-library-title">
+<div id="hannes-library-modal" class="hannes-library-overlay" hidden>
+  <section class="hannes-library-dialog" role="dialog" aria-modal="true" aria-labelledby="hannes-library-title">
     <header>
-      <strong id="tf-library-title">HANNES Library</strong>
-      <button id="tf-library-close" type="button" aria-label="Close library">✕</button>
+      <strong id="hannes-library-title">HANNES Library</strong>
+      <button id="hannes-library-close" type="button" aria-label="Close library">✕</button>
     </header>
-    <nav class="tf-library-tabs">
-      <button id="tf-library-templates" type="button" class="active">Templates</button>
-      <button id="tf-library-custom" type="button">Custom Nodes</button>
-      <button id="tf-library-scripts" type="button">Scripts</button>
-      <button id="tf-library-assets" type="button">Assets</button>
+    <nav class="hannes-library-tabs">
+      <button id="hannes-library-templates" type="button" class="active">Templates</button>
+      <button id="hannes-library-custom" type="button">Custom Nodes</button>
+      <button id="hannes-library-scripts" type="button">Scripts</button>
+      <button id="hannes-library-assets" type="button">Assets</button>
     </nav>
-    <div class="tf-library-tools">
-      <input id="tf-library-search" type="search" placeholder="Search library" aria-label="Search library">
+    <div class="hannes-library-tools">
+      <input id="hannes-library-search" type="search" placeholder="Search library" aria-label="Search library">
       <div class="library-toolbar-row">
         <div class="library-toolbar-filters">
-          <select id="tf-library-level" aria-label="Filter templates by learning level">
+          <select id="hannes-library-level" aria-label="Filter templates by learning level">
             <option value="">All levels</option>
             <option value="Beginner">Beginner</option>
             <option value="Intermediate">Intermediate</option>
             <option value="Advanced">Advanced</option>
           </select>
-          <select id="tf-library-category" aria-label="Filter templates by category">
+          <select id="hannes-library-category" aria-label="Filter templates by category">
             <option value="">All categories</option>
           </select>
-          <select id="tf-library-script-category" aria-label="Filter scripts" hidden>
+          <select id="hannes-library-script-category" aria-label="Filter scripts" hidden>
             <option value="">All categories</option>
           </select>
           <div id="assets-filter-host" hidden></div>
-          <div id="tf-library-manage" hidden>
-            <label>Category <select id="tf-library-custom-category" aria-label="Filter custom nodes by category">
+          <div id="hannes-library-manage" hidden>
+            <label>Category <select id="hannes-library-custom-category" aria-label="Filter custom nodes by category">
               <option value="">All categories</option>
             </select></label>
-            <label><input id="tf-library-show-hidden" type="checkbox"> Show hidden nodes (manage)</label>
+            <label><input id="hannes-library-show-hidden" type="checkbox"> Show hidden nodes (manage)</label>
           </div>
         </div>
         <div class="library-toolbar-actions">
           <div id="assets-library-actions" hidden>
             <button id="assets-add-open" type="button">Add Assets</button>
           </div>
-          <div id="tf-library-custom-actions" hidden>
+          <div id="hannes-library-custom-actions" hidden>
             <button id="library-import">Import node JSON</button>
             <input id="library-file" type="file" accept=".json,application/json" hidden>
           </div>
-          <div id="tf-library-script-tools" hidden></div>
+          <div id="hannes-library-script-tools" hidden></div>
         </div>
       </div>
     </div>
-    <p id="tf-library-script-hint" hidden></p>
-    <div id="tf-library-results" class="tf-library-results"></div>
+    <p id="hannes-library-script-hint" hidden></p>
+    <div id="hannes-library-results" class="hannes-library-results"></div>
   </section>
 </div>

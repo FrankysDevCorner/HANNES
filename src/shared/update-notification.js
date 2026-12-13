@@ -3,7 +3,7 @@ import { updatesEnabled } from './update-check.js';
 // A single pending release, with either mascot or editor presentation.
 export function initializeUpdateNotification() {
   const fallback = document.createElement('section');
-  fallback.className = 'tf-update-notification';
+  fallback.className = 'hannes-update-notification';
   fallback.hidden = true;
   fallback.setAttribute('aria-label','HANNES update available');
   const message = document.createElement('p'); message.setAttribute('role','status');

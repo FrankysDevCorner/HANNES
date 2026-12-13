@@ -1,3 +1,4 @@
+import { readSetting } from "../../../shared/storage-migration.js";
 const docks = new Map();
 const BUILT_IN = "built-in";
 
@@ -21,9 +22,9 @@ export function registerPanelTab({ id, title, dock = "props", mount }) {
 }
 
 function createDockTabs(dock, title, body, onResize) {
-  const key = `terraforge-panel-tab-v1:${dock}`;
+  const key = `hannes-panel-tab-v1:${dock}`;
   let preferred = BUILT_IN;
-  try { preferred = localStorage.getItem(key) || BUILT_IN; } catch {}
+  try { preferred = readSetting(localStorage, key) || BUILT_IN; } catch {}
   const tabs = new Map();
   const bar = document.createElement("div");
   bar.className = "workspace-tab-list";

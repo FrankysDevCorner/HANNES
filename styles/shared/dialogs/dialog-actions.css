@@ -1,72 +1,72 @@
 /* Shared dialog design tokens. Keep graph controls and studio editing tools independent. */
 :root {
-  --tf-dialog-bg:#192631;
-  --tf-dialog-border:#526b7e;
-  --tf-dialog-divider:#405565;
-  --tf-dialog-radius:10px;
-  --tf-dialog-title-size:var(--tf-font-heading);
-  --tf-dialog-action-height:32px;
-  --tf-dialog-action-radius:5px;
-  --tf-dialog-action-gap:8px;
-  --tf-dialog-primary:#8dc7a3;
-  --tf-dialog-secondary:#303c48;
-  --tf-dialog-danger:#963f45;
+  --hannes-dialog-bg:#192631;
+  --hannes-dialog-border:#526b7e;
+  --hannes-dialog-divider:#405565;
+  --hannes-dialog-radius:10px;
+  --hannes-dialog-title-size:var(--hannes-font-heading);
+  --hannes-dialog-action-height:32px;
+  --hannes-dialog-action-radius:5px;
+  --hannes-dialog-action-gap:8px;
+  --hannes-dialog-primary:#8dc7a3;
+  --hannes-dialog-secondary:#303c48;
+  --hannes-dialog-danger:#963f45;
 }
-:is(.tf-library-dialog,.material-studio-dialog,.tf-export-dialog,.asset-detail,.node-appearance-dialog) {
-  background:var(--tf-dialog-bg); color:#e8edf2; border:1px solid var(--tf-dialog-border);
-  border-radius:var(--tf-dialog-radius); box-shadow:0 24px 70px #000b;
-  font:var(--tf-font-control)/1.45 system-ui,sans-serif;
+:is(.hannes-library-dialog,.material-studio-dialog,.hannes-export-dialog,.asset-detail,.node-appearance-dialog) {
+  background:var(--hannes-dialog-bg); color:#e8edf2; border:1px solid var(--hannes-dialog-border);
+  border-radius:var(--hannes-dialog-radius); box-shadow:0 24px 70px #000b;
+  font:var(--hannes-font-control)/1.45 system-ui,sans-serif;
 }
-dialog:is(.tf-library-dialog,.asset-detail,.node-appearance-dialog)::backdrop {background:#060b10d9;}
-dialog.tf-library-dialog:not([open]) { display:none; }
-:is(.tf-library-dialog,.material-studio-dialog,.asset-picker) > header,
-.tf-handbook-header {
+dialog:is(.hannes-library-dialog,.asset-detail,.node-appearance-dialog)::backdrop {background:#060b10d9;}
+dialog.hannes-library-dialog:not([open]) { display:none; }
+:is(.hannes-library-dialog,.material-studio-dialog,.asset-picker) > header,
+.hannes-handbook-header {
   display:flex; align-items:center; gap:10px; padding:10px 14px;
-  min-height:53px; border-bottom:1px solid var(--tf-dialog-divider);
-  font-size:var(--tf-dialog-title-size); font-weight:600; letter-spacing:0;
+  min-height:53px; border-bottom:1px solid var(--hannes-dialog-divider);
+  font-size:var(--hannes-dialog-title-size); font-weight:600; letter-spacing:0;
 }
-:is(.tf-library-dialog,.material-studio-dialog,.asset-picker) > header > strong,
-#tf-node-handbook > header > strong,
-:is(.tf-export-dialog,.asset-detail) > :is(h2,h3), .node-appearance-dialog h3 {
-  font-size:var(--tf-dialog-title-size); font-weight:600; letter-spacing:0;
+:is(.hannes-library-dialog,.material-studio-dialog,.asset-picker) > header > strong,
+#hannes-node-handbook > header > strong,
+:is(.hannes-export-dialog,.asset-detail) > :is(h2,h3), .node-appearance-dialog h3 {
+  font-size:var(--hannes-dialog-title-size); font-weight:600; letter-spacing:0;
   text-transform:none; color:#e8edf2;
 }
-:is(.tf-export-dialog,.asset-detail) > :is(h2,h3), .node-appearance-dialog h3 {
-  margin:0 0 12px; padding:0 0 12px; border-bottom:1px solid var(--tf-dialog-divider);
+:is(.hannes-export-dialog,.asset-detail) > :is(h2,h3), .node-appearance-dialog h3 {
+  margin:0 0 12px; padding:0 0 12px; border-bottom:1px solid var(--hannes-dialog-divider);
 }
-:is(.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.project-settings-form footer,.appearance-actions) {
-  display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--tf-dialog-action-gap);
-  border-top:1px solid var(--tf-dialog-divider); padding-top:10px;
+:is(.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.project-settings-form footer,.appearance-actions) {
+  display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--hannes-dialog-action-gap);
+  border-top:1px solid var(--hannes-dialog-divider); padding-top:10px;
 }
-:is(.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.project-settings-form footer,.appearance-actions) > button {
-  box-sizing:border-box; min-height:var(--tf-dialog-action-height); height:auto; min-width:84px;
-  padding:6px 14px; font:500 var(--tf-font-control)/18px system-ui,sans-serif; border-radius:var(--tf-dialog-action-radius);
-  background:var(--tf-dialog-secondary); color:#e8edf2; border:1px solid #526273; margin:0;
+:is(.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.project-settings-form footer,.appearance-actions) > button {
+  box-sizing:border-box; min-height:var(--hannes-dialog-action-height); height:auto; min-width:84px;
+  padding:6px 14px; font:500 var(--hannes-font-control)/18px system-ui,sans-serif; border-radius:var(--hannes-dialog-action-radius);
+  background:var(--hannes-dialog-secondary); color:#e8edf2; border:1px solid #526273; margin:0;
 }
-:is(.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.appearance-actions) > button.tf-action-primary {
-  background:var(--tf-dialog-primary); color:#14271c; border-color:var(--tf-dialog-primary);
+:is(.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.appearance-actions) > button.hannes-action-primary {
+  background:var(--hannes-dialog-primary); color:#14271c; border-color:var(--hannes-dialog-primary);
 }
-:is(.tf-dialog-actions,.tf-template-actions) > button.tf-action-danger {background:var(--tf-dialog-danger);color:white;border-color:#b85d63;}
-:is(.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.project-settings-form footer,.appearance-actions) > button:hover:not(:disabled) {border-color:#c4e5d1;filter:brightness(1.1);}
-:is(.tf-dialog-actions,.world-studio-footer,.terrain-layout-footer,.tf-export-buttons,.tf-template-actions,.project-settings-form footer,.appearance-actions) > button:disabled {opacity:.45;cursor:not-allowed;}
+:is(.hannes-dialog-actions,.hannes-template-actions) > button.hannes-action-danger {background:var(--hannes-dialog-danger);color:white;border-color:#b85d63;}
+:is(.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.project-settings-form footer,.appearance-actions) > button:hover:not(:disabled) {border-color:#c4e5d1;filter:brightness(1.1);}
+:is(.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.project-settings-form footer,.appearance-actions) > button:disabled {opacity:.45;cursor:not-allowed;}
 .studio-dialog-actions,.world-studio-footer {padding:10px 14px;}
-:is(.terrain-layout-footer,.appearance-actions) > .tf-dialog-auxiliary {margin-right:auto;}
-:is(.tf-library-dialog,.asset-picker) > header > button, #tf-node-handbook > header > button {
+:is(.terrain-layout-footer,.appearance-actions) > .hannes-dialog-auxiliary {margin-right:auto;}
+:is(.hannes-library-dialog,.asset-picker) > header > button, #hannes-node-handbook > header > button {
   box-sizing:border-box; width:32px; height:32px; min-height:32px; padding:0; flex:none;
-  font:500 18px/1 system-ui,sans-serif; border-radius:var(--tf-dialog-action-radius);
-  background:var(--tf-dialog-secondary); color:#e8edf2; border:1px solid #526273;
+  font:500 18px/1 system-ui,sans-serif; border-radius:var(--hannes-dialog-action-radius);
+  background:var(--hannes-dialog-secondary); color:#e8edf2; border:1px solid #526273;
 }
 .asset-picker > header {padding:0 0 10px;}
 /* Text fields only: leave range, color, file and compact studio controls intact. */
-:is(.tf-template-form,.project-settings-form,.tf-export-field,.pbr-layout,.snapshot-form,.tf-library-tools,.tf-handbook-tools) :is(input:not([type]),input[type=text],input[type=search],input[type=number],select,textarea) {
-  min-height:32px; border-radius:5px; font:var(--tf-font-control)/1.45 system-ui,sans-serif;
+:is(.hannes-template-form,.project-settings-form,.hannes-export-field,.pbr-layout,.snapshot-form,.hannes-library-tools,.hannes-handbook-tools) :is(input:not([type]),input[type=text],input[type=search],input[type=number],select,textarea) {
+  min-height:32px; border-radius:5px; font:var(--hannes-font-control)/1.45 system-ui,sans-serif;
 }
-:is(.tf-template-form,.project-settings-form,.tf-export-dialog,.snapshot-form,.tf-handbook-tools) input[type=checkbox] {width:16px;height:16px;accent-color:var(--accent);flex:none;}
-:is(.tf-library-dialog,.material-studio-dialog,.tf-export-dialog,.asset-detail,.node-appearance-dialog,#tf-node-handbook) :is(button,input,select,textarea):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
-#tf-node-handbook > header {letter-spacing:0;}
+:is(.hannes-template-form,.project-settings-form,.hannes-export-dialog,.snapshot-form,.hannes-handbook-tools) input[type=checkbox] {width:16px;height:16px;accent-color:var(--accent);flex:none;}
+:is(.hannes-library-dialog,.material-studio-dialog,.hannes-export-dialog,.asset-detail,.node-appearance-dialog,#hannes-node-handbook) :is(button,input,select,textarea):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+#hannes-node-handbook > header {letter-spacing:0;}
 .pbr-layout > * {min-width:0;}
 @media(max-width:680px){.pbr-layout{grid-template-columns:minmax(0,1fr);}}
-.world-studio-dialog .world-studio-footer > button {height:auto;min-height:var(--tf-dialog-action-height);padding:6px 14px;}
+.world-studio-dialog .world-studio-footer > button {height:auto;min-height:var(--hannes-dialog-action-height);padding:6px 14px;}
 .library-form-dialog {padding:0;}
 
 /* PBR Asset Editor: same thin scrollbars as the Material Studio. */
@@ -77,81 +77,81 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 .pbr-editor .asset-grid { scrollbar-gutter: stable; }
 
 /* R2: shared window chrome; preserve each window's existing layout and actions. */
-:is(#tf-academy,#tf-node-handbook,.tf-library-dialog,.material-studio-dialog,.tf-export-dialog,.asset-detail,.node-appearance-dialog) {
-  background:var(--tf-dialog-bg);border:1px solid var(--tf-dialog-border);border-radius:var(--tf-dialog-radius);box-shadow:0 24px 70px #000b;
+:is(#hannes-academy,#hannes-node-handbook,.hannes-library-dialog,.material-studio-dialog,.hannes-export-dialog,.asset-detail,.node-appearance-dialog) {
+  background:var(--hannes-dialog-bg);border:1px solid var(--hannes-dialog-border);border-radius:var(--hannes-dialog-radius);box-shadow:0 24px 70px #000b;
 }
-:is(#tf-academy .academy-header,#tf-node-handbook .tf-handbook-header,.tf-library-dialog > header,.material-studio-dialog > header,.asset-picker > header) {
-  background:#263747;box-sizing:border-box;min-height:53px;padding:10px 14px;gap:10px;border-bottom:1px solid var(--tf-dialog-divider);font-size:var(--tf-dialog-title-size);font-weight:600;letter-spacing:0;
+:is(#hannes-academy .academy-header,#hannes-node-handbook .hannes-handbook-header,.hannes-library-dialog > header,.material-studio-dialog > header,.asset-picker > header) {
+  background:#263747;box-sizing:border-box;min-height:53px;padding:10px 14px;gap:10px;border-bottom:1px solid var(--hannes-dialog-divider);font-size:var(--hannes-dialog-title-size);font-weight:600;letter-spacing:0;
 }
-.tf-window-heading {display:flex;align-items:center;gap:10px;justify-content:space-between;}
-:is(.tf-export-dialog,.asset-detail,.node-appearance-dialog) .tf-window-heading {font-size:var(--tf-dialog-title-size);font-weight:600;min-height:42px;}
+.hannes-window-heading {display:flex;align-items:center;gap:10px;justify-content:space-between;}
+:is(.hannes-export-dialog,.asset-detail,.node-appearance-dialog) .hannes-window-heading {font-size:var(--hannes-dialog-title-size);font-weight:600;min-height:42px;}
 /* One drawn icon, independent of the original glyph and font. */
-:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close) {
+:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close) {
   box-sizing:border-box !important; display:inline-grid !important; place-items:center !important; position:relative !important;
   width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;max-width:32px !important;max-height:32px !important;
   padding:0 !important;flex:0 0 32px !important;margin-left:auto !important;
-  border:1px solid #526273 !important;border-radius:var(--tf-dialog-action-radius) !important;
-  background:var(--tf-dialog-secondary) !important;color:#e8edf2 !important;font-size:0 !important;line-height:0 !important;cursor:pointer;
+  border:1px solid #526273 !important;border-radius:var(--hannes-dialog-action-radius) !important;
+  background:var(--hannes-dialog-secondary) !important;color:#e8edf2 !important;font-size:0 !important;line-height:0 !important;cursor:pointer;
 }
-:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close)::before {content:"";position:absolute;inset:0;margin:auto;display:block;width:16px;height:16px;pointer-events:none;background:linear-gradient(45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%);}
-:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close):hover:not(:disabled) {background:#963f45 !important;border-color:#b85d63 !important;color:white !important;}
-:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close):disabled {opacity:.45;cursor:not-allowed;}
-:is(.tf-window-close,.material-studio-close,.asset-collection-close,#tf-academy [data-close],#tf-node-handbook [data-close],#tf-library-close,#tf-template-close,#project-settings-close,#snapshot-close):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close)::before {content:"";position:absolute;inset:0;margin:auto;display:block;width:16px;height:16px;pointer-events:none;background:linear-gradient(45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%);}
+:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close):hover:not(:disabled) {background:#963f45 !important;border-color:#b85d63 !important;color:white !important;}
+:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close):disabled {opacity:.45;cursor:not-allowed;}
+:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
 
 /* R3a: shared eight-direction resize handles. */
 .material-studio-dialog { position:relative; box-sizing:border-box; }
-:is(#tf-academy,#tf-node-handbook) { box-sizing:border-box; }
-:is(.academy-resize,.tf-handbook-resize,.material-studio-resize-grip) { display:none !important; }
-.tf-window-resize { position:absolute; z-index:20; touch-action:none; user-select:none; }
-.tf-window-resize-n { top:0; left:12px; right:12px; height:5px; cursor:n-resize; }
-.tf-window-resize-s { bottom:0; left:12px; right:12px; height:5px; cursor:s-resize; }
-.tf-window-resize-e { right:0; top:12px; bottom:12px; width:5px; cursor:e-resize; }
-.tf-window-resize-w { left:0; top:12px; bottom:12px; width:5px; cursor:w-resize; }
-:is(.tf-window-resize-ne,.tf-window-resize-nw,.tf-window-resize-se,.tf-window-resize-sw) { width:12px; height:12px; }
-.tf-window-resize-ne { top:0; right:0; cursor:ne-resize; }
-.tf-window-resize-nw { top:0; left:0; cursor:nw-resize; }
-.tf-window-resize-se { bottom:0; right:0; cursor:se-resize; }
-.tf-window-resize-sw { bottom:0; left:0; cursor:sw-resize; }
-#tf-academy:has([data-expand][aria-pressed=true]) > .tf-window-resize { display:none; }
+:is(#hannes-academy,#hannes-node-handbook) { box-sizing:border-box; }
+:is(.academy-resize,.hannes-handbook-resize,.material-studio-resize-grip) { display:none !important; }
+.hannes-window-resize { position:absolute; z-index:20; touch-action:none; user-select:none; }
+.hannes-window-resize-n { top:0; left:12px; right:12px; height:5px; cursor:n-resize; }
+.hannes-window-resize-s { bottom:0; left:12px; right:12px; height:5px; cursor:s-resize; }
+.hannes-window-resize-e { right:0; top:12px; bottom:12px; width:5px; cursor:e-resize; }
+.hannes-window-resize-w { left:0; top:12px; bottom:12px; width:5px; cursor:w-resize; }
+:is(.hannes-window-resize-ne,.hannes-window-resize-nw,.hannes-window-resize-se,.hannes-window-resize-sw) { width:12px; height:12px; }
+.hannes-window-resize-ne { top:0; right:0; cursor:ne-resize; }
+.hannes-window-resize-nw { top:0; left:0; cursor:nw-resize; }
+.hannes-window-resize-se { bottom:0; right:0; cursor:se-resize; }
+.hannes-window-resize-sw { bottom:0; left:0; cursor:sw-resize; }
+#hannes-academy:has([data-expand][aria-pressed=true]) > .hannes-window-resize { display:none; }
 
 /* Independent content zoom; window chrome and resize grips remain unscaled. */
-:is(#tf-academy,#tf-node-handbook,.material-studio-dialog,#tf-library-modal > .tf-library-dialog) > :is(.academy-content,.tf-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.tf-library-results) {
-  zoom: var(--tf-window-content-scale, 1);
+:is(#hannes-academy,#hannes-node-handbook,.material-studio-dialog,#hannes-library-modal > .hannes-library-dialog) > :is(.academy-content,.hannes-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.hannes-library-results) {
+  zoom: var(--hannes-window-content-scale, 1);
   min-width: 0;
   min-height: 0;
   overflow: auto;
 }
-.material-studio-dialog:has(.tf-window-scale) { display:flex; flex-direction:column; overflow:hidden; }
-.material-studio-dialog:has(.tf-window-scale) > :is(.material-studio-layout,.world-studio-body,.terrain-layout-body) { flex:1 1 auto; overflow:auto; }
-.tf-window-scale {
+.material-studio-dialog:has(.hannes-window-scale) { display:flex; flex-direction:column; overflow:hidden; }
+.material-studio-dialog:has(.hannes-window-scale) > :is(.material-studio-layout,.world-studio-body,.terrain-layout-body) { flex:1 1 auto; overflow:auto; }
+.hannes-window-scale {
   display:flex; align-items:center; gap:4px; flex:0 0 auto;
   padding-right:8px; border-right:1px solid #526273; cursor:default;
 }
-.tf-window-scale > button {
+.hannes-window-scale > button {
   box-sizing:border-box; flex:0 0 auto; width:32px !important; height:32px !important; min-width:32px !important; min-height:32px !important; max-width:32px !important; max-height:32px !important; padding:0 !important; margin:0 !important;
-  border:1px solid var(--tf-control-edge) !important; border-radius:var(--tf-control-radius); background:var(--tf-control-fill) !important; color:var(--tf-control-text);
+  border:1px solid var(--hannes-control-edge) !important; border-radius:var(--hannes-control-radius); background:var(--hannes-control-fill) !important; color:var(--hannes-control-text);
   font: 16px/1 system-ui,sans-serif !important; font-variant-numeric:tabular-nums; cursor:pointer;
 }
-.tf-window-scale > button:nth-child(2) { font-size:11px !important; }
-.tf-window-scale > button:disabled { opacity:.45; cursor:default; }
-.tf-window-scale > button:hover:not(:disabled) { border-color:#83b9a2; }
-.tf-window-scale > button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.hannes-window-scale > button:nth-child(2) { font-size:11px !important; }
+.hannes-window-scale > button:disabled { opacity:.45; cursor:default; }
+.hannes-window-scale > button:hover:not(:disabled) { border-color:#83b9a2; }
+.hannes-window-scale > button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
-.tf-window-expanded > .tf-window-resize { display:none; }
-.tf-window-expand { flex:0 0 32px; width:32px; height:32px; margin-left:auto; }
-.tf-window-expand + :is(.tf-window-close,.material-studio-close,[data-close]) { margin-left:0 !important; }
+.hannes-window-expanded > .hannes-window-resize { display:none; }
+.hannes-window-expand { flex:0 0 32px; width:32px; height:32px; margin-left:auto; }
+.hannes-window-expand + :is(.hannes-window-close,.material-studio-close,[data-close]) { margin-left:0 !important; }
 
 /* Library uses the same window controller as the studios. */
-#tf-library-modal > .tf-library-dialog { position:relative; box-sizing:border-box; }
-#tf-library-modal .tf-window-header-actions > #tf-library-close { margin-left:0 !important; }
-#tf-library-modal .tf-library-tabs { flex-wrap:wrap; }
+#hannes-library-modal > .hannes-library-dialog { position:relative; box-sizing:border-box; }
+#hannes-library-modal .hannes-window-header-actions > #hannes-library-close { margin-left:0 !important; }
+#hannes-library-modal .hannes-library-tabs { flex-wrap:wrap; }
 
 /* Library content zoom: keep tabs, filters and window chrome fixed. */
-#tf-library-modal > .tf-library-dialog > .tf-library-results { flex:1 1 auto; min-height:0; }
+#hannes-library-modal > .hannes-library-dialog > .hannes-library-results { flex:1 1 auto; min-height:0; }
 
 /* Library assets: keep filters and storage summary outside the scrolling list.
    Scale only the entries, like the other fixed Library controls. */
-#tf-library-modal.assets-mode > .tf-library-dialog > .tf-library-results {
+#hannes-library-modal.assets-mode > .hannes-library-dialog > .hannes-library-results {
   display:flex;
   flex-direction:column;
   overflow:hidden;
@@ -159,7 +159,7 @@ dialog.tf-library-dialog:not([open]) { display:none; }
   padding:0;
   scrollbar-gutter:auto;
 }
-#tf-library-modal.assets-mode .tf-library-results > .asset-browser {
+#hannes-library-modal.assets-mode .hannes-library-results > .asset-browser {
   display:flex;
   flex-direction:column;
   flex:1 1 0;
@@ -167,41 +167,41 @@ dialog.tf-library-dialog:not([open]) { display:none; }
   min-width:0;
   overflow:hidden;
 }
-#tf-library-modal.assets-mode .tf-library-results > .asset-browser > :not(.asset-library-list) {
+#hannes-library-modal.assets-mode .hannes-library-results > .asset-browser > :not(.asset-library-list) {
   flex-shrink:0;
   margin-inline:20px 24px;
 }
-#tf-library-modal.assets-mode .tf-library-results .asset-library-list {
+#hannes-library-modal.assets-mode .hannes-library-results .asset-library-list {
   flex:1 1 0;
   min-height:0;
   min-width:0;
   overflow:auto;
   padding:0 24px 20px 20px;
   scrollbar-gutter:stable;
-  zoom:var(--tf-window-content-scale, 1);
+  zoom:var(--hannes-window-content-scale, 1);
 }
 
 /* Script-wide controls stay outside the zoomed scrolling results. */
-#tf-library-script-tools:not([hidden]) { display:flex; flex:0 0 auto; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:0 20px 12px; }
-#tf-library-script-tools > p { flex:1 1 240px; margin:0; }
-#tf-library-script-tools > button { flex:0 0 auto; }
+#hannes-library-script-tools:not([hidden]) { display:flex; flex:0 0 auto; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:0 20px 12px; }
+#hannes-library-script-tools > p { flex:1 1 240px; margin:0; }
+#hannes-library-script-tools > button { flex:0 0 auto; }
 
 /* Match the Library results scrollbar in the nested asset list. */
-#tf-library-modal .asset-library-list { scrollbar-width:thin; scrollbar-color:#526b7e #192631; }
-#tf-library-modal .asset-library-list::-webkit-scrollbar { width:5px; height:5px; }
-#tf-library-modal .asset-library-list::-webkit-scrollbar-track { background:#192631; }
-#tf-library-modal .asset-library-list::-webkit-scrollbar-thumb { background:#526b7e; border:1px solid #192631; border-radius:6px; }
+#hannes-library-modal .asset-library-list { scrollbar-width:thin; scrollbar-color:#526b7e #192631; }
+#hannes-library-modal .asset-library-list::-webkit-scrollbar { width:5px; height:5px; }
+#hannes-library-modal .asset-library-list::-webkit-scrollbar-track { background:#192631; }
+#hannes-library-modal .asset-library-list::-webkit-scrollbar-thumb { background:#526b7e; border:1px solid #192631; border-radius:6px; }
 
 /* Shared search-first toolbar for the Library and Node Handbook. */
-#tf-library-modal .tf-library-tools,
-#tf-node-handbook .tf-handbook-tools {
+#hannes-library-modal .hannes-library-tools,
+#hannes-node-handbook .hannes-handbook-tools {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px 20px;
 }
-#tf-library-modal .tf-library-tools > #tf-library-search,
-#tf-node-handbook .tf-handbook-tools > input[type=search] {
+#hannes-library-modal .hannes-library-tools > #hannes-library-search,
+#hannes-node-handbook .hannes-handbook-tools > input[type=search] {
   width: 100%;
   flex: 0 0 auto;
   box-sizing: border-box;
@@ -219,10 +219,10 @@ dialog.tf-library-dialog:not([open]) { display:none; }
 .library-toolbar-row select { width: auto; max-width: 100%; }
 .library-toolbar-row label { display: flex; align-items: center; gap: 6px; }
 .library-toolbar-row :is(button,select) { min-height: 32px; box-sizing: border-box; }
-#tf-library-modal #tf-library-script-tools:not([hidden]) { padding: 0; }
-#tf-library-modal #assets-filter-host .asset-filters { margin: 0; }
-#tf-library-script-hint { margin: 0 20px 12px; }
-#tf-node-handbook .tf-handbook-status { align-self: flex-end; }
+#hannes-library-modal #hannes-library-script-tools:not([hidden]) { padding: 0; }
+#hannes-library-modal #assets-filter-host .asset-filters { margin: 0; }
+#hannes-library-script-hint { margin: 0 20px 12px; }
+#hannes-node-handbook .hannes-handbook-status { align-self: flex-end; }
 .library-toolbar-row [hidden] { display: none; }
 
 /* Script Studio uses the existing modal, header, resize and zoom system. */
@@ -250,7 +250,7 @@ dialog.tf-library-dialog:not([open]) { display:none; }
   border-radius: 5px;
 }
 .script-editor-settings { min-width: 0; overflow: auto; padding-right: 10px; }
-.script-editor-dialog footer [role=status] { margin-right: auto; font-size: var(--tf-font-small); }
+.script-editor-dialog footer [role=status] { margin-right: auto; font-size: var(--hannes-font-small); }
 @media (max-width: 760px) {
   .script-editor-dialog .script-editor-layout { grid-template-columns: minmax(0, 1fr); }
 }

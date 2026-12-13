@@ -531,7 +531,7 @@ function startParameterLink(event, port, sourceId) {
 let eventsInitialized = false;
 export function initializeParameterLinkEvents() {
   if (eventsInitialized) return;
-  document.addEventListener("terraforge:node-selection-changed", () => {
+  document.addEventListener("hannes:node-selection-changed", () => {
     const group = activeGroup();
     if (!group) return;
     const matches = (group.parameters ?? []).filter(parameter =>
