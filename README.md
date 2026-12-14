@@ -1,7 +1,5 @@
 # HANNES
 
-> **Project compatibility** — HANNES 1.5.2 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.2. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
-
 **Heightmap Advanced Node Network Editing System**
 
 <p align="center">
