@@ -176,6 +176,9 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
   const terminalResults = new Map();
   const useCache = cache instanceof Map;
   const fingerprints = useCache ? new Map() : null;
+  // A precomputed script may change despite identical parameters. Neither it
+  // nor any consumer may reuse or populate persistent cache entries.
+  const volatile = useCache && precomputedOutputs instanceof Map ? new Set(precomputedOutputs.keys()) : null;
   const timings = [];
   let cacheHits = 0,
     cacheMisses = 0;
@@ -252,8 +255,11 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
     // A bypassed generator (or a missing upstream result) produces no output.
     // Downstream processors do not run on nonexistent data.
     const noData = !bypassed && missingInput;
+    if (volatile && [...incoming.get(id).values()].some(source => volatile.has(source.node)))
+      volatile.add(id);
+    const cacheable = useCache && !volatile?.has(id);
     let key;
-    if (useCache) {
+    if (cacheable) {
       const signature = digestFingerprint(stable([
         node.type,
         node.bypassed === true,
@@ -267,7 +273,7 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
       fingerprints.set(id, signature);
       key = stable([id, signature]);
     }
-    const hit = useCache && cache.has(key);
+    const hit = cacheable && cache.has(key);
     const started = profile ? clock() : 0;
     let result;
     try {
@@ -336,7 +342,7 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
         catch (error) { throw Object.assign(error, { nodeId: id }); }
       }
     }
-    if (useCache) {
+    if (cacheable) {
       if (hit) cacheHits++;
       else {
         cacheMisses++;

@@ -730,7 +730,7 @@
       "Insert Green Horizons as nodes. Ctrl-click (Cmd-click on macOS) the Noise and Gaussian Blur nodes to select both. Right-click a selected node → Create Group (2). Keep the material and terrain output outside the group.",
       "Right-click the group → Open Node Editor. Inspect its boundary ports and internal wiring. Change a Noise parameter and return via the graph breadcrumb. The group is a reusable subgraph, not a new engine operation.",
       "Right-click the group → Save as Custom Node. Name it Soft Terrain and save it in the Library. Open Library → Custom Nodes and insert a second group. Linked library updates are explicit (Publish to Library / Update from Library); they do not silently replace all instances.",
-      "In a separate clean graph open Library → Scripts, find the built-in Gradient example and click Insert node. Connect its Heightmap to Terrain Output (Simple). Approve execution only for trusted scripts. A worker is not a security sandbox.",
+      "In a separate clean graph open Library → Scripts, find the built-in Gradient example and click Insert node. Connect its Heightmap to Terrain Output (Simple). Approve execution only for trusted scripts. Scripts run locally in QuickJS without browser APIs.",
       "Double-click Script Node to open the Script Editor. Its JavaScript returns a finite height value per sample. The Gradient example returns x. Try replacing the source with return 0.5 + 0.2 * Math.sin(x * Math.PI * 12); then choose Apply and compare the parallel waves. x and y are normalized coordinates.",
       "Explore the Script Node controls, inputs and outputs in the Script Editor and Node Handbook. For a multi-output example insert Ridges & Valleys as a new script node from the Library rather than replacing only its source. Clockwork Moon demonstrates a script in a larger graph."
     ],
@@ -739,7 +739,7 @@
     "troubleshooting": "If a script produces no terrain, check the execution approval, connected inputs, matching dimensions and finite return values. Never approve unknown scripts merely to make a project load.",
     "section": "Terrain Workshops",
     "intro": "When a useful recipe becomes familiar, make it a building block of your own.",
-    "fieldNote": "Only run scripts you trust. A worker is not a security sandbox."
+    "fieldNote": "Only run scripts you trust. Scripts run locally in QuickJS without browser APIs."
   },
   {
     "id": "export",

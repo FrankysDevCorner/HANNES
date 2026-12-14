@@ -1,4 +1,4 @@
-# HANNES 1.5.1 — User Guide
+# HANNES 1.5.2 — User Guide
 
 **Stable · English interface**
 
@@ -103,7 +103,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.5.1 Stable opens format 3 projects, including files from previews R7 through R9 and HANNES 1.5.0 and its release candidates. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.5.2 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates and 1.5.1. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 
@@ -129,7 +129,11 @@ For an explicit portable export or import, use **Export Portable Project** and *
 
 Preferences and browser-local assets depend on the browser profile and URL (scheme, hostname and port). Changing from `localhost` to another hostname, switching ports or clearing site data can make saved settings and assets unavailable. Export important work before changing installation or browser profile.
 
-Script Nodes execute JavaScript in a worker, not a security sandbox. Approve only trusted scripts and projects.
+Script Nodes run in a fresh QuickJS engine inside a worker. Browser APIs for network requests, local assets and recovery data are unavailable to scripts. WebAssembly must be allowed. Review the listed source before choosing **Run listed scripts**. Only approve code you trust.
+
+Preview and node export share approvals for the same node and exact code while the project stays open. New nodes and unapproved source versions require a new decision when used. Changing a numeric control alone does not. Reopening the project clears approvals. If secure hashing is unavailable, approval applies to one run only.
+
+Each script has a time budget of two seconds through 1024 × 1024 pixels. For larger inputs the budget scales with pixel count up to eight seconds at 2048 × 2048 and above. If a script times out, try a lower resolution or simplify the per-pixel calculation. Results from a previous script run are never substituted for a failed calculation.
 
 ## 7. Workspace and troubleshooting
 

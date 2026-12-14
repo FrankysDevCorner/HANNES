@@ -13,7 +13,7 @@ import { scriptControlValues } from './script-controls.js';
 const outputTypes = new Set(['output', 'terrain-output-simple', 'terrain-output-material', 'seamless-terrain-output']);
 const cancelled = () => new DOMException('Script execution cancelled', 'AbortError');
 
-export async function evaluateScriptGraph(graph, {signal, timeoutMs = 2000, outputNodeId, outputPort, runScript = executeScriptHeightmap} = {}) {
+export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outputNodeId, outputPort, runScript = executeScriptHeightmap} = {}) {
   if (!graph || !Array.isArray(graph.nodes) || !Array.isArray(graph.connections))
     throw new TypeError('Invalid graph');
   const byId = new Map(graph.nodes.map(node => [node.id, node]));
@@ -58,7 +58,7 @@ export async function evaluateScriptGraph(graph, {signal, timeoutMs = 2000, outp
     const resolution = Number(script.parameters?.scriptResolution ?? 256);
     if (customMode && (!Number.isInteger(resolution) || resolution < 16 || resolution > 2048))
       throw new Error('Script resolution must be an integer from 16 to 2048');
-    const input = source ? evaluateGraph(upstream, {outputNodeId:tempId,precomputedOutputs}).result
+    const input = source ? evaluateGraph(upstream, {outputNodeId:tempId,precomputedOutputs,cache}).result
       : {width:resolution,height:resolution,data:new Float32Array(resolution * resolution)};
     if (signal?.aborted) throw cancelled();
     const extraFields = {};
@@ -72,7 +72,7 @@ export async function evaluateScriptGraph(graph, {signal, timeoutMs = 2000, outp
           nodes: [...graph.nodes, {id:extraId,type:'output',parameters:{}}],
           connections: [...graph.connections, {from:{...edge.from},to:{node:extraId,input:'heightmap'}}],
         };
-        const field = evaluateGraph(secondaryGraph, {outputNodeId:extraId,precomputedOutputs}).result;
+        const field = evaluateGraph(secondaryGraph, {outputNodeId:extraId,precomputedOutputs,cache}).result;
         if (field.width !== input.width || field.height !== input.height)
           throw new Error(`Script input ${alias.name} must match the primary heightmap resolution`);
         extraFields[alias.name] = field;
@@ -86,6 +86,6 @@ export async function evaluateScriptGraph(graph, {signal, timeoutMs = 2000, outp
     precomputedOutputs.set(id, result);
   }
   if (signal?.aborted) throw cancelled();
-  const final = evaluateGraph(graph, {outputNodeId:terminal.id,outputPort,precomputedOutputs});
+  const final = evaluateGraph(graph, {outputNodeId:terminal.id,outputPort,precomputedOutputs,cache});
   return {...final, executionOrder:final.executionOrder};
 }
