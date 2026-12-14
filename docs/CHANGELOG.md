@@ -2,6 +2,21 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.5.2] — Stable · Build 42.1.0.36
+
+**Security & Performance** — Project format 3 is unchanged. Projects from 1.5.0 and 1.5.1 open directly. For earlier formats, use the [release that saved the project](https://github.com/FrankysDevCorner/HANNES/releases).
+
+### Script Nodes
+
+- Each run uses a fresh QuickJS environment in a worker. Scripts cannot use browser APIs to request network resources or read browser storage. Script Nodes require WebAssembly. Scripts that relied on browser APIs need updating.
+- Preview and node export share approvals for the same node and source within the open project. New nodes and previously unapproved code require review. Without secure hashing, approval lasts for one run.
+- Graph workers reuse eligible upstream results and recompute scripts and their dependent nodes. The default time budget per script scales from two seconds through 1024 × 1024 to eight seconds at 2048 × 2048 and above.
+
+### Build and verification
+
+- The build checks the bundled QuickJS runtime against pinned dependencies and SHA-256 digests. The itch.io workflow verifies a pinned Butler download.
+- Pushes and pull requests run 128 required tests. The full 17-test editor smoke suite remains available manually.
+
 ## [1.5.1] — Stable · Build 42.1.0.35
 
 **Maintenance & Quality** — Project format 3 is unchanged. Projects saved in HANNES 1.5.0 open directly in 1.5.1. For projects from 1.4.1 or earlier, use the [release that saved them](https://github.com/FrankysDevCorner/HANNES/releases). The existing error message now directs users to earlier releases.

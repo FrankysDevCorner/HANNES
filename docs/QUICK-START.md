@@ -1,8 +1,8 @@
-# HANNES 1.5.1 — Quick Start
+# HANNES 1.5.2 — Quick Start
 
 **Stable · English interface**
 
-Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.5.1 uses project format 3. Extract it into a separate folder.
+Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.5.2 uses project format 3. Extract it into a separate folder.
 
 Create procedural landscapes with a visual graph. Start with a ready-made terrain, change a few parameters, and export a heightmap. You do not need to learn every node first.
 
@@ -71,7 +71,7 @@ When you need more tools, enable **Terrain Cross-Section**, **Terrain Time Machi
 
 ## 5. Save and export
 
-- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.5.1 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
+- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.5.2 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
 - For a project that references imported textures or PBR assets, use **Export Portable Project** and **Import Portable Project** to transfer referenced assets with the graph. Keep backups of original assets and any custom library entries.
 - Right-click a connected **Terrain Output (Simple)** and choose **Export**. In **Terrain Export (Simple)** select **Heightmap**, choose PNG or RAW, and click **Export** once evaluation finishes. The heightmap is 16-bit. A color texture is available when the appropriate material is connected. The ZIP includes a manifest.
 - Other output types have their own export options. A **Contour Lines** node exports color map PNGs and 16-bit masks.
@@ -80,7 +80,7 @@ When you need more tools, enable **Terrain Cross-Section**, **Terrain Time Machi
 
 Settings, layout, custom library data and imported assets are browser-local. Use the same browser profile and URL (including port) to access them. Clearing site data removes local preferences and stored assets. Export important work before changing browser or computer. Project JSON alone is not a complete asset backup.
 
-Script Nodes execute JavaScript in a worker; this is not a security sandbox. Approve only scripts and projects from sources you trust. Large terrain resolutions and simulations can take longer and use substantial memory. Start with a small resolution and increase it when ready to export.
+Script Nodes require WebAssembly and run in a locally bundled QuickJS engine without browser APIs. Approve only scripts and projects from sources you trust. Large terrain resolutions and simulations can take longer and use substantial memory. Start with a small resolution and increase it when ready to export.
 
 If the app does not load, check that the server is running, that the port is free, and that WebGL is available. If a panel is too narrow, resize or expand it. If the interface is too small or large, adjust **App → UI scale** in HANNES Settings rather than combining two independent zoom settings.
 

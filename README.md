@@ -1,5 +1,7 @@
 # HANNES
 
+> **Project compatibility** — HANNES 1.5.2 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.2. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+
 **Heightmap Advanced Node Network Editing System**
 
 <p align="center">
@@ -19,7 +21,7 @@ You don't need to understand the mathematics to get started. But if you're curio
 Local-first, with no required account, cloud service or integrated telemetry. Optional startup update checks contact GitHub and can be disabled in Settings → App → Updates.
 
 
-[![Alpine Majesty in the HANNES editor](assets/showcase/alpine-majesty.webp)](https://hannes-demo.frankysdevcorner.workers.dev/)
+[![HANNES welcome screen — Create without boundaries](docs/screenshots/welcome.webp)](https://hannes-demo.frankysdevcorner.workers.dev/)
 
 ## Inside HANNES
 
@@ -43,30 +45,6 @@ Learn at your own pace with guided lessons, practical templates and step-by-step
 
 [**Try HANNES in your browser**](https://hannes-demo.frankysdevcorner.workers.dev/)
 
-## Terrain showcase
-
-These seven examples use **project format 2**. Open the downloadable JSON files in HANNES 1.4.1. In 1.5.1, use Quick start or Library → Templates for editable landscapes.
-
-| Alpine Majesty | Crimson Mesa |
-| :---: | :---: |
-| [![Alpine Majesty](assets/showcase/alpine-majesty.webp)](assets/showcase/alpine-majesty.webp) | [![Crimson Mesa](assets/showcase/crimson-mesa.webp)](assets/showcase/crimson-mesa.webp) |
-| [Download project](projects/showcase/alpine-majesty.json) | [Download project](projects/showcase/crimson-mesa.json) |
-
-| Emerald Archipelago | Nordic Frontier |
-| :---: | :---: |
-| [![Emerald Archipelago](assets/showcase/emerald-archipelago.webp)](assets/showcase/emerald-archipelago.webp) | [![Nordic Frontier](assets/showcase/nordic-frontier.webp)](assets/showcase/nordic-frontier.webp) |
-| [Download project](projects/showcase/emerald-archipelago.json) | [Download project](projects/showcase/nordic-frontier.json) |
-
-| Forgotten World | Little Kingdom |
-| :---: | :---: |
-| [![Forgotten World](assets/showcase/forgotten-world.webp)](assets/showcase/forgotten-world.webp) | [![Little Kingdom](assets/showcase/little-kingdom.webp)](assets/showcase/little-kingdom.webp) |
-| [Download project](projects/showcase/forgotten-world.json) | [Download project](projects/showcase/little-kingdom.json) |
-
-| Blocklands |  |
-| :---: | :---: |
-| [![Blocklands](assets/showcase/blocklands.webp)](assets/showcase/blocklands.webp) |  |
-| [Download project](projects/showcase/blocklands.json) |  |
-
 ## Open Source Meets Open Source
 
 **Create in HANNES. Build in Godot.**
@@ -87,15 +65,19 @@ Two independent open-source projects, one simple creative workflow.
 
 *Actual import and scene placement in Godot 4.7.2 stable. Runtime collision testing is pending.* See [Export for Godot](docs/NODE-EXPORT.md#export-for-godot).
 
-## Our story
+## Terrain showcase
 
-The roots of HANNES go back to experiments with terrain generation around 2007–2008. Back then, its developer wrote a software renderer without DirectX or OpenGL. An old mathematics book, especially its well-worn pages on vectors, was part of that journey. Today, HANNES brings that curiosity into a visual workspace where creating terrain and exploring the mathematics behind it can go hand in hand.
+A selection of calculated terrain previews from the built-in templates. Open the live demo to explore and edit them yourself.
+
+| Emerald Valley | The Great Divide | Frozen Wasteland |
+| :---: | :---: | :---: |
+| ![Emerald Valley terrain preview](assets/template-thumbnails/hannes-starter-emerald-valley.png) | ![The Great Divide terrain preview](assets/template-thumbnails/hannes-starter-great-divide.png) | ![Frozen Wasteland terrain preview](assets/template-thumbnails/hannes-starter-frozen-wasteland.png) |
+| **The Ancient Earth** | **Continental Crossroads** | **Silver Tides** |
+| ![The Ancient Earth terrain preview](assets/template-thumbnails/hannes-starter-ancient-earth.png) | ![Continental Crossroads terrain preview](assets/template-thumbnails/hannes-starter-continental-crossroads.png) | ![Silver Tides terrain preview](assets/template-thumbnails/hannes-starter-silver-tides.png) |
 
 ## Project status
 
-> **Project compatibility** — HANNES 1.5.1 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.1. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
-
-Version: **1.5.1 Stable**. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.5.2 Stable**. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 
@@ -130,12 +112,8 @@ See [Node Export](docs/NODE-EXPORT.md) and [Privacy](docs/PRIVACY.html) for deta
 
 ## Development
 
-HANNES uses JavaScript ES modules and locally bundled Three.js. No build step is required to run the editor. See [Architecture](docs/development/ARCHITECTURE.md), [Contributing](docs/CONTRIBUTING.md), [Roadmap](docs/ROADMAP.md) and [Changelog](docs/CHANGELOG.md).
+HANNES uses JavaScript ES modules and bundled Three.js. No build step is required. See the [architecture](docs/development/ARCHITECTURE.md), [contribution guide](docs/CONTRIBUTING.md), [tests](tests/README.md) and [changelog](docs/CHANGELOG.md).
 
 ## License
 
 MIT — Copyright (c) 2026 frankysdevcorner. See [LICENSE](LICENSE) and [Third-party notices](THIRD-PARTY-NOTICES.md).
-
-## Development validation
-
-Run the dependency-free regression suite with Node.js 22 using `tests/test-engine.bat` on Windows or `node --experimental-default-type=module --test tests/engine.test.mjs`. See [test scope](tests/README.md) and the [technical audit](docs/TECHNICAL-AUDIT.md).

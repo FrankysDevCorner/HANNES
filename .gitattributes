@@ -1,0 +1,6 @@
+# Verify the exact bytes on Windows and Linux regardless of core.autocrlf.
+vendor/quickjs/runtime.js -text
+vendor/quickjs/LICENSE -text
+docs/development/quickjs/runtime.js -text
+docs/development/quickjs/package.json -text
+docs/development/quickjs/package-lock.json -text

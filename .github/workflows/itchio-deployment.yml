@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Existing stable release tag
         required: true
-        default: v1.5.1
+        default: v1.5.2
         type: string
       upload_to_itch:
         description: Explicitly upload after successful checks
@@ -130,19 +130,38 @@ jobs:
         with:
           name: HANNES-HTML5
           path: dist
-      - name: Install official Butler
+      - name: Verify and install pinned Butler
+        id: butler
+        env:
+          BUTLER_VERSION: '15.32.0'
+          BUTLER_SHA256: '5db7b053fc9b578b86ffaf3520a12b952eb95c9225171cc5720dfbc9fe4574b3'
         run: |
           set -euo pipefail
-          curl --fail --location --silent --show-error https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default --output /tmp/butler.zip
-          mkdir -p /tmp/butler-cli
-          unzip -q /tmp/butler.zip -d /tmp/butler-cli
-          chmod +x /tmp/butler-cli/butler
-          /tmp/butler-cli/butler version
+          [[ "$BUTLER_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$BUTLER_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          work=$(mktemp -d "${RUNNER_TEMP:?}/butler.XXXXXXXX")
+          cd "$work"
+          curl --proto '=https' --proto-redir '=https' --fail --location --silent --show-error \
+            --connect-timeout 15 --max-time 120 --retry 2 \
+            "https://github.com/itchio/butler/releases/download/v${BUTLER_VERSION}/butler-linux-amd64.zip" \
+            --output butler.zip
+          printf '%s  butler.zip\n' "$BUTLER_SHA256" | sha256sum --check --strict -
+          unzip -q butler.zip linux-amd64/butler linux-amd64/7z.so linux-amd64/libc7zip.so
+          cli="$work/linux-amd64/butler"
+          chmod 700 "$cli"
+          version=$("$cli" version 2>&1)
+          [[ "${version%%,*}" == "v$BUTLER_VERSION" ]] || {
+            echo "::error::Unexpected Butler version"
+            exit 1
+          }
+          printf 'cli=%s\n' "$cli" >> "$GITHUB_OUTPUT"
       - name: Upload verified distribution
         env:
+          BUTLER_CLI: ${{ steps.butler.outputs.cli }}
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           test -n "$BUTLER_API_KEY"
-          /tmp/butler-cli/butler push dist/HANNES-HTML5.zip frankysdevcorner/hannes:html5 --userversion "$RELEASE_TAG"
+          test -x "$BUTLER_CLI"
+          "$BUTLER_CLI" push dist/HANNES-HTML5.zip frankysdevcorner/hannes:html5 --userversion "$RELEASE_TAG"

@@ -1,6 +1,6 @@
 # HANNES — Architecture
 
-Technical reference for HANNES 1.5.1 Stable.
+Technical reference for HANNES 1.5.2 Stable.
 
 ## Runtime and startup
 
@@ -36,7 +36,9 @@ HANNES is a browser-based procedural terrain editor built with native JavaScript
 flowchart TD
   A[Graph and editor state] --> B[Evaluation scheduler and dispatch]
   B --> C[Evaluation worker]
-  B --> D[Main-thread fallback / script path]
+  B --> D[Main-thread fallback]
+  C --> J[Disposable QuickJS worker for approved scripts]
+  J --> C
   C --> E[Core graph evaluator]
   D --> E
   E --> F[Node registry and executors]
@@ -46,7 +48,7 @@ flowchart TD
   G --> I[Three.js viewer]
 ```
 
-This is a conceptual flow, not a complete call graph. `evaluation-worker.js` processes jobs with a worker-local `DiagnosticCache`, returns results, execution order, profiles and cache statistics, and reports errors per job. `dispatch.js` handles worker availability and script-specific dispatch. The vector pilot is experimental and explicitly opted into via `hannesVectorPilot=1`; it is not the normal evaluation path. Script execution has a dedicated permission workflow.
+This is a conceptual flow, not a complete call graph. `evaluation-worker.js` processes jobs with a worker-local `DiagnosticCache`, returns results, execution order, profiles and cache statistics, and reports errors per job. `dispatch.js` handles worker availability and script-specific dispatch. The vector pilot is experimental and explicitly opted into via `hannesVectorPilot=1`; it is not the normal evaluation path. Preview and node export share a source-specific approval check. In normal previews the graph worker coordinates asynchronous script jobs, spawning a fresh worker and isolated QuickJS instance per call. Only immutable compiled code is shared between calls. Script outputs and their consumers are excluded from persistent graph caching. Unaffected upstream and sibling nodes retain cache eligibility. If the graph worker is unavailable, the fallback still requires the isolated script worker. An interrupted or failed script is never replayed automatically.
 
 The node registry separates declarations from executors and imports category modules. Keep DOM, canvas and Three.js dependencies out of the registry and pure algorithm implementations. Stable node type and port identifiers are important for saved projects. For an example, see `generators/noise/definition.js` and `implementation.js`. Raster and material contracts live in `src/engine/core/contracts/`.
 

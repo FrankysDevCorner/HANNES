@@ -1,0 +1,30 @@
+Constant 1 0
+Gradient 1 0
+Sine Waves 1 0
+Pyramid 1 0
+Dome 1 0
+Rings 1 0
+Spiral 1 0
+Crater 1 0
+Volcano 1 0
+Canyon 1 0
+Dunes 1 0
+Checkerboard 1 0
+Interference 1 0
+Hexagonal Cells 1 0
+Mandelbrot 1 0
+Domain Distortion 1 0
+Relief Scale 1 0
+Quantization 1 0
+Two Terrain Blend 1 0
+Adjustable Gain 1 0
+Island & Coast Mask 2 0
+Ridges & Valleys 3 0
+Diagonal Ramp 1 0
+Gaussian Hills 1 0
+Island Archipelago 1 0
+River Floodplain 1 0
+Radial Ridges 1 0
+Layered Waves 1 0
+Smooth Elevation Remap 1 0
+Edge Fade 1 0

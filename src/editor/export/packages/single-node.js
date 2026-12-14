@@ -1,6 +1,6 @@
 import { editorState,navigationStack } from '../../app/state.js';
 import { setMessage } from '../../graph/model.js';
-import { requestScriptExecutionPermission } from '../../evaluation/script-execution-permission.js';
+import { requestScriptExecutionPermission, reachableScripts, scriptProjectSignal } from '../../evaluation/script-execution-permission.js';
 import { downloadBytes,downloadBlob } from '../shared/download.js';
 import { pbrFileStem } from '../materials/pbr-package.js';
 import { planNodeExport,evaluateNodeExport } from './node-export-evaluation.js';
@@ -9,7 +9,7 @@ import { visibleGraph } from '../../groups/group-navigation.js';
 import { materialLayerParameters } from '../../../engine/materials/layer-parameters.js';
 import { exportMaterialPresetPackage } from '../../assets/material-preset-package.js';
 let exporting=false;
-async function createPackage(plan){
+async function createPackage(plan, signal){
   if(!plan.usesScript&&typeof Worker==='function'){
     let worker;
     try{worker=new Worker(new URL('./node-export-worker.js',import.meta.url),{type:'module'});}catch{/* Browser without module workers. */}
@@ -22,17 +22,23 @@ async function createPackage(plan){
       });}finally{worker.terminate();}
     }
   }
-  return buildNodePackage({...plan,outputs:await evaluateNodeExport(plan)});
+  return buildNodePackage({...plan,outputs:await evaluateNodeExport(plan, {signal})});
 }
 export async function exportSingleNode(nodeId){
   if(exporting)return setMessage('An export is already running.',true);
   exporting=true;
   try{
     const plan=planNodeExport(structuredClone(editorState.graph),structuredClone(editorState.groups),nodeId,navigationStack.map(x=>x.instanceId));
-    if(plan.usesScript&&!await requestScriptExecutionPermission())throw Error('Script execution was not approved.');
+    const signal = plan.usesScript ? scriptProjectSignal() : undefined;
+    if (plan.usesScript) {
+      const nodes = reachableScripts(plan.graph, plan.refs.map(ref => ref.node));
+      if (!await requestScriptExecutionPermission(nodes)) throw Error('Script execution was not approved.');
+    }
     setMessage('Preparing node export…');
     await new Promise(resolve=>setTimeout(resolve,30));
-    const {bytes,manifest}=await createPackage(plan);
+    if (signal?.aborted) return;
+    const {bytes,manifest}=await createPackage(plan, signal);
+    if (signal?.aborted) return;
     downloadBlob(bytes,`${pbrFileStem(plan.node.title||nodeId)}_Outputs.zip`,60000);
     const missing=manifest.ports.filter(p=>p.status==='no-data').length;
     setMessage(`Exported ${manifest.ports.length-missing} output(s)${missing?` · ${missing} without data`:''}${manifest.warnings.length?' · see manifest warnings':''}.`);

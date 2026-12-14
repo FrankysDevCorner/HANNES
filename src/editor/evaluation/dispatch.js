@@ -3,7 +3,7 @@ import { evaluateScriptGraph } from "../../engine/script/script-graph-evaluation
 import { evaluateGraph } from "../../engine/core/graph.js";
 import { expandGroups } from "../../engine/groups/groups.js";
 import { evaluationCache, scheduler, editorState } from "../app/state.js";
-import { requestScriptExecutionPermission } from "./script-execution-permission.js";
+import { requestScriptExecutionPermission, reachableScripts, scriptProjectSignal } from "./script-execution-permission.js";
 
 function disableWorker() {
   editorState.workerAvailable = false;
@@ -13,6 +13,46 @@ function disableWorker() {
   const fallback = editorState.activeFallback;
   editorState.activeFallback = null;
   fallback?.();
+}
+
+function ensureWorker() {
+  if (!editorState.evaluationWorker) {
+    editorState.evaluationWorker = new Worker(
+      new URL("./evaluation-worker.js", import.meta.url),
+      {
+        type: "module",
+      },
+    );
+    editorState.evaluationWorker.onmessage = (event) => scheduler.receive(event.data);
+    editorState.evaluationWorker.onerror = () => disableWorker();
+    editorState.evaluationWorker.onmessageerror = () => disableWorker();
+  }
+}
+
+// Keep the script batch under the regular scheduler, including its non-script
+// siblings. A superseded task must resolve even when the scheduler drops it.
+function requestScriptBatch(jobs, signal) {
+  return new Promise((resolve, reject) => {
+    ensureWorker();
+    const worker = editorState.evaluationWorker;
+    let taskId;
+    const finish = (results, error) => {
+      signal.removeEventListener('abort', abort);
+      if (editorState.activeFallback === failed) editorState.activeFallback = null;
+      if (error) reject(error);
+      else resolve(results);
+    };
+    const abort = () => {
+      if (scheduler.running?.id === taskId) worker.postMessage({cancel:taskId});
+      if (scheduler.pending?.id === taskId || scheduler.running?.id === taskId) scheduler.cancel();
+      finish([]);
+    };
+    // Never auto-replay a script if the graph worker failed during execution.
+    const failed = () => finish(null, Error("Script graph worker failed."));
+    editorState.activeFallback = failed;
+    signal.addEventListener('abort', abort, {once:true});
+    taskId = scheduler.request({jobs, cacheBudget:cacheBudgetBytes()}, results => finish(results));
+  });
 }
 
 // Explicit experimental opt-in; no change to normal editor evaluations.
@@ -27,19 +67,7 @@ export function jobUsesScript(job, groups = editorState.groups) {
   // Group instances hide their internal operations until expanded.
   const graph = (job.expanded ? job.graph : expandGroups(job.graph, groups));
   if (!graph?.nodes || !graph?.connections || !job.outputNodeId) return false;
-  const byId = new Map(graph.nodes.map(node => [node.id, node]));
-  const pending = [job.outputNodeId];
-  const visited = new Set();
-  while (pending.length) {
-    const id = pending.pop();
-    if (visited.has(id)) continue;
-    visited.add(id);
-    if (byId.get(id)?.type === 'script-heightmap') return true;
-    for (const connection of graph.connections) {
-      if (connection.to?.node === id) pending.push(connection.from?.node);
-    }
-  }
-  return false;
+  return reachableScripts(graph, [job.outputNodeId]).length > 0;
 }
 
 let activeScriptController = null;
@@ -56,18 +84,43 @@ export function dispatchEvaluation(jobs, callback) {
     scheduler.cancel();
     const controller = new AbortController();
     activeScriptController = controller;
+    const session = scriptProjectSignal();
+    const abort = () => controller.abort();
+    session.addEventListener('abort', abort, {once:true});
     const current = () => id === editorState.evaluationRequestId && !controller.signal.aborted;
     (async () => {
-      const approved = await requestScriptExecutionPermission();
+      // Authorize and evaluate the same private snapshot, including group expansion.
+      const snapshots = new Map(scriptJobs.map(job => [job, {
+        graph: structuredClone(job.expanded ? job.graph : expandGroups(job.graph, editorState.groups)),
+        target: job.outputNodeId,
+      }]));
+      const nodes = [...snapshots.values()].flatMap(({graph, target}) => reachableScripts(graph, [target]));
+      const approved = await requestScriptExecutionPermission(nodes, controller.signal);
       if (!current()) return;
+      if (editorState.workerAvailable) {
+        const batch = jobs.map(job => {
+          const snapshot = snapshots.get(job);
+          const base = {key:job.key, phase:job.phase};
+          if (snapshot && !approved) return {...base, denied:true};
+          return {
+            ...base, runApprovedScript:!!snapshot,
+            graph:snapshot?.graph ?? (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups)),
+            outputNodeId:snapshot?.target ?? job.outputNodeId,
+            vectorResolutionBoundaries:job.vectorResolutionBoundaries,
+          };
+        });
+        const results = await requestScriptBatch(batch, controller.signal);
+        if (current()) callback(results, true);
+        return;
+      }
       const results = await Promise.all(jobs.map(async job => {
         const requiresScript = scriptJobs.includes(job);
         if (requiresScript && !approved)
           return {key:job.key, phase:job.phase, error:"Script execution was not approved."};
         try {
-          const graph = (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups));
+          const graph = snapshots.get(job)?.graph ?? (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups));
           const evaluation = requiresScript
-            ? await evaluateScriptGraph(graph, {signal:controller.signal, outputNodeId:job.outputNodeId})
+            ? await evaluateScriptGraph(graph, {signal:controller.signal, outputNodeId:snapshots.get(job).target})
             : evaluateGraph(graph, {outputNodeId:job.outputNodeId, profile:true});
           return {key:job.key, phase:job.phase, ...evaluation};
         } catch(error) {
@@ -77,7 +130,10 @@ export function dispatchEvaluation(jobs, callback) {
       if (current()) callback(results, false);
     })().catch(error => {
       if (current()) callback(jobs.map(job => ({key:job.key, phase:job.phase, error:error?.message || String(error)})), false);
-    }).finally(() => {if (activeScriptController === controller) activeScriptController = null;});
+    }).finally(() => {
+      session.removeEventListener('abort', abort);
+      if (activeScriptController === controller) activeScriptController = null;
+    });
     return;
   }
 
@@ -112,20 +168,10 @@ export function dispatchEvaluation(jobs, callback) {
     return;
   }
   try {
-    if (!editorState.evaluationWorker) {
-      editorState.evaluationWorker = new Worker(
-        new URL("./evaluation-worker.js", import.meta.url),
-        {
-          type: "module",
-        },
-      );
-      editorState.evaluationWorker.onmessage = (event) => scheduler.receive(event.data);
-      editorState.evaluationWorker.onerror = () => disableWorker();
-      editorState.evaluationWorker.onmessageerror = () => disableWorker();
-    }
+    ensureWorker();
     editorState.activeFallback = fallback;
     scheduler.request(
-      { cacheBudget: cacheBudgetBytes(), jobs: jobs.map((job) => ({ ...job, experimentalVectorPilot: vectorPilotOptIn(), graph: (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups)) })) },
+      { cacheBudget: cacheBudgetBytes(), jobs: jobs.map((job) => ({ ...job, runApprovedScript:false, denied:false, experimentalVectorPilot: vectorPilotOptIn(), graph: (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups)) })) },
       (results) => {
         if (current()) {
           editorState.activeFallback = null;

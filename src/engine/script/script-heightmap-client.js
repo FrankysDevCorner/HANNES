@@ -1,12 +1,24 @@
 /** Experimental asynchronous script execution boundary.
- * Only trusted scripts: Web Workers isolate scheduling, not permissions.
+ * The disposable worker hosts the isolated QuickJS runtime.
  * Each call owns its worker, allowing independent cancellation and timeouts.
  */
-export function executeScriptHeightmap(field, source, parameters = {}, {timeoutMs = 2000, signal, extraFields = {}, outputPorts = []} = {}) {
+let compiled;
+export function scriptTimeoutMs(pixels) {
+  // 2 seconds up to 1024², proportional above that, 8 seconds maximum.
+  return Math.min(8000, Math.max(2000, Math.ceil(2000 * pixels / (1024 * 1024))));
+}
+
+export function executeScriptHeightmap(field, source, parameters = {}, {timeoutMs, signal, extraFields = {}, outputPorts = []} = {}) {
   if (!field || !Number.isInteger(field.width) || !Number.isInteger(field.height) ||
       field.width < 1 || field.height < 1 || field.width * field.height > 16777216 ||
       !(field.data instanceof Float32Array) || field.data.length !== field.width * field.height)
     return Promise.reject(new TypeError('Invalid heightmap'));
+  // Check before structured cloning any input into the disposable worker.
+  const extras = Object.keys(extraFields).length;
+  if (!Array.isArray(outputPorts) || outputPorts.length > 29 || extras > 31)
+    return Promise.reject(new Error('Invalid script channel count'));
+  if ((2 + extras + outputPorts.length) * field.data.byteLength > 128 * 1024 * 1024)
+    return Promise.reject(new Error('Script buffers exceed 128 MiB. Reduce resolution or channel count.'));
   for (const [name, extra] of Object.entries(extraFields)) {
     if (!extra || extra.width !== field.width || extra.height !== field.height ||
         !(extra.data instanceof Float32Array) || extra.data.length !== field.data.length)
@@ -14,6 +26,7 @@ export function executeScriptHeightmap(field, source, parameters = {}, {timeoutM
   }
   if (typeof source !== 'string' || source.length > 65536)
     return Promise.reject(new TypeError('Invalid script source'));
+  if (timeoutMs === undefined) timeoutMs = scriptTimeoutMs(field.data.length);
   if (!Number.isFinite(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000)
     return Promise.reject(new RangeError('Invalid timeout'));
   if (signal?.aborted)
@@ -46,12 +59,14 @@ export function executeScriptHeightmap(field, source, parameters = {}, {timeoutM
           return finish(new Error(`Invalid script worker result for ${port.id}`));
         results[port.id] = {...field, data:values, metadata:{...field.metadata, operation:'script-heightmap'}};
       }
+      if (data?.compiled && globalThis.WebAssembly && data.compiled instanceof WebAssembly.Module)
+        compiled = data.compiled;
       finish(null, outputPorts.length ? results : results.heightmap);
     };
     worker.onerror = (event) => finish(new Error(event.message || 'Script worker failed'));
     worker.onmessageerror = () => finish(new Error('Script worker response unreadable'));
     try {
-      worker.postMessage({source, parameters, field:{width:field.width,height:field.height,values:field.data},
+      worker.postMessage({compiled, source, parameters, field:{width:field.width,height:field.height,values:field.data},
         outputPorts, extraFields:Object.fromEntries(Object.entries(extraFields).map(([name, value]) =>
           [name, {width:value.width,height:value.height,values:value.data}]))});
     } catch (error) { finish(error); }
