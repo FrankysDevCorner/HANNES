@@ -10,7 +10,7 @@
     "nodes": [],
     "steps": [
       "On the welcome page choose Enter Editor. Save any existing work using Project → Save Project before practicing.",
-      "Locate Graph, 3D Preview and Properties. Graph is where you connect nodes; Properties edits the selected item; 3D Preview displays a terrain output.",
+      "Locate Graph, 3D View and Properties. Graph is where you connect nodes; Properties edits the selected item; 3D View displays a terrain output.",
       "Open Academy from the Graph toolbar. Move its reader by dragging the header and resize it using the lower-right grip.",
       "Open Workspace to find additional panels. Reset layout restores the arrangement without resetting the graph."
     ],
@@ -180,7 +180,7 @@
     "templates": [],
     "nodes": [],
     "steps": [
-      "Connect a generator to Terrain Output (Simple). Inspect the generator preview and choose the connected output in the 3D Preview Output selector.",
+      "Connect a generator to Terrain Output (Simple). Inspect the generator preview and choose the connected output in the 3D View Output selector.",
       "Drag to orbit, wheel to zoom, right-drag to pan and use Reset camera to recover the view.",
       "Change the preview Height control to inspect relief; this is not a change to the exported heightmap.",
       "Enable Workspace → Before / After and select two suitable graph nodes to compare their results."
@@ -224,7 +224,7 @@
       "terrain-output-simple"
     ],
     "steps": [
-      "Open an example terrain. The factory layout is Graph on the left, 3D Preview above Properties on the right, with analysis panels hidden. Drag the divider to give the right column more room.",
+      "Open an example terrain. The factory layout is Graph on the left, 3D View above Properties on the right, with analysis panels hidden. Drag the divider to give the right column more room.",
       "Open Workspace and enable Terrain Cross-Section. Use the Float icon (↗) on its header; drag the title to move it, resize at an edge, then use the Dock icon (↙) to restore it. The Expand icon and Escape allow temporary full-size inspection. Hover over the icons for their actions.",
       "Enable Before / After and dock it at a different location using the dock control and highlighted zones. Hide analysis panels when you no longer need them.",
       "Open Project → HANNES Settings → App → UI scale. Try 90% or 100% with browser zoom at 100%, then choose the scale you prefer. Node graph zoom is independent.",
@@ -279,7 +279,7 @@
       "Open the Emerald Valley example using Open template below, or Library → Templates and search for Emerald Valley. Click Insert nodes, not Insert as group. Click Fit in the Graph toolbar.",
       "Select Noise. In Properties change Seed from 204 to 205. Wait for the preview to update. The seed changes the pattern, not the number of pixels. Undo with the toolbar arrow, then Redo.",
       "Select River Carving and compare its output with the original Noise node. The following Remap controls the elevation range; Height Material Layers supplies surface appearance. Follow the wires to Terrain Output (Simple).",
-      "In 3D Preview drag to orbit, wheel to zoom, right-drag to pan and click Reset camera to recover the view. If the panel is narrow, drag its divider left or use Expand and Escape.",
+      "In 3D View drag to orbit, wheel to zoom, right-drag to pan and click Reset camera to recover the view. If the panel is narrow, drag its divider left or use Expand and Escape.",
       "Use Project → Save Project and keep the downloaded JSON. Open Project can restore the editable graph; the JSON is not a heightmap image."
     ],
     "check": "You can reproduce the valley, change its seed and save a graph that opens again.",
@@ -321,7 +321,7 @@
     ],
     "check": "You can predict which regions become high or low, and distinguish elevation range from sample resolution.",
     "challenge": "Create a circular basin by inverting a soft circle. Then turn it back into a hill without changing the generator.",
-    "troubleshooting": "Keep the 3D Preview Height control unchanged when comparing relief. If the surface is missing, check the selected output and the Heightmap connections.",
+    "troubleshooting": "Keep the 3D View Height control unchanged when comparing relief. If the surface is missing, check the selected output and the Heightmap connections.",
     "intro": "Imagine a landscape as a grid of tiny elevation measurements.",
     "fieldNote": "A heightmap stores elevation, not the color of the final landscape."
   },
@@ -510,7 +510,7 @@
       "Select Noise. Check Resolution against Settings → Project → Terrain (256 by default). Try 128 temporarily, set Seed to 123 and Feature scale to 3. Observe the preview. Resolution changes the sample count; Feature scale changes the size and frequency of terrain features.",
       "Add Gaussian Blur. Connect Noise → Gaussian Blur (Heightmap), then Gaussian Blur (Smoothed terrain) → Terrain Output (Simple) (Heightmap), replacing the direct connection. Set Radius to 3 and Strength to 1.",
       "Right-click Gaussian Blur and choose Bypass node, then Enable node. Compare the relief. The original Noise is still upstream; the filter does not permanently overwrite it.",
-      "Add a second Terrain Output (Simple) and connect Noise directly to it. Use the 3D Preview Output selector to switch between the original and smoothed branches. A single output can feed more than one downstream node.",
+      "Add a second Terrain Output (Simple) and connect Noise directly to it. Use the 3D View Output selector to switch between the original and smoothed branches. A single output can feed more than one downstream node.",
       "Open Node Handbook with Gaussian Blur selected. Read Inputs & outputs and Parameters. Save the graph. The Green Horizons template is a related, ready-made example with an additional material node."
     ],
     "check": "Both outputs show the same base terrain, but the filtered branch has softer detail. You can trace which node caused the difference.",
@@ -541,7 +541,7 @@
       "Select Ridged Mountains. Change Mountain scale from 3 to 5; then compare Ridge sharpness 1 and 4, changing only one parameter at a time. Return to the value you prefer.",
       "Select Gaussian Blur and compare Radius 0, 2 and 5. Higher values smooth more local detail. Do not confuse smoothing with reducing the overall elevation range.",
       "Insert a Remap between Gaussian Blur and Height Material Layers. Connect the smoothed terrain to Remap, then Remap to the layer node. Try Output Start 0.2 and Output End 0.8.",
-      "Use Before / After from Workspace to compare Ridged Mountains and Remap. In 3D Preview keep Height unchanged during comparisons: it is a display control.",
+      "Use Before / After from Workspace to compare Ridged Mountains and Remap. In 3D View keep Height unchanged during comparisons: it is a display control.",
       "Open Frozen Wasteland in a separate practice graph to see Glacier Carver and Spatial Transform combined with mountain generation."
     ],
     "check": "You can independently control ridge shape, small-scale smoothing and overall elevation range.",
@@ -610,7 +610,7 @@
     ],
     "check": "You can change surface appearance without rebuilding the terrain, cancel a draft and save a reusable material setup.",
     "challenge": "Create a desert or alpine palette using the same terrain. If you imported images, save a portable project as described in the project-transfer lesson.",
-    "troubleshooting": "If colors do not appear, check the active Output and Material mode in 3D Preview, the material wiring, and whether Apply was clicked.",
+    "troubleshooting": "If colors do not appear, check the active Output and Material mode in 3D View, the material wiring, and whether Apply was clicked.",
     "section": "Terrain Workshops",
     "intro": "The shape of a landscape is only half its story. Give its surface a character of its own.",
     "fieldNote": "Compare surface changes while keeping the heightfield the same."
@@ -700,7 +700,7 @@
       "Insert Four-Tile Composition Workshop as nodes. Locate the four source terrains at the app default resolution (256 initially) and trace them to Terrain Composer inputs R1 C1, R1 C2, R2 C1 and R2 C2.",
       "Select Terrain Composer. Inspect Grid Size 2, Tile Resolution matching the app default (256 initially) and Blend Width (%) 18. Open Terrain Layout Studio to inspect the arrangement. Try Blend Width 5 and 25 and compare the transitions.",
       "Inspect Resolution Resample after Terrain Composer. It resamples the assembled raster to the app default (256 initially; the 2 × 2 composition is 512 × 512 at that setting). Resampling changes the raster grid, not the number of independent source terrains.",
-      "In a clean graph insert Continuous Tile Export. Select Seamless Terrain Output. Check Tile Grid Size 2, Tile Mode Continuous and Wrap Outer Edges off. Select that output in 3D Preview and inspect the continuous grid. Continuous mode evaluates a larger terrain field; wrapping outer edges is a separate option.",
+      "In a clean graph insert Continuous Tile Export. Select Seamless Terrain Output. Check Tile Grid Size 2, Tile Mode Continuous and Wrap Outer Edges off. Select that output in 3D View and inspect the continuous grid. Continuous mode evaluates a larger terrain field; wrapping outer edges is a separate option.",
       "Right-click Seamless Terrain Output → Export. Open the ZIP: at the factory default, the mosaic is 511 × 511 and the four 256 × 256 tiles share their border samples. For tile size N the mosaic is (2N − 1) × (2N − 1). Check tile row and column in manifest.json. The tiles are cropped from the final mosaic, not separately regenerated.",
       "For larger world layouts, open Continental Crossroads in a separate graph. Select World → Open World Studio. Inspect the connected terrain sources and painted regions. Experiment with a small supported map size and tile size before applying a larger world."
     ],
@@ -923,7 +923,7 @@
       "Select Normal Map Generator. Compare Normal strength 1 and 3. Inspect the normal preview; the color encodes directions, not surface paint. Restore the original strength or choose your preferred value.",
       "Select Bump Map Generator and compare its output with the normal map. Bump is scalar relief detail; normal is directional. Inspect Roughness Map Generator and change its minimum or maximum roughness within the supported range.",
       "Follow the Albedo, Normal Map, Bump Map and Roughness Map connections into PBR Material. Its Material output connects to Terrain Output (Material), alongside the original heightmap.",
-      "Inspect the 3D Preview Material options. Right-click the material output → Export; in Project Export choose the matching normal, bump, roughness and albedo sources and select the channels you need. Check the manifest and actual files. Available maps depend on the connected inputs; not every PBR workflow supplies every possible channel.",
+      "Inspect the 3D View Material options. Right-click the material output → Export; in Project Export choose the matching normal, bump, roughness and albedo sources and select the channels you need. Check the manifest and actual files. Available maps depend on the connected inputs; not every PBR workflow supplies every possible channel.",
       "Compare with PBR Elevation Layer Workshop, which uses a layer stack instead of assembling generated maps. Silver Tides is another landscape example with generated surface maps."
     ],
     "check": "You can identify the separate map channels and their role in the material output, without mistaking any of them for the original terrain elevation.",
@@ -953,7 +953,7 @@
     ],
     "steps": [
       "Save your current project and start with an empty root graph. Open Emerald Kingdom below and insert nodes, then click Fit.",
-      "Select Stylized Material. In 3D Preview choose PBR (Normal). Enable the existing cutaway if you want a presentation block.",
+      "Select Stylized Material. In 3D View choose PBR (Normal). Enable the existing cutaway if you want a presentation block.",
       "Keep Palette on Alpine and change Style from Diorama to Toon, Low Poly, Clay and Painted. Compare the surface without changing the terrain generator.",
       "Choose a different Palette, then try Custom and edit the four colors. Adjust Roughness to compare matte and glossy finishes.",
       "Right-click Stylized Material and choose Export. Inspect albedo.png, roughness.png, metallic.png and the material masks in the exported package.",
@@ -964,5 +964,34 @@
     "troubleshooting": "Use PBR (Normal) to inspect surface finish. Low Poly is a material effect, Toon is not a dedicated cel shader, and Voxel Terrain is a stepped heightfield, not a volumetric mesh. Match texture and heightmap import settings to your target engine.",
     "section": "Terrain Workshops",
     "intro": "Not every landscape needs to look realistic. Find a style that tells your own story."
+  },
+  {
+    "id": "game-design-roads-and-pads",
+    "title": "Roads and Building Sites",
+    "section": "Terrain Workshops",
+    "level": "Beginner",
+    "minutes": 15,
+    "intro": "A small hillside workshop needs a level floor and a road to reach it. Start with the route, then make room for the building.",
+    "goal": "Build a graded access road, flatten a site and check the result before exporting a heightmap.",
+    "templates": [
+      "mountain-road",
+      "hillside-settlement",
+      "village-with-road-network"
+    ],
+    "nodes": [
+      "road-path",
+      "building-pad"
+    ],
+    "steps": [
+      "Save your work. In a blank root graph, open Mountain Road below, choose Insert nodes and click Fit. Follow the Terrain connections from Noise to Road / Path, Building Pad and Terrain Output (Simple).",
+      "Select Road / Path. Expand 3D View and choose Edit path. Drag a green point uphill and release it. Tap a plus to insert a bend. Press Escape during a drag to cancel. Choose Done to see the building site again.",
+      "Compare Straight with Smooth. Switch Height profile from Grade between points to Follow terrain. Look along the road from a low angle. Which setting cuts farther into the ridge?",
+      "Set Width to 5% and compare Shoulder at 0% and 4%. The shoulder softens the edges without narrowing the road. To paint the surface later, use Road mask as a blend weight.",
+      "Select Building Pad and choose Edit pad. Move the centre to the end of the road. Drag a square to resize and the ring to rotate. Choose Done. Switch Target height to Manual and lower Height slightly. Increase Transition to soften the bank.",
+      "Bypass Building Pad and turn it back on. Check the floor where the road meets it. Save a snapshot, then export a 16-bit heightmap. Inspect the same site in your engine using the intended vertical scale."
+    ],
+    "check": "The road changes the ground even without a material. The last pad leaves its footprint level. Changing the camera or the Height slider in 3D View does not change exported heights.",
+    "challenge": "Open Hillside Settlement and offset the height of just one pad. Then open Village with Road Network and move the side road while keeping the main street and foundations usable.",
+    "troubleshooting": "Use Insert nodes and a single planar output. Select the node and connect Terrain to the active output. Zoom in if plus handles overlap. A fresh path needs two distinct points. For a fresh pad choose Place pad. A graded road does not enforce a maximum slope."
   }
 ]

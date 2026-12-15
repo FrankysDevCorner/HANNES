@@ -379,6 +379,7 @@ export function renderParameterPorts(element, node, definition) {
     : [];
 
   for (const parameter of [...definition.parameters, ...scriptParameters]) {
+    if (parameter.type === "points") continue;
     // Keep every parameter visible when a draft becomes an exposed parameter.
     const owner = parameters.find(item =>
       parameterTargets(item).some(target =>

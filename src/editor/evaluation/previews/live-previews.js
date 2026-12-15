@@ -1,3 +1,4 @@
+import { nodePreviewGraph } from "../../graph/node-preview-graph.js";
 import { drawWires } from "../../graph/wires.js";
 import { evaluationInsights } from "../performance/evaluation-insights.js";
 import { isPreviewTarget } from "../../../engine/core/graph.js";
@@ -65,6 +66,35 @@ export function evaluate({ reuseMain = false } = {}) {
       outputNodeId: editorState.selectedMainOutputId,
       graph: editorState.graph,
     });
+  // An upstream pad needs its own surface when a later modifier changes coordinates.
+  const pad = editorState.padEdit;
+  const direct = editorState.graph.connections.find(c => c.to.node === editorState.selectedMainOutputId &&
+    c.to.input === "heightmap" && c.from.output === "heightmap");
+  const directPad = editorState.graph.nodes.find(n => n.id === direct?.from.node && ["building-pad","road-path"].includes(n.type));
+  editorState.padSample = null;
+  const fieldNode = editorState.brushEdit || (pad?.type === "spline" ? pad : null);
+  const overlay = fieldNode && (fieldNode.type === "spline" || editorState.brushMask);
+  const reference = overlay && editorState.graph.connections.find(c =>
+    c.to.node === fieldNode.id && c.to.input === "heightmap");
+  editorState.fieldSample = null;
+  if (fieldNode) {
+    // Separate preview jobs preserve the actual output for snapshots and export.
+    let syntheticId = "__field_surface__";
+    const ids = new Set(editorState.graph.nodes.map(n => n.id));
+    while (ids.has(syntheticId) || ids.has(syntheticId + "_magnitude")) syntheticId += "_";
+    const graph = nodePreviewGraph(editorState.graph, fieldNode.id, { syntheticId, groups: editorState.groups });
+    jobs.push({ key:"field", phase:"Painted field", outputNodeId:syntheticId, graph });
+    if (reference) {
+      const connections = [...graph.connections.slice(0,-1), { from:reference.from, to:{node:syntheticId,input:"heightmap"} }];
+      jobs.push({ key:"reference", phase:"Reference terrain", outputNodeId:syntheticId, graph:{nodes:graph.nodes,connections} });
+    }
+  } else if (pad && pad !== directPad) {
+    let syntheticId = "__pad_surface__";
+    const ids = new Set(editorState.graph.nodes.map(n => n.id));
+    while (ids.has(syntheticId) || ids.has(syntheticId + "_magnitude")) syntheticId += "_";
+    jobs.push({ key: "pad", phase: pad.type === "road-path" ? "Road / Path" : "Building Pad", outputNodeId: syntheticId,
+      graph: nodePreviewGraph(editorState.graph, pad.id, { syntheticId, groups: editorState.groups }) });
+  }
   const graphScope = visibleGraph();
   const instancePath = navigationStack.map(item => item.instanceId);
   const updateHighlights = results => {
@@ -175,7 +205,24 @@ export function evaluate({ reuseMain = false } = {}) {
     if (failedPreview) document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "error", message: failedPreview.error, nodeId: failedPreview.nodeId } }));
     editorState.snapshotPreview = main.result;
     lastMain = { result: main.result, outputId: editorState.selectedMainOutputId, entry: main };
-    if (!retained) editorState.resultCallback(main.result);
+    const activePad = editorState.padEdit === pad ? pad : null;
+    let surface = activePad && activePad !== directPad ? results.find(entry => entry.key === "pad") : main;
+    if (fieldNode && (fieldNode === editorState.brushEdit || fieldNode === activePad)) {
+      const field = results.find(entry => entry.key === "field");
+      surface = field;
+      if (field?.result && overlay) {
+        surface = reference ? results.find(entry => entry.key === "reference") :
+          {result:{width:2,height:2,data:new Float32Array(4).fill(.5),metadata:{}}};
+      }
+      if (surface?.result?.metadata?.spherical) surface = {error:"Use a planar reference terrain."};
+      if (surface?.result) editorState.fieldSample = {node:fieldNode, surface:surface.result, mask:overlay ? field.result : null};
+    }
+    if (activePad || directPad) editorState.padSample = { node: activePad || directPad, height: surface?.result?.metadata?.padHeight };
+    if (!retained || pad || fieldNode) editorState.resultCallback(surface?.result, "Cannot preview this terrain node. Check its terrain input.");
+    if (!surface?.result) {
+      setMessage(surface?.error || "Cannot preview this terrain node.", true);
+      return;
+    }
     setMessage(
       editorState.activeGroupId
         ? `Editing ${editorState.activeGroupId} · ${main.result.width} × ${main.result.height}`

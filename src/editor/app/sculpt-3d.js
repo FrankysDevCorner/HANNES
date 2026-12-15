@@ -39,10 +39,15 @@ export function get3DSculptAvailability() {
       (n.parameters.gridSize > 1 || n.parameters.wrapOuterEdges)
     )
       markUpstream(n.id);
+  const painter = editorState.graph.nodes.find(n => n.id === editorState.selected &&
+    ["field-painter","mask-painter"].includes(n.type));
+  const mask = !!painter && !["height","scalar"].includes(painter.parameters.fieldMode ?? "mask");
   const ids = editorState.graph.nodes
     .filter(
       (node) =>
-        node.type === "sculpt-layer" &&
+        (painter ? node === painter && !node.bypassed && !multi &&
+          (node.type !== "mask-painter" || editorState.graph.connections.some(c => c.to.node === node.id)) :
+          node.type === "sculpt-layer") &&
         reachable.has(node.id) &&
         !beforeStage.has(node.id) &&
         !wrapped &&
@@ -51,7 +56,7 @@ export function get3DSculptAvailability() {
     .map((node) => node.id);
   return {
     available: !editorState.activeGroupId && ids.length > 0,
-    count: ids.length,
+    painter, mask, count: ids.length,
     selectedId: ids.includes(editorState.selected) ? editorState.selected : null,
     ids,
   };
@@ -72,6 +77,10 @@ export function begin3DSculpt() {
   const availability = get3DSculptAvailability();
   if (!availability.available) {
     setMessage("Connect a Sculpt Layer to the Output to paint in 3D.", true);
+    return false;
+  }
+  if (availability.painter && editorState.fieldSample?.node !== availability.painter) {
+    setMessage("Wait for the painting surface to load.", true);
     return false;
   }
   const targetId =

@@ -28,12 +28,42 @@ The Graph is a data-flow diagram, not a sequence of commands. Each node produces
 
 1. In the Nodes palette, search for **Noise** and **Terrain Output (Simple)** and add them to the Graph.
 2. Connect the Noise heightmap output to the terrain output heightmap input. The output node gives the preview and export workflow a destination.
-3. Select Noise and change its seed in Properties. Compare the result in 3D Preview. Undo if needed.
+3. Select Noise and change its seed in Properties. Compare the result in 3D View. Undo if needed.
 4. Add a filter or erosion node between the generator and output to transform the terrain. Use the Handbook to check its required inputs and compatible outputs.
 
 A heightmap is a scalar raster. Some nodes use the same port type for masks or image-bearing fields; matching port types does not guarantee that two fields have the same meaning. Vector fields describe directions, and material ports carry surface data. Read the relevant Handbook entry before connecting unfamiliar nodes.
 
-Use the preview's **Output** selector when a graph contains several terrain outputs. Orbit with a drag, zoom with the wheel, pan with a right-drag and use **Reset camera** if you lose sight of the terrain. Preview height and lighting controls are for inspection; do not assume they change exported elevation values.
+Use the **Output** selector in **3D View** when a graph contains several terrain outputs. Orbit with a drag, zoom with the wheel, pan with a right-drag and use **Reset camera** if you lose sight of the terrain. Preview height and lighting controls are for inspection; do not assume they change exported elevation values.
+
+### 3D View tools
+
+The five fixed icons stay in order as you resize the panel. Hover for the tool name or use Tab to focus a tool. Space toggles a focused checkbox.
+
+| Symbol | Action |
+| --- | --- |
+| Home | Reset camera |
+| Orbit | Auto-rotate |
+| Stacked layers | Cutaway |
+| Screen with play symbol | Present |
+| Circular arrow | Restart 3D View if rendering stops |
+
+Find Road / Path, Building Pad and Sculpt Layer under **Game Design**. Crater Stamp is under **Modifiers**. Normal, Bump and Roughness Map Generators are under **Materials**, and Color Region Extractor is under **Masks**. A gold icon with a dot marks an available editing tool. The same icon turns green during editing. Select it again to finish. The brush follows Sculpt Layers connected to the active output. If several layers contribute, select the one you want to paint. If the panel is very narrow, scroll the tool strip horizontally.
+
+### Painting fields and editing splines in 3D
+
+Select **Mask Painter**, **Field Painter** or **Spline** under **Masks** in the root graph. Connect the node to the active output, directly or through other nodes. Use one planar terrain without edge wrapping. The 2D canvas in Properties remains available.
+
+- **Mask Painter** requires a heightmap. Use the brush to paint, erase or smooth. Green shows the evaluated mask over the input terrain after each stroke. A stronger tint means a higher value.
+- **Field Painter** uses the same overlay for masks and material weights. Height and scalar modes show the actual field with Raise, Lower, Flatten and Smooth. Set the field type in Properties before activating the brush.
+- **Spline** uses the path button. Tap to add a point or drag a handle to move it. Use Properties to switch curves, close or fill a shape, adjust point width or remove points. The overlay shows the profile mask, including when you use the distance output.
+
+Without a reference, a mask or spline uses a flat surface. During editing you see the selected stage before downstream transformations. Select the green tool again or press Escape to return to the final result. Use global Undo for an entire brush gesture.
+
+### Roads and building sites
+
+In **Library → Templates**, choose **Game Design** and use **Insert nodes**. Open **Roads and Building Sites** in Academy for a guided exercise. Select **Road / Path** and choose **Edit path** to add points, or select **Building Pad** and choose **Place pad**. Use a single planar terrain and connect the Terrain output. The mask socket is optional. Drag a grip and release to commit one edit. Escape cancels a drag. Choose **Done** to return to the final terrain.
+
+Use **Mountain Road** to compare height profiles, **Hillside Settlement** to practise level foundations and **Village with Road Network** to explore graph order. Keep a separate copy when sharing projects with older builds that lack these nodes.
 
 ## 2. Learn and organize
 
@@ -78,7 +108,7 @@ Try **PBR Map Production** to explore generated normal, bump and roughness maps,
 
 ## 4. Analyze a terrain
 
-Use **Snapshots → Compare previews** to compare saved outputs. Drag the divider or use the keyboard slider. **Workspace → Before / After** compares nodes instead. Choose **Present** beneath the 3D view to inspect a terrain without the editor panels. Move the pointer to reveal controls and press Escape to return. Finish sculpting or placing craters first.
+Use **Snapshots → Compare previews** to compare saved outputs. Drag the divider or use the keyboard slider. **Workspace → Before / After** compares nodes instead. Choose **Present** in the 3D View toolbar to inspect a terrain without the editor panels. Move the pointer to reveal controls and press Escape to return. Finish sculpting or placing craters first.
 
 Analysis panels are hidden in the factory workspace. Enable them from **Workspace** when you need them. Each panel can be docked, floated, resized or expanded independently.
 
@@ -137,7 +167,7 @@ Each script has a time budget of two seconds through 1024 × 1024 pixels. For la
 
 ## 7. Workspace and troubleshooting
 
-The initial workspace is deliberately small: Graph left, 3D Preview above Properties on the right, and analysis panels hidden. Drag dividers to change the split. The **Float** icon (↗) detaches a panel; drag its title to move it and its edges to resize it. The **Dock** icon (↙) restores its docked position, or drag the Dock control to a highlighted dock zone. The **Expand** icon enlarges a panel; the **Restore** icon or Escape restores it. Hover over the icon for its action. **Workspace → Reset layout** restores the factory arrangement without resetting the project.
+The initial workspace is deliberately small: Graph left, 3D View above Properties on the right, and analysis panels hidden. Drag dividers to change the split. The **Float** icon (↗) detaches a panel; drag its title to move it and its edges to resize it. The **Dock** icon (↙) restores its docked position, or drag the Dock control to a highlighted dock zone. The **Expand** icon enlarges a panel; the **Restore** icon or Escape restores it. Hover over the icon for its action. **Workspace → Reset layout** restores the factory arrangement without resetting the project.
 
 Open **Project → HANNES Settings** to adjust the UI scale (80%, 90%, 100%), performance cache budget and Hannes. Browser zoom should normally stay at 100%. Hannes starts visible and quiet, with walking and voice off. The Handbook is independent of these preferences.
 
@@ -158,4 +188,4 @@ See also [MIT License](../LICENSE) and [Third-party notices](../THIRD-PARTY-NOTI
 
 ## Optional terrain cutaway
 
-In **3D Preview**, enable **Cutaway** beside Auto-rotate to display four closed side walls and a bottom under the active planar terrain. The colored strata are illustrative, not geological simulation results. The block follows the surface edge, Height slider and rotation. Disable Cutaway to return to the original surface. It starts off in each session and is unavailable for spherical, empty, degenerate or flat Field Painter mask/material-weight previews. Sculpting continues to target the original surface. No graph, material, project or exported data is modified.
+In **3D View**, enable **Cutaway** beside Auto-rotate to display four closed side walls and a bottom under the active planar terrain. The colored strata are illustrative, not geological simulation results. The block follows the surface edge, Height slider and rotation. Disable Cutaway to return to the original surface. It starts off in each session and is unavailable for spherical, empty, degenerate or flat Field Painter mask/material-weight previews. Sculpting continues to target the original surface. No graph, material, project or exported data is modified.

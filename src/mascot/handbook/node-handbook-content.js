@@ -314,3 +314,33 @@ DETAILS["curl-field"] = { ...DETAILS["curl-field"], overview: "Rotates the scala
 DETAILS["vector-warp"] = { ...DETAILS["vector-warp"], overview: "Samples a heightmap at coordinates displaced by the vector components times Displacement (pixels).", example: "Noise \u2192 Vector Warp (Heightmap); Directional Field \u2192 Vector Warp (Vector Field).", tips: "Zero displacement preserves the source. Positive X samples to the right; features can appear to shift left." };
 DETAILS["vector-magnitude"] = { ...DETAILS["vector-magnitude"], overview: "Extracts a scalar from each vector: length, signed X/Y, angle in degrees, divergence or curl. Scale and Offset are applied without clamping.", example: "Noise \u2192 Gradient Field \u2192 Vector Magnitude (Extract: magnitude).", tips: "Use Remap or Normalize for signed values when needed. Magnitude discards direction." };
 DETAILS["reroute-vector-field"] = { ...DETAILS["reroute-vector-field"], overview: "Routes a vector connection without converting it to a heightmap.", example: "Directional Field \u2192 Reroute (vector-field) \u2192 Vector Magnitude.", tips: "Use it to organize long connections." };
+
+DETAILS['road-path'] = {
+    overview: 'Cut or fill a corridor on a heightmap. Connect Terrain to your output and select Edit path in 3D View. Tap twice to start, then drag points. Road mask is 1 on the road and fades to 0 across the shoulder.',
+    example: 'Noise → Road / Path → Building Pad → Terrain Output (Simple)',
+    tips: 'Tap a plus to insert a point or drag the plus into position. Choose Remove point in Properties to shorten the route. Use Done to see downstream nodes. A crossing shares one ground height. Inspect steep grades before export.',
+    parameterNotes: {
+        shape: 'Straight connects points with line segments. Smooth bends through the same points. Two points always form a straight line.',
+        width: 'Full road width as a percentage of the shorter terrain span.',
+        shoulder: 'Blend distance on each side in the same units as width. Zero makes a hard edge.',
+        profile: 'Follow terrain samples the centreline. Grade between points interpolates endpoint heights along the road.',
+        offset: 'Raise or lower the road by a fraction of the full height range. Heights are limited to 0–1.',
+        points: 'Start with no points. Add up to 64 in order. Select a control point to refine Point X and Point Y from 0 to 1. Adjacent points must differ. Fewer than two leave the input unchanged and the mask empty.'
+    }
+};
+DETAILS['building-pad'] = {
+    overview: 'Level a rectangular foundation. Connect Terrain to the output, select Place pad in 3D View and tap the surface. Pad mask is 1 on the floor and fades to 0 outside the transition.',
+    example: 'Noise → Building Pad → Terrain Output (Simple)',
+    tips: 'Choose Edit pad to drag the centre, resize with the squares or rotate with the ring. Choose Done to check the final terrain. Place the pad after a road to keep the building floor level.',
+    parameterNotes: {
+        placed: 'Turn off to pass the terrain through with an empty mask while retaining the placement.',
+        x: 'Centre along the horizontal heightmap axis, from left (0) to right (1).',
+        y: 'Centre along the vertical heightmap axis, from top (0) to bottom (1).',
+        width: 'Full width as a percentage of the shorter terrain span.',
+        length: 'Full length as a percentage of the shorter terrain span.',
+        rotation: 'Clockwise angle in degrees around the centre in plan view.',
+        target: 'Auto samples the incoming terrain at the centre. Manual keeps a fixed floor height when the pad moves.',
+        height: 'Manual floor elevation from 0 to 1. This field appears when Manual is selected.',
+        transition: 'Blend distance outside the floor as a percentage of the shorter terrain span. Zero creates a hard edge. The footprint stays flat.'
+    }
+};

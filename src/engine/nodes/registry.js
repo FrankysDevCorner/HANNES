@@ -9,6 +9,7 @@
  * No editor, DOM, canvas, or Three.js dependencies belong here.
  */
 import { applySliderProfiles } from "./shared/adapters/slider-profiles.js";
+import * as gameDesign from "./game-design/index.js";
 import * as generators from "./generators/index.js";
 import * as modifiers from "./modifiers/index.js";
 import * as math_values from "./math-values/index.js";
@@ -119,9 +120,9 @@ const operationTypeOrder = [
     "reroute-material",
     "resolution-resample",
     "terrain-composer", "world", "mesa", "badlands", "alluvial-fan", "river-delta", "sediment-deposition", "fjord", "atoll-archipelago", "coastal-erosion", "alien-terrain", "crystal-landscape", "reality-warp", "material-definition", "material-blend", "advanced-biome-designer",
-    "heightmap-to-layer-map", "layer-map-to-heightmap", "stylized-material", "voxel-terrain"
+    "heightmap-to-layer-map", "layer-map-to-heightmap", "stylized-material", "voxel-terrain", "building-pad", "road-path"
 ];
-const nodeModules = [generators, modifiers, math_values, filters, masks, materials, compositing, output, other];
+const nodeModules = [generators, modifiers, math_values, filters, masks, materials, compositing, output, other, gameDesign];
 const rawDefinitions = nodeModules.flatMap((module) => module.definitions);
 const definitionsByType = new Map(rawDefinitions.map((definition) => [definition.type, definition]));
 if (definitionsByType.size !== operationTypeOrder.length || rawDefinitions.length !== operationTypeOrder.length ||
@@ -142,6 +143,7 @@ export function listOperations() {
         outputs: definition.outputs.map((port) => ({ ...port })),
         parameters: definition.parameters.map((parameter) => ({
             ...parameter,
+            ...(parameter.type === "points" ? {default: []} : {}),
             ...(parameter.options ? { options: [...parameter.options] } : {}),
         })),
     }));

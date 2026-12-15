@@ -4,7 +4,14 @@ All notable user-facing changes to HANNES are documented here.
 
 ## [1.5.2] — Stable · Build 42.1.0.36
 
-**Security & Performance** — Project format 3 is unchanged. Projects from 1.5.0 and 1.5.1 open directly. For earlier formats, use the [release that saved the project](https://github.com/FrankysDevCorner/HANNES/releases).
+**Game Design, Security & Performance** — Project format 3 is unchanged. Projects from 1.5.0 and 1.5.1 open directly. For earlier formats, use the [release that saved the project](https://github.com/FrankysDevCorner/HANNES/releases).
+
+### Game Design
+
+- Shape roads and paths directly in the 3D terrain with editable control points, width and transitions. Use the optional mask for material placement.
+- Place and rotate Building Pads to prepare level building sites, with configurable height and transitions and a separate mask output.
+- Find Road / Path, Building Pad and Sculpt Layer in the Game Design category. Crater Stamp is under Modifiers; map generators are under Materials and Color Region Extractor is under Masks.
+- Explore the Game Design templates and the Roads and Building Sites Academy lesson.
 
 ### Script Nodes
 
@@ -15,7 +22,8 @@ All notable user-facing changes to HANNES are documented here.
 ### Build and verification
 
 - The build checks the bundled QuickJS runtime against pinned dependencies and SHA-256 digests. The itch.io workflow verifies a pinned Butler download.
-- Pushes and pull requests run 128 required tests. The full 17-test editor smoke suite remains available manually.
+- Pushes and pull requests are configured to run all 173 required regression tests, a distribution check and two additional smoke checks against the packaged itch.io build.
+- Separate local-user and compact HTML5 packages exclude development-only files. The HTML5 package consolidates node module paths and editor styles to reduce extracted entries.
 
 ## [1.5.1] — Stable · Build 42.1.0.35
 

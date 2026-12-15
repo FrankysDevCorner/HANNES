@@ -46,7 +46,7 @@ For a different starting point, choose **Project → New Project** to open the T
 
 - Click **Library → Templates**, select **Beginner**, and search for **Emerald Valley**.
 - Choose **Insert nodes** or **Insert as nodes** (depending on the template's default insertion mode). This gives you an editable graph rather than a single group. Click **Fit** if necessary.
-- Select a node and change one parameter in **Properties**. Try the Noise seed, then compare the result in **3D Preview**. Use Undo if you prefer the previous result.
+- Select a node and change one parameter in **Properties**. Try the Noise seed, then compare the result in **3D View**. Use Undo if you prefer the previous result.
 - In the 3D view, drag to orbit, scroll to zoom, and right-drag to pan. Select **Reset camera** to return to the default view.
 
 ## 3. Understand the workspace
@@ -54,7 +54,7 @@ For a different starting point, choose **Project → New Project** to open the T
 | Area | Purpose |
 | --- | --- |
 | Graph (left) | Add nodes from the Nodes palette, connect compatible output and input ports, and organize the terrain workflow. |
-| 3D Preview (right, top) | Inspect the active terrain output. Enable Cutaway for an illustrative closed terrain block. |
+| 3D View (right, top) | Inspect terrain, edit paths and place pads. Hover over the icons for tool names. |
 | Properties (right, bottom) | Edit the selected node and its parameters. |
 
 A fresh project starts with an empty graph. To build one manually, add **Noise** and **Terrain Output (Simple)** from the palette, connect the Noise heightmap output to the terrain output heightmap input, and select the output in the preview if needed.

@@ -10,7 +10,7 @@ export function exposeParameter(group, groups, nodeId, parameterId) {
   const control = scriptId == null ? null : normalizeScriptControls(node.parameters?.scriptControls).find((c) => c.id === scriptId);
   const parameter = control ? { id: parameterId, label: control.id, type: control.type, default: control.value }
     : definition.parameters.find((p) => p.id === parameterId);
-  if (!parameter) throw new Error("Unknown internal parameter.");
+  if (!parameter || parameter.type === "points") throw new Error("Unknown internal parameter.");
   group.parameters ??= [];
   const old = group.parameters.find((p) => parameterTargets(p).some(t => t.node === nodeId && t.parameter === parameterId));
   if (old) return old;

@@ -75,17 +75,21 @@ jobs:
       - name: Stage browser distribution
         run: |
           set -euo pipefail
-          mkdir -p dist/hannes
-          cp index.html LICENSE THIRD-PARTY-NOTICES.md dist/hannes/
-          cp -a assets docs src styles vendor tools dist/hannes/
-          # Exclude legacy format 2 examples and repository-only documentation.
-          rm -rf dist/hannes/assets/showcase dist/hannes/docs/development
-          # Keep the Academy-linked guides and Godot screenshot.
-          rm -f dist/hannes/docs/{ARCHITECTURE,ROADMAP,TECHNICAL-AUDIT,CONTRIBUTING,CHANGELOG}.md
-          rm -f dist/hannes/docs/screenshots/{academy,material-studio,node-editor,welcome}.webp
-          # Bundle consecutive editor styles in place, preserving cascade order.
-          # Keep shared monitor styles and sheets with relative URLs standalone.
-          python3 - <<'PYTHON'
+          # Older published tags retain their original packaging path.
+          if [ -f tools/package_distribution.py ]; then
+            python3 tools/package_distribution.py itch dist/HANNES-HTML5.zip
+          else
+            mkdir -p dist/hannes
+            cp index.html LICENSE THIRD-PARTY-NOTICES.md dist/hannes/
+            cp -a assets docs src styles vendor tools dist/hannes/
+            # Exclude legacy format 2 examples and repository-only documentation.
+            rm -rf dist/hannes/assets/showcase dist/hannes/docs/development
+            # Keep the Academy-linked guides and Godot screenshot.
+            rm -f dist/hannes/docs/{ARCHITECTURE,ROADMAP,TECHNICAL-AUDIT,CONTRIBUTING,CHANGELOG}.md
+            rm -f dist/hannes/docs/screenshots/{academy,material-studio,node-editor,welcome}.webp
+            # Bundle consecutive editor styles in place, preserving cascade order.
+            # Keep shared monitor styles and sheets with relative URLs standalone.
+            python3 - <<'PYTHON'
           from pathlib import Path
           import re
           root = Path('dist/hannes')
@@ -104,17 +108,18 @@ jobs:
           for path in group:
               path.unlink()
           PYTHON
-          entries=$(find dist/hannes -mindepth 1 | wc -l)
-          echo "Expanded itch.io entries (files + directories): $entries/1000"
-          if [ "$entries" -gt 1000 ]; then
-            echo "::error::Expanded itch.io distribution exceeds 1000 entries"
-            exit 1
+            entries=$(find dist/hannes -mindepth 1 | wc -l)
+            echo "Expanded itch.io entries (files + directories): $entries/1000"
+            if [ "$entries" -gt 1000 ]; then
+              echo "::error::Expanded itch.io distribution exceeds 1000 entries"
+              exit 1
+            fi
+            test -s dist/hannes/index.html
+            test -f dist/hannes/docs/ACADEMY.html
+            (cd dist/hannes && zip -q -D -r ../HANNES-HTML5.zip .)
+            unzip -tq dist/HANNES-HTML5.zip
+            python3 -c 'import sys, zipfile; z = zipfile.ZipFile("dist/HANNES-HTML5.zip"); n = len(z.infolist()); print(f"itch.io archive entries: {n}/1000"); sys.exit("itch.io archive exceeds 1000 entries" if n > 1000 else 0)'
           fi
-          test -s dist/hannes/index.html
-          test -f dist/hannes/docs/ACADEMY.html
-          (cd dist/hannes && zip -q -D -r ../HANNES-HTML5.zip .)
-          unzip -tq dist/HANNES-HTML5.zip
-          python3 -c 'import sys, zipfile; z = zipfile.ZipFile("dist/HANNES-HTML5.zip"); n = len(z.infolist()); print(f"itch.io archive entries: {n}/1000"); sys.exit("itch.io archive exceeds 1000 entries" if n > 1000 else 0)'
       - uses: actions/upload-artifact@v4
         with:
           name: HANNES-HTML5

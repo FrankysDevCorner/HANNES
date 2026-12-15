@@ -24,7 +24,7 @@ function parameterList(def, notes = {}) {
     const entries = Array.isArray(params) ? params : Object.entries(params).map(([id, p]) => ({ id, ...(typeof p === 'object' && p ? p : { default: p }) }));
     return entries.map(p => {
         const metadata = [];
-        if (p.default !== undefined && p.type !== 'text')
+        if (p.default !== undefined && p.type !== 'text' && p.type !== 'points')
             metadata.push(`New node default: ${authoringParameterDefault(def.type, p)}`);
         if (p.min !== undefined && p.max !== undefined)
             metadata.push(`Range: ${p.min} – ${p.max}`);

@@ -1,5 +1,7 @@
 # HANNES
 
+> **Project compatibility** — HANNES 1.5.2 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.2. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+
 **Heightmap Advanced Node Network Editing System**
 
 <p align="center">
@@ -23,11 +25,11 @@ Local-first, with no required account, cloud service or integrated telemetry. Op
 
 ## Inside HANNES
 
-### Node Editor & 3D Preview
+### Node Editor & 3D View
 
-Build procedural landscapes by connecting nodes in a visual graph. Explore terrain generators, combine heightmaps and inspect the resulting surface in an interactive 3D preview.
+Build procedural landscapes by connecting nodes in a visual graph. Explore terrain generators, combine heightmaps and inspect the resulting surface in an interactive 3D view.
 
-![HANNES node editor showing a terrain composition graph and 3D preview](docs/screenshots/node-editor.webp)
+![HANNES node editor showing a terrain composition graph and 3D view](docs/screenshots/node-editor.webp)
 
 ### Material Studio
 
@@ -94,6 +96,7 @@ On all platforms, open http://localhost:8000 in a modern desktop browser with We
 ## Create and explore
 
 - Build terrain with procedural generators, filters and simulations.
+- Shape roads and prepare building sites directly in the 3D view with Game Design nodes and optional material masks.
 - Start with the Terrain Wizard or explore built-in templates and edit their node graphs.
 - Discover contextual parameter guidance and compatible node suggestions.
 - Create custom algorithms with Script Nodes and reusable node groups.
@@ -106,7 +109,7 @@ On all platforms, open http://localhost:8000 in a modern desktop browser with We
 
 Start with the [Quick Start](docs/QUICK-START.md) and [User Guide](docs/USER-GUIDE.md). The integrated Academy and Node Handbook provide Getting Started lessons, procedural-generation fundamentals, terrain workshops and node reference information. The [offline Academy](docs/ACADEMY.html) also works directly from the extracted folder.
 
-See [Node Export](docs/NODE-EXPORT.md) and [Privacy](docs/PRIVACY.html) for details. Keep backups of browser-local assets and projects. Only approve scripts from trusted sources; workers are not a security sandbox.
+See [Node Export](docs/NODE-EXPORT.md) and [Privacy](docs/PRIVACY.html) for details. Keep backups of browser-local assets and projects. Only approve scripts from trusted sources. Script Nodes run inside a restricted QuickJS-WASM runtime; worker isolation alone is not a security sandbox.
 
 ## Development
 

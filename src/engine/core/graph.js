@@ -21,6 +21,11 @@ export function bypassInput(definition) {
 }
 
 function bypassValues(definition, inputs) {
+  if (["building-pad","road-path"].includes(definition.type) && inputs.heightmap) {
+    const source = inputs.heightmap;
+    return new Map([["heightmap", source], ["mask", { ...source, data: new Float32Array(source.data.length),
+      metadata: { ...source.metadata, kind: definition.type === "road-path" ? "road-mask" : "pad-mask" } }]]);
+  }
   return new Map(definition.outputs.map((output) => {
     const input = definition.inputs.find((port) => port.type === output.type && inputs[port.id] !== undefined);
     return [output.id, input ? inputs[input.id] : undefined];

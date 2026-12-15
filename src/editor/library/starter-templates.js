@@ -9,6 +9,7 @@ import beyondReality from "./starter-templates/beyond-reality.json" with { type:
 
 import showcases from "./starter-templates/showcases.json" with { type: "json" };
 
+import gameDesign from "./starter-templates/game-design.json" with { type: "json" };
 import stylizedTerrain from "./starter-templates/stylized-terrain.json" with { type: "json" };
 
 export const TEMPLATE_LEVELS = Object.freeze(["Beginner", "Intermediate", "Advanced"]);
@@ -24,6 +25,7 @@ export const TEMPLATE_CATEGORIES = Object.freeze([
   "Materials & Biomes",
   "Simulation & Analysis",
   "Production & Export",
+  "Game Design",
 ]);
 
 // Keep the original cross-category display order while storing recipe data by category.
@@ -35,6 +37,7 @@ const orderedRecipes = [
   ...beyondReality,
   ...showcases,
   ...stylizedTerrain,
+  ...gameDesign,
 ].sort((a, b) => a.order - b.order);
 if (orderedRecipes.some((entry, index) => entry.order !== index)) {
   throw new Error("Starter template order must be unique and contiguous.");

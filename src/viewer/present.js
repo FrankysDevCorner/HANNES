@@ -6,6 +6,7 @@ import { editorState } from "../editor/app/state.js";
 export function bindPresentation() {
   $("present-terrain").onclick = () => {
     if (!editorState.snapshotPreview) return setMessage("Connect a terrain output and wait for the preview first.");
+    if (editorState.padEdit) return setMessage("Choose Done before presenting the terrain.", true);
     if ($("terrain-sculpt-enable").checked || craterPlacementTarget()) {
       setMessage("Finish sculpting or crater placement before presenting.",true);
       return;

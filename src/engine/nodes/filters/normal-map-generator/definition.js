@@ -3,7 +3,7 @@ export const definition = {
   native: { category: "A", implemented: true, generator: false },
   "type": "normal-map-generator",
   "label": "Normal Map Generator",
-  "category": "Filters",
+  "category": "Materials",
   "description": "Create a tangent-space RGB normal map from any connected scalar field. Export PNG or send directly to Material Studio.",
   "inputs": [
     {

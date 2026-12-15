@@ -2,7 +2,7 @@ export const definition = {
   native: { category: "A", implemented: true, generator: false },
   "type": "roughness-map-generator",
   "label": "Roughness Map Generator",
-  "category": "Filters",
+  "category": "Materials",
   "description": "Generate a grayscale roughness texture from a scalar field.",
   "inputs": [
     {
