@@ -28,6 +28,6 @@ export function syncPreviewTargetIndicators() {
             continue;
         indicator.dataset.active = String(active);
         indicator.textContent = active ? "▣ Active 3D output" : "▣ 3D output";
-        indicator.title = active ? "This node feeds the 3D Preview" : "Choose this node in the 3D Preview Output selector";
+        indicator.title = active ? "This node feeds the 3D View" : "Choose this node in the 3D View Output selector";
     }
 }

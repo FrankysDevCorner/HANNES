@@ -121,6 +121,11 @@ export function renderParameterRow(id, pane, node, p) {
     }
     const ok = commitGroupEdit(() => {
       if (p.type === "number" || p.type === "integer") normalizeParameterValue(p, value);
+      if (node.type === "building-pad" && p.id === "target" && value === "Manual") {
+        const sample = editorState.padSample;
+        if (sample?.node === node && Number.isFinite(sample.height))
+          node.parameters.height = Number(sample.height.toFixed(6));
+      }
       node.parameters[p.id] = value;
       if(node.type === "stylized-material" && p.id === "style") Object.assign(node.parameters, styles[value]);
     });
@@ -133,6 +138,7 @@ export function renderParameterRow(id, pane, node, p) {
         const row = pane.querySelector("[data-combine-blend]");
         if (row) row.style.display = value === "blend" ? "" : "none";
       }
+      if (node.type === "building-pad" && p.id === "target") showProperties(id);
       if (node.type.startsWith("reroute-")) render();
       if (node.type === "terrain-composer" && ["gridSize","tileResolution"].includes(p.id)) { render(); showProperties(id); }
       if ((["remap", "curve-remap"].includes(node.type) && p.id === "mode") || (node.type === "combine" && p.id === "operation")) showProperties(id);

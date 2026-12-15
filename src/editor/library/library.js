@@ -9,7 +9,7 @@ import { isHannesExportManifest } from "../export/shared/export-manifest.js";
 export const LIBRARY_FORMAT = "hannes-node-library";
 export const LIBRARY_VERSION = 1;
 export const CUSTOM_NODE_CATEGORIES = Object.freeze([
-  "Custom Nodes", "Generators", "Modifiers", "Scripting", "Math & Values",
+  "Custom Nodes", "Generators", "Modifiers", "Game Design", "Scripting", "Math & Values",
   "Filters", "Masks", "Materials", "Biomes", "Compositing", "Output", "Other",
 ]);
 export const customNodeCategory = (entry) => entry?.category ?? "Custom Nodes";

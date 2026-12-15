@@ -2,7 +2,7 @@ export const definition = {
   native: { category: "A", implemented: true, generator: false },
   "type": "bump-map-generator",
   "label": "Bump Map Generator",
-  "category": "Filters",
+  "category": "Materials",
   "description": "Generate a grayscale bump texture from a scalar field.",
   "inputs": [
     {

@@ -2,6 +2,7 @@
 export const preferredCategoryOrder = [
   "Generators",
   "Modifiers",
+  "Game Design",
   "Scripting",
   "Math & Values",
   "Filters",
@@ -20,6 +21,7 @@ export function categoryForOperation(def) {
 export const categoryAccents = Object.freeze({
   Generators: "#4e9fb3",
   Modifiers: "#c18b57",
+  "Game Design": "#58b3a5",
   Scripting: "#58a6d5",
   "Math & Values": "#8f8bd1",
   Filters: "#659bb7",

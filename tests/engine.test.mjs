@@ -62,7 +62,7 @@ test('global observer preserves source location without Error object',()=>{const
 // T5: category architecture contracts.
 import { legacyExecutors } from '../src/engine/nodes/shared/category-adapters/executor-map.js';
 const categoryNames = ['generators','modifiers','math-values','filters','masks','materials','compositing','output','other'];
-const categoryModules = await Promise.all(categoryNames.map(name => import(`../src/engine/nodes/${name}/index.js`)));
+const categoryModules = await Promise.all([...categoryNames, "game-design"].map(name => import(`../src/engine/nodes/${name}/index.js`)));
 test('category definitions cover the registry exactly once', () => {
   const types = categoryModules.flatMap(m => m.definitions.map(d => d.type));
   assert.equal(types.length, new Set(types).size);
@@ -479,4 +479,53 @@ test('only a release candidate offers the final build of the same version', asyn
   assert.equal(await simulate(stable + '-rc.2'), null);
   assert.equal(await simulate('v1.4.1'), null);
   assert.equal((await simulate('v2.0.0')).version, 'v2.0.0');
+});
+
+test('Game Design workshop links every control, example and offline lesson',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const {lessons,relatedLessons,renderLesson,lessonTemplate}=await import('../src/academy/academy-content.js');
+  const {DETAILS}=await import('../src/mascot/handbook/node-handbook-content.js');
+  const lesson=lessons.find(l=>l.id==='game-design-roads-and-pads');
+  for(const type of ['road-path','building-pad','sculpt-layer'])
+    assert.equal(getOperation(type).category,'Game Design');
+  for (const [type, category] of Object.entries({'crater-stamp':'Modifiers','normal-map-generator':'Materials','bump-map-generator':'Materials','roughness-map-generator':'Materials','color-region-extractor':'Masks'}))
+    assert.equal(getOperation(type).category,category);
+  const {accentForCategory}=await import('../src/editor/graph/node-categories.js');
+  assert.notEqual(accentForCategory('Game Design'),accentForCategory('Modifiers'));
+  assert.deepEqual(lesson.templates,['mountain-road','hillside-settlement','village-with-road-network']);
+  const offline=await readFile(new URL('../docs/ACADEMY.html',import.meta.url),'utf8');
+  assert.ok(offline.includes(renderLesson(lesson)));
+  for(const type of ['road-path','building-pad']){
+    assert.equal(relatedLessons(type)[0],lesson);
+    for(const spec of getOperation(type).parameters) assert.ok(DETAILS[type].parameterNotes[spec.id]);
+  }
+  for(const id of lesson.templates){
+    const t=lessonTemplate(id);
+    assert.equal(t.category,'Game Design');
+    assert.equal(t.defaultInsertionMode,'nodes');
+    const png=await readFile(new URL('../assets/template-thumbnails/'+t.rootGroupId+'.png',import.meta.url));
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[128,128]);
+  }
+});
+
+test('Game Design recipes produce finite editable terrain at three resolutions',async()=>{
+  const {starterTemplates,materializeTemplateResolution}=await import('../src/editor/library/starter-templates.js');
+  const {templateTerminal}=await import('../src/editor/library/template-terminal.js');
+  const {validateLibraryEntry}=await import('../src/editor/library/library.js');
+  const entries=starterTemplates.filter(t=>t.category==='Game Design');
+  assert.equal(entries.length,3);
+  for(const entry of entries) for(const n of [256,512,1024]){
+    const template=materializeTemplateResolution(entry,n);
+    validateLibraryEntry(template);
+    const root=template.groups.find(g=>g.id===template.rootGroupId);
+    const terminal=templateTerminal(template,root,'out',b=>b.from);
+    const graph={nodes:[...root.nodes,terminal.node],connections:[...root.connections,...terminal.connections]};
+    const {result, nodeOutputs}=evaluateGraph(graph,{outputNodeId:'out'});
+    assert.deepEqual([result.width,result.height],[n,n]);
+    assert.ok(result.data.every(Number.isFinite));
+    for(const node of root.nodes.filter(n=>['road-path','building-pad'].includes(n.type))){
+      const mask=nodeOutputs.get(node.id).get('mask').data;
+      assert.ok(mask.includes(1) && mask.includes(0));
+    }
+  }
 });

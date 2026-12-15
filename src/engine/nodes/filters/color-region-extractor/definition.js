@@ -1,7 +1,7 @@
 import { extractColorRegion } from "./implementation.js";
 export const definition = {
   native: { category: "special", implemented: true, generator: true },
-  type: "color-region-extractor", label: "Color Region Extractor", category: "Filters",
+  type: "color-region-extractor", label: "Color Region Extractor", category: "Masks",
   description: "Extract a soft grayscale mask from an imported image by matching a selected RGB color. Click the image preview to pick a color.",
   inputs: [], outputs: [{id:"heightmap",label:"Color mask",type:"heightmap"}],
   parameters: [

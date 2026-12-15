@@ -2,6 +2,7 @@
 import { append3DSculpt, begin3DSculpt, end3DSculpt, beginCraterPlacement, craterPlacementTarget, cancelCraterPlacement, placeCraterAt } from "../editor/editor.js";
 import { $ } from "../shared/dom.js";
 import { sculptSettings, terrainPoint, updateBrushCursor, updateCraterCursor, syncCraterToolbar } from "./sculpt-brush.js";
+import { bindTerrainPlacementControls } from "./terrain-placement.js";
 import { orbit, pointerState, view } from "./state.js";
 
 // Screen-space pan keeps the world-space orbit pivot fixed at the terrain center.
@@ -46,6 +47,7 @@ export function resetCamera() {
 let globalControlsBound = false;
 export function initCameraControls() {
   const canvas = view.renderer.domElement;
+  bindTerrainPlacementControls(canvas);
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   canvas.addEventListener("pointerdown", (event) => {
     if (view.mesh?.userData.planetMaterial && craterPlacementTarget()) return;

@@ -1,4 +1,4 @@
-﻿name: Regression tests
+name: Regression tests
 
 on:
   push:
@@ -27,12 +27,14 @@ jobs:
           python-version: '3.12'
       - name: Rebuild QuickJS, verify integrity and run Node suites
         run: python -B tests/quality_gate.py engine
+      - name: Check distribution packages
+        run: python -B tests/distribution_test.py
       - name: Check deployment safeguards offline
         run: python -B tests/quality_gate.py deployment
   browser:
     name: Script security and migration (Chromium)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,5 +47,9 @@ jobs:
       - name: Check isolation, permissions and migration
         run: python -B tests/quality_gate.py browser
       - name: Run full editor smoke suite
-        if: github.event_name == 'workflow_dispatch'
         run: python -B tests/quality_gate.py smoke
+      - name: Smoke-test the actual itch.io distribution
+        run: |
+          python tools/package_distribution.py itch "$RUNNER_TEMP/hannes-html5.zip"
+          python -m zipfile -e "$RUNNER_TEMP/hannes-html5.zip" "$RUNNER_TEMP/hannes-html5"
+          HANNES_DISTRIBUTION_ROOT="$RUNNER_TEMP/hannes-html5" python -B tests/browser_smoke.py BrowserSmoke.test_game_design_workshop BrowserSmoke.test_palette_search

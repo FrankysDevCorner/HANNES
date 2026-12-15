@@ -1,28 +1,32 @@
-<div class="preview" id="preview-panel" aria-label="3D terrain preview">
+<div class="preview" id="preview-panel" aria-label="3D View">
   <div class="preview-panel-header">
-    <h2 class="dock-handle preview-dock-heading" draggable="true" title="Drag to dock this panel">⠿ 3D Preview</h2>
-    <button id="terrain-expand" type="button" aria-pressed="false" aria-controls="preview-panel" class="hannes-expand-control" aria-label="Expand 3D Preview" title="Expand 3D Preview"></button>
+    <h2 class="dock-handle preview-dock-heading" draggable="true" title="Drag to dock this panel">⠿ 3D View</h2>
+    <button id="terrain-expand" type="button" aria-pressed="false" aria-controls="preview-panel" class="hannes-expand-control" aria-label="Expand 3D View" title="Expand 3D View"></button>
+  </div>
+  <div class="view-actions" role="group" aria-label="3D View tools">
+    <button class="view-tool" type="button" id="terrain-reset" aria-label="Reset camera" title="Reset camera"><svg class="view-symbol " aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8 M5 10v10h5v-6h4v6h5V10"/></svg></button>
+    <label class="view-tool" title="Auto-rotate"><input type="checkbox" id="terrain-spin" aria-label="Auto-rotate"><svg class="view-symbol " aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9c-2-2-5-3-8-3C6 6 2 9 2 12s4 6 10 6 10-3 10-6 M20 4v5h-5"/></svg></label>
+    <label class="view-tool" title="Cutaway"><input type="checkbox" id="terrain-cutaway" aria-label="Cutaway" disabled><svg class="view-symbol " aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5z M3 8v9l9 5 9-5V8 M12 13v9 M3 13l9 5 9-5"/></svg></label>
+    <button class="view-tool" type="button" id="present-terrain" aria-label="Present" title="Present"><svg class="view-symbol " aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v13H2z M12 17v4 M8 21h8 M10 8l5 2.5L10 13z"/></svg></button>
+    <button class="view-tool" type="button" id="terrain-recover" aria-label="Restart 3D View" title="Restart 3D View"><svg class="view-symbol " aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg></button>
+    <span id="pad-controls" hidden>
+      <button type="button" id="pad-edit" class="view-tool" aria-label="Place pad" title="Place pad" aria-pressed="false"><svg class="view-symbol route" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M16 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M8 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg><svg class="view-symbol pad" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10l10-6 10 6-10 6z M2 15l10 6 10-6"/></svg></button>
+    </span>
+    <span id="terrain-crater-controls" hidden><label class="view-tool" title="Place Crater in 3D"><input type="checkbox" id="terrain-crater-enable" aria-label="Place Crater in 3D"><svg class="view-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 1v6 M12 17v6 M1 12h6 M17 12h6 M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg></label></span>
+    <span id="view-brush"><label class="view-tool" title="Sculpt in 3D"><input type="checkbox" id="terrain-sculpt-enable" aria-label="Sculpt in 3D"><svg class="view-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 18 4q3-3 3 1L12 16 M12 16q0 6-10 5 3-1 3-4 0-5 5-3z"/></svg></label></span>
   </div>
   <div class="preview-scroll-body" id="preview-panel-content">
     <div class="view" id="terrain-view">
       <div id="three">
         <p class="preview-guidance" id="preview-guidance" role="status" hidden></p>
       </div>
-      <div class="terrain-controls">
-        <label id="main-output-controls">Output <select id="main-output-select" aria-label="3D preview output"></select></label>
+      <span id="pad-hint" role="status"></span>
+      <div class="terrain-controls view-sources">
+        <label id="main-output-controls">Output <select id="main-output-select" aria-label="3D View output"></select></label>
         <label>Material <select id="terrain-material"></select></label>
         <span id="terrain-channel-status" hidden role="status"></span>
-        <label title="Illustrative closed terrain block; preview only"><input id="terrain-cutaway" type="checkbox" disabled> Cutaway</label>
-        <label><input id="terrain-spin" type="checkbox"> Auto-rotate</label>
-        <button id="terrain-reset">Reset camera</button>
-        <button type="button" id="present-terrain" title="Show terrain without the editor">Present</button>
-        <button id="terrain-recover" type="button" title="Recreate the 3D renderer without changing the graph">Restart preview</button>
-      </div>
-      <div class="terrain-controls" id="terrain-crater-controls" hidden>
-        <label><input id="terrain-crater-enable" type="checkbox"> Place Crater in 3D</label>
       </div>
       <div class="terrain-controls" id="terrain-sculpt-controls" hidden>
-        <label><input id="terrain-sculpt-enable" type="checkbox"> Sculpt in 3D</label>
         <label>Brush <select id="terrain-sculpt-mode">
           <option value="raise">Raise</option>
           <option value="lower">Lower</option>
@@ -32,7 +36,7 @@
         <label>Radius <input id="terrain-sculpt-radius" type="number" min="0.005" max="0.5" step="0.005" value="0.055" style="width:65px"></label>
         <label>Strength <input id="terrain-sculpt-strength" type="number" min="0.001" max="1" step="0.005" value="0.045" style="width:65px"></label>
       </div>
-      <div class="terrain-controls">
+      <div class="terrain-controls view-light">
         <label>Height <input id="amplitude" type="range" min=".2" max="2" step=".1" value="1"></label>
         <label>Sun <input id="terrain-sun" type="range" min="0" max="4" step=".1" value="2.2"></label>
       </div>

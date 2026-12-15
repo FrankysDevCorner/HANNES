@@ -67,3 +67,122 @@
 main.preview-maximized .preview-analysis {
   display: none;
 }
+
+/* The tool strip belongs to the panel, outside its scrolling terrain area. */
+#preview-panel > .view-actions {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:4px;
+  overflow-x:auto;
+  padding:2px;
+  margin:-5px 0 6px;
+}
+#preview-panel .view-tool {
+  position:relative;
+  display:grid;
+  place-items:center;
+  flex:0 0 32px;
+  box-sizing:border-box;
+  width:32px;
+  height:32px;
+  min-width:32px;
+  padding:0;
+  margin:0;
+  color:var(--text);
+  background:#202e3a;
+  border:1px solid var(--line);
+  border-radius:6px;
+  cursor:pointer;
+}
+#preview-panel .view-tool input {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  margin:0;
+  cursor:inherit;
+}
+#preview-panel .view-tool:has(:disabled), #preview-panel .view-tool:disabled {
+  opacity:.45;
+  cursor:default;
+}
+#preview-panel .view-tool:hover:not(:disabled,:has(:disabled)) { border-color:var(--accent); }
+#preview-panel .view-tool:is(:has(:checked),[aria-pressed="true"]) {
+  border-color:var(--accent);
+  color:var(--accent);
+  background:#183933;
+}
+#preview-panel .view-tool:is(:focus-visible,:has(:focus-visible)) {
+  outline:2px solid var(--accent);
+  outline-offset:0;
+}
+#preview-panel .view-symbol { width:18px; height:18px; pointer-events:none; }
+#pad-edit .view-symbol, #pad-hint:empty { display:none; }
+#pad-edit[data-tool="route"] .route,
+#pad-edit[data-tool="pad"] .pad { display:block; }
+#pad-hint:not(:empty) {
+  padding:6px 10px;
+  color:var(--muted);
+  font-size:var(--hannes-font-control);
+}
+#preview-panel .preview-scroll-body { container-type:inline-size; }
+#preview-panel #terrain-view :is(.view-sources,.view-light) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:6px 8px;
+  gap:6px;
+}
+#preview-panel #terrain-view .view-light label { min-width:0; }
+#preview-panel #terrain-view .view-light input { min-width:0; width:100%; max-width:160px; }
+#preview-panel #terrain-view .view-sources select { min-width:0; }
+#main-output-controls[hidden] + label, #terrain-channel-status { grid-column:1/-1; }
+@container (max-width: 430px) {
+  #preview-panel #terrain-view .view-sources { grid-template-columns:minmax(0,1fr); }
+}
+#preview-panel:has(> .preview-scroll-body[hidden]) > .view-actions { display:none; }
+#preview-panel.preview:not(.terrain-expanded) .preview-scroll-body > #terrain-view > #three {
+  min-height:120px;
+}
+#preview-panel:has(#terrain-sculpt-controls[hidden]) #view-brush { display:none; }
+#preview-panel #terrain-sculpt-controls:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+}
+#preview-panel #terrain-sculpt-controls label:first-child { grid-column:1/-1; }
+#preview-panel #terrain-sculpt-controls input[type="number"] { min-width:0; flex:1; }
+@container (max-width: 290px) {
+  #preview-panel #terrain-sculpt-controls:not([hidden]) { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Only the contextual editing tools get a readiness marker. */
+#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush)
+.view-tool:not(:disabled, :has(:disabled)) {
+  color: #f3cb8b;
+  background: #382f24;
+  border-color: #c18b57;
+}
+#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush)
+.view-tool:not(:disabled, :has(:disabled)):hover {
+  background: #4a3927;
+  border-color: #f3cb8b;
+}
+#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush)
+.view-tool:not(:disabled, :has(:disabled), :has(:checked), [aria-pressed="true"])::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+}
+#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush)
+.view-tool:not(:disabled, :has(:disabled)):is(:has(:checked), [aria-pressed="true"]) {
+  color: #10251c;
+  background: var(--accent);
+  border-color: var(--accent);
+}

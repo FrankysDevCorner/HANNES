@@ -1,3 +1,4 @@
+import { renderRoadPoints } from "../../viewer/road-path.js";
 import { renderPresets } from "./presets.js";
 import { relatedLessons } from "../../academy/academy-content.js";
 import { registerInspectorRefresh } from "./inspector-refresh.js";
@@ -102,6 +103,12 @@ export function renderNodeProperties(id, pane) {
             if (p.id === "cells" && node.parameters.style !== "Low Poly")
                 continue;
         }
+        if (node.type === "road-path" && p.id === "points") {
+            renderRoadPoints(node, pane);
+            continue;
+        }
+        if (node.type === "building-pad" && p.id === "height" && node.parameters.target !== "Manual" && !editorState.activeGroupId)
+            continue;
         if (node.type === "material-mask" && p.id === "channels" && !editorState.activeGroupId)
             renderMaterialChannels(pane, node, p);
         else if (p.type === "image")

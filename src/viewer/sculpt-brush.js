@@ -1,5 +1,6 @@
 /** 3D sculpt brush: pointer-to-terrain picking, brush cursor and the sculpt toolbar. */
 import { get3DSculptAvailability, craterPlacementRadius, craterPlacementTarget } from "../editor/editor.js";
+import { evaluate } from "../editor/evaluation/evaluate.js";
 import { $ } from "../shared/dom.js";
 import { editorState } from "../editor/app/state.js";
 import { sculptPointer, sculptRaycaster, view } from "./state.js";
@@ -39,6 +40,23 @@ export function syncCraterToolbar() {
 export function syncSculptToolbar(state = get3DSculptAvailability()) {
   syncCraterToolbar();
   const controls = $("terrain-sculpt-controls");
+  const toggle = $("terrain-sculpt-enable");
+  const mode = $("terrain-sculpt-mode");
+  const target = state.available ? state.painter : null;
+  if (editorState.brushEdit && (editorState.brushEdit !== target || editorState.brushMask !== state.mask)) {
+    stopPainting();
+  }
+  if (target && editorState.brushEdit !== target) toggle.checked = false;
+  const mask = !!target && state.mask;
+  if (mode.dataset.mask !== String(mask)) {
+    const options = mask ? ["paint","erase","smooth"] : ["raise","lower","flatten","smooth"];
+    mode.replaceChildren(...options.map(v => new Option(v[0].toUpperCase()+v.slice(1),v)));
+    mode.dataset.mask = String(mask);
+    $("terrain-sculpt-strength").value = mask ? "0.5" : "0.045";
+  }
+  const label = target ? mask ? "Paint mask in 3D" : "Paint field in 3D" : "Sculpt in 3D";
+  toggle.setAttribute("aria-label",label);
+  toggle.closest("label").title = label;
   controls.hidden = !state.available;
   if (!state.available) {
     $("terrain-sculpt-enable").checked = false;
@@ -49,7 +67,7 @@ export function syncSculptToolbar(state = get3DSculptAvailability()) {
       state.available && $("terrain-sculpt-enable").checked ? "crosshair" : "grab";
   }
   const checkbox = $("terrain-sculpt-enable");
-  checkbox.title =
+  checkbox.title = target ? label :
     state.count > 1 && !state.selectedId
       ? "Select a Sculpt Layer node to choose which layer to paint."
       : "Paint directly onto the terrain using the active Sculpt Layer.";
@@ -140,7 +158,28 @@ function replaceBrushCursor(verts) {
   view.scene.add(view.brushCursor);
 }
 
+function stopPainting() {
+  $("terrain-sculpt-enable").checked = false;
+  updateBrushCursor(null);
+  if (!editorState.brushEdit) return;
+  editorState.brushEdit = null;
+  editorState.fieldSample = null;
+  if (editorState.snapshotPreview) editorState.resultCallback(editorState.snapshotPreview);
+}
+
 export function bindSculptBrush() {
+  const toggle = $("terrain-sculpt-enable");
+  toggle.addEventListener("change", () => {
+    if (!toggle.checked) return stopPainting();
+    const { painter, mask, available } = get3DSculptAvailability();
+    if (!painter || !available) return;
+    editorState.brushEdit = painter;
+    editorState.brushMask = mask;
+    evaluate();
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && editorState.brushEdit) stopPainting();
+  });
   window.addEventListener("hannes:sculpt-availability", (event) =>
     syncSculptToolbar(event.detail),
   );

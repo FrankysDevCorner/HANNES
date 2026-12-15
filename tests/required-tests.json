@@ -89,7 +89,9 @@
     "portable ZIP restores a texture referenced only by repeated snapshots",
     "offline Academy and current guides match the release and save workflow",
     "bad portable manifest fails before any Library write",
-    "only a release candidate offers the final build of the same version"
+    "only a release candidate offers the final build of the same version",
+    "Game Design workshop links every control, example and offline lesson",
+    "Game Design recipes produce finite editable terrain at three resolutions"
   ],
   "naming.test.mjs": [
     "migrate all known preferences and dynamic tabs without rewriting values",
@@ -140,7 +142,11 @@
     "naming_browser.NamingUpgrade.test_existing_profile"
   ],
   "browser_smoke": [
+    "browser_smoke.BrowserSmoke.test_spline_surface",
+    "browser_smoke.BrowserSmoke.test_mask_surface",
+    "browser_smoke.BrowserSmoke.test_field_surface",
     "browser_smoke.BrowserSmoke.test_asset_preview_sizes",
+    "browser_smoke.BrowserSmoke.test_building_pad_placement",
     "browser_smoke.BrowserSmoke.test_compact_layout",
     "browser_smoke.BrowserSmoke.test_control_geometry_and_quick_start_preference",
     "browser_smoke.BrowserSmoke.test_insert_node",
@@ -156,6 +162,32 @@
     "browser_smoke.BrowserSmoke.test_snapshot_retention_and_export",
     "browser_smoke.BrowserSmoke.test_startup",
     "browser_smoke.BrowserSmoke.test_toolbar_and_recovery_settings",
-    "browser_smoke.BrowserSmoke.test_workflow_keys_and_preview"
+    "browser_smoke.BrowserSmoke.test_workflow_keys_and_preview",
+    "browser_smoke.BrowserSmoke.test_road_path_placement",
+    "browser_smoke.BrowserSmoke.test_game_design_workshop",
+    "browser_smoke.BrowserSmoke.test_view_action_positions"
+  ],
+  "building-pad.test.mjs": [
+    "Pad preserves the input and starts with an empty mask",
+    "Pad is deterministic and level at three resolutions",
+    "Pad respects rotation, aspect ratio and border clipping",
+    "Pad feathers the exterior only and later pads take precedence",
+    "Pad rejects invalid controls and malformed input",
+    "Pad cache invalidates edits and bypass clears only the mask",
+    "Pad survives format 3, snapshots, recovery codec and portable ZIP",
+    "Pad reaches RAW16, PNG16 and GLB vertices"
+  ],
+  "road-path.test.mjs": [
+    "Road starts empty and has independent point lists",
+    "Road respects full width, rectangular cells, smooth shoulders and hard edges",
+    "Road samples the centreline or grades by distance and clamps signed offsets",
+    "Road interpolates bends, clips borders and supports a 64 point hairpin",
+    "Road preserves exact samples outside the mask at three deterministic resolutions",
+    "Road crossings blend different grades and stacked pads respect graph order",
+    "Road rejects invalid values at engine and project boundaries",
+    "Road library groups deep copy geometry and reject point bindings",
+    "Road cache invalidates edits and bypass clears only the mask",
+    "Road survives format 3, snapshots, recovery codec and portable ZIP",
+    "Road reaches RAW16, PNG16 and GLB vertices"
   ]
 }

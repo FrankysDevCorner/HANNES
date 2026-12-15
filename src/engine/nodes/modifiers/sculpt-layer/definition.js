@@ -3,7 +3,7 @@ export const definition = {
   native: { category: "A", implemented: true, generator: false },
   "type": "sculpt-layer",
   "label": "Sculpt Layer",
-  "category": "Modifiers",
+  "category": "Game Design",
   "description": "Paint non-destructive raise, lower, flatten and smooth strokes over an incoming heightmap. Open node properties to paint.",
   "inputs": [
     {

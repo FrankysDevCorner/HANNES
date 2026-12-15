@@ -19,7 +19,7 @@ const builtInPanels = [
   {
     id: "previews",
     slot: "preview",
-    title: "3D Preview",
+    title: "3D View",
     url: new URL("../../../viewer/panel/preview.html", import.meta.url),
     root: "#preview-panel",
     body: ".preview-scroll-body",

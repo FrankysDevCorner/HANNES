@@ -1,3 +1,4 @@
+import { validPoints } from "../../engine/nodes/game-design/road-path/definition.js";
 import { biomeConfig } from "../../engine/nodes/masks/biome-designer/implementation.js";
 import { normalizeSettings } from "./project-settings.js";
 import { seamlessSettings } from "../../engine/nodes/shared/algorithms/seamless/seamless-terrain.js";
@@ -117,7 +118,8 @@ export function validateProject(document) {
       )
         continue; // older group instances inherit exposed defaults
       check(value !== undefined, `missing parameter ${node.id}.${p.id}`);
-      if (node.type === "biome-designer" && p.id === "biomes") {
+      if (node.type === "road-path" && p.id === "points") check(validPoints(value), "invalid road points");
+      else if (node.type === "biome-designer" && p.id === "biomes") {
         check(value === "" || Array.isArray(value), `invalid ${node.id}.${p.id}`);
         try { biomeConfig({ ...node.parameters, biomes: Array.isArray(value) ? value.map(b => ({ ...b, texture: b?.texture?.assetRef ? document.assets[b.texture.assetRef] : b?.texture })) : value }); }
         catch (error) { throw new Error(`Invalid project: invalid ${node.id}.${p.id}: ${error.message}`); }

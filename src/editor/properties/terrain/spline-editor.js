@@ -5,8 +5,14 @@ import { expandGroups } from "../../../engine/groups/groups.js";
 import { evaluate, runGraph } from '../../evaluation/evaluate.js';
 import { commitGroupEdit } from '../../groups/boundary.js';
 import { captureHistory, commitHistory } from '../../project/history-controller.js';
+export const splineSelection = new WeakMap();
 export function renderSplineEditor(node, pane) {
     let curves = structuredClone(node.parameters.curves ?? []), active = 0, selected = -1, drag = null;
+    const previous = splineSelection.get(node);
+    if (previous && curves[previous.active]) {
+        active = previous.active;
+        selected = curves[active].points[previous.selected] ? previous.selected : -1;
+    }
     const controls = document.createElement('div'), canvas = document.createElement('canvas');
     canvas.width = canvas.height = 320;
     canvas.className = 'property-editor-surface property-editor-square';
@@ -78,7 +84,7 @@ export function renderSplineEditor(node, pane) {
     }
     else
         sync(); };
-    function paint() { sync(); ctx.fillStyle = '#17212b'; ctx.fillRect(0, 0, 320, 320); if (hasBackground) {
+    function paint() { splineSelection.set(node,{active, selected}); sync(); ctx.fillStyle = '#17212b'; ctx.fillRect(0, 0, 320, 320); if (hasBackground) {
         ctx.globalAlpha = .65;
         ctx.drawImage(background, 0, 0);
         ctx.globalAlpha = 1;

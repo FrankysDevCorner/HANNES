@@ -8,9 +8,88 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_spline_surface(self):
+        p = self.page
+        canvas = self.field_scene("spline")
+        p.click('#pad-edit')
+        p.wait_for_function("()=>ready() && !!tint()")
+        box=canvas.bounding_box()
+        x,y=box['x']+box['width']/2,box['y']+box['height']/2
+        for i,(dx,dy) in enumerate([(-70,0),(0,30),(70,0)]):
+            p.mouse.click(x+dx,y+dy)
+            p.wait_for_function("n=>ready() && document.querySelectorAll('#pad-overlay circle').length===n",arg=i+1)
+        p.wait_for_function("()=>tint()?.material.uniforms.field.value.image.data.some(v=>v>0)")
+        handle=p.locator('#pad-overlay circle').nth(1).bounding_box()
+        before=p.evaluate("target().parameters.curves[0].points[1]")
+        p.mouse.move(handle['x']+handle['width']/2,handle['y']+handle['height']/2)
+        p.mouse.down()
+        p.mouse.move(x,y-18,steps=4)
+        p.mouse.up()
+        p.wait_for_function("v=>ready() && target().parameters.curves[0].points[1].x!==v",arg=before['x'])
+        p.click('#pad-edit')
+        p.wait_for_function("()=>!!normal()")
+        p.click('#undo-action')
+        p.wait_for_function("v=>target().parameters.curves[0].points[1].x===v",arg=before['x'])
+
+    def field_scene(self, kind, mode="mask", reference=True):
+        p = self.page
+        p.set_viewport_size(dict(width=1600,height=960))
+        p.click('#quick-blank')
+        p.evaluate("""async ([type,mode,reference])=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {view}=await import('/src/viewer/state.js');
+          const base=reference && createNode("noise",10,40);
+          const id=createNode(type,250,40);
+          window.target=()=>s.graph.nodes.find(n=>n.id===id);
+          if(type==="field-painter") target().parameters.fieldMode=mode;
+          const out=createNode("output",500,40);
+          if(base) connect(base,"heightmap",id,"heightmap");
+          connect(id,"heightmap",out,"heightmap");
+          window.choose=()=>select(id);
+          window.ready=()=>s.fieldSample?.node===target() && s.fieldSample.surface===view.heightmap;
+          window.tint=()=>view.scene.getObjectByName("Field overlay");
+          window.normal=()=>s.snapshotPreview && s.snapshotPreview===view.heightmap && !tint();
+          choose();
+        }""",[kind,mode,reference])
+        p.wait_for_function("()=>!!normal()")
+        return p.locator('#three canvas')
+
+    def test_mask_surface(self):
+        p = self.page
+        canvas = self.field_scene("mask-painter")
+        p.click('#view-brush label')
+        p.wait_for_function("()=>ready() && !!tint()")
+        self.assertEqual(p.input_value('#terrain-sculpt-mode'),'paint')
+        box=canvas.bounding_box()
+        x,y=box['x']+box['width']/2,box['y']+box['height']/2
+        p.mouse.move(x-45,y)
+        p.mouse.down()
+        p.mouse.move(x+45,y,steps=6)
+        p.mouse.up()
+        p.wait_for_function("()=>ready() && target().parameters.strokes?.length>1 && tint()?.material.uniforms.field.value.image.data.some(v=>v>0)")
+        count=p.evaluate("target().parameters.strokes.length")
+        p.keyboard.press("Escape")
+        p.wait_for_function("()=>!!normal()")
+        p.click('#undo-action')
+        p.wait_for_function("()=>!target().parameters.strokes?.length")
+        p.click('#redo-action')
+        p.wait_for_function("n=>target().parameters.strokes?.length===n",arg=count)
+
+    def test_field_surface(self):
+        p = self.page
+        canvas = self.field_scene("field-painter","height",False)
+        p.click('#view-brush label')
+        p.wait_for_function("()=>ready() && !tint()")
+        canvas.click()
+        p.wait_for_function("()=>ready() && target().parameters.strokes?.[0]?.mode==='raise'")
+        p.click('#view-brush label')
+        p.wait_for_function("()=>!!normal()")
+
     def test_control_geometry_and_quick_start_preference(self):
         p = self.page
         for width, height in [(1920,1080), (1366,768), (1280,720)]:
@@ -398,6 +477,256 @@ class BrowserSmoke(unittest.TestCase):
 
     def tearDown(self):
         self.assertEqual(self.errors, [], 'Uncaught browser errors')
+
+    def test_game_design_workshop(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""document.dispatchEvent(new CustomEvent('hannes:open-academy',
+            {detail:{lesson:'game-design-roads-and-pads'}}))""")
+        academy = p.locator('#hannes-academy')
+        expect(academy).to_contain_text('Roads and Building Sites')
+        expect(academy.locator('button[data-template]')).to_have_count(3)
+        for node, label in [('building-pad','Pad mask'), ('road-path','Road mask')]:
+            academy.locator(f'button[data-node="{node}"]').click()
+            book = p.locator('#hannes-node-handbook article')
+            expect(book).to_contain_text(label)
+            book.locator('[data-lesson="game-design-roads-and-pads"]').click()
+        academy.locator('[data-template="mountain-road"]').click()
+        entry = p.locator('#hannes-library-modal .library-entry').filter(has_text='Mountain Road').first
+        expect(entry).to_be_visible()
+        entry.locator('img').evaluate('(img)=>img.decode()')
+        entry.get_by_role('button', name='Insert nodes', exact=True).click()
+        expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=20000)
+        self.assertEqual(p.evaluate("""async()=>{
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          return s.graph.nodes.map(n=>n.type);
+        }"""), ['noise','road-path','building-pad','terrain-output-simple'])
+
+    def test_view_action_positions(self):
+        p = self.page
+        p.click('#quick-blank')
+        expect(p.locator('.preview-dock-heading')).to_contain_text('3D View')
+        tools = p.locator('#preview-panel .view-actions')
+        expect(tools).to_be_visible()
+        previous = None
+        for width, height in [(1920,1080),(1366,768),(1280,720),(390,844)]:
+            p.set_viewport_size(dict(width=width,height=height))
+            p.wait_for_timeout(200)
+            result = tools.evaluate("""bar=>{
+              const rect=bar.getBoundingClientRect();
+              const items=[...bar.querySelectorAll('.view-tool')].filter(el=>el.offsetWidth);
+              return [bar.scrollWidth<=bar.clientWidth,items.map(el=>{
+                const r=el.getBoundingClientRect();
+                return [Math.round(r.x-rect.x),Math.round(r.y-rect.y),r.width,r.height,el.title];
+              })];
+            }""")
+            self.assertTrue(result[0])
+            self.assertEqual(len(result[1]),5)
+            self.assertEqual(len(set(row[1] for row in result[1])),1)
+            self.assertTrue(all(row[2:4]==[32,32] and row[4] for row in result[1]))
+            if previous is not None:
+                self.assertEqual(previous,result[1])
+            previous = result[1]
+        p.set_viewport_size(dict(width=1366,height=768))
+        spin = p.locator('#terrain-spin')
+        spin.focus()
+        was_checked = spin.is_checked()
+        p.keyboard.press('Space')
+        self.assertNotEqual(was_checked,spin.is_checked())
+        spin.click()
+        self.assertEqual(was_checked,spin.is_checked())
+        p.click('#terrain-reset')
+        p.click('#terrain-expand')
+        expect(p.locator('#terrain-expand')).to_have_attribute('aria-pressed','true')
+        expect(tools).to_be_visible()
+
+    def test_road_path_placement(self):
+        p = self.page
+        p.set_viewport_size(dict(width=1920, height=1080))
+        p.click('#quick-blank')
+        p.evaluate("""async () => {
+            const {createNode, connect} = await import('/src/editor/graph/model.js');
+            const {select} = await import('/src/editor/graph/selection.js');
+            const n = createNode('noise', 10, 70);
+            const a = createNode('road-path', 260, 60);
+            const o = createNode('output', 540, 60);
+            connect(n, 'heightmap', a, 'heightmap');
+            connect(a, 'heightmap', o, 'heightmap');
+            select(a);
+        }""")
+        def ready():
+            expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=20000)
+        def params():
+            return p.evaluate("""async () => {
+              const {editorState:s} = await import('/src/editor/app/state.js');
+              return s.graph.nodes.find(n=>n.type==='road-path').parameters;
+            }""")
+        ready()
+        self.assertEqual(params()['points'], [])
+        icon = p.locator('#pad-edit .route')
+        expect(icon).to_be_visible()
+        p.click('#pad-edit')
+        expect(icon).to_be_visible()
+        expect(p.locator('#pad-edit')).to_have_attribute('aria-pressed', 'true')
+        expect(p.locator('#pad-edit')).to_have_css('background-color', 'rgb(141, 199, 163)')
+        canvas = p.locator('#three canvas')
+        box = canvas.bounding_box()
+        x, y = box['x']+box['width']/2, box['y']+box['height']/2
+        p.mouse.click(x-54, y)
+        ready()
+        expect(p.locator('#pad-hint')).to_contain_text('one more')
+        p.mouse.click(x+54, y)
+        ready()
+        original = params()['points']
+        self.assertEqual(len(original), 2)
+        def grip(name, i):
+            el = p.locator(f'[data-grip="{name}"][data-index="{i}"]')
+            expect(el).to_be_visible(timeout=12000)
+            pos = el.bounding_box()
+            return pos['x']+pos['width']/2, pos['y']+pos['height']/2
+        p.mouse.click(*grip('insert', 1))
+        ready()
+        inserted = params()['points']
+        self.assertEqual(len(inserted), 3)
+        for cancel in (True, False):
+            a, b = grip('point', 1)
+            p.mouse.move(a, b)
+            p.mouse.down()
+            p.mouse.move(a+8, b-23, steps=4)
+            if cancel:
+                p.keyboard.press('Escape')
+            p.mouse.up()
+            ready()
+            self.assertEqual(params()['points']==inserted, cancel)
+        moved = params()['points']
+        p.click('#undo-action')
+        ready()
+        self.assertEqual(params()['points'], inserted)
+        p.click('#redo-action')
+        ready()
+        self.assertEqual(params()['points'], moved)
+        p.select_option('#road-point', '1')
+        p.click('#road-remove')
+        ready()
+        self.assertEqual(params()['points'], original)
+        p.select_option('#road-point', '1')
+        p.fill('#road-x','0.75')
+        p.press('#road-x','Tab')
+        ready()
+        self.assertEqual(params()['points'][1]['x'], 0.75)
+        self.assertTrue(p.evaluate("""async () => {
+          const {editorState:s} = await import('/src/editor/app/state.js');
+          return !!s.evaluationWorker && s.workerAvailable && s.snapshotPreview.metadata.operation==='road-path';
+        }"""))
+        p.evaluate("window.dispatchEvent(new Event('pagehide'))")
+        p.wait_for_function("""async () => {
+          const {decodeSnapshotProject} = await import('/src/editor/project/snapshots.js');
+          const records = await new Promise(resolve => {
+            const open = indexedDB.open('hannes-recovery-v3');
+            open.onsuccess = () => {
+              const db = open.result;
+              if (!db.objectStoreNames.contains('drafts')) { db.close(); resolve([]); return; }
+              const read = db.transaction('drafts').objectStore('drafts').getAll();
+              read.onsuccess = () => { db.close(); resolve(read.result); };
+            };
+          });
+          return records.some(r=>decodeSnapshotProject(r.text).graph.nodes.some(n=>
+            n.type==='road-path' && n.parameters.points.length===2 && n.parameters.points[1].x===0.75));
+        }""",timeout=12000)
+
+    def test_building_pad_placement(self):
+        p = self.page
+        p.set_viewport_size(dict(width=1920, height=1080))
+        p.click('#quick-blank')
+        p.evaluate("""async () => {
+            const {createNode, connect} = await import('/src/editor/graph/model.js');
+            const {select} = await import('/src/editor/graph/selection.js');
+            const n = createNode('noise', 10, 70);
+            const a = createNode('building-pad', 260, 60);
+            const o = createNode('output', 540, 60);
+            connect(n, 'heightmap', a, 'heightmap');
+            connect(a, 'heightmap', o, 'heightmap');
+            select(a);
+        }""")
+        def ready():
+            expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=20000)
+        def params():
+            return p.evaluate("""async () => {
+              const {editorState:s} = await import('/src/editor/app/state.js');
+              return s.graph.nodes.find(n=>n.type==='building-pad').parameters;
+            }""")
+        def drag(name, dx, dy, cancel=False):
+            grip = p.locator('[data-grip='+name+']')
+            expect(grip).to_be_visible(timeout=12000)
+            box = grip.bounding_box()
+            x, y = box['x']+box['width']/2, box['y']+box['height']/2
+            p.mouse.move(x, y)
+            p.mouse.down()
+            p.mouse.move(x+dx, y+dy, steps=4)
+            if cancel:
+                p.keyboard.press('Escape')
+            p.mouse.up()
+            ready()
+        ready()
+        self.assertFalse(params()['placed'])
+        icon = p.locator('#pad-edit .pad')
+        expect(icon).to_be_visible()
+        p.click('#pad-edit')
+        expect(icon).to_be_visible()
+        expect(p.locator('#pad-edit')).to_have_attribute('aria-pressed', 'true')
+        expect(p.locator('#pad-edit')).to_have_css('background-color', 'rgb(141, 199, 163)')
+        p.locator('#three canvas').click()
+        ready()
+        self.assertTrue(params()['placed'])
+        before = params()
+        drag('move', 12, 4, True)
+        self.assertEqual(params(), before)
+        drag('width', 14, 8)
+        self.assertGreater(params()['width'], before['width'])
+        drag('length', -14, 8)
+        self.assertGreater(params()['length'], before['length'])
+        drag('rotate', 6, 18)
+        self.assertNotEqual(params()['rotation'], 0)
+        previous = params()
+        drag('move', 12, 3)
+        final = params()
+        self.assertNotEqual(previous['x'], final['x'])
+        p.click('#undo-action')
+        ready()
+        self.assertEqual(params(), previous)
+        p.click('#redo-action')
+        ready()
+        self.assertEqual(params(), final)
+        self.assertTrue(p.evaluate("""async () => {
+          const {editorState:s} = await import('/src/editor/app/state.js');
+          return !!s.evaluationWorker && s.workerAvailable && Number.isFinite(s.snapshotPreview.metadata.padHeight);
+        }"""))
+        auto = p.evaluate("""async () => {
+          const {editorState:s} = await import('/src/editor/app/state.js');
+          return s.snapshotPreview.metadata.padHeight;
+        }""")
+        p.select_option('#inspector-field-target','Manual')
+        ready()
+        expect(p.locator('#inspector-field-height')).to_be_visible()
+        self.assertAlmostEqual(params()['height'],auto,places=5)
+        p.click('#pad-edit')
+        p.keyboard.press('Escape')
+        expect(p.locator('#pad-overlay')).to_have_count(0)
+        p.evaluate("window.dispatchEvent(new Event('pagehide'))")
+        p.wait_for_function("""async () => {
+          const {decodeSnapshotProject} = await import('/src/editor/project/snapshots.js');
+          const records = await new Promise(resolve => {
+            const open = indexedDB.open('hannes-recovery-v3');
+            open.onsuccess = () => {
+              const db = open.result;
+              if (!db.objectStoreNames.contains('drafts')) { db.close(); resolve([]); return; }
+              const read = db.transaction('drafts').objectStore('drafts').getAll();
+              read.onsuccess = () => { db.close(); resolve(read.result); };
+            };
+          });
+          return records.some(r=>decodeSnapshotProject(r.text).graph.nodes.some(n=>
+            n.type==='building-pad' && n.parameters.placed && n.parameters.target==='Manual'));
+        }""",timeout=12000)
 
     def test_compact_layout(self):
         p = self.page

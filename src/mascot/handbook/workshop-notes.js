@@ -118,7 +118,7 @@ export const workshopNotes = {
     },
     'seamless-terrain-output': {
         overview: 'Generate a square terrain grid for preview. Continuous mode evaluates a shared domain; outer wrapping is separate. To export the continuous mosaic, use the Seamless Terrain modifier feeding Terrain Output (Simple).',
-        example: 'Open Continuous Tile Export. Set Tile Grid Size to 2 and inspect the joins in 3D Preview. Right-click Export for the final mosaic and individual shared-border tiles.',
+        example: 'Open Continuous Tile Export. Set Tile Grid Size to 2 and inspect the joins in 3D View. Right-click Export for the final mosaic and individual shared-border tiles.',
         tips: 'Continuous mode joins adjacent tiles by evaluating a shared domain. Wrapped outer edges are a separate option; a seamless internal join does not guarantee a repeating outer boundary.'
     },
 };

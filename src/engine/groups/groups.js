@@ -1,3 +1,4 @@
+import { validPoints } from "../nodes/game-design/road-path/definition.js";
 import { parameterTargets, mappedParameterValue, numericParameter } from "./parameter-links.js";
 import { getOperation } from "../nodes/registry.js";
 import { evaluateGraph } from "../core/graph.js";
@@ -22,6 +23,10 @@ export function expandGroups(graph, groups = [], requestedOutputs = null) {
   );
   requireValid(Array.isArray(groups), "groups must be an array");
   const templates = new Map();
+  function checkRoad(n) {
+    if (n.type === "road-path") requireValid(validPoints(n.parameters?.points), "invalid road points");
+  }
+  graph.nodes.forEach(checkRoad);
   for (const group of groups) {
     requireValid(
       group && typeof group.id === "string" && group.id.length > 0 && !templates.has(group.id),
@@ -53,6 +58,7 @@ export function expandGroups(graph, groups = [], requestedOutputs = null) {
       group.parameters === undefined || Array.isArray(group.parameters),
       "invalid group parameters",
     );
+    group.nodes.forEach(checkRoad);
     const parameterIds = new Set();
     const linkedTargets = new Set();
     for (const param of group.parameters ?? []) {
@@ -76,7 +82,7 @@ export function expandGroups(graph, groups = [], requestedOutputs = null) {
         normalizeScriptControls(target.parameters?.scriptControls)
           .some((control) => `script-control:${control.id}` === binding.parameter);
       requireValid(
-        scriptControlTarget || definition.some((p) => p.id === binding.parameter),
+        scriptControlTarget || definition.some((p) => p.id === binding.parameter && p.type !== "points"),
         `unknown parameter target ${binding?.node}.${binding?.parameter}`,
       );
       const key = JSON.stringify([binding.node,binding.parameter]);
@@ -143,6 +149,7 @@ export function expandGroups(graph, groups = [], requestedOutputs = null) {
           id: `${prefix}${node.id}`,
           ...(node.type === "world" ? {worldContext:{graph:localGraph,groups,...(Array.isArray(node.parameters?.worldInputs)?{worldId:node.id}:{})}} : {}),
           parameters: { ...node.parameters, ...plainOverrides,
+            ...(node.type === "road-path" ? {points: structuredClone(node.parameters.points)} : {}),
             ...(scriptControls !== undefined ? {scriptControls} : {}) },
         });
       }

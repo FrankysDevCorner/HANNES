@@ -1,11 +1,15 @@
 /* Private refinement: preserve dark surfaces and semantic node colors. */
-/* Shared optical alignment: favicon artwork is vertically centered in its viewBox. */
-.hannes-brand-lockup { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+/* Use the wordmark as the inline baseline. The mountain spans y=15..53 in a 64-unit viewBox. */
+.hannes-brand-lockup { display: inline-flex; align-items: center; gap: 6px; vertical-align: baseline; }
 .hannes-welcome-mark > .hannes-brand-lockup { color: inherit; margin: 0; }
-.hannes-brand-lockup > img { display: block; width: 25px; height: 25px; flex: none; }
-.hannes-welcome-mark .hannes-brand-lockup > b { font-weight: inherit; }
+.hannes-brand-lockup > img { display: block; width: 25px; height: 25px; flex: none; position: relative; top: -1px; }
+.hannes-welcome-mark .hannes-brand-lockup > b { align-self: baseline; font-weight: inherit; }
 .graph-brand > .hannes-brand-lockup { align-self: flex-start; }
 .graph-brand > .hannes-brand-lockup > img { width: 22px; height: 22px; }
+/* On narrow phones the minimap covers the bottom of the wordmark. */
+@media (max-width: 410px) {
+  #graph-stage:has(#graph-minimap:not([hidden])) > .graph-brand { top: 5px; bottom: auto; }
+}
 button.hannes-single-control { display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1; }
 button.hannes-single-control > svg { flex-shrink: 0; }
 /* Leave room between the scroll surface and the 5px resize grip. */
