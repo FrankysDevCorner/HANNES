@@ -1,5 +1,7 @@
 {
   "engine.test.mjs": [
+    "3D tools follow the focused input branch and ignore insertion order",
+    "3D tools deduplicate joined branches and respect bypass and output changes",
     "noise is deterministic and seed-sensitive",
     "noise dimensions and finite normalized samples: 2",
     "noise dimensions and finite normalized samples: 8",
@@ -142,6 +144,13 @@
     "naming_browser.NamingUpgrade.test_existing_profile"
   ],
   "browser_smoke": [
+    "browser_smoke.BrowserSmoke.test_angular_slope_workshop",
+    "browser_smoke.BrowserSmoke.test_river_path_placement",
+    "browser_smoke.BrowserSmoke.test_group_field_tools",
+    "browser_smoke.BrowserSmoke.test_group_terrain_tools",
+    "browser_smoke.BrowserSmoke.test_remaining_tool_availability",
+    "browser_smoke.BrowserSmoke.test_sculpt_availability",
+    "browser_smoke.BrowserSmoke.test_connected_terrain_tools",
     "browser_smoke.BrowserSmoke.test_spline_surface",
     "browser_smoke.BrowserSmoke.test_mask_surface",
     "browser_smoke.BrowserSmoke.test_field_surface",
@@ -178,6 +187,12 @@
     "Pad reaches RAW16, PNG16 and GLB vertices"
   ],
   "road-path.test.mjs": [
+    "Angular slopes use world spacing at all four edges and resolutions",
+    "Format 3 still accepts historical relative slope parameters without rewriting",
+    "River grade follows cumulative length through a U bend with unequal spans",
+    "River cuts only and limits the drop on low ground",
+    "River survives snapshots, group expansion and terrain exports",
+
     "Road starts empty and has independent point lists",
     "Road respects full width, rectangular cells, smooth shoulders and hard edges",
     "Road samples the centreline or grades by distance and clamps signed offsets",

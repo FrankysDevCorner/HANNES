@@ -91,7 +91,24 @@ export function slope(a, p) {
     "slope",
   );
 }
+function angularSlopeMask(a, p) {
+  validate(a);
+  const {sizeX=100,sizeY=100,heightSpan=40,minAngle=0,maxAngle=15,softnessDeg=0}=p;
+  if (![sizeX,sizeY,heightSpan,minAngle,maxAngle,softnessDeg].every(Number.isFinite) ||
+      sizeX<=0 || sizeY<=0 || heightSpan<0 ||
+      [minAngle,maxAngle,softnessDeg].some(v=>v<0 || v>90)) throw RangeError("Invalid angle or terrain scale.");
+  const w=a.width-1, h=a.height-1;
+  const angles=createHeightmap(a.width,a.height,(x,y)=>{
+    // Use the physical distance between the samples, including one-sided edges.
+    const l=Math.max(0,x-1), r=Math.min(w,x+1), t=Math.max(0,y-1), b=Math.min(h,y+1);
+    const dx=w ? (sample(a,r,y)-sample(a,l,y))*heightSpan*w/((r-l)*sizeX) : 0;
+    const dy=h ? (sample(a,x,b)-sample(a,x,t))*heightSpan*h/((b-t)*sizeY) : 0;
+    return Math.atan(Math.hypot(dx,dy))*2/Math.PI;
+  },"slope-degrees");
+  return heightBandMask(angles,{low:minAngle/90,high:maxAngle/90,feather:softnessDeg/90});
+}
 export function slopeMask(a, p) {
+  if (p.units==="Degrees") return angularSlopeMask(a,p);
   const start = p.low ?? 0.25,
     end = p.high ?? 0.75,
     feather = p.feather ?? 0.05,

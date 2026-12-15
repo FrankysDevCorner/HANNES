@@ -6,7 +6,8 @@ import { padFrame } from "../engine/nodes/game-design/building-pad/implementatio
 import { sampleHeight } from "../engine/nodes/shared/terrain-sampling.js";
 import { editorState as state } from "../editor/app/state.js";
 import { evaluate } from "../editor/evaluation/evaluate.js";
-import { captureHistory, commitHistory } from "../editor/project/history-controller.js";
+import { commitGroupEdit } from "../editor/groups/boundary.js";
+import { localTerrainNode, instanceKey, terrainScope } from "../editor/app/terrain-scope.js";
 import { showProperties } from "../editor/graph/selection.js";
 import { cancelCraterPlacement } from "../editor/app/crater-placement.js";
 import { $ } from "../shared/dom.js";
@@ -16,26 +17,29 @@ import { previewElevation } from "./field-preview.js";
 
 let overlay, gesture, handles = [], lastFrame, bound = false;
 export const editingTerrainPlacement = () => state.padEdit;
-const selected = () => state.graph.nodes.find(n => n.id === state.selected && ["building-pad","road-path","spline"].includes(n.type));
+const selected = () => {
+  const n = localTerrainNode();
+  return ["building-pad","road-path","river-path","spline"].includes(n?.type) ? n : null;
+};
 const round = (n, scale) => Math.round(n * scale) / scale;
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 
-function unavailable(node) {
-  if (state.activeGroupId) return "Edit terrain in the root graph.";
-  if (node.bypassed) return "Enable the node to edit this pad.";
+export function placementUnavailable(node,scope=terrainScope(),key=instanceKey(node.id)) {
+  if (scope.locked.has(key)) return "Placement is controlled by group parameters.";
+  if (node.bypassed) return "Enable this node to edit it.";
   const output = state.graph.nodes.find(n => n.id === state.selectedMainOutputId);
-  if (!output || (node.type !== "spline" && !state.graph.connections.some(c => c.to.node === node.id)))
+  if (!output || (node.type !== "spline" && !scope.graph.connections.some(c => c.to.node === key)))
     return "Connect a heightmap and a Terrain Output.";
   if (output.parameters?.gridSize > 1 || output.parameters?.wrapOuterEdges ||
       view.mesh?.userData.planetMaterial || view.heightmap?.metadata?.spherical)
     return "Use a single planar terrain for placement.";
   const path = new Set([output.id]);
   for (const id of path) {
-    for (const edge of state.graph.connections)
-      if (edge.to.node === id && (node.type === "spline" || edge.from.node !== node.id || edge.from.output === "heightmap"))
+    for (const edge of scope.graph.connections)
+      if (edge.to.node === id && (node.type === "spline" || edge.from.node !== key || edge.from.output === "heightmap"))
         path.add(edge.from.node);
   }
-  return path.has(node.id) ? "" : "Connect Terrain to the selected output.";
+  return path.has(key) ? "" : "Connect Terrain to the selected output.";
 }
 
 function resetGesture() {
@@ -55,18 +59,19 @@ function finish(restore = true) {
 }
 function sync() {
   const node = selected();
-  const reason = node ? unavailable(node) : "";
+  const reason = node ? placementUnavailable(node) : "";
   if (state.padEdit && (state.padEdit !== node || reason)) finish();
   $("pad-controls").hidden = !node;
   if (!node) { $("pad-hint").textContent = ""; return; }
   const button = $("pad-edit");
   button.disabled = !!reason;
-  const action = state.padEdit ? "Done" : node.type === "spline" ? "Edit spline" : node.type === "road-path" ? "Edit path" : node.parameters.placed ? "Edit pad" : "Place pad";
-  button.title = action;
-  button.setAttribute("aria-label",action);
+  const action = state.padEdit ? "Done" : node.type === "spline" ? "Edit spline" : node.type === "river-path" ? "Edit river" : node.type === "road-path" ? "Edit path" : node.parameters.placed ? "Edit pad" : "Place pad";
+  button.title = button.dataset.toolLabel && button.dataset.targetNode === instanceKey(node.id)
+    ? action+" · "+button.dataset.toolLabel : action;
+  button.setAttribute("aria-label",button.title);
   button.dataset.tool = node.type !== "building-pad" ? "route" : "pad";
   button.setAttribute("aria-pressed", String(!!state.padEdit));
-  $("pad-hint").textContent = reason || (!state.padEdit ? "" : node.type === "spline" ? "Tap to add, drag a point. Choose the curve in Properties." : node.type === "road-path" ? roadHint(node) : node.parameters.placed
+  $("pad-hint").textContent = reason || (!state.padEdit ? "" : node.type === "spline" ? "Tap to add, drag a point. Choose the curve in Properties." : ["road-path","river-path"].includes(node.type) ? roadHint(node) : node.parameters.placed
     ? "Drag the centre, square edges or rotation ring." : "Tap the terrain to place the centre.");
 }
 function toggle() {
@@ -78,7 +83,7 @@ function toggle() {
     if (pending) evaluate();
     return;
   }
-  if (!node || unavailable(node)) return;
+  if (!node || placementUnavailable(node)) return;
   cancelCraterPlacement();
   $("terrain-sculpt-enable").checked = false;
   updateBrushCursor(null);
@@ -89,7 +94,7 @@ function toggle() {
   overlay.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden";
   $("three").append(overlay);
   sync();
-  if (state.padSample?.node !== node || !state.snapshotPreview || view.heightmap !== state.snapshotPreview ||
+  if (state.activeGroupId || state.padSample?.node !== node || !state.snapshotPreview || view.heightmap !== state.snapshotPreview ||
       !state.graph.connections.some(c => c.from.node === node.id && c.from.output === "heightmap" &&
         c.to.node === state.selectedMainOutputId && c.to.input === "heightmap")) evaluate();
 }
@@ -239,7 +244,7 @@ function draft(g, event) {
     points[index]={...points[index],x:round(point.x,100000),y:round(point.y,100000)};
     return {...g.initial,curves};
   }
-  if (g.node.type==="road-path") {
+  if (["road-path","river-path"].includes(g.node.type)) {
     const point=g.kind==="insert" && !g.moved ? g.grip.point : terrainPoint(event);
     return roadDraft(g,point && {x:round(point.x,100000),y:round(point.y,100000)});
   }
@@ -311,14 +316,12 @@ function up(e) {
   if (!g.moved && g.kind!=="place" && g.kind!=="insert") return;
   const next=draft(g,e);
   if (!next) return;
-  if (g.node.type==="road-path" && JSON.stringify(next.points)===JSON.stringify(g.initial.points)) return;
+  if (["road-path","river-path"].includes(g.node.type) && JSON.stringify(next.points)===JSON.stringify(g.initial.points)) return;
   if (Object.keys(next).every(k=>next[k]===g.initial[k])) return;
-  const before=captureHistory();
-  g.node.parameters=next;
-  commitHistory(before);
+  if (commitGroupEdit(()=>{ g.node.parameters=next; })===false) return;
   if (g.node.type==="spline") splineSelection.set(g.node,{active:g.curve,
     selected:g.grip?.index ?? next.curves[g.curve].points.length-1});
-  if (g.node.type==="road-path") selectPoint(g.node,g.grip?.index ?? next.points.length-1);
+  if (["road-path","river-path"].includes(g.node.type)) selectPoint(g.node,g.grip?.index ?? next.points.length-1);
   else showProperties(g.node.id);
   sync();
   evaluate();

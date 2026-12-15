@@ -139,6 +139,7 @@ export function renderParameterRow(id, pane, node, p) {
         if (row) row.style.display = value === "blend" ? "" : "none";
       }
       if (node.type === "building-pad" && p.id === "target") showProperties(id);
+      if (node.type === "slope-mask" && p.id === "units") showProperties(id);
       if (node.type.startsWith("reroute-")) render();
       if (node.type === "terrain-composer" && ["gridSize","tileResolution"].includes(p.id)) { render(); showProperties(id); }
       if ((["remap", "curve-remap"].includes(node.type) && p.id === "mode") || (node.type === "combine" && p.id === "operation")) showProperties(id);

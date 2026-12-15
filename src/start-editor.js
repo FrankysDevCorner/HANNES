@@ -1,3 +1,4 @@
+import { bindConnectedTools } from "./viewer/connected-tools.js";
 import { initializeGraphAnchors } from "./editor/app/state.js";
 import { initializeParameterLinkEvents } from "./editor/groups/visual-parameter-links.js";
 import { initializeWireEvents } from "./editor/graph/wires.js";
@@ -37,6 +38,7 @@ export async function startEditor(panels, startupStep) {
   initializePerformanceDiagnostics();
   initializeTaskMonitor();
   syncSculptToolbar();
+  bindConnectedTools();
   await startupStep(2, "3D viewer initialized");
   initializeWorkspace(panels, { onResize: resize });
   initializePanelTabs(panels, { onResize: resize });

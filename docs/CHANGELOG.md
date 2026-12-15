@@ -2,6 +2,17 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.5.4] — Stable · Build 42.1.0.38
+
+**Rivers, slopes and connected 3D tools**
+
+- **River Path** carves a channel from source to mouth. Place points in 3D View, adjust the bed, banks and total drop, and use the river mask for materials. The grade follows the length of the path through bends. Low ground can limit the drop. This tool shapes terrain without simulating water.
+- **Slope Mask** now offers Degrees alongside Relative. Enter terrain width, length and vertical range to select slopes at game scale. Existing projects keep their relative thresholds.
+- **3D View** shows the editing tools on the selected branch, including tools inside node groups. Numbered icons distinguish repeated tools. Hover to identify the node and group instance. Shared definitions still affect all their instances.
+- **Academy and Library** include River Bends and Gentle Ground, with two editable templates. In Gentle Ground, choose **Material → Channel: Albedo** to see white areas at or below 15°.
+
+**Compatibility** — Project format 3 is unchanged. Keep a separate copy before using the new tools. Earlier builds cannot evaluate River Path or interpret degree-based slope settings. Open pre-format-3 files with their original builds.
+
 ## [1.5.3] — Stable · Build 42.1.0.37
 
 **Game Design Update** — Project format 3 is unchanged.

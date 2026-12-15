@@ -1,6 +1,6 @@
 # HANNES
 
-> **Project compatibility** — HANNES 1.5.3 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.3. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+> **Project compatibility** — HANNES 1.5.4 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.4. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
 
 **Heightmap Advanced Node Network Editing System**
 
@@ -77,7 +77,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: **1.5.3 Stable**. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.5.4 Stable**. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 
@@ -96,7 +96,7 @@ On all platforms, open http://localhost:8000 in a modern desktop browser with We
 ## Create and explore
 
 - Build terrain with procedural generators, filters and simulations.
-- Shape roads and prepare building sites directly in the 3D view with Game Design nodes and optional material masks.
+- Carve river channels, shape roads and prepare building sites directly in the 3D view with Game Design nodes and optional material masks.
 - Start with the Terrain Wizard or explore built-in templates and edit their node graphs.
 - Discover contextual parameter guidance and compatible node suggestions.
 - Create custom algorithms with Script Nodes and reusable node groups.

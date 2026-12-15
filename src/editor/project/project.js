@@ -113,12 +113,13 @@ export function validateProject(document) {
       if (
         value === undefined &&
         (node.type === "group" ||
+          (node.type === "slope-mask" && ["units","minAngle","maxAngle","softnessDeg","sizeX","sizeY","heightSpan"].includes(p.id)) ||
           (node.type === "seamless-terrain-output" && p.id === "interpolation") ||
           (node.type.startsWith("reroute-") && p.id === "enabled"))
       )
         continue; // older group instances inherit exposed defaults
       check(value !== undefined, `missing parameter ${node.id}.${p.id}`);
-      if (node.type === "road-path" && p.id === "points") check(validPoints(value), "invalid road points");
+      if (["road-path","river-path"].includes(node.type) && p.id === "points") check(validPoints(value), node.type === "river-path" ? "invalid river points" : "invalid road points");
       else if (node.type === "biome-designer" && p.id === "biomes") {
         check(value === "" || Array.isArray(value), `invalid ${node.id}.${p.id}`);
         try { biomeConfig({ ...node.parameters, biomes: Array.isArray(value) ? value.map(b => ({ ...b, texture: b?.texture?.assetRef ? document.assets[b.texture.assetRef] : b?.texture })) : value }); }

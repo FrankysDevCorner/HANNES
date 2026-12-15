@@ -9,6 +9,7 @@ const selections = new WeakMap();
 const indexOf = node => Math.min(selections.get(node) ?? 0,node.parameters.points.length-1);
 export function roadHint(node) {
   const count=node.parameters.points.length;
+  if (node.type==="river-path" && count<2) return count ? "Place the mouth downstream." : "Tap the terrain to place the source.";
   if (!count) return "Tap the terrain to start a path.";
   if (count===1) return "Place one more point.";
   if (count===pointLimit) return "64 points. Remove a point before adding another.";
@@ -44,13 +45,13 @@ export function renderRoadPoints(node,pane) {
   }
   if (!points.length) {
     const note=document.createElement("small");
-    note.textContent="Choose Edit path in 3D View to place points.";
+    note.textContent=node.type==="river-path" ? "Choose Edit river in 3D View. Place the source first." : "Choose Edit path in 3D View to place points.";
     pane.append(note);
     return;
   }
   const list=document.createElement("select");
   list.id="road-point";
-  points.forEach((_,i)=>list.add(new Option("Point "+(i+1),String(i))));
+  points.forEach((_,i)=>list.add(new Option(node.type==="river-path" && i===0 ? "Source" : node.type==="river-path" && i===points.length-1 ? "Mouth" : "Point "+(i+1),String(i))));
   list.selectedIndex=index;
   list.onchange=()=>selectPoint(node,list.selectedIndex);
   row("Control point",list);

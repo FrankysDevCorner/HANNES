@@ -20,6 +20,13 @@ export const definition = {
     }
   ],
   "parameters": [
+    {id:"units", label:"Measure", type:"enum", options:["Relative","Degrees"], default:"Relative"},
+    {id:"minAngle", label:"Start (°)", type:"number", min:0,max:90,step:0.1,default:0},
+    {id:"maxAngle", label:"End (°)", type:"number", min:0,max:90,step:0.1,default:15},
+    {id:"softnessDeg", label:"Soft edge (°)", type:"number", min:0,max:90,step:0.1,default:0},
+    {id:"sizeX", label:"Terrain width (m)", type:"number", min:0.01,max:1000000,step:0.01,default:100},
+    {id:"sizeY", label:"Terrain length (m)", type:"number", min:0.01,max:1000000,step:0.01,default:100},
+    {id:"heightSpan", label:"Height span (m)", type:"number", min:0,max:1000000,step:0.01,default:40},
     {
       "id": "strength",
       "label": "Slope sensitivity",

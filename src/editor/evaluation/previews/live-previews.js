@@ -1,3 +1,4 @@
+import { instanceKey, terrainScope } from "../../app/terrain-scope.js";
 import { nodePreviewGraph } from "../../graph/node-preview-graph.js";
 import { drawWires } from "../../graph/wires.js";
 import { evaluationInsights } from "../performance/evaluation-insights.js";
@@ -70,30 +71,32 @@ export function evaluate({ reuseMain = false } = {}) {
   const pad = editorState.padEdit;
   const direct = editorState.graph.connections.find(c => c.to.node === editorState.selectedMainOutputId &&
     c.to.input === "heightmap" && c.from.output === "heightmap");
-  const directPad = editorState.graph.nodes.find(n => n.id === direct?.from.node && ["building-pad","road-path"].includes(n.type));
+  const directPad = editorState.graph.nodes.find(n => n.id === direct?.from.node && ["building-pad","road-path","river-path"].includes(n.type));
   editorState.padSample = null;
   const fieldNode = editorState.brushEdit || (pad?.type === "spline" ? pad : null);
+  const expanded = !!editorState.activeGroupId && !!(fieldNode || pad);
+  const surfaceGraph = expanded ? terrainScope().graph : editorState.graph;
   const overlay = fieldNode && (fieldNode.type === "spline" || editorState.brushMask);
-  const reference = overlay && editorState.graph.connections.find(c =>
-    c.to.node === fieldNode.id && c.to.input === "heightmap");
+  const reference = overlay && surfaceGraph.connections.find(c =>
+    c.to.node === instanceKey(fieldNode.id) && c.to.input === "heightmap");
   editorState.fieldSample = null;
   if (fieldNode) {
     // Separate preview jobs preserve the actual output for snapshots and export.
     let syntheticId = "__field_surface__";
-    const ids = new Set(editorState.graph.nodes.map(n => n.id));
+    const ids = new Set(surfaceGraph.nodes.map(n => n.id));
     while (ids.has(syntheticId) || ids.has(syntheticId + "_magnitude")) syntheticId += "_";
-    const graph = nodePreviewGraph(editorState.graph, fieldNode.id, { syntheticId, groups: editorState.groups });
-    jobs.push({ key:"field", phase:"Painted field", outputNodeId:syntheticId, graph });
+    const graph = nodePreviewGraph(surfaceGraph, instanceKey(fieldNode.id), { syntheticId, groups: editorState.groups });
+    jobs.push({ key:"field", expanded, phase:"Painted field", outputNodeId:syntheticId, graph });
     if (reference) {
       const connections = [...graph.connections.slice(0,-1), { from:reference.from, to:{node:syntheticId,input:"heightmap"} }];
-      jobs.push({ key:"reference", phase:"Reference terrain", outputNodeId:syntheticId, graph:{nodes:graph.nodes,connections} });
+      jobs.push({ key:"reference", expanded, phase:"Reference terrain", outputNodeId:syntheticId, graph:{nodes:graph.nodes,connections} });
     }
   } else if (pad && pad !== directPad) {
     let syntheticId = "__pad_surface__";
-    const ids = new Set(editorState.graph.nodes.map(n => n.id));
+    const ids = new Set(surfaceGraph.nodes.map(n => n.id));
     while (ids.has(syntheticId) || ids.has(syntheticId + "_magnitude")) syntheticId += "_";
-    jobs.push({ key: "pad", phase: pad.type === "road-path" ? "Road / Path" : "Building Pad", outputNodeId: syntheticId,
-      graph: nodePreviewGraph(editorState.graph, pad.id, { syntheticId, groups: editorState.groups }) });
+    jobs.push({ key: "pad", expanded, phase: pad.type === "river-path" ? "River Path" : pad.type === "road-path" ? "Road / Path" : "Building Pad", outputNodeId: syntheticId,
+      graph: nodePreviewGraph(surfaceGraph, instanceKey(pad.id), { syntheticId, groups: editorState.groups }) });
   }
   const graphScope = visibleGraph();
   const instancePath = navigationStack.map(item => item.instanceId);

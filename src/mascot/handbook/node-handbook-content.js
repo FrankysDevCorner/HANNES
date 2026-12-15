@@ -315,6 +315,19 @@ DETAILS["vector-warp"] = { ...DETAILS["vector-warp"], overview: "Samples a heigh
 DETAILS["vector-magnitude"] = { ...DETAILS["vector-magnitude"], overview: "Extracts a scalar from each vector: length, signed X/Y, angle in degrees, divergence or curl. Scale and Offset are applied without clamping.", example: "Noise \u2192 Gradient Field \u2192 Vector Magnitude (Extract: magnitude).", tips: "Use Remap or Normalize for signed values when needed. Magnitude discards direction." };
 DETAILS["reroute-vector-field"] = { ...DETAILS["reroute-vector-field"], overview: "Routes a vector connection without converting it to a heightmap.", example: "Directional Field \u2192 Reroute (vector-field) \u2192 Vector Magnitude.", tips: "Use it to organize long connections." };
 
+DETAILS['river-path'] = {
+    overview: 'Cut a channel from source to mouth. Select Edit river in 3D View. River mask is white across the bed and fades across the banks.',
+    example: 'Math Expression → River Path → Terrain Output (Simple)',
+    tips: 'Use + to insert a bend. Avoid crossings and very tight turns. A low valley can deepen upstream cuts or reduce the drop to zero. The channel never fills depressions. This is terrain shaping, not a water simulation.',
+    parameterNotes: {
+        shape: 'Straight connects points directly. Smooth rounds bends through the same points.',
+        width: 'Full bed width as a percentage of the shorter terrain span.',
+        shoulder: 'Blend on each bank as a percentage of the shorter span. Zero gives a hard edge.',
+        depth: 'Minimum cut at sampled centreline positions as a fraction of the full height range, limited by zero.',
+        fall: 'Requested source-to-mouth drop as a fraction of the height range. Distributed by distance along the curve.',
+        points: 'Place 2–64 points downstream. Drag or edit X and Y from 0 to 1. Remove a point in Properties.'
+    }
+};
 DETAILS['road-path'] = {
     overview: 'Cut or fill a corridor on a heightmap. Connect Terrain to your output and select Edit path in 3D View. Tap twice to start, then drag points. Road mask is 1 on the road and fades to 0 across the shoulder.',
     example: 'Noise → Road / Path → Building Pad → Terrain Output (Simple)',

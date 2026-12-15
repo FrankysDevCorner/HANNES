@@ -56,8 +56,15 @@ export const masksNotes = {
     "slope-mask": {
         "overview": "Select a slope interval with soft edges; reverse start and end to select its complement. Required input: Heightmap (heightmap). Output: Heightmap (heightmap).",
         "example": "Connect a compatible source to Heightmap → Slope Mask → inspect Heightmap in a downstream preview.",
-        "tips": "Start with the default settings and adjust Slope sensitivity, Slope start, Slope end, Soft edge one at a time while comparing previews.",
+        "tips": "For a 100 m square with a 40 m vertical range, choose Degrees and set End to 15 for gentle slopes. Match the dimensions to your engine.",
         "parameterNotes": {
+            "units": "Relative uses sample differences. Degrees measures the gradient at world scale.",
+            "sizeX": "Physical width from left to right in metres.",
+            "sizeY": "Physical length from top to bottom in metres.",
+            "heightSpan": "Vertical distance in metres between heights 0 and 1.",
+            "minAngle": "First angle in degrees. Reverse the endpoints to invert the mask.",
+            "maxAngle": "Second angle in degrees. Zero is flat and 90 is vertical.",
+            "softnessDeg": "Transition outside the angle range, in degrees.",
             "strength": "Scales the measured slope before testing it against the selected interval.",
             "low": "Lower boundary of the slope interval; setting it above the upper boundary selects the complement.",
             "high": "Upper boundary of the slope interval.",

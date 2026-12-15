@@ -14,7 +14,7 @@ const controlProfiles = {
   "vector-magnitude": { scale: [-10, 10, 0.1], offset: [-10, 10, 0.1] },
   "threshold-mask": { contrast: [0.001, 10, 0.01] },
   "curve-remap": { gamma: [0.01, 5, 0.01] },
-  "slope-mask": { strength: [0, 10, 0.1] },
+  "slope-mask": { strength: [0, 10, 0.1], sizeX: [1, 1000, 1], sizeY: [1, 1000, 1], heightSpan: [0, 400, 1] },
   "slope-blend": { slopeStrength: [0, 10, 0.1] },
   "directional-field": { angle: [-180, 180, 1], strength: [0, 10, 0.1] },
   "gradient-field": { strength: [0, 10, 0.1] },

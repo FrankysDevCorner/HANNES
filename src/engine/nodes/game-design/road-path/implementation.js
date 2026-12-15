@@ -1,4 +1,5 @@
-import { definition, validPoints } from "./definition.js";
+import { definition as riverDefinition } from "../river-path/definition.js";
+import { definition as roadDefinition, validPoints } from "./definition.js";
 import { sampleHeight } from "../../shared/terrain-sampling.js";
 
 const clip = (v, max=1) => Math.max(0, Math.min(max,v));
@@ -39,16 +40,43 @@ export function roadSpans(points, shape, w, h) {
   return spans;
 }
 
-export function roadPath(field, parameters={}) {
+export const roadPath = (field,p={}) => rasterPath(field,p,roadDefinition);
+export const riverPath = (field,p={}) => rasterPath(field,p,riverDefinition);
+
+// Fit the highest straight grade that stays below the sampled channel.
+// A low point limits the available drop to keep the mouth above zero.
+function riverGrade(lines,sample,p) {
+  const length=lines.reduce((n,line)=>n+line.at(-1).s,0);
+  let fall=p.fall, source=1;
+  function scan(visit) {
+    let offset=0;
+    for (const line of lines) {
+      for (let j=1;j<line.length;j++) {
+        const a=line[j-1], b=line[j], steps=Math.ceil(b.s-a.s);
+        for (let i=0;i<=steps;i++) {
+          const t=i/steps, u=clip((offset+a.s+(b.s-a.s)*t)/length);
+          visit(u,clip(sample(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)-p.depth));
+        }
+      }
+      offset+=line.at(-1).s;
+    }
+  }
+  scan((u,z)=>{ if(u<1) fall=Math.min(fall,z/(1-u)); });
+  scan((u,z)=>{ source=Math.min(source,z+fall*u); });
+  return s=>source-fall*s/(length||1);
+}
+
+function rasterPath(field,parameters,definition) {
+  const river=definition===riverDefinition;
   const {width,height,data}=field??{};
   if (![width,height].every(n=>Number.isInteger(n)&&n>=2) ||
-      !(data instanceof Float32Array) || data.length!==width*height) throw TypeError("Road / Path requires a heightmap.");
+      !(data instanceof Float32Array) || data.length!==width*height) throw TypeError(definition.label+" requires a heightmap.");
   const p={};
   for (const spec of definition.parameters) {
     const v=parameters[spec.id]===undefined ? spec.default : parameters[spec.id];
     const ok=spec.type==="points" ? validPoints(v) : spec.type==="enum" ? spec.options.includes(v)
       : Number.isFinite(v) && v>=spec.min && v<=spec.max;
-    if (!ok) throw RangeError("Invalid Road / Path parameter: "+spec.id);
+    if (!ok) throw RangeError("Invalid "+definition.label+" parameter: "+spec.id);
     p[spec.id]=v;
   }
   const terrain=new Float32Array(data), mask=new Float32Array(data.length);
@@ -58,9 +86,14 @@ export function roadPath(field, parameters={}) {
   const sample=(x,y)=>sampleHeight(field,clip(x/w),clip(y/h));
   const size=16, rows=new Map();
   // Index only tiles intersecting an expanded segment. Each list stays in path order.
-  roadSpans(p.points,p.shape,w,h).forEach((line,span)=>{
+  const lines=roadSpans(p.points,p.shape,w,h);
+  const grade=river && riverGrade(lines,sample,p);
+  let offset=0;
+  lines.forEach((line,span)=>{
     const start=line[0], end=line.at(-1);
-    const z=sample(start.x,start.y), dz=sample(end.x,end.y)-z;
+    const z=river ? grade(offset) : sample(start.x,start.y);
+    offset+=end.s;
+    const dz=(river ? grade(offset) : sample(end.x,end.y))-z;
     for (let j=1;j<line.length;j++) {
       const a=line[j-1],b=line[j],dx=b.x-a.x,dy=b.y-a.y,len=b.s-a.s;
       const seg={span,x:a.x,y:a.y,dx,dy,inv:1/(len*len),z:z+dz*a.s/end.s,dz:dz*len/end.s};
@@ -103,6 +136,14 @@ export function roadPath(field, parameters={}) {
       if(!count) continue;
       const d=Math.sqrt(best), f=d<=radius+1e-10?0:fade?clip((d-radius)/fade):1;
       if(f===1) continue;
+      if (river) {
+        let bed=Infinity;
+        for(let k=0;k<count;k++) if(distances[k]===best) bed=Math.min(bed,levels[k]);
+        const i=y*width+x;
+        mask[i]=1-f*f*(3-2*f);
+        terrain[i]=data[i]+(Math.min(data[i],clip(bed))-data[i])*mask[i];
+        continue;
+      }
       // One vote per span, independent of subdivision density. Ease between
       // competing grades near a crossing, retaining the nearest profile elsewhere.
       let sum=0,weights=0;
@@ -118,6 +159,6 @@ export function roadPath(field, parameters={}) {
       terrain[i]=f===0?target:data[i]+(target-data[i])*mask[i];
     }
   }
-  const output=(data,kind)=>({width,height,data,metadata:{...field.metadata,operation:"road-path",kind}});
-  return {heightmap:output(terrain,"terrain"),mask:output(mask,"road-mask")};
+  const output=(data,kind)=>({width,height,data,metadata:{...field.metadata,operation:definition.type,kind}});
+  return {heightmap:output(terrain,"terrain"),mask:output(mask,river?"river-mask":"road-mask")};
 }
