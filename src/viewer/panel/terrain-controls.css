@@ -145,7 +145,7 @@ main.preview-maximized .preview-analysis {
 #preview-panel.preview:not(.terrain-expanded) .preview-scroll-body > #terrain-view > #three {
   min-height:120px;
 }
-#preview-panel:has(#terrain-sculpt-controls[hidden]) #view-brush { display:none; }
+#preview-panel #view-brush[hidden] { display:none; }
 #preview-panel #terrain-sculpt-controls:not([hidden]) {
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -157,18 +157,18 @@ main.preview-maximized .preview-analysis {
 }
 
 /* Only the contextual editing tools get a readiness marker. */
-#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush)
+#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush, .connected-tool)
 .view-tool:not(:disabled, :has(:disabled)) {
   color: #f3cb8b;
   background: #382f24;
   border-color: #c18b57;
 }
-#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush)
+#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush, .connected-tool)
 .view-tool:not(:disabled, :has(:disabled)):hover {
   background: #4a3927;
   border-color: #f3cb8b;
 }
-#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush)
+#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush, .connected-tool)
 .view-tool:not(:disabled, :has(:disabled), :has(:checked), [aria-pressed="true"])::after {
   content: "";
   position: absolute;
@@ -180,9 +180,20 @@ main.preview-maximized .preview-analysis {
   background: currentColor;
   pointer-events: none;
 }
-#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush)
+#preview-panel :is(#pad-controls, #terrain-crater-controls, #view-brush, .connected-tool)
 .view-tool:not(:disabled, :has(:disabled)):is(:has(:checked), [aria-pressed="true"]) {
   color: #10251c;
   background: var(--accent);
   border-color: var(--accent);
+}
+#preview-panel .view-tool[data-ordinal]:not([data-ordinal=""])::before {
+  content:attr(data-ordinal);
+  position:absolute;
+  bottom:0;
+  right:0;
+  padding:0 2px;
+  background:inherit;
+  border-radius:4px;
+  font:700 10px/12px system-ui;
+  pointer-events:none;
 }

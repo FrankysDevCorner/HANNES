@@ -993,5 +993,32 @@
     "check": "The road changes the ground even without a material. The last pad leaves its footprint level. Changing the camera or the Height slider in 3D View does not change exported heights.",
     "challenge": "Open Hillside Settlement and offset the height of just one pad. Then open Village with Road Network and move the side road while keeping the main street and foundations usable.",
     "troubleshooting": "Use Insert nodes and a single planar output. Select the node and connect Terrain to the active output. Zoom in if plus handles overlap. A fresh path needs two distinct points. For a fresh pad choose Place pad. A graded road does not enforce a maximum slope."
+  },
+  {
+    "id": "river-and-slopes",
+    "title": "River Bends and Gentle Ground",
+    "section": "Terrain Workshops",
+    "level": "Beginner",
+    "minutes": 10,
+    "intro": "Plan a channel and check the slopes around it.",
+    "goal": "Shape a riverbed and interpret a slope mask at game scale.",
+    "templates": [
+      "river-bend",
+      "gentle-ground"
+    ],
+    "nodes": [
+      "river-path",
+      "slope-mask"
+    ],
+    "steps": [
+      "Save your work. Insert River Bend as nodes and select River Path. Choose Edit river in 3D View. The first point is the source. The last is the mouth.",
+      "Drag a bend back towards the source. Use + to insert a point. Choose Done. Compare Straight and Smooth. Increase Bank width and inspect the transition.",
+      "Vary Total drop. A low valley can limit the drop. Preview River mask to see the full channel and banks. Return to Terrain.",
+      "Insert Gentle Ground in a blank graph. Select Slope Mask. Measure is set to Degrees. In 3D View, set Material to Channel: Albedo. White marks 0–15° and blue marks steeper ground on a 100 × 100 m terrain with 40 m of vertical range.",
+      "Double Height span and compare the white area. Return to 40 m and change terrain resolution. The angle threshold stays fixed."
+    ],
+    "check": "Changing the world scale changes the angle. Camera zoom does not. A mask alone cannot prove that a route is walkable.",
+    "challenge": "Insert Slope Mask between River Path and the output. Use Degrees to locate banks steeper than 30°.",
+    "troubleshooting": "Use two or more points. Avoid overlapping bends. The river only cuts the terrain. No water is simulated. Match all three dimensions to your engine."
   }
 ]

@@ -11,6 +11,241 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_group_field_tools(self):
+        p = self.page
+        p.set_viewport_size(dict(width=1920,height=1080))
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s,positions,navigationStack}=await import('/src/editor/app/state.js');
+          const {createGroupFromSelection}=await import('/src/engine/groups/group-authoring.js');
+          const {render}=await import('/src/editor/graph/node-view.js');
+          const {evaluate}=await import('/src/editor/evaluation/evaluate.js');
+          const {navigateToDepth}=await import('/src/editor/groups/group-navigation.js');
+          const types=['noise','mask-painter','field-painter','spline','road-path','river-path','output'];
+          const ids=types.map((t,i)=>createNode(t,10+220*i,60));
+          for(let i=1;i<ids.length;i++)connect(ids[i-1],'heightmap',ids[i],'heightmap');
+          const result=createGroupFromSelection(s.graph,s.groups,ids.slice(1,6),'fields','first');
+          s.graph={...s.graph,...result.graph}; s.groups=result.groups;
+          positions.set('first',{x:300,y:60});
+          const second={...structuredClone(result.instance),id:'second'};
+          s.graph.nodes.push(second);
+          s.graph.connections.find(c=>c.to.node===ids[6]).from.node='second';
+          s.graph.connections.push({from:{node:'first',output:'heightmap'},to:{node:'second',input:'input-1'}});
+          positions.set('second',{x:560,y:60});
+          render();select(ids[6]);evaluate();
+          window.target=type=>s.groups[0].nodes.find(n=>n.type===type);
+          window.ready=type=>(s.fieldSample || s.padSample)?.node===target(type);
+          window.actions=()=>[...document.querySelectorAll('.view-tool[data-target-node]')].map(e=>e.dataset.targetNode);
+          window.root=()=>{navigateToDepth(0); select(ids[6])};
+          window.instance=()=>navigationStack[0]?.instanceId;
+          window.ids=ids;
+        }""")
+        bar=p.locator('.view-actions')
+        expect(bar.locator('.view-tool:visible')).to_have_count(15)
+        for index,kind in enumerate(['mask-painter','field-painter','spline','road-path','river-path'],1):
+            instance='first' if index%2 else 'second'
+            key=instance+'/'+p.evaluate('i=>ids[i]',index)
+            bar.locator(f'[data-target-node="{key}"]').click(timeout=7000)
+            self.assertEqual(p.evaluate("instance()"),instance)
+            p.wait_for_function('t=>ready(t)',arg=kind,timeout=14000)
+            p.locator('#three canvas').click()
+            p.wait_for_function("""t=>{const p=target(t).parameters;
+              return (p.strokes || p.points || p.curves?.[0]?.points)?.length===1}""",arg=kind,timeout=8000)
+            p.evaluate('root()')
+
+    def test_group_terrain_tools(self):
+        p = self.page
+        p.set_viewport_size(dict(width=1920,height=1080))
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s,positions,navigationStack}=await import('/src/editor/app/state.js');
+          const {createGroupFromSelection}=await import('/src/engine/groups/group-authoring.js');
+          const {render}=await import('/src/editor/graph/node-view.js');
+          const {evaluate}=await import('/src/editor/evaluation/evaluate.js');
+          const {enterGroup,navigateToDepth}=await import('/src/editor/groups/group-navigation.js');
+          const types=['noise','sculpt-layer','crater-stamp','road-path','building-pad','output'];
+          const ids=types.map((t,i)=>createNode(t,10+220*i,60));
+          for(let i=1;i<ids.length;i++)connect(ids[i-1],'heightmap',ids[i],'heightmap');
+          function group(nodes,name,id){
+            const result=createGroupFromSelection(s.graph,s.groups,nodes,name,id);
+            s.graph={...s.graph,...result.graph}; s.groups=result.groups;
+            positions.set(id,{x:300,y:60});
+          }
+          group(ids.slice(3,5),'sites','inner');
+          group([ids[1],ids[2],'inner'],'terrain','outer');
+          render();select('outer');evaluate();
+          window.path=()=>navigationStack.map(n=>n.instanceId);
+          window.params=type=>s.groups.flatMap(g=>g.nodes).find(n=>n.type===type).parameters;
+          window.goRoot=()=>{navigateToDepth(0); select(ids[5])};
+          window.goInside=()=>{enterGroup('terrain','outer');enterGroup('sites','inner');select(ids[4])};
+        }""")
+        bar=p.locator('.view-actions')
+        expect(bar.locator('.view-tool:visible')).to_have_count(9)
+        p.evaluate('goInside()')
+        expect(p.locator('#pad-edit')).to_be_enabled()
+        expect(bar.locator('.view-tool:visible')).to_have_count(9)
+        p.evaluate('goRoot()')
+        bar.locator('[data-target-node^="outer/inner/"][title^="Building Pad"]').click(timeout=6000)
+        self.assertEqual(p.evaluate('path()'),['outer','inner'])
+        p.wait_for_function("async()=>{const {editorState:s}=await import('/src/editor/app/state.js');return !!s.padEdit && s.padSample?.node===s.padEdit}",timeout=12000)
+        p.locator('#three canvas').click()
+        p.wait_for_function("()=>params('building-pad').placed",timeout=6000)
+        p.click('#undo-action')
+        self.assertFalse(p.evaluate("params('building-pad').placed"))
+        p.click('#redo-action')
+        self.assertTrue(p.evaluate("params('building-pad').placed"))
+        p.evaluate('goRoot()')
+        bar.locator('[title^="Sculpt Layer"]:visible').click(timeout=6000)
+        self.assertEqual(p.evaluate('path()'),['outer'])
+        p.wait_for_function("document.querySelector('#graph-status').textContent.includes('Editing terrain')")
+        p.locator('#three canvas').click()
+        p.wait_for_function("()=>params('sculpt-layer').strokes?.length===1",timeout=6000)
+        bar.locator('[title^="Crater Stamp"]:visible').click(timeout=6000)
+        p.locator('#three canvas').click()
+        p.wait_for_function("()=>params('crater-stamp').x!==0.5",timeout=6000)
+
+    def test_remaining_tool_availability(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect,disconnectNodePorts}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const output=createNode('output',470,60), noise=createNode('noise',10,60);
+          let id;
+          window.addTool=type=>{id=createNode(type,240,60);select(id)};
+          window.wireTool=()=>connect(id,'heightmap',output,'heightmap');
+          window.feedTool=()=>connect(noise,'heightmap',id,'heightmap');
+          window.detachTool=side=>disconnectNodePorts(id,side);
+          window.selectOutput=()=>select(output);
+          window.selectTool=()=>select(id);
+        }""")
+        for kind,selector,required in [
+            ('crater-stamp','#terrain-crater-enable',True),
+            ('mask-painter','#terrain-sculpt-enable',True),
+            ('field-painter','#terrain-sculpt-enable',False),
+            ('spline','#pad-edit',False),
+        ]:
+            with self.subTest(kind=kind):
+                p.mouse.move(1,1)
+                p.evaluate('t=>addTool(t)',kind)
+                toggle=p.locator(selector)
+                button=toggle if kind=='spline' else toggle.locator('..')
+                def disabled():
+                    expect(button).to_be_visible()
+                    expect(toggle).to_be_disabled()
+                    expect(button).to_have_css('opacity','0.45')
+                    if kind=='spline':
+                        expect(toggle).to_have_attribute('aria-pressed','false')
+                    else:
+                        self.assertFalse(toggle.is_checked())
+                disabled()
+                p.evaluate('wireTool()')
+                if required:
+                    disabled()
+                    p.evaluate('selectOutput()')
+                    expect(p.locator('.connected-tool button')).to_be_disabled()
+                    p.evaluate('selectTool();feedTool()')
+                expect(toggle).to_be_enabled()
+                expect(button).to_have_css('background-color','rgb(56, 47, 36)')
+                p.wait_for_function("document.querySelector('#graph-status').textContent.includes('Ready')")
+                button.click()
+                expect(button).to_have_css('background-color','rgb(141, 199, 163)')
+                if required:
+                    p.evaluate("detachTool('inputs')")
+                    disabled()
+                    p.evaluate("feedTool()")
+                    expect(toggle).to_be_enabled()
+                p.evaluate("detachTool('outputs')")
+                disabled()
+                p.evaluate("selectOutput()")
+                expect(p.locator('.view-tool:visible')).to_have_count(5)
+
+    def test_sculpt_availability(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect,disconnectNodePorts}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const layer=createNode('sculpt-layer',240,60);
+          window.attachOutput=()=>{
+            const output=createNode('output',470,60);
+            connect(layer,'heightmap',output,'heightmap');
+            select(layer);
+          };
+          window.attachInput=()=>{
+            const noise=createNode('noise',10,60);
+            connect(noise,'heightmap',layer,'heightmap');
+            select(layer);
+          };
+          window.detach=direction=>disconnectNodePorts(layer,direction);
+        }""")
+        button = p.locator('#view-brush label')
+        toggle = p.locator('#terrain-sculpt-enable')
+        def unavailable():
+            self.assertTrue(button.is_visible())
+            self.assertTrue(toggle.is_disabled())
+            self.assertFalse(toggle.is_checked())
+            self.assertFalse(p.locator('#terrain-sculpt-controls').is_visible())
+            expect(button).to_have_css('opacity','0.45')
+        unavailable()
+        p.evaluate('attachOutput()')
+        unavailable()
+        p.evaluate('attachInput()')
+        expect(toggle).to_be_enabled()
+        expect(button).to_have_css('background-color','rgb(56, 47, 36)')
+        button.click()
+        expect(button).to_have_css('background-color','rgb(141, 199, 163)')
+        p.evaluate("detach('inputs')")
+        unavailable()
+        p.evaluate('attachInput()')
+        expect(toggle).to_be_enabled()
+        p.evaluate("detach('outputs')")
+        unavailable()
+
+    def test_connected_terrain_tools(self):
+        p = self.page
+        p.set_viewport_size(dict(width=1920,height=1080))
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const chain=['noise','sculpt-layer','crater-stamp','road-path','road-path','building-pad','output'];
+          const ids=chain.map((_,i)=>i).reverse().map(i=>createNode(chain[i],10+210*i,40)).reverse();
+          for(let i=1;i<ids.length;i++)connect(ids[i-1],'heightmap',ids[i],'heightmap');
+          const extra=createNode('building-pad',10,360);
+          s.graph.nodes.find(n=>n.id===ids[3]).title='North road';
+          window.pick=i=>select(ids[i]);
+          window.tools=()=>[...document.querySelectorAll('.view-tool[data-target-node]')]
+            .filter(b=>b.offsetWidth).map(b=>ids.indexOf(b.dataset.targetNode));
+          window.targetIndex=()=>ids.indexOf(s.padEdit?.id);
+          window.pick(6);
+        }""")
+        p.wait_for_function("document.querySelector('#graph-status').textContent.includes('Ready')")
+        self.assertEqual(p.evaluate("tools()"),[5,4,3,2,1])
+        bar=p.locator('.view-actions')
+        road=bar.get_by_title('Road / Path 2 · North road',exact=True)
+        road.click()
+        self.assertEqual(p.evaluate('targetIndex()'),3)
+        self.assertEqual(p.evaluate('tools()'),[5,4,3,2,1])
+        bar.get_by_title('Road / Path 1',exact=True).click()
+        self.assertEqual(p.evaluate('targetIndex()'),4)
+        bar.get_by_title('Crater Stamp',exact=True).click()
+        self.assertTrue(p.is_checked('#terrain-crater-enable'))
+        self.assertEqual(p.evaluate('targetIndex()'),-1)
+        bar.get_by_title('Sculpt Layer',exact=True).first.click()
+        self.assertTrue(p.is_checked('#terrain-sculpt-enable'))
+        self.assertFalse(p.is_checked('#terrain-crater-enable'))
+        p.evaluate('pick(0)')
+        self.assertEqual(p.evaluate("tools()"),[])
+        self.assertFalse(p.is_checked('#terrain-sculpt-enable'))
+        p.evaluate('pick(3)')
+        self.assertEqual(p.evaluate("tools()"),[3,2,1])
+
     def test_spline_surface(self):
         p = self.page
         canvas = self.field_scene("spline")
@@ -204,7 +439,7 @@ class BrowserSmoke(unittest.TestCase):
                 const {authoringParameters} = await import('/src/editor/project/terrain-resolution.js');
                 const pane = document.querySelector('#node-properties'), failures = [];
                 const cases = listOperations().map(op=>[op.type,{}]);
-                cases.push(['curve-remap',{mode:'anchors'}],['combine',{operation:'blend'}],
+                cases.push(['slope-mask',{units:'Degrees'}],['curve-remap',{mode:'anchors'}],['combine',{operation:'blend'}],
                     ['combine',{operation:'smoothstep'}],['remap',{mode:'manual'}],
                     ['stylized-material',{palette:'Custom',style:'Toon'}]);
                 for (const [type,overrides] of cases) {
@@ -502,6 +737,37 @@ class BrowserSmoke(unittest.TestCase):
           return s.graph.nodes.map(n=>n.type);
         }"""), ['noise','road-path','building-pad','terrain-output-simple'])
 
+    def test_angular_slope_workshop(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""document.dispatchEvent(new CustomEvent('hannes:open-academy',
+            {detail:{lesson:'river-and-slopes'}}))""")
+        academy = p.locator('#hannes-academy')
+        expect(academy.locator('button[data-template]')).to_have_count(2)
+        academy.locator('[data-template="gentle-ground"]').click()
+        entry = p.locator('#hannes-library-modal .library-entry').filter(has_text='Gentle Ground').first
+        entry.locator('img').evaluate('(img)=>img.decode()')
+        entry.get_by_role('button',name='Insert nodes',exact=True).click()
+        expect(p.locator('#graph-status')).to_contain_text('Ready',timeout=20000)
+        p.select_option('#terrain-material','channel-albedo')
+        p.evaluate("""async()=>{
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          select(s.graph.nodes.find(n=>n.type==='slope-mask').id);
+          window.ground=()=>s.snapshotPreview.metadata.sourceColorImage.data.filter((v,i)=>i%4===0 && v===238).length;
+        }""")
+        first=p.evaluate('ground()')
+        self.assertGreater(first,0)
+        p.select_option('#inspector-field-units','Relative')
+        expect(p.locator('#inspector-field-strength')).to_be_visible()
+        p.select_option('#inspector-field-units','Degrees')
+        expect(p.locator('#inspector-field-maxAngle')).to_have_value('15')
+        p.fill('#inspector-field-heightSpan','80')
+        p.press('#inspector-field-heightSpan','Tab')
+        p.wait_for_function('n=>ground()<n',arg=first,timeout=14000)
+        p.click('#undo-action')
+        p.wait_for_function('n=>ground()===n',arg=first,timeout=14000)
+
     def test_view_action_positions(self):
         p = self.page
         p.click('#quick-blank')
@@ -541,14 +807,21 @@ class BrowserSmoke(unittest.TestCase):
         expect(tools).to_be_visible()
 
     def test_road_path_placement(self):
+        self.check_path_placement('road-path','one more')
+
+    def test_river_path_placement(self):
+        self.check_path_placement('river-path','mouth')
+
+    def check_path_placement(self,kind,hint):
         p = self.page
         p.set_viewport_size(dict(width=1920, height=1080))
         p.click('#quick-blank')
+        p.evaluate("kind=>window.pathType=kind",kind)
         p.evaluate("""async () => {
             const {createNode, connect} = await import('/src/editor/graph/model.js');
             const {select} = await import('/src/editor/graph/selection.js');
             const n = createNode('noise', 10, 70);
-            const a = createNode('road-path', 260, 60);
+            const a = createNode(window.pathType, 260, 60);
             const o = createNode('output', 540, 60);
             connect(n, 'heightmap', a, 'heightmap');
             connect(a, 'heightmap', o, 'heightmap');
@@ -559,7 +832,7 @@ class BrowserSmoke(unittest.TestCase):
         def params():
             return p.evaluate("""async () => {
               const {editorState:s} = await import('/src/editor/app/state.js');
-              return s.graph.nodes.find(n=>n.type==='road-path').parameters;
+              return s.graph.nodes.find(n=>n.type===window.pathType).parameters;
             }""")
         ready()
         self.assertEqual(params()['points'], [])
@@ -574,7 +847,7 @@ class BrowserSmoke(unittest.TestCase):
         x, y = box['x']+box['width']/2, box['y']+box['height']/2
         p.mouse.click(x-54, y)
         ready()
-        expect(p.locator('#pad-hint')).to_contain_text('one more')
+        expect(p.locator('#pad-hint')).to_contain_text(hint)
         p.mouse.click(x+54, y)
         ready()
         original = params()['points']
@@ -616,7 +889,7 @@ class BrowserSmoke(unittest.TestCase):
         self.assertEqual(params()['points'][1]['x'], 0.75)
         self.assertTrue(p.evaluate("""async () => {
           const {editorState:s} = await import('/src/editor/app/state.js');
-          return !!s.evaluationWorker && s.workerAvailable && s.snapshotPreview.metadata.operation==='road-path';
+          return !!s.evaluationWorker && s.workerAvailable && s.snapshotPreview.metadata.operation===window.pathType;
         }"""))
         p.evaluate("window.dispatchEvent(new Event('pagehide'))")
         p.wait_for_function("""async () => {
@@ -631,7 +904,7 @@ class BrowserSmoke(unittest.TestCase):
             };
           });
           return records.some(r=>decodeSnapshotProject(r.text).graph.nodes.some(n=>
-            n.type==='road-path' && n.parameters.points.length===2 && n.parameters.points[1].x===0.75));
+            n.type===window.pathType && n.parameters.points.length===2 && n.parameters.points[1].x===0.75));
         }""",timeout=12000)
 
     def test_building_pad_placement(self):
@@ -787,7 +1060,7 @@ class BrowserSmoke(unittest.TestCase):
 
     def test_startup(self):
         expect(self.page.locator('#node-palette-search')).to_be_visible()
-        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.3 · Stable · Build 42.1.0.37')
+        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.4 · Stable · Build 42.1.0.38')
 
     def test_asset_preview_sizes(self):
         p = self.page

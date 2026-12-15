@@ -1,3 +1,6 @@
+import { instanceKey, terrainScope, localTerrainNode } from "../editor/app/terrain-scope.js";
+import { hasTerrainInput, terrainTools } from "./tool-context.js";
+import { cancelCraterPlacement } from "../editor/app/crater-placement.js";
 /** 3D sculpt brush: pointer-to-terrain picking, brush cursor and the sculpt toolbar. */
 import { get3DSculptAvailability, craterPlacementRadius, craterPlacementTarget } from "../editor/editor.js";
 import { evaluate } from "../editor/evaluation/evaluate.js";
@@ -29,18 +32,30 @@ export function terrainPoint(event) {
 
 // Keep the 3D toolbar contextual; the Library and node properties remain unchanged.
 export function syncCraterToolbar() {
-  const node = editorState.graph.nodes.find(n => n.id === editorState.selected && n.type === "crater-stamp");
-  const available = Boolean(node && !editorState.activeGroupId);
-  $("terrain-crater-controls").hidden = !available;
+  const node = localTerrainNode();
+  const visible = node?.type === "crater-stamp";
+  const scope = visible && terrainScope();
+  const key = visible && instanceKey(node.id);
+  const compiled = visible && scope.byId.get(key);
+  const available = Boolean(compiled && !scope.locked.has(key) && hasTerrainInput(scope.graph,compiled) &&
+    terrainTools(scope.graph,key,editorState.selectedMainOutputId).includes(compiled));
+  if (!available && craterPlacementTarget()) cancelCraterPlacement();
+  $("terrain-crater-controls").hidden = !visible;
+  $("terrain-crater-enable").disabled = !available;
   $("terrain-crater-controls").dataset.nodeId = available ? node.id : "";
   $("terrain-crater-enable").checked = available && craterPlacementTarget() === node.id;
-  $("terrain-crater-enable").title = "Click terrain repeatedly to reposition the crater; uncheck or press Escape to finish.";
+  $("terrain-crater-enable").title = $("terrain-crater-enable").closest("label").dataset.toolLabel || "Click terrain repeatedly to reposition the crater; uncheck or press Escape to finish.";
 }
 
 export function syncSculptToolbar(state = get3DSculptAvailability()) {
   syncCraterToolbar();
   const controls = $("terrain-sculpt-controls");
   const toggle = $("terrain-sculpt-enable");
+  if (toggle.checked && toggle.dataset.layer !== state.selectedId) {
+    toggle.checked = false;
+    updateBrushCursor(null);
+  }
+  toggle.dataset.layer = state.selectedId ?? "";
   const mode = $("terrain-sculpt-mode");
   const target = state.available ? state.painter : null;
   if (editorState.brushEdit && (editorState.brushEdit !== target || editorState.brushMask !== state.mask)) {
@@ -54,9 +69,12 @@ export function syncSculptToolbar(state = get3DSculptAvailability()) {
     mode.dataset.mask = String(mask);
     $("terrain-sculpt-strength").value = mask ? "0.5" : "0.045";
   }
-  const label = target ? mask ? "Paint mask in 3D" : "Paint field in 3D" : "Sculpt in 3D";
+  const label = state.painter ? state.mask ? "Paint mask in 3D" : "Paint field in 3D" : "Sculpt in 3D";
   toggle.setAttribute("aria-label",label);
   toggle.closest("label").title = label;
+  const selectedBrush = state.painter || localTerrainNode()?.type === "sculpt-layer";
+  $("view-brush").hidden = !selectedBrush;
+  toggle.disabled = !state.available;
   controls.hidden = !state.available;
   if (!state.available) {
     $("terrain-sculpt-enable").checked = false;
@@ -67,7 +85,7 @@ export function syncSculptToolbar(state = get3DSculptAvailability()) {
       state.available && $("terrain-sculpt-enable").checked ? "crosshair" : "grab";
   }
   const checkbox = $("terrain-sculpt-enable");
-  checkbox.title = target ? label :
+  checkbox.title = state.painter ? label :
     state.count > 1 && !state.selectedId
       ? "Select a Sculpt Layer node to choose which layer to paint."
       : "Paint directly onto the terrain using the active Sculpt Layer.";

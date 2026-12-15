@@ -1,4 +1,4 @@
-# HANNES 1.5.3 — User Guide
+# HANNES 1.5.4 — User Guide
 
 **Stable · English interface**
 
@@ -47,17 +47,29 @@ The five fixed icons stay in order as you resize the panel. Hover for the tool n
 | Screen with play symbol | Present |
 | Circular arrow | Restart 3D View if rendering stops |
 
-Find Road / Path, Building Pad and Sculpt Layer under **Game Design**. Crater Stamp is under **Modifiers**. Normal, Bump and Roughness Map Generators are under **Materials**, and Color Region Extractor is under **Masks**. A gold icon with a dot marks an available editing tool. The same icon turns green during editing. Select it again to finish. The brush follows Sculpt Layers connected to the active output. If several layers contribute, select the one you want to paint. If the panel is very narrow, scroll the tool strip horizontally.
+Find River Path, Road / Path, Building Pad and Sculpt Layer under **Game Design**. Crater Stamp is under **Modifiers**. Normal, Bump and Roughness Map Generators are under **Materials**, and Color Region Extractor is under **Masks**. A gold icon with a dot marks an available editing tool. The same icon turns green during editing. Select it again to finish. Select a node on the active output branch to see its tools and those of its inputs, nearest first. Select the output to see the whole branch. Click a tool to edit its node and show its Properties. The strip stays in place until you select a node in the graph. Numbers distinguish tools with the same symbol. Hover to see the type and custom node title. A shared input appears once. Bypassed nodes have no active tool. If the panel is very narrow, scroll the tool strip horizontally.
+
+### Editing inside node groups
+
+Select a connected group or its downstream output to see the tools used by that branch. Click a tool to open its group and select its node. Hover over the tool for its instance path. The graph breadcrumb takes you back. Inside a group, select a node to narrow the tools to its branch.
+
+**Shared groups:** The preview uses the input of the chosen instance. Editing the internal node changes its shared definition, just like editing its Properties. All instances of that definition receive the edit. For independent changes, use an independent copy. If group parameters control pad placement or crater position, use those parameters instead of dragging the tool.
 
 ### Painting fields and editing splines in 3D
 
-Select **Mask Painter**, **Field Painter** or **Spline** under **Masks** in the root graph. Connect the node to the active output, directly or through other nodes. Use one planar terrain without edge wrapping. The 2D canvas in Properties remains available.
+Select **Mask Painter**, **Field Painter** or **Spline** under **Masks**. Connect the node to the active output, directly or through other nodes. Use one planar terrain without edge wrapping. The 2D canvas in Properties remains available.
 
 - **Mask Painter** requires a heightmap. Use the brush to paint, erase or smooth. Green shows the evaluated mask over the input terrain after each stroke. A stronger tint means a higher value.
 - **Field Painter** uses the same overlay for masks and material weights. Height and scalar modes show the actual field with Raise, Lower, Flatten and Smooth. Set the field type in Properties before activating the brush.
 - **Spline** uses the path button. Tap to add a point or drag a handle to move it. Use Properties to switch curves, close or fill a shape, adjust point width or remove points. The overlay shows the profile mask, including when you use the distance output.
 
 Without a reference, a mask or spline uses a flat surface. During editing you see the selected stage before downstream transformations. Select the green tool again or press Escape to return to the final result. Use global Undo for an entire brush gesture.
+
+### Rivers and slopes
+
+Open **River Bend** from Game Design and select **River Path → Edit river**. Place points from source to mouth. Use + to insert a bend. Bed and bank widths use percentages of the shorter terrain span. Depth and total drop use fractions of the full vertical range. Low ground may reduce the drop or deepen the cut upstream. Keep bends apart and avoid crossings. The river mask includes the banks. This tool shapes the ground without simulating water.
+
+Open **Gentle Ground**, set **Material → Channel: Albedo** and select **Slope Mask**. In Degrees mode enter the width, length and full vertical span in metres. White marks the selected range. A slope mask alone cannot guarantee walkability. Existing projects retain Relative mode. Keep copies for older builds, which cannot interpret Degrees or River Path.
 
 ### Roads and building sites
 
@@ -133,7 +145,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.5.3 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates and 1.5.1. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.5.4 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2 and 1.5.3. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 

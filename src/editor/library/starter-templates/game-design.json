@@ -334,5 +334,141 @@
       ],
       "last": 6
     }
+  },
+  {
+    "order": 77,
+    "recipe": {
+      "id": "river-bend",
+      "name": "River Bend",
+      "description": "Drag the bend in 3D View. Follow the channel downhill as it doubles back.",
+      "category": "Game Design",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "math-expression",
+          {
+            "expression": "0.68 - 0.28*y + 0.06*sin(3*pi*x)*cos(2*pi*y)",
+            "resolution": 256
+          }
+        ],
+        [
+          "river-path",
+          {
+            "shape": "Smooth",
+            "width": 4,
+            "shoulder": 7,
+            "depth": 0.03,
+            "fall": 0.25,
+            "points": [
+              {
+                "x": 0.16,
+                "y": 0
+              },
+              {
+                "x": 0.38,
+                "y": 0.22
+              },
+              {
+                "x": 0.77,
+                "y": 0.34
+              },
+              {
+                "x": 0.65,
+                "y": 0.53
+              },
+              {
+                "x": 0.27,
+                "y": 0.66
+              },
+              {
+                "x": 0.48,
+                "y": 0.84
+              },
+              {
+                "x": 0.69,
+                "y": 1
+              }
+            ]
+          }
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ]
+      ],
+      "last": 1
+    }
+  },
+  {
+    "order": 78,
+    "recipe": {
+      "id": "gentle-ground",
+      "name": "Gentle Ground",
+      "description": "Find candidate sites on rolling hills. Choose Channel: Albedo in 3D View. White marks slopes up to 15 degrees.",
+      "category": "Game Design",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "math-expression",
+          {
+            "expression": "0.48 + 0.18*sin(2*pi*x)*cos(2*pi*y) + 0.04*sin(6*pi*y)",
+            "resolution": 256
+          }
+        ],
+        [
+          "slope-mask",
+          {
+            "units": "Degrees",
+            "minAngle": 0,
+            "maxAngle": 15,
+            "softnessDeg": 0,
+            "sizeX": 100,
+            "sizeY": 100,
+            "heightSpan": 40,
+            "strength": 4,
+            "low": 0.25,
+            "high": 0.75,
+            "feather": 0.05
+          }
+        ],
+        [
+          "heightmap-to-layer-map",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "heightmap"
+        ]
+      ],
+      "last": 0,
+      "extraOutputs": [
+        [
+          2,
+          "heightmap",
+          "overlay"
+        ]
+      ],
+      "terminal": {
+        "type": "output",
+        "inputs": {
+          "heightmap": "heightmap",
+          "albedo": "overlay"
+        }
+      }
+    }
   }
 ]

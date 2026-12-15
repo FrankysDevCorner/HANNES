@@ -24,7 +24,7 @@ export function expandGroups(graph, groups = [], requestedOutputs = null) {
   requireValid(Array.isArray(groups), "groups must be an array");
   const templates = new Map();
   function checkRoad(n) {
-    if (n.type === "road-path") requireValid(validPoints(n.parameters?.points), "invalid road points");
+    if (["road-path","river-path"].includes(n.type)) requireValid(validPoints(n.parameters?.points), n.type === "river-path" ? "invalid river points" : "invalid road points");
   }
   graph.nodes.forEach(checkRoad);
   for (const group of groups) {
@@ -149,7 +149,7 @@ export function expandGroups(graph, groups = [], requestedOutputs = null) {
           id: `${prefix}${node.id}`,
           ...(node.type === "world" ? {worldContext:{graph:localGraph,groups,...(Array.isArray(node.parameters?.worldInputs)?{worldId:node.id}:{})}} : {}),
           parameters: { ...node.parameters, ...plainOverrides,
-            ...(node.type === "road-path" ? {points: structuredClone(node.parameters.points)} : {}),
+            ...(["road-path","river-path"].includes(node.type) ? {points: structuredClone(node.parameters.points)} : {}),
             ...(scriptControls !== undefined ? {scriptControls} : {}) },
         });
       }

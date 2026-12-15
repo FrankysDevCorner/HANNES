@@ -95,6 +95,10 @@ export function renderNodeProperties(id, pane) {
     for (const p of ["height-material-layers", "pbr-material-layers", "biome-designer"].includes(node.type)
         ? []
         : def.parameters.filter((p) => p.id !== "coordinateSpace")) {
+        if (node.type === "slope-mask" && p.id !== "units") {
+            const relative = ["strength","low","high","feather"].includes(p.id);
+            if (relative === (node.parameters.units === "Degrees")) continue;
+        }
         if (node.type === "stylized-material" && !editorState.activeGroupId) {
             if (p.type === "color" && node.parameters.palette !== "Custom")
                 continue;
@@ -103,7 +107,7 @@ export function renderNodeProperties(id, pane) {
             if (p.id === "cells" && node.parameters.style !== "Low Poly")
                 continue;
         }
-        if (node.type === "road-path" && p.id === "points") {
+        if (["road-path","river-path"].includes(node.type) && p.id === "points") {
             renderRoadPoints(node, pane);
             continue;
         }
@@ -124,7 +128,7 @@ export function renderNodeProperties(id, pane) {
     if (node.type === "height-band-mask") {
         renderHeightBandActions(id, pane, node);
     }
-    if (node.type === "slope-mask" || node.type === "domain-warp") {
+    if ((node.type === "slope-mask" && node.parameters.units !== "Degrees") || node.type === "domain-warp") {
         renderDomainControls(id, pane, node);
     }
     if (node.type === "remap") {

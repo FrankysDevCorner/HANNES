@@ -495,11 +495,18 @@ test('Game Design workshop links every control, example and offline lesson',asyn
   assert.deepEqual(lesson.templates,['mountain-road','hillside-settlement','village-with-road-network']);
   const offline=await readFile(new URL('../docs/ACADEMY.html',import.meta.url),'utf8');
   assert.ok(offline.includes(renderLesson(lesson)));
+  const river=lessons.find(l=>l.id==='river-and-slopes');
+  assert.ok(offline.includes(renderLesson(river)));
+  assert.deepEqual(river.templates,['river-bend','gentle-ground']);
+  for(const type of ['river-path','slope-mask']){
+    assert.ok(relatedLessons(type).includes(river));
+    for(const spec of getOperation(type).parameters) assert.ok(DETAILS[type].parameterNotes[spec.id],spec.id);
+  }
   for(const type of ['road-path','building-pad']){
     assert.equal(relatedLessons(type)[0],lesson);
     for(const spec of getOperation(type).parameters) assert.ok(DETAILS[type].parameterNotes[spec.id]);
   }
-  for(const id of lesson.templates){
+  for(const id of [...lesson.templates,...river.templates]){
     const t=lessonTemplate(id);
     assert.equal(t.category,'Game Design');
     assert.equal(t.defaultInsertionMode,'nodes');
@@ -513,7 +520,7 @@ test('Game Design recipes produce finite editable terrain at three resolutions',
   const {templateTerminal}=await import('../src/editor/library/template-terminal.js');
   const {validateLibraryEntry}=await import('../src/editor/library/library.js');
   const entries=starterTemplates.filter(t=>t.category==='Game Design');
-  assert.equal(entries.length,3);
+  assert.equal(entries.length,5);
   for(const entry of entries) for(const n of [256,512,1024]){
     const template=materializeTemplateResolution(entry,n);
     validateLibraryEntry(template);
@@ -523,9 +530,40 @@ test('Game Design recipes produce finite editable terrain at three resolutions',
     const {result, nodeOutputs}=evaluateGraph(graph,{outputNodeId:'out'});
     assert.deepEqual([result.width,result.height],[n,n]);
     assert.ok(result.data.every(Number.isFinite));
-    for(const node of root.nodes.filter(n=>['road-path','building-pad'].includes(n.type))){
+    for(const node of root.nodes.filter(n=>['road-path','building-pad','river-path'].includes(n.type))){
       const mask=nodeOutputs.get(node.id).get('mask').data;
       assert.ok(mask.includes(1) && mask.includes(0));
     }
   }
+});
+
+test('3D tools follow the focused input branch and ignore insertion order', async () => {
+  const {terrainTools} = await import('../src/viewer/tool-context.js');
+  const nodes = ['noise','sculpt-layer','field-painter','mask-painter','spline',
+    'crater-stamp','road-path','building-pad','output','road-path'].map((type,id)=>({type,id}));
+  const wire = (node,to,input='heightmap')=>({from:{node},to:{node:to,input}});
+  const connections = [wire(0,1),wire(1,2),wire(2,3),wire(3,4),wire(4,5),wire(5,6),wire(6,7),wire(7,8)];
+  for (const graph of [{nodes,connections},{nodes:[...nodes].reverse(),connections:[...connections].reverse()}]) {
+    const ids = focus=>terrainTools(graph,focus,8).map(n=>n.id);
+    assert.deepEqual(ids(8),[7,6,5,4,3,2,1]);
+    assert.deepEqual(ids(3),[3,2,1]);
+    assert.deepEqual(ids(0),[]);
+    assert.deepEqual(ids(9),[]);
+  }
+});
+
+test('3D tools deduplicate joined branches and respect bypass and output changes', async () => {
+  const {terrainTools} = await import('../src/viewer/tool-context.js');
+  const nodes=['sculpt-layer','road-path','road-path','combine','output','output'].map((type,id)=>({id,type}));
+  const connections=[[0,1],[0,2],[2,3,'b'],[1,3,'a'],[3,4],[2,5]].map(([node,id,input='heightmap'])=>({from:{node},to:{node:id,input}}));
+  const graph={nodes,connections};
+  const ids=(focus,out)=>terrainTools(graph,focus,out).map(n=>n.id);
+  assert.deepEqual(ids(4,4),[1,2,0]);
+  assert.deepEqual(ids(1,4),[1,0]);
+  assert.deepEqual(ids(1,5),[]);
+  assert.deepEqual(ids(5,5),[2,0]);
+  nodes[1].bypassed=true;
+  assert.deepEqual(ids(4,4),[2,0]);
+  connections.splice(1,1);
+  assert.deepEqual(ids(5,5),[2]);
 });
