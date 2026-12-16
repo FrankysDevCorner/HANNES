@@ -713,6 +713,44 @@ class BrowserSmoke(unittest.TestCase):
     def tearDown(self):
         self.assertEqual(self.errors, [], 'Uncaught browser errors')
 
+    def test_godot_mesh_layout_export(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {openGodotExportDialog}=await import('/src/editor/export/godot/export.js');
+          const source=createNode('noise',10,60), output=createNode('output',300,60);
+          if (!connect(source,'heightmap',output,'heightmap')) throw Error("Could not connect terrain");
+          window.openTerrainExport=()=>openGodotExportDialog(output);
+        }""")
+        expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=20000)
+        p.evaluate('window.openTerrainExport()')
+        dialog = p.get_by_role('dialog', name='Export for Godot')
+        layout = dialog.get_by_label('Mesh layout')
+        expect(layout).to_have_value('1')
+        expect(layout.locator('option')).to_have_count(4)
+        hint = dialog.get_by_text('Chunks can use Godot LOD and culling independently.', exact=False)
+        expect(hint).to_be_hidden()
+        layout.select_option('8')
+        expect(hint).to_be_visible()
+        layout.select_option('1')
+        expect(hint).to_be_hidden()
+        layout.select_option('4')
+        dialog.get_by_label('Generate static collision').uncheck()
+        with p.expect_download(timeout=60000) as download:
+            dialog.get_by_role('button', name='Export GLB').click()
+        self.assertEqual(download.value.suggested_filename, 'Terrain.glb')
+        data = download.value.path().read_bytes()
+        self.assertEqual(data[:4], b'glTF')
+        length = int.from_bytes(data[12:16], 'little')
+        model = json.loads(data[20:20+length])
+        self.assertEqual(len(model['meshes']), 16)
+        self.assertTrue(all(not node['name'].endswith('-col') for node in model['nodes']))
+        expect(p.locator('#graph-status')).to_contain_text('16 terrain meshes', timeout=20000)
+        p.evaluate('window.openTerrainExport()')
+        expect(layout).to_have_value('1')
+        dialog.get_by_role('button',name='Cancel').click()
+
     def test_game_design_workshop(self):
         p = self.page
         p.click('#quick-blank')
