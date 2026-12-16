@@ -13,9 +13,25 @@ export function renderScriptInputs(pane, node, refreshInspector) {
   const heading = document.createElement('h4'); heading.textContent = 'Custom heightmap inputs'; section.append(heading);
   const hint = document.createElement('small');
   hint.textContent = 'New Script Nodes start with no inputs. Add heightmap ports as needed; use inputs.name in JavaScript. Renaming keeps connections.';
-  if (node.parameters.scriptInputMode === 'custom') {
+  const customMode = node.parameters.scriptInputMode === 'custom';
+  const hasInput = visibleGraph().connections.some(c => c.to.node === node.id) ||
+    (editorState.activeGroupId && groupById(editorState.activeGroupId)?.inputs.some(c => c.to.node === node.id));
+  if (customMode && hasInput) {
+    const row = document.createElement('label'); row.className='script-property-field';
+    const label = document.createElement('span'); label.textContent='Resolution source';
+    const mode = document.createElement('select');
+    for (const value of ['Input','Custom']) {
+      const option=document.createElement('option'); option.value=value; option.textContent=value==='Input'?'From input':value; mode.append(option);
+    }
+    mode.value=node.parameters.resolutionMode ?? 'Input';
+    mode.addEventListener('change',()=>{
+      if (commitGroupEdit(()=>{node.parameters.resolutionMode=mode.value;}) !== false) {refreshInspector(); evaluate();}
+    });
+    row.append(label,mode); section.append(row);
+  }
+  if (customMode && (!hasInput || node.parameters.resolutionMode==='Custom')) {
     const resRow = document.createElement('div'); resRow.className='script-property-field script-resolution-field';
-    const label = document.createElement('label'); label.textContent='Resolution (without inputs)';
+    const label = document.createElement('label'); label.textContent='Resolution';
     const resolution = document.createElement('input'); resolution.type='number'; resolution.min='16'; resolution.max='2048'; resolution.step='1';
     resolution.value=String(node.parameters.scriptResolution ?? 256);
     const slider = document.createElement('input'); slider.type='range'; slider.min='16'; slider.max='2048'; slider.step='1'; slider.value=resolution.value;

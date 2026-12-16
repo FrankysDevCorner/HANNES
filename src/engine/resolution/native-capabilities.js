@@ -20,6 +20,9 @@ export function inspectNativeChain(graph, resampleId, index = null) {
     const target = node.id === resampleId;
     if (!target) {
       if (node.bypassed) return reject('Missing or bypassed upstream node');
+      if ((node.parameters?.resolutionMode === 'Custom' && incoming.get(node.id).length) ||
+          (node.parameters?.maskResolution && node.parameters.maskResolution !== 'Input'))
+        return reject(`${node.type}: explicit custom resolution boundary; use Existing`);
       if (!nativeImplemented(node.type)) return reject(`${node.type}: category ${nativeCategory(node.type)}, Native support not implemented yet`);
       if (node.type.startsWith('reroute-') && node.parameters?.enabled === false) return reject('Disabled reroute blocks Native');
     }

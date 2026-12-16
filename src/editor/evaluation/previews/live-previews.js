@@ -1,3 +1,4 @@
+import { clearResolutionReadouts, updateResolutionReadouts } from "../../graph/resolution-readouts.js";
 import { instanceKey, terrainScope } from "../../app/terrain-scope.js";
 import { nodePreviewGraph } from "../../graph/node-preview-graph.js";
 import { drawWires } from "../../graph/wires.js";
@@ -48,6 +49,7 @@ function previewHolder(id) { return [...document.querySelectorAll("#nodes-layer 
 export function evaluate({ reuseMain = false } = {}) {
   const retained = reuseMain && editorState.snapshotPreview && lastMain?.result === editorState.snapshotPreview && lastMain.outputId === editorState.selectedMainOutputId ? lastMain.entry : null;
   document.dispatchEvent(new Event("hannes:evaluation-started"));
+  clearResolutionReadouts();
   if (!retained) editorState.snapshotPreview = null;
   const planned = planNodePreviews(previews, {
     previewJob, isVectorPreview, vectorComponentJob,
@@ -112,6 +114,8 @@ export function evaluate({ reuseMain = false } = {}) {
   }
   const graphScope = visibleGraph();
   const instancePath = navigationStack.map(item => item.instanceId);
+  const updateResolutions = results => updateResolutionReadouts(graphScope,instancePath.join('/'),
+    [...reused.map(([,old])=>old.resolutions),...results]);
   const updateHighlights = results => {
     replaceErrorHighlights(graphScope, results, instancePath);
     for (const el of document.querySelectorAll("#nodes-layer .graph-node[data-id]"))
@@ -128,6 +132,7 @@ export function evaluate({ reuseMain = false } = {}) {
     const insights = evaluationInsights([], [], retained, 0);
     insights.rows.push(...retainedRows);
     updateHighlights([retained]);
+    updateResolutions([retained]);
     drawWires();
     showPerformance([], null, "none", insights);
     return;
@@ -156,6 +161,7 @@ export function evaluate({ reuseMain = false } = {}) {
     insights.rows.push(...retainedRows);
     showBusy();
     updateHighlights(retained ? [...results, retained] : results);
+    updateResolutions(retained ? [...results, retained] : results);
     document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: results.some(entry => entry.error) || !retained && !results.some(entry => ["main","pad","field"].includes(entry.key) && entry.result) ? "failed" : "complete" } }));
     const trace = [];
     const comparisonResults = { ...comparison.errors };
@@ -193,7 +199,7 @@ export function evaluate({ reuseMain = false } = {}) {
       const id = entry.key.slice(8), holder = previewHolder(id);
       const signature = signatures.get(id);
       if (signature != null && holder?.querySelector('canvas') && !holder.classList.contains('preview-error'))
-        retainedPreviews.set(id, {signature, holder});
+        retainedPreviews.set(id, {signature, holder,resolutions:{key:entry.key,profile:entry.profile,resolutionProfile:entry.resolutionProfile,executionOrder:entry.executionOrder}});
     }
     drawWires(); // Preview and diagnostic DOM may have changed port positions.
     editorState.comparisonCallback(comparisonResults);

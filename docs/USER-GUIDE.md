@@ -1,6 +1,6 @@
-# HANNES 1.5.5 — User Guide
+# HANNES 1.5.6 — User Guide
 
-**Stable · English interface**
+**RC1 · English interface**
 
 HANNES is designed to be explored one workflow at a time. This guide explains how to combine tools; the in-app **Node Handbook** is the reference for individual node parameters, ports and examples. Start with the [Quick Start](QUICK-START.md) if you have never used HANNES before.
 
@@ -20,7 +20,16 @@ The welcome screen showcases built-in template landscapes in three slowly slidin
 
 ## 1. Build a terrain
 
-**Working resolution:** Settings → Project → Terrain sets the default terrain resolution for this project. The initial value is 256 × 256 unless a previous browser preference exists. New nodes and built-in templates adopt the selected size when inserted; existing nodes, projects and saved custom entries keep their values. Resolution can still be edited per node. Spherical maps use the selected width with their existing aspect ratio; Composer uses the size per tile and World uses the full map size (minimum 256, subject to grid constraints). Larger resolutions can increase memory and computation time substantially.
+**Working resolution:** Settings → Project → Terrain sets the default for new generators, built-in templates and explicit resampling nodes. Existing projects keep their settings. Terrain processors inherit their input resolution; when two equal terrain or mask inputs differ, the larger grid (sample count, first input on ties) is used. Auxiliary masks and vector fields are sampled on the primary terrain only for that calculation. The original source remains unchanged.
+
+- Generators choose a resolution. Generators with an optional input use **From input** by default; select **Custom** to generate on a deliberately different grid.
+- **Terrain Output → Terrain resolution** preserves the incoming grid by default. Choose a target width to resample the final terrain while preserving its aspect ratio; upstream generators are not automatically regenerated. Textures keep their independent resolutions.
+- **Mask resolution** in Mask Painter, Road / Path, River Path and Building Pad lets you use a separate mask grid. The game-design nodes still modify terrain on its original grid. Other terrain-derived masks inherit the working grid and can be resampled explicitly.
+- **Resample** remains the deliberate size-changing operation. Composer and World retain their tile-size and world-size controls; Seamless Terrain retains its structural grid. Spherical maps keep their 2:1 aspect ratio.
+
+Larger raster and texture resolutions can increase memory and computation time substantially.
+
+Small readouts under the graph port names show the measured incoming and outgoing raster sizes. Terrain Output nodes also show the evaluated final size. The readouts update after evaluation; unevaluated ports stay blank rather than displaying a guessed size. Materials with different map sizes show “Mixed sizes” and list their individual maps in the tooltip. No additional evaluation is required.
 
 The Graph is a data-flow diagram, not a sequence of commands. Each node produces data for the next node. Changing an upstream parameter can affect every connected downstream result.
 
@@ -145,7 +154,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.5.5 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3 and 1.5.4. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.5.6 RC1 opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4 and 1.5.5. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 

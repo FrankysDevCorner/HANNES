@@ -12,6 +12,83 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_node_resolution_readouts(self):
+        p = self.page
+        p.click('#quick-blank')
+        ids=p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {evaluate}=await import('/src/editor/evaluation/evaluate.js');
+          const a=createNode('noise',20,80), b=createNode('noise',20,260), m=createNode('radial-mask',20,450), blend=createNode('masked-blend',315,155), o=createNode('output',610,155);
+          const params=id=>s.graph.nodes.find(n=>n.id===id).parameters;
+          params(a).resolution=128; params(b).resolution=256; params(m).resolution=64;
+          params(o).outputResolution='512';
+          for (const [from,port] of [[a,'a'],[b,'b'],[m,'mask']]) connect(from,'heightmap',blend,port);
+          connect(blend,'heightmap',o,'heightmap');
+          select(o); evaluate();
+          window.readoutTest={params,select,evaluate,ids:{a,b,m,blend,o}};
+          return {a,b,m,blend,o};
+        }""")
+        def readout(node,side,port):
+            return p.locator(f'.graph-node[data-id="{ids[node]}"] .port-resolution[data-resolution-side="{side}"][data-resolution-port="{port}"]')
+        expect(readout('a','output','heightmap')).to_have_text('128 × 128',timeout=20000)
+        expect(readout('b','output','heightmap')).to_have_text('256 × 256')
+        expect(readout('m','output','heightmap')).to_have_text('64 × 64')
+        expect(readout('blend','input','a')).to_have_text('128 × 128')
+        expect(readout('blend','input','b')).to_have_text('256 × 256')
+        expect(readout('blend','input','mask')).to_have_text('64 × 64')
+        expect(readout('blend','output','heightmap')).to_have_text('256 × 256')
+        terminal=p.locator(f'.graph-node[data-id="{ids["o"]}"] .terminal-resolution')
+        expect(terminal).to_have_text('512 × 512')
+        p.evaluate("()=>{const {params,ids,evaluate}=window.readoutTest;params(ids.b).resolution=128;evaluate();}")
+        expect(readout('blend','output','heightmap')).to_have_text('128 × 128',timeout=20000)
+        expect(readout('a','output','heightmap')).to_have_text('128 × 128')
+        expect(terminal).to_have_text('512 × 512')
+        p.evaluate("""async()=>{
+          const {render}=await import('/src/editor/graph/node-view.js');render();
+        }""")
+        expect(readout('blend','input','mask')).to_have_text('64 × 64')
+        expect(terminal).to_have_text('512 × 512')
+        # All labels stay in their fixed-width port stack.
+        self.assertTrue(p.locator('.port-resolution:visible').evaluate_all("""els=>els.every(e=>e.scrollWidth<=e.parentElement.clientWidth+1)"""))
+
+    def test_node_resolution_policy_controls(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const n=createNode('noise',10,40), f=createNode('field-painter',300,40), o=createNode('output',600,40);
+          const params=id=>s.graph.nodes.find(n=>n.id===id).parameters;
+          params(n).resolution=128;
+          window.resolutionNodes={n,f,o,select,params,connect};
+          select(f);
+        }""")
+        expect(p.get_by_role('spinbutton',name='Resolution',exact=True)).to_be_visible()
+        expect(p.get_by_label('Resolution source',exact=True)).to_have_count(0)
+        p.evaluate("()=>{const {n,f,o,select,connect}=window.resolutionNodes;connect(n,'heightmap',f,'heightmap');select(f);connect(f,'heightmap',o,'heightmap');select(f);}")
+        expect(p.get_by_label('Resolution source',exact=True)).to_have_value('Input')
+        expect(p.get_by_role('spinbutton',name='Resolution',exact=True)).to_have_count(0)
+        p.get_by_label('Resolution source',exact=True).select_option('Custom')
+        expect(p.get_by_role('spinbutton',name='Resolution',exact=True)).to_be_visible()
+        p.get_by_role('spinbutton',name='Resolution',exact=True).fill('64')
+        p.get_by_role('spinbutton',name='Resolution',exact=True).press('Tab')
+        p.evaluate("()=>{const {o,select}=window.resolutionNodes;select(o);}")
+        expect(p.get_by_label('Terrain resolution',exact=True)).to_have_value('Input')
+        p.get_by_label('Terrain resolution',exact=True).select_option('128')
+        p.wait_for_function("()=>window.resolutionNodes.params(window.resolutionNodes.o).outputResolution==='128'")
+        dims = p.evaluate("""async()=>{
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {evaluateGraph}=await import('/src/engine/core/graph.js');
+          const {f,o}=window.resolutionNodes;
+          const field=evaluateGraph(s.graph,{outputNodeId:f,outputPort:'heightmap'}).result;
+          const terrain=evaluateGraph(s.graph,{outputNodeId:o}).result;
+          return [field.width,terrain.width];
+        }""")
+        self.assertEqual(dims,[64,128])
+
     def test_terrain_composer_compact_editor(self):
         p = self.page
         p.set_viewport_size({'width': 1920, 'height': 1080})
@@ -1564,7 +1641,7 @@ class BrowserSmoke(unittest.TestCase):
 
     def test_startup(self):
         expect(self.page.locator('#node-palette-search')).to_be_visible()
-        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.5 · Stable · Build 42.1.0.39')
+        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.6 · RC1 · Build 42.1.0.40')
 
     def test_asset_preview_sizes(self):
         p = self.page

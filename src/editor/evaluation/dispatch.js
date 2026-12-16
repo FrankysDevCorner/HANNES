@@ -120,8 +120,14 @@ export function dispatchEvaluation(jobs, callback) {
         try {
           const graph = snapshots.get(job)?.graph ?? (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups));
           const evaluation = requiresScript
-            ? await evaluateScriptGraph(graph, {signal:controller.signal, outputNodeId:snapshots.get(job).target})
+            ? await evaluateScriptGraph(graph, {signal:controller.signal, outputNodeId:snapshots.get(job).target, profile:true})
             : evaluateGraph(graph, {outputNodeId:job.outputNodeId, profile:true});
+          if (requiresScript) {
+            // The final graph profile does not include execution time spent
+            // inside precomputed scripts; expose it for readouts only.
+            const {profile:resolutionProfile,...result}=evaluation;
+            return {key:job.key,phase:job.phase,...result,resolutionProfile};
+          }
           return {key:job.key, phase:job.phase, ...evaluation};
         } catch(error) {
           return {key:job.key, phase:job.phase, nodeId:error?.nodeId, error:error?.message || String(error)};

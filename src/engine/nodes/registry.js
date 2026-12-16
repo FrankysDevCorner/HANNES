@@ -8,6 +8,7 @@
  *
  * No editor, DOM, canvas, or Three.js dependencies belong here.
  */
+import { resolutionParameters, alignNodeInputs, resolveGeneratedOutputs } from "../resolution/node-resolution-policy.js";
 import { applySliderProfiles } from "./shared/adapters/slider-profiles.js";
 import * as gameDesign from "./game-design/index.js";
 import * as generators from "./generators/index.js";
@@ -123,7 +124,7 @@ const operationTypeOrder = [
     "heightmap-to-layer-map", "layer-map-to-heightmap", "stylized-material", "voxel-terrain", "building-pad", "road-path", "river-path"
 ];
 const nodeModules = [generators, modifiers, math_values, filters, masks, materials, compositing, output, other, gameDesign];
-const rawDefinitions = nodeModules.flatMap((module) => module.definitions);
+const rawDefinitions = nodeModules.flatMap((module) => module.definitions).map(def => ({...def, parameters: resolutionParameters(def)}));
 const definitionsByType = new Map(rawDefinitions.map((definition) => [definition.type, definition]));
 if (definitionsByType.size !== operationTypeOrder.length || rawDefinitions.length !== operationTypeOrder.length ||
     operationTypeOrder.some((type) => !definitionsByType.has(type))) {
@@ -169,5 +170,5 @@ export function executeOperation(type, inputs = {}, parameters = {}) {
     if (!parameters || typeof parameters !== "object" || Array.isArray(parameters)) {
         throw new TypeError("parameters must be an object");
     }
-    return execute(inputs, parameters);
+    return resolveGeneratedOutputs(type, execute(alignNodeInputs(type, inputs, parameters), parameters), parameters);
 }

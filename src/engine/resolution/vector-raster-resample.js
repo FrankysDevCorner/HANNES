@@ -4,7 +4,7 @@
 import { resampleScalarRaster } from './raster-resample.js';
 import { validateTypedResult } from '../core/typed-results.js';
 
-export function resampleVectorRaster(source, width, height, { method = 'bilinear' } = {}) {
+export function resampleVectorRaster(source, width, height, { method = 'bilinear', grid = 'pixels' } = {}) {
   validateTypedResult('vector-field', source, 'vector resample source');
   if (source == null) throw new TypeError('vector resample requires a source');
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 2 || height < 2 || width > 4096 || height > 4096)
@@ -15,7 +15,7 @@ export function resampleVectorRaster(source, width, height, { method = 'bilinear
       if (!Number.isFinite(channel[i])) throw new TypeError('non-finite vector component');
     }
   }
-  const x = resampleScalarRaster({width:source.width,height:source.height,data:source.x},width,height,{method}).data;
-  const y = resampleScalarRaster({width:source.width,height:source.height,data:source.y},width,height,{method}).data;
+  const x = resampleScalarRaster({width:source.width,height:source.height,data:source.x},width,height,{method,grid}).data;
+  const y = resampleScalarRaster({width:source.width,height:source.height,data:source.y},width,height,{method,grid}).data;
   return {width,height,x,y};
 }

@@ -46,7 +46,9 @@ export function renderParameterRow(id, pane, node, p) {
     for (const option of p.options) {
       const el = document.createElement("option");
       el.value = option;
-      el.textContent = option;
+      el.textContent = ["resolutionMode","maskResolution","outputResolution"].includes(p.id)
+        ? option === "Input" ? "From input" : /^\d+$/.test(option) ? option + " px" : option
+        : option;
       input.append(el);
     }
     input.value = node.parameters[p.id] ?? p.default;
@@ -138,6 +140,7 @@ export function renderParameterRow(id, pane, node, p) {
         const row = pane.querySelector("[data-combine-blend]");
         if (row) row.style.display = value === "blend" ? "" : "none";
       }
+      if (p.id === "resolutionMode") showProperties(id);
       if (node.type === "building-pad" && p.id === "target") showProperties(id);
       if (node.type === "slope-mask" && p.id === "units") showProperties(id);
       if (node.type.startsWith("reroute-")) render();

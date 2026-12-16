@@ -1,3 +1,4 @@
+import { renderResolutionReadouts } from "./resolution-readouts.js";
 import { syncPreviewTargetIndicators } from "../evaluation/main-output-selector.js";
 import { updateNode } from "../library/manual-update-ui.js";
 import { createLibraryUpdateButton } from "../library/update-button.js";
@@ -111,6 +112,7 @@ export function render() {
   syncPreviewTargetIndicators();
   // Published ports are managed directly on internal nodes.
   renderGroupParameterHub();
+  renderResolutionReadouts();
   applyNodeStack(nodesLayer, positions);
   renderFrames();
   drawWires();
@@ -182,6 +184,10 @@ function renderGraphNode(render, node) {
     const indicator = document.createElement("span");
     indicator.className = "preview-target-indicator";
     head.append(indicator);
+    const resolution=document.createElement("span");
+    resolution.className="terminal-resolution";
+    resolution.hidden=true;
+    head.append(resolution);
   } else {
     const toggle = document.createElement("button");
     toggle.className = "preview-toggle";
@@ -234,7 +240,16 @@ function renderGraphNode(render, node) {
         dot.dataset.side = side;
         attachPortInteraction(dot, node.id, port.id, side);
         const label = document.createElement("span");
-        label.textContent = port.label;
+        label.className = "port-label-stack";
+        const name = document.createElement("span");
+        name.className = "port-name";
+        name.textContent = port.label;
+        const resolution = document.createElement("small");
+        resolution.className = "port-resolution";
+        resolution.dataset.resolutionSide = side;
+        resolution.dataset.resolutionPort = port.id;
+        resolution.hidden = true;
+        label.append(name, resolution);
         if (side === "input") cell.append(dot, label);
         else cell.append(label, dot);
         if (missingRequiredPort(node, port, side, visibleGraph().connections, Boolean(exposedPort(node.id, port.id, side)))) {

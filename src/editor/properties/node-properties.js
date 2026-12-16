@@ -1,3 +1,5 @@
+import { hybridGenerators } from "../../engine/resolution/node-resolution-policy.js";
+import { groupById, visibleGraph } from "../groups/group-navigation.js";
 import { renderRoadPoints } from "../../viewer/road-path.js";
 import { renderPresets } from "./presets.js";
 import { relatedLessons } from "../../academy/academy-content.js";
@@ -92,9 +94,16 @@ export function renderNodeProperties(id, pane) {
         renderSculptPainter(node, pane);
     if (["height-material-layers", "pbr-material-layers", "procedural-material-distribution"].includes(node.type))
         renderMaterialLayerControls(node, pane);
+    const connectedReference = hybridGenerators.has(node.type) && (
+        visibleGraph().connections.some(c => c.to.node === id && c.to.input === 'heightmap') ||
+        (editorState.activeGroupId && groupById(editorState.activeGroupId)?.inputs.some(c => c.to.node === id && c.to.input === 'heightmap')));
     for (const p of ["height-material-layers", "pbr-material-layers", "biome-designer"].includes(node.type)
         ? []
         : def.parameters.filter((p) => p.id !== "coordinateSpace")) {
+        if (hybridGenerators.has(node.type)) {
+            if (p.id === "resolutionMode" && !connectedReference && !editorState.activeGroupId) continue;
+            if (p.id === "resolution" && connectedReference && node.parameters.resolutionMode !== "Custom" && !editorState.activeGroupId) continue;
+        }
         if (node.type === "slope-mask" && p.id !== "units") {
             const relative = ["strength","low","high","feather"].includes(p.id);
             if (relative === (node.parameters.units === "Degrees")) continue;

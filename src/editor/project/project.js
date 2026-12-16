@@ -113,6 +113,7 @@ export function validateProject(document) {
       if (
         value === undefined &&
         (node.type === "group" ||
+          (["resolutionMode","maskResolution","outputResolution"].includes(p.id) && p.default === "Input") ||
           (node.type === "slope-mask" && ["units","minAngle","maxAngle","softnessDeg","sizeX","sizeY","heightSpan"].includes(p.id)) ||
           (node.type === "seamless-terrain-output" && p.id === "interpolation") ||
           (node.type.startsWith("reroute-") && p.id === "enabled"))

@@ -116,6 +116,7 @@ export function connect(fromId, fromPort, toId, toPort) {
   reconcileWorldInputs(working, {...working, connections: old});
   editorState.pending = null;
   render();
+  if (editorState.selected === toId) showProperties(toId);
   evaluate();
   commitHistory(before);
   return true;
@@ -300,6 +301,7 @@ export function disconnectNodePorts(id, direction) {
     return;
   editorState.pending = null;
   render();
+  showProperties(editorState.selected);
   evaluate();
   setMessage(
     `Disconnected ${count} ${direction} connection${count === 1 ? "" : "s"} across ${ids.size} node${ids.size === 1 ? "" : "s"}.`,

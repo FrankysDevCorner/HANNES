@@ -324,3 +324,29 @@
   outline-color: #f2aaaa;
   box-shadow: 0 0 0 1px #f2aaaa, 0 9px 20px #0007;
 }
+
+/* Evaluated raster sizes: a quiet second line within the existing port label.
+   Sockets retain their centered alignment and the graph keeps its fixed width. */
+.graph-node .port-label-stack {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:1px;
+}
+.graph-node .port-name { overflow-wrap:anywhere; }
+.graph-node .port-resolution,
+.graph-node .terminal-resolution {
+  color:#90a2b3;
+  font-size:9px;
+  font-weight:400;
+  font-variant-numeric:tabular-nums;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.graph-node .port-resolution[hidden],
+.graph-node .terminal-resolution[hidden] { display:none; }
+.graph-node .terminal-resolution:not([hidden]) { display:block; margin-top:3px; }
+.graph-node .terminal-resolution:not([hidden])::before { content:"Output · "; }
+.graph-node > .port-row:has(.port-resolution:not([hidden])) { padding-block:5px; }
