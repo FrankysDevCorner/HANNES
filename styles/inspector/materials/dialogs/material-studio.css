@@ -454,58 +454,142 @@
   .terrain-layout-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tiles" "preview" "tools"; }
   .terrain-layout-grid { width: min(100%, 400px); }
 }
-.world-studio-dialog {width:min(1100px,96vw);}
-.world-studio-body {display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,3fr) minmax(160px,1fr);gap:16px;padding:16px;align-items:start;}
-.world-studio-body aside,.world-studio-center {display:flex;flex-direction:column;gap:10px;min-width:0;}
-.world-studio-center canvas {width:min(100%,65vh);height:auto;aspect-ratio:1;align-self:center;border:1px solid #526b7e;}
-.world-studio-body select {width:100%;}
-@media(max-width:700px){.world-studio-body{grid-template-columns:1fr;}}
-.world-brush-library{display:flex;flex-direction:column;gap:5px;max-height:48vh;overflow:auto}.world-brush-item{text-align:left;overflow-wrap:anywhere;white-space:normal}.world-brush-item.active,.world-paint-tools .active{outline:1px solid #9bb8c8;background:#354b5b}.world-paint-tools{display:flex;gap:5px;flex-wrap:wrap}.world-studio-center canvas{cursor:crosshair;touch-action:none}
-/* World Studio: compact three-column workspace, shared dialog styling. */
-.world-studio-dialog{width:min(1280px,96vw)}
-.world-studio-body{grid-template-columns:minmax(190px,1fr) minmax(0,2.5fr) minmax(210px,1fr);gap:12px;padding:12px}
-.world-studio-body aside{background:#192631;border:1px solid #354957;border-radius:5px;padding:10px;max-height:70vh;overflow:auto}
-.world-studio-center canvas{width:min(100%,60vh);height:auto;aspect-ratio:1}
-.world-studio-center canvas[hidden],.world-paint-tools[hidden]{display:none}
-.world-section,.world-parameter-list,.world-random-sources{display:flex;flex-direction:column;gap:8px}
-.world-section{border-top:1px solid #405565;padding-top:10px}
-.world-field{display:flex;flex-direction:column;gap:3px;min-width:0}
-.world-field input,.world-field select{width:100%;min-width:0;box-sizing:border-box}
-.world-field-row,.world-source-name{display:flex;align-items:center;gap:6px;justify-content:space-between}
-.world-source-name{justify-content:flex-start;overflow-wrap:anywhere}
-.world-source-entry,.world-parameter-card{border:1px solid #405565;border-radius:4px;padding:7px;display:flex;flex-direction:column;gap:6px}
-.world-studio-footer{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #405565}
-.world-studio-footer button{min-width:76px}
-.world-paint-tools .world-field{flex:1;min-width:90px}
-@media(max-width:760px){.world-studio-body{grid-template-columns:1fr}.world-studio-body aside{max-height:none}}
-/* World Studio: shared control sizing and visible terrain swatches. */
-.world-studio-dialog button {box-sizing:border-box;min-height:var(--hannes-control-height);height:var(--hannes-control-height);padding:5px 9px;border-radius:var(--hannes-control-radius);line-height:1.1;flex-shrink:0}
-.world-studio-dialog .world-brush-item {height:auto;display:flex;align-items:center;gap:8px;border-left:5px solid var(--brush-color);background:color-mix(in srgb,var(--brush-color) 24%,#222c36)}
-.world-studio-dialog .world-brush-item.active {background:color-mix(in srgb,var(--brush-color) 48%,#222c36);outline:1px solid var(--brush-color)}
-.world-source-entry {border-left:5px solid var(--brush-color)}
-.world-paint-tools,.world-generation-tools {align-items:center;display:flex;flex-wrap:wrap;gap:6px}
-.world-generation-tools {border-top:1px solid #405565;padding-top:6px}
-.world-generation-tools[hidden] {display:none}
-.world-fill-option {display:inline-flex;align-items:center;gap:5px}
-.world-paint-tools .world-field {flex-direction:row;align-items:center;min-width:120px}
-.world-studio-center canvas {display:block;pointer-events:auto}
-.world-studio-center canvas[hidden] {display:none}
-/* Unified terrain source cards: independent brush selection and random inclusion. */
-.world-studio-body{grid-template-columns:minmax(240px,1.2fr) minmax(0,2.5fr) minmax(210px,1fr)}
-.world-brush-library{max-height:none;overflow:visible;gap:7px}
-.world-node-card{border:1px solid var(--node-color);border-radius:4px;overflow:hidden;flex-shrink:0}
-.world-node-heading{display:block;padding:7px 9px;background:color-mix(in srgb,var(--node-color) 70%,#192631);overflow-wrap:anywhere}
-.world-output-row{display:grid;grid-template-columns:20px minmax(0,1fr) 48px;align-items:center;gap:5px;padding:3px 5px}
-.world-studio-dialog .world-output-port{width:14px;height:14px;min-height:14px;padding:0;border:2px solid var(--brush-color);border-radius:50%;background:transparent;justify-self:center}
-.world-studio-dialog .world-output-port[aria-pressed=true]{background:var(--brush-color)}
-.world-studio-dialog .world-output-name{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:1px solid transparent;padding:4px}
-.world-studio-dialog .world-output-name.active{background:color-mix(in srgb,var(--brush-color) 30%,#192631);border-color:var(--brush-color)}
-.world-output-row input{width:100%;min-width:0;box-sizing:border-box}
-.world-output-row input[hidden],.world-studio-center [hidden]{display:none}
-@media(max-width:760px){.world-studio-body{grid-template-columns:1fr}}
-
-.world-variation > summary {cursor:pointer;font-weight:600}
-.world-variation[open] > summary {margin-bottom:8px}
+/* World Studio: the painting area follows the available dialog size, while
+   sources and settings stay compact. Only genuinely overflowing lists scroll. */
+.material-studio-dialog.world-studio-dialog {
+  width: min(1120px, calc(100vw - 24px));
+  height: min(760px, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.world-studio-dialog > .material-studio-header { flex: none; flex-wrap: wrap; }
+.world-studio-summary { min-width: 0; overflow-wrap: anywhere; }
+.world-studio-dialog > .world-studio-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  container: world-studio / size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+.world-studio-workspace {
+  display: grid;
+  grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(210px, 250px);
+  grid-template-areas: "sources center settings";
+  align-items: start;
+  gap: 12px;
+  flex: 1 0 auto;
+}
+.world-studio-sources { grid-area: sources; }
+.world-studio-center { grid-area: center; }
+.world-studio-settings { grid-area: settings; }
+.world-studio-body aside, .world-studio-center {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.world-studio-body aside {
+  box-sizing: border-box;
+  background: #192631;
+  border: 1px solid #354957;
+  border-radius: 5px;
+  padding: 8px;
+  max-height: 100cqh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+.world-studio-body::-webkit-scrollbar, .world-studio-body aside::-webkit-scrollbar { width: 7px; height: 7px; }
+.world-studio-body::-webkit-scrollbar-track, .world-studio-body aside::-webkit-scrollbar-track { background: #192631; }
+.world-studio-body::-webkit-scrollbar-thumb, .world-studio-body aside::-webkit-scrollbar-thumb { background: #526b7e; border-radius: 6px; border: 1px solid #192631; }
+.world-studio-body .hint { margin: 0; overflow-wrap: anywhere; }
+.world-studio-body [hidden] { display: none; }
+.world-studio-toolbar, .world-view-tools, .world-paint-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.world-studio-toolbar { justify-content: space-between; }
+.world-view-tools, .world-paint-tools { flex: 0 1 auto; }
+.world-studio-center canvas {
+  display: block;
+  width: min(100%, max(180px, calc(100cqh - 108px)));
+  height: auto;
+  aspect-ratio: 1;
+  align-self: center;
+  box-sizing: border-box;
+  border: 1px solid #526b7e;
+  cursor: crosshair;
+  touch-action: none;
+}
+.world-studio-center canvas[aria-label="World heightmap preview"] { cursor: default; }
+.world-section, .world-parameter-list, .world-brush-library {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.world-studio-settings > .world-section + .world-section {
+  border-top: 1px solid #405565;
+  padding-top: 8px;
+}
+.world-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 106px);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.world-field > span { overflow-wrap: anywhere; }
+.world-studio-body input, .world-studio-body select { width: 100%; min-width: 0; box-sizing: border-box; }
+.world-paint-tools .world-field { grid-template-columns: auto minmax(64px, 94px); }
+.world-field-row { display: flex; align-items: center; gap: 6px; justify-content: space-between; min-width: 0; }
+.world-field-row > strong { min-width: 0; overflow-wrap: anywhere; }
+.world-parameter-card {
+  border: 1px solid #405565;
+  border-radius: 4px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.world-generation-tools { display: flex; }
+.world-generation-tools > button { width: 100%; }
+.world-studio-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid #405565; flex: none; }
+.world-studio-footer button { min-width: 76px; }
+.world-studio-dialog button { box-sizing: border-box; min-height: var(--hannes-control-height); height: var(--hannes-control-height); padding: 5px 9px; border-radius: var(--hannes-control-radius); line-height: 1.1; flex-shrink: 0; }
+.world-node-card { border: 1px solid var(--node-color); border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.world-node-heading { display: block; padding: 5px 7px; background: color-mix(in srgb,var(--node-color) 70%,#192631); overflow-wrap: anywhere; }
+.world-output-row { display: grid; grid-template-columns: 18px minmax(0,1fr) 48px; align-items: center; gap: 5px; padding: 3px 5px; }
+.world-studio-dialog .world-output-port { width: 14px; height: 14px; min-height: 14px; padding: 0; border: 2px solid var(--brush-color); border-radius: 50%; background: transparent; justify-self: center; }
+.world-studio-dialog .world-output-port[aria-pressed=true] { background: var(--brush-color); }
+.world-studio-dialog .world-output-name { min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: transparent; border: 1px solid transparent; padding: 4px; }
+.world-studio-dialog .world-output-name.active { background: color-mix(in srgb,var(--brush-color) 30%,#192631); border-color: var(--brush-color); }
+.world-variation > summary { cursor: pointer; font-weight: 600; }
+.world-variation[open] > summary { margin-bottom: 6px; }
+@container world-studio (max-width: 850px) {
+  .world-studio-workspace {
+    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
+    grid-template-areas: "sources center" "settings center";
+    align-content: start;
+  }
+  .world-studio-body aside { max-height: none; overflow: visible; }
+}
+@container world-studio (max-width: 560px) {
+  .world-studio-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "center" "sources" "settings"; }
+  .world-studio-center canvas { width: min(100%, 400px, max(180px, calc(100cqh - 108px))); }
+}
 .material-asset-name { display: block; min-width: 0; overflow-wrap: anywhere; font-size: var(--hannes-font-control); opacity: .85; }
 .material-studio-dialog.with-assets{width:min(1120px,94vw)}
 .material-studio-dialog.with-assets .material-studio-layout{grid-template-columns:minmax(140px,.78fr) minmax(300px,1.4fr) minmax(230px,1fr)}

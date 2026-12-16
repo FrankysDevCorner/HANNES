@@ -93,6 +93,89 @@ class BrowserSmoke(unittest.TestCase):
         dialog.get_by_role('button',name='Cancel').click()
         expect(dialog).to_be_hidden()
 
+    def test_world_studio_compact_editor(self):
+        p = self.page
+        p.set_viewport_size({'width': 1920, 'height': 1080})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const world=createNode('world',300,60);
+          const target=()=>s.graph.nodes.find(n=>n.id===world);
+          Object.assign(target().parameters,{worldResolution:'256',worldGrid:'4'});
+          for(const y of [60,300]){
+            const source=createNode('noise',10,y);
+            s.graph.nodes.find(n=>n.id===source).parameters.resolution=128;
+            if(!connect(source,'heightmap',world,'source-new')) throw Error('Could not connect world source');
+          }
+          select(world);
+          window.worldTarget=target;
+        }""")
+        p.get_by_role('button',name='Open World Studio').click()
+        dialog = p.get_by_role('dialog',name='World Studio')
+        body = dialog.locator('.world-studio-body')
+        layout = dialog.get_by_label('Paintable world grid')
+        preview = dialog.get_by_label('World heightmap preview')
+        undo = dialog.get_by_role('button',name='Undo',exact=True)
+        apply = dialog.get_by_role('button',name='Apply',exact=True)
+        sources = dialog.locator('.world-output-name')
+        expect(sources).to_have_count(2)
+        expect(dialog.locator('.world-studio-summary')).to_contain_text('4 × 4 tiles')
+
+        def assert_fits():
+            p.wait_for_function("""()=>{
+              const el=document.querySelector('.world-studio-body');
+              if(!el || !el.clientHeight) return false;
+              return [el,...el.querySelectorAll('aside')].every(e=>
+                e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1);
+            }""", timeout=10000)
+            self.assertTrue(dialog.locator('canvas:visible').evaluate("""el=>{
+              const a=el.getBoundingClientRect();
+              return a.width>0 && Math.abs(a.width-a.height)<=1;
+            }"""))
+            expect(apply).to_be_in_viewport()
+            expect(dialog.get_by_role('button',name='Random World',exact=True)).to_be_in_viewport()
+            expect(dialog.locator('.world-variation summary')).to_be_in_viewport()
+
+        assert_fits()
+        p.set_viewport_size({'width':1280,'height':720})
+        assert_fits()
+        sources.nth(1).click()
+        expect(sources.nth(1)).to_have_attribute('aria-pressed','true')
+        dialog.get_by_role('button',name='Random World',exact=True).click()
+        expect(undo).to_be_enabled()
+        undo.click()
+        expect(undo).to_be_disabled()
+        layout.click()
+        expect(undo).to_be_enabled()
+        dialog.get_by_role('button',name='Erase',exact=True).click()
+        layout.click()
+        undo.click()
+        dialog.get_by_role('button',name='Preview',exact=True).click()
+        expect(preview).to_be_visible(timeout=20000)
+        expect(layout).to_be_hidden()
+        dialog.get_by_role('button',name='Layout',exact=True).click()
+        expect(layout).to_be_visible()
+        expect(apply).to_be_enabled()
+        apply.click()
+        expect(dialog).to_be_hidden()
+        self.assertEqual(p.evaluate('Object.keys(JSON.parse(worldTarget().parameters.worldLayout)).length'),1)
+
+        p.get_by_role('button',name='Open World Studio').click()
+        p.set_viewport_size({'width':480,'height':480})
+        p.wait_for_function("""()=>{
+          const el=document.querySelector('.world-studio-body');
+          return el && el.scrollHeight>el.clientHeight &&
+            el.scrollWidth<=el.clientWidth+2 && getComputedStyle(el).scrollbarWidth==='thin';
+        }""",timeout=10000)
+        body.evaluate('el=>el.scrollTop=el.scrollHeight')
+        self.assertGreater(body.evaluate('el=>el.scrollTop'),0)
+        expect(dialog.locator('.world-variation summary')).to_be_in_viewport()
+        expect(dialog.get_by_role('button',name='Cancel',exact=True)).to_be_in_viewport()
+        dialog.get_by_role('button',name='Cancel',exact=True).click()
+        expect(dialog).to_be_hidden()
+
     def test_group_field_tools(self):
         p = self.page
         p.set_viewport_size(dict(width=1920,height=1080))
