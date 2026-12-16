@@ -249,7 +249,7 @@
     "steps": [
       "Choose Project → Save Project. HANNES downloads editable JSON or a ZIP when Library assets are referenced. Open Project accepts either file.",
       "Use Export Portable Project when transferring referenced assets along with a graph. Keep independent backups.",
-      "Right-click a connected terrain output and choose Export for heightmaps or other available data. Export for Godot is available on supported terrain outputs.",
+      "Right-click a connected terrain output and choose Export for heightmaps or other available data. Select Godot (GLB) for a Godot terrain mesh.",
       "Keep your editable project separate from exported images and meshes."
     ],
     "check": "You can reopen your editable work and distinguish it from an export.",
@@ -761,7 +761,7 @@
     ],
     "steps": [
       "Insert Emerald Valley as nodes. Select Noise and check Resolution (256 at the factory default). Set it to 256 if you want to reproduce the sample byte count below. Wait for evaluation and save the editable project separately.",
-      "Right-click Terrain Output (Simple) → Export. In Terrain Export (Simple) choose Heightmap, PNG and Export. Repeat with RAW. Extract the packages and inspect manifest.json, dimensions and file names.",
+      "Right-click Terrain Output (Simple) → Export. Select the Heightmap / color texture export type, then Heightmap, PNG and Export. Repeat with RAW. Extract the packages and inspect manifest.json, dimensions and file names.",
       "Use a viewer or target engine that supports 16-bit grayscale PNG or RAW16. HANNES’s RAW16 encoder writes unsigned little-endian samples, two bytes per pixel, in row-major order. Use the manifest for width and height; for 256 × 256 RAW16 the payload is 131,072 bytes. Do not convert through an 8-bit image editor.",
       "In your target engine create a terrain using an accepted sample size. If the target requires a different resolution, use its documented import requirements and a suitable resampling workflow. Set the intended world size and vertical range; HANNES preview Height is not a real-world metre scale.",
       "In a clean graph insert PBR Map Production. Ridged Mountains feeds the material and normal, bump and roughness generators. PBR Material collects their maps; Terrain Output (Material) receives the heightmap and PBR material.",

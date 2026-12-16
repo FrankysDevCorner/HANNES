@@ -73,7 +73,7 @@ When you need more tools, enable **Terrain Cross-Section**, **Terrain Time Machi
 
 - **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.5.4 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
 - For a project that references imported textures or PBR assets, use **Export Portable Project** and **Import Portable Project** to transfer referenced assets with the graph. Keep backups of original assets and any custom library entries.
-- Right-click a connected **Terrain Output (Simple)** and choose **Export**. In **Terrain Export (Simple)** select **Heightmap**, choose PNG or RAW, and click **Export** once evaluation finishes. The heightmap is 16-bit. A color texture is available when the appropriate material is connected. The ZIP includes a manifest.
+- Right-click a connected **Terrain Output (Simple)** and choose **Export**. Select **Heightmap / color texture** as the export type, then select **Heightmap**, choose PNG or RAW, and click **Export** once evaluation finishes. The heightmap is 16-bit. A color texture is available when the appropriate material is connected. The ZIP includes a manifest.
 - Other output types have their own export options. A **Contour Lines** node exports color map PNGs and 16-bit masks.
 
 ## 6. Good to know
