@@ -65,6 +65,22 @@ Two independent open-source projects, one simple creative workflow.
 
 *Actual import and scene placement in Godot 4.7.2 stable. Runtime collision testing is pending.* See [Export for Godot](docs/NODE-EXPORT.md#export-for-godot).
 
+## HANNES Terrain Toolkit for Godot
+
+**Turn your terrain into a playable world.**
+
+A free, open-source Godot addon that simplifies:
+
+- Terrain import (GLB)
+- Terrain resizing and height adjustment
+- Automatic collision generation
+- Automatic and manual spawn point placement
+- First-person playtesting
+
+Designed for HANNES Terrain Studio and compatible terrain exports from other tools. Generated scenes remain playable without the addon.
+
+[Download HANNES Terrain Toolkit for Godot](https://github.com/FrankysDevCorner/HANNES-Godot-Toolkit)
+
 ## Terrain showcase
 
 A selection of calculated terrain previews from the built-in templates. Open the live demo to explore and edit them yourself.
