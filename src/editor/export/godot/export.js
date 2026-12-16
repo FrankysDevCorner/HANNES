@@ -1,5 +1,5 @@
 import { addWindowClose } from '../../shared/dialogs/window-close.js';
-import { terrainGlb } from './glb.js';
+import { TERRAIN_CHUNK_GRIDS, terrainGlb, terrainMeshLayout } from './glb.js';
 import { dispatchEvaluation } from '../../evaluation/evaluate.js';
 import { visibleGraph } from '../../groups/group-navigation.js';
 import { setMessage } from '../../graph/model.js';
@@ -65,6 +65,17 @@ export function openGodotExportDialog(nodeId) {
   size.max = '100000';
   size.step = 'any';
   size.value = '100';
+  const meshLayout = document.createElement('select');
+  for (const grid of TERRAIN_CHUNK_GRIDS) {
+    const option = document.createElement('option');
+    option.value = String(grid);
+    option.textContent = grid === 1 ? 'Single mesh' : `Chunked terrain — ${grid} × ${grid} (${grid * grid} meshes)`;
+    meshLayout.append(option);
+  }
+  const layoutHint = document.createElement('p');
+  layoutHint.hidden = true;
+  layoutHint.textContent = 'Chunks can use Godot LOD and culling independently. Very small meshes use fewer chunks.';
+  meshLayout.addEventListener('change', () => { layoutHint.hidden = meshLayout.value === '1'; });
   const collision = document.createElement('input');
   collision.type = 'checkbox';
   collision.checked = true;
@@ -81,7 +92,7 @@ export function openGodotExportDialog(nodeId) {
   buttons.append(cancel, submit);
   const content = document.createElement("div");
   content.className = "hannes-export-body";
-  content.append(info, exportField('File name', name), exportField('Terrain size (meters)', size), row);
+  content.append(info, exportField('File name', name), exportField('Terrain size (meters)', size), exportField('Mesh layout', meshLayout), layoutHint, row);
   panel.append(title, content, buttons);
   overlay.append(panel);
   document.body.append(overlay);
@@ -100,7 +111,7 @@ export function openGodotExportDialog(nodeId) {
   };
   submit.onclick = () => {
     if (!size.reportValidity() || !Number(size.value)) return;
-    const options = { size: Number(size.value), collision: collision.checked, amplitude: Number(document.getElementById('amplitude')?.value ?? 1) };
+    const options = { size: Number(size.value), collision: collision.checked, chunkGrid: Number(meshLayout.value), amplitude: Number(document.getElementById('amplitude')?.value ?? 1) };
     const stem = name.value.trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Terrain';
     close();
     setMessage('Preparing Godot export');
@@ -111,7 +122,9 @@ export function openGodotExportDialog(nodeId) {
         const terrain = result.result;
         const bytes = terrainGlb(terrain, { ...options, images: await godotImages(terrain) });
         downloadBytes(bytes, `${stem}.glb`, 'model/gltf-binary');
-        setMessage('Godot GLB exported.');
+        const { columns, rows } = terrainMeshLayout(terrain, options.chunkGrid);
+        setMessage(options.chunkGrid === 1 ? 'Godot GLB exported.' :
+          `Godot GLB exported (${columns} × ${rows}, ${columns * rows} terrain meshes).`);
       } catch (error) {
         setMessage(`Godot export failed: ${error.message}`, true);
       }

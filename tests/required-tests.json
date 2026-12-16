@@ -174,6 +174,7 @@
     "browser_smoke.BrowserSmoke.test_workflow_keys_and_preview",
     "browser_smoke.BrowserSmoke.test_road_path_placement",
     "browser_smoke.BrowserSmoke.test_game_design_workshop",
+    "browser_smoke.BrowserSmoke.test_godot_mesh_layout_export",
     "browser_smoke.BrowserSmoke.test_view_action_positions"
   ],
   "building-pad.test.mjs": [
@@ -204,5 +205,12 @@
     "Road cache invalidates edits and bypass clears only the mask",
     "Road survives format 3, snapshots, recovery codec and portable ZIP",
     "Road reaches RAW16, PNG16 and GLB vertices"
+  ],
+  "godot-glb.test.mjs": [
+    "Godot single mesh remains the default and preserves collision naming",
+    "Godot chunks retain every triangle, normal and global UV on uneven rectangular grids",
+    "Godot chunks share one embedded PBR material and texture set",
+    "Godot chunk grid clamps to tiny and low-poly terrain cells",
+    "Godot 2048 terrain retains the capped mesh and switches to compact indices with 64 chunks"
   ]
 }
