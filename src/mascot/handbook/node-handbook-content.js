@@ -357,3 +357,23 @@ DETAILS['building-pad'] = {
         transition: 'Blend distance outside the floor as a percentage of the shorter terrain span. Zero creates a hard edge. The footprint stays flat.'
     }
 };
+
+// Resolution is a shared contract, with distinct roles for terrain and masks.
+for (const type of ['building-pad','road-path','river-path']) {
+    DETAILS[type].parameterNotes.maskResolution = 'From input keeps the terrain grid. Choose a smaller or larger grid for the exported mask only; the Terrain output remains unchanged.';
+}
+for (const type of ['math-expression','field-painter','spline','image-guided-terrain','ridged-mountains','fault-lines','script-heightmap']) {
+    if (!DETAILS[type]) continue;
+    DETAILS[type].parameterNotes = {...DETAILS[type].parameterNotes,
+        resolutionMode: 'From input inherits the connected grid. Custom deliberately generates on the selected resolution. Without an input, the configured resolution is used.'};
+}
+for (const type of ['output','terrain-output-simple','terrain-output-material']) {
+    if (!DETAILS[type]) continue;
+    DETAILS[type].parameterNotes = {...DETAILS[type].parameterNotes,
+        outputResolution: 'From input preserves the incoming terrain. Choose a target width to resample the final terrain while preserving its aspect ratio. Texture images retain their own resolution.'};
+}
+
+if (DETAILS['mask-painter']) DETAILS['mask-painter'].parameterNotes = {
+    ...DETAILS['mask-painter'].parameterNotes,
+    maskResolution: 'From input uses the terrain grid. Choose a separate mask width to paint at a different resolution; the original terrain is not changed.'
+};

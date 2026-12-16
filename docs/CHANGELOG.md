@@ -2,6 +2,19 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.5.6] — Stable · Build 42.1.0.40
+
+**Transparent terrain resolution**
+
+- Generators set their own native raster resolution. Processing nodes inherit their input grid; equivalent inputs use the larger sample count, with deterministic first-input ties.
+- Auxiliary masks, vector fields and material distributions are aligned only where a calculation needs it. Their original grids and other graph branches are not changed.
+- Hybrid generators may use the connected resolution or explicitly choose a custom grid. Mask Painter, Road / Path, River Path and Building Pad can produce independent mask sizes.
+- Terrain Output nodes can retain the incoming grid or explicitly resample the final terrain to a chosen width, preserving aspect ratio. Independent PBR texture maps retain their own sizes, including during PBR Merge.
+- Subtle per-port readouts show the evaluated incoming and outgoing dimensions; the active output also shows its final raster size. Mixed PBR map sizes are explained on hover. Unevaluated ports remain blank. No extra terrain evaluation is performed.
+- Composer, World, Seamless Terrain, spherical maps and explicit Resample retain their specialized size controls.
+
+**Compatibility** — Project format 3 is unchanged. Existing settings remain valid; connections with differing raster sizes can now be evaluated where appropriate. Existing mixed-size PBR merges preserve source texture detail. The Godot Toolkit remains independent and unchanged.
+
 ## [1.5.5] — Stable · Build 42.1.0.39
 
 **Godot Export & Workflow Update**

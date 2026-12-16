@@ -1,3 +1,4 @@
+import { resolutionDescriptor, portResolutions } from "../resolution/resolution-descriptor.js";
 import { worldInputDefinition } from "./dynamic-inputs.js";
 import { worldTileStore } from "../nodes/compositing/world/tile-evaluation.js";
 import { composeWorld } from "../nodes/compositing/world/implementation.js";
@@ -8,6 +9,7 @@ import { validateTypedResult } from "./typed-results.js";
 import { executeVectorResolutionBoundary } from "../resolution/vector-plan-execution.js";
 import { prepareNativeResampleGraph } from "../resolution/editor-native-graph.js";
 import { evaluateSeamless } from "../nodes/shared/algorithms/seamless/seamless-terrain.js";
+import { resolveGeneratedOutputs } from "../resolution/node-resolution-policy.js";
 import { getOperation, executeOperation } from "../nodes/registry.js";
 import { digestFingerprint } from "./graph-hash.js";
 
@@ -20,11 +22,12 @@ export function bypassInput(definition) {
   return definition.inputs.find((input) => input.type === output.type)?.id ?? null;
 }
 
-function bypassValues(definition, inputs) {
+function bypassValues(definition, inputs, parameters) {
   if (["building-pad","road-path","river-path"].includes(definition.type) && inputs.heightmap) {
     const source = inputs.heightmap;
-    return new Map([["heightmap", source], ["mask", { ...source, data: new Float32Array(source.data.length),
-      metadata: { ...source.metadata, kind: definition.type === "river-path" ? "river-mask" : definition.type === "road-path" ? "road-mask" : "pad-mask" } }]]);
+    const mask = {width:source.width,height:source.height,data:new Float32Array(source.data.length),
+      metadata:{kind:definition.type === "river-path" ? "river-mask" : definition.type === "road-path" ? "road-mask" : "pad-mask"}};
+    return Object.entries(resolveGeneratedOutputs(definition.type,{heightmap:source,mask},parameters));
   }
   return new Map(definition.outputs.map((output) => {
     const input = definition.inputs.find((port) => port.type === output.type && inputs[port.id] !== undefined);
@@ -307,6 +310,7 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
       definition.outputs.length === 1 &&
       definition.outputs[0].type === "heightmap" &&
       result?.data &&
+      sourceMap.width === result.width && sourceMap.height === result.height &&
       !result.metadata?.seamlessTerrain
     ) {
       result = {
@@ -314,23 +318,13 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
         metadata: { ...result.metadata, seamlessTerrain: sourceMap.metadata.seamlessTerrain },
       };
     }
-    // Capture dimensions only: no raster data is copied into the performance trace.
-    const inputResolution = profile ? Object.fromEntries(Object.entries(inputs)
-      .filter(([, value]) => Number.isInteger(value?.width) && Number.isInteger(value?.height))
-      .map(([port, value]) => [port, { width: value.width, height: value.height }])) : null;
-    const outputResolution = profile ? Object.fromEntries(definition.outputs
-      .map(port => [port.id, definition.outputs.length > 1 ? result?.[port.id] : result])
-      .filter(([, value]) => Number.isInteger(value?.width) && Number.isInteger(value?.height))
-      .map(([port, value]) => [port, { width: value.width, height: value.height }])) : null;
-    if (profile) timings.push({ id, type: node.type, durationMs: clock() - started, cached: hit,
-      inputResolution, outputResolution });
     if (isPreviewTarget(node)) terminalResults.set(id, result);
     // Multi-output operations return an explicitly port-keyed result object.
     // Legacy single-output operations continue to return the field directly.
     const values = isPreviewTarget(node)
       ? []
       : bypassed
-        ? [...bypassValues(definition, inputs)]
+        ? [...bypassValues(definition, inputs, node.parameters)]
         : noData
           ? definition.outputs.map((port) => [port.id, undefined])
         : definition.outputs.length > 1
@@ -340,6 +334,14 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
             return [port.id, result[port.id]];
           })
         : [[definition.outputs[0].id, result]];
+    // Capture actual port dimensions, including bypass routes and independent
+    // material maps. Only metadata crosses the worker boundary.
+    if (profile) timings.push({
+      id, type:node.type, durationMs:clock()-started, cached:hit,
+      inputResolution:portResolutions(Object.entries(inputs)),
+      outputResolution:portResolutions(values),
+      ...(isPreviewTarget(node) ? {terminalResolution:resolutionDescriptor(result)} : {}),
+    });
     for (const [portId, value] of values) {
       const port = definition.outputs.find((p) => p.id === portId);
       if (port) {

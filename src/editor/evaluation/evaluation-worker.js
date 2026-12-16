@@ -21,10 +21,10 @@ self.onmessage = async (event) => {
     try {
       if (job.denied) throw Error('Script execution was not approved.');
       if (job.runApprovedScript) {
-        const { result, executionOrder } = await evaluateScriptGraph(job.graph, {
-          outputNodeId:job.outputNodeId, signal:controller.signal, cache,
+        const { result, executionOrder, profile } = await evaluateScriptGraph(job.graph, {
+          outputNodeId:job.outputNodeId, signal:controller.signal, cache, profile:true,
         });
-        results.push({key:job.key, phase:job.phase, result, executionOrder});
+        results.push({key:job.key, phase:job.phase, result, executionOrder, resolutionProfile:profile});
         cache.trim();
         continue;
       }

@@ -1,3 +1,4 @@
+import { largestRaster, resizeRaster } from '../resolution/node-resolution-policy.js';
 import { normalizeScriptOutputs } from './script-outputs.js';
 import { normalizeScriptInputs } from './script-inputs.js';
 /**
@@ -13,7 +14,7 @@ import { scriptControlValues } from './script-controls.js';
 const outputTypes = new Set(['output', 'terrain-output-simple', 'terrain-output-material', 'seamless-terrain-output']);
 const cancelled = () => new DOMException('Script execution cancelled', 'AbortError');
 
-export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outputNodeId, outputPort, runScript = executeScriptHeightmap} = {}) {
+export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outputNodeId, outputPort, profile = false, runScript = executeScriptHeightmap} = {}) {
   if (!graph || !Array.isArray(graph.nodes) || !Array.isArray(graph.connections))
     throw new TypeError('Invalid graph');
   const byId = new Map(graph.nodes.map(node => [node.id, node]));
@@ -58,7 +59,7 @@ export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outp
     const resolution = Number(script.parameters?.scriptResolution ?? 256);
     if (customMode && (!Number.isInteger(resolution) || resolution < 16 || resolution > 2048))
       throw new Error('Script resolution must be an integer from 16 to 2048');
-    const input = source ? evaluateGraph(upstream, {outputNodeId:tempId,precomputedOutputs,cache}).result
+    let input = source ? evaluateGraph(upstream, {outputNodeId:tempId,precomputedOutputs,cache}).result
       : {width:resolution,height:resolution,data:new Float32Array(resolution * resolution)};
     if (signal?.aborted) throw cancelled();
     const extraFields = {};
@@ -73,11 +74,17 @@ export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outp
           connections: [...graph.connections, {from:{...edge.from},to:{node:extraId,input:'heightmap'}}],
         };
         const field = evaluateGraph(secondaryGraph, {outputNodeId:extraId,precomputedOutputs,cache}).result;
-        if (field.width !== input.width || field.height !== input.height)
-          throw new Error(`Script input ${alias.name} must match the primary heightmap resolution`);
         extraFields[alias.name] = field;
       }
     }
+    // Connected inputs share the script iteration grid. Standalone scripts
+    // use their configured resolution; custom mode can explicitly generate a new grid.
+    const target = customMode && script.parameters?.resolutionMode === 'Custom'
+      ? {width:resolution,height:resolution}
+      : largestRaster([input,...Object.values(extraFields)]);
+    input = resizeRaster(input,target.width,target.height);
+    for (const [name,field] of Object.entries(extraFields))
+      extraFields[name] = resizeRaster(field,target.width,target.height);
     if (customMode && firstPort) extraFields[firstPort.name] = input;
     const outputPorts = normalizeScriptOutputs(script.parameters?.scriptOutputs);
     const result = await runScript(input, script.parameters?.source ?? 'return height;',
@@ -86,6 +93,6 @@ export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outp
     precomputedOutputs.set(id, result);
   }
   if (signal?.aborted) throw cancelled();
-  const final = evaluateGraph(graph, {outputNodeId:terminal.id,outputPort,precomputedOutputs,cache});
+  const final = evaluateGraph(graph, {outputNodeId:terminal.id,outputPort,precomputedOutputs,cache,profile});
   return {...final, executionOrder:final.executionOrder};
 }

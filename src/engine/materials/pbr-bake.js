@@ -1,4 +1,5 @@
 /** Stage 58.2: CPU-bake two PBR bundles into the existing renderer/export map contract. */
+import { resampleScalarRaster } from "../resolution/raster-resample.js";
 import { clampFinite01 as clamp } from "../core/numeric.js";
 const imageFor = (material, channel) => channel === 'albedo'
   ? (material.sourceColorImage && { ...material.sourceColorImage, rgba: material.sourceColorImage.data })
@@ -16,19 +17,28 @@ function sample(image, x, y, width, height, fallback) {
 export function bakePbrPair(a, b, mask, blend = .5) {
   if (a?.kind !== 'pbr-material' || b?.kind !== 'pbr-material') throw new TypeError('PBR Merge requires two PBR Materials');
   const images = ['albedo','normal','roughness','bump'].flatMap(channel => [imageFor(a,channel),imageFor(b,channel)]).filter(valid);
-  const width = mask?.width ?? images[0]?.width;
-  const height = mask?.height ?? images[0]?.height;
-  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) throw new Error('PBR Merge needs a connected mask or at least one texture map to determine resolution');
-  if (mask && (mask.data?.length !== width * height)) throw new RangeError('Invalid PBR blend mask');
-  const maps = {};
+  if (!images.length && !mask) throw new Error('PBR Merge needs a connected mask or at least one texture map to determine resolution');
+  if (mask && (!Number.isInteger(mask.width) || !Number.isInteger(mask.height) || mask.data?.length !== mask.width * mask.height))
+    throw new RangeError('Invalid PBR blend mask');
+  const sampledMasks = new Map();
   const fallback = {albedo:[255,255,255,255], normal:[128,128,255,255], roughness:[255,255,255,255], bump:[128,128,128,255]};
   const outputs = {};
   for (const channel of ['albedo','normal','roughness','bump']) {
     const ia = imageFor(a,channel), ib = imageFor(b,channel);
     if (!valid(ia) && !valid(ib)) continue;
+    // Each texture channel chooses its own largest source. A small blend mask
+    // must not silently reduce high-resolution albedo or normal maps.
+    const target = [ia,ib].filter(valid).reduce((a,b) => !a || b.width*b.height > a.width*a.height ? b : a,null);
+    const {width,height} = target;
+    let field = mask;
+    if (mask && (mask.width !== width || mask.height !== height)) {
+      const key = width+'x'+height;
+      if (!sampledMasks.has(key)) sampledMasks.set(key,resampleScalarRaster(mask,width,height));
+      field = sampledMasks.get(key);
+    }
     const rgba = new Uint8Array(width * height * 4);
     for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
-      const p=y*width+x, t=clamp(blend * (mask ? clamp(Number(mask.data[p])) : 1));
+      const p=y*width+x, t=clamp(blend * (field ? clamp(Number(field.data[p])) : 1));
       const ca=sample(ia,x,y,width,height,fallback[channel]), cb=sample(ib,x,y,width,height,fallback[channel]);
       const k=p*4;
       if (channel === 'normal') {
@@ -45,5 +55,5 @@ export function bakePbrPair(a, b, mask, blend = .5) {
     outputs.albedo={...rest,rgba};
   }
   return {kind:'pbr-material', maps:Object.fromEntries(Object.entries(outputs).filter(([k])=>k!=='albedo')),
-    ...(outputs.albedo ? {sourceColorImage:{width,height,data:outputs.albedo.rgba}} : {})};
+    ...(outputs.albedo ? {sourceColorImage:{width:outputs.albedo.width,height:outputs.albedo.height,data:outputs.albedo.rgba}} : {})};
 }

@@ -37,7 +37,16 @@ export function scaleGraphForGrid(graph, gridSize, legacyHint = "") {
 function scaleNode(node, g, hint) {
   const definition = definitionOf(node.type);
   const resolution = definition?.parameters.find((p) => p.id === "resolution");
-  if (!resolution) return node;
+  // Explicit independent mask targets must follow the same shared vertex grid
+  // when this branch is tiled. The original graph keeps its selected value.
+  const parameters = {...node.parameters};
+  for (const id of ['maskResolution','outputResolution']) {
+    if (parameters[id] == null || parameters[id] === 'Input') continue;
+    const size = g * (Number(parameters[id]) - 1) + 1;
+    if (size > 4096) throw new RangeError(`Continuous Seamless Terrain needs ${id} ${size}, but its limit is 4096. ${hint}`);
+    parameters[id] = String(size);
+  }
+  if (!resolution) return {...node,parameters};
   const label = node.title?.trim() || node.id;
   const base = node.parameters?.resolution ?? resolution.default;
   if (!Number.isInteger(base) || base < 2) return node; // the node reports its own error
@@ -47,7 +56,7 @@ function scaleNode(node, g, hint) {
       `Continuous Seamless Terrain needs resolution ${size} for "${label}" ` +
         `(${g}×${g} tiles of ${base}), but its limit is ${resolution.max}. ${hint}`,
     );
-  const parameters = { ...node.parameters, resolution: size };
+  parameters.resolution = size;
   if (SCENE_GENERATORS.has(node.type)) parameters.tileGrid = g;
   for (const [id, [kind, limit]] of Object.entries(DENSITY[node.type] ?? {})) {
     const value = node.parameters?.[id] ?? definition.parameters.find((p) => p.id === id)?.default;

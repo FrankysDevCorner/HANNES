@@ -40,7 +40,7 @@ export function importScript(data, id) {
     const p = data.parameters;
     if (!p || typeof p !== 'object' || Array.isArray(p) || !['custom', 'legacy'].includes(p.scriptInputMode) || !Number.isInteger(p.scriptResolution) || p.scriptResolution < 16 || p.scriptResolution > 2048)
         throw Error('Invalid script configuration');
-    const parameters = { source: data.source, scriptInputMode: p.scriptInputMode, scriptResolution: p.scriptResolution, scriptInputs: normalizeScriptInputs(p.scriptInputs), scriptOutputs: normalizeScriptOutputs(p.scriptOutputs), scriptControls: normalizeScriptControls(p.scriptControls) };
+    const parameters = { source: data.source, scriptInputMode: p.scriptInputMode, scriptResolution: p.scriptResolution, resolutionMode: p.resolutionMode === "Custom" ? "Custom" : "Input", scriptInputs: normalizeScriptInputs(p.scriptInputs), scriptOutputs: normalizeScriptOutputs(p.scriptOutputs), scriptControls: normalizeScriptControls(p.scriptControls) };
     if (p.params !== undefined) {
         if (!p.params || typeof p.params !== 'object' || Array.isArray(p.params) || Object.entries(p.params).some(([k, v]) => ['__proto__', 'constructor', 'prototype'].includes(k) || !(typeof v === 'boolean' || typeof v === 'number' && Number.isFinite(v))))
             throw Error('Invalid script parameters');
