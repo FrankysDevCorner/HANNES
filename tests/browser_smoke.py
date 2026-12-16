@@ -210,6 +210,12 @@ class BrowserSmoke(unittest.TestCase):
         preview = dialog.get_by_role('img',name='Connected terrain preview')
         mode = dialog.get_by_label('Distribution mode')
         cards = dialog.locator('.biome-choice')
+        distribution_tab = dialog.get_by_role('button',name='Distribution',exact=True)
+        material_tab = dialog.get_by_role('button',name='Material',exact=True)
+        base = dialog.get_by_role('button',name='Base surface',exact=True)
+        library = dialog.locator('.studio-asset-browser')
+        expect(distribution_tab).to_have_attribute('aria-pressed','true')
+        expect(library).to_be_hidden()
         expect(dialog.get_by_text('Connected terrain',exact=True)).to_be_visible()
         expect(dialog.get_by_text('Connect a heightmap to the Biome Designer’s Height input.')).to_be_visible()
         expect(dialog.get_by_role('button',name='Show example',exact=True)).to_have_count(0)
@@ -235,6 +241,11 @@ class BrowserSmoke(unittest.TestCase):
         expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
         expect(mode).to_be_in_viewport()
         expect(preview).to_be_in_viewport()
+        self.assertTrue(dialog.locator('.biome-studio-workspace').evaluate("""el=>{
+          const [list,preview,inspector]=Array.from(el.children,e=>e.getBoundingClientRect());
+          return list.right<=preview.left && preview.right<=inspector.left &&
+            el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1;
+        }"""))
         mode.select_option('height')
         expect(cards.first).to_contain_text('By height')
         expect(dialog.get_by_label('Minimum value',exact=True)).to_be_visible()
@@ -247,26 +258,61 @@ class BrowserSmoke(unittest.TestCase):
         dialog.get_by_role('button',name='Regions',exact=True).click()
         expect(dialog.get_by_role('button',name='Regions',exact=True)).to_have_attribute('aria-pressed','true')
         self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[124,166,90,255])
-        expect(dialog.locator('.biome-base-surface')).not_to_have_attribute('open','')
-        dialog.locator('.biome-base-surface summary').click()
+        # Inspector tasks are mutually exclusive. Preview remains in sight.
+        material_tab.click()
+        expect(material_tab).to_have_attribute('aria-pressed','true')
+        expect(mode).to_have_count(0)
+        expect(library).to_be_visible()
+        expect(library.locator('.asset-card').first).to_be_in_viewport(ratio=1)
+        expect(preview).to_be_in_viewport()
+        expect(dialog.get_by_label('Biome color')).to_be_visible()
+        base.click()
+        expect(base).to_have_attribute('aria-pressed','true')
+        expect(dialog.get_by_role('button',name='Remove biome',exact=True)).to_be_disabled()
         expect(dialog.get_by_text('Incoming terrain materials are used outside biome regions.')).to_be_visible()
+        expect(library).to_have_attribute('aria-label','Textures for base surface')
         dialog.get_by_role('button',name='Base texture · Not assigned').click()
-        expect(dialog.locator('.studio-asset-browser > strong')).to_contain_text('Base surface')
-        dialog.locator('.biome-base-surface summary').click()
-        expect(dialog.locator('.studio-asset-browser > strong')).to_contain_text('Lowlands')
+        expect(library.get_by_role('searchbox')).to_be_focused()
+        dialog.get_by_label('Assign Biome Test.png').click()
+        expect(dialog.get_by_role('button',name='Base texture · Library asset')).to_be_visible()
+        cards.first.click()
+        expect(material_tab).to_have_attribute('aria-pressed','true')
+        expect(library).to_have_attribute('aria-label','Textures for Lowlands')
+        expect(dialog.get_by_role('button',name='Biome texture · Not assigned')).to_be_visible()
+        expect(library.locator('.asset-card.assigned')).to_have_count(0)
         dialog.get_by_label('Assign Biome Test.png').click()
         expect(dialog.get_by_role('button',name='Biome texture · Biome Test.png')).to_be_visible()
-        expect(dialog.locator('.studio-asset-browser .asset-card.assigned')).to_have_count(1)
+        expect(library.locator('.asset-card.assigned')).to_have_count(1)
+        name = dialog.get_by_label('Biome name')
+        name.fill('Meadow')
+        name.press('Tab')
+        expect(cards.first).to_contain_text('Meadow')
+        expect(library).to_have_attribute('aria-label','Textures for Meadow')
+        distribution_tab.click()
+        expect(library).to_be_hidden()
+        expect(mode).to_have_value('everywhere')
+        expect(preview).to_be_in_viewport()
         dialog.get_by_role('button',name='Apply',exact=True).click()
         expect(dialog).to_be_hidden()
         self.assertEqual(p.evaluate('window.biomeTarget().parameters.biomes[0].distribution.mode'),'everywhere')
         self.assertEqual(p.evaluate('window.biomeTarget().parameters.biomes[0].textureName'),'Biome Test.png')
+        self.assertEqual(p.evaluate('window.biomeTarget().parameters.biomes[0].name'),'Meadow')
+        self.assertTrue(p.evaluate('Boolean(window.biomeTarget().parameters.backgroundTextureAssetId)'))
         p.evaluate('window.connectBiomeMask()')
         launch.click()
         expect(cards.nth(1)).to_contain_text('Mask connected')
         cards.nth(1).click()
         expect(dialog.locator('.biome-distribution-hint')).to_contain_text('Biome 2 mask connected')
         expect(mode).to_have_value('mask')
+        p.set_viewport_size({'width':800,'height':720})
+        p.wait_for_function("""()=>{
+          const el=document.querySelector('.biome-studio-workspace');
+          const [list,preview,inspector]=Array.from(el.children,e=>e.getBoundingClientRect());
+          return el.scrollWidth<=el.clientWidth+2 && Math.abs(list.top-preview.top)<=2 &&
+            insiderFits();
+          function insiderFits(){return inspector.top>=Math.max(list.bottom,preview.bottom)-1 &&
+            inspector.width>=el.clientWidth-35;}
+        }""",timeout=10000)
         p.set_viewport_size({'width':480,'height':480})
         p.wait_for_function("""()=>{
           const el=document.querySelector('.biome-studio-dialog .material-studio-layout');
@@ -274,8 +320,10 @@ class BrowserSmoke(unittest.TestCase):
           const panels=[...el.children].map(c=>c.getBoundingClientRect());
           return panels.every((panel,i)=>i===0 || panel.top>=panels[i-1].bottom-1);
         }""",timeout=10000)
-        dialog.locator('.material-studio-layout').evaluate('el=>el.scrollTop=el.scrollHeight')
+        preview.scroll_into_view_if_needed()
         expect(preview).to_be_in_viewport()
+        mode.scroll_into_view_if_needed()
+        expect(mode).to_be_in_viewport()
         expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
         dialog.get_by_role('button',name='Cancel',exact=True).click()
 
