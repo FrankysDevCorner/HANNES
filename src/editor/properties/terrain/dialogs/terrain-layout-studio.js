@@ -58,18 +58,20 @@ export function openTerrainLayoutStudio(node) {
     header.append(make('strong', '', 'Terrain Layout Studio'), summary);
     addWindowClose(header, cancel);
     const body = make('div', 'terrain-layout-body'), grid = make('div', 'terrain-layout-grid');
-    const positions = composerPorts(maxGrid).map(p => p.id);
-    grid.style.setProperty('--tile-columns', maxGrid);
     const cells = new Map();
-    const workspace = make('div', 'terrain-layout-workspace'), scroll = make('div', 'terrain-layout-scroll');
+    const workspace = make('div', 'terrain-layout-workspace'), tiles = make('div', 'terrain-layout-tiles');
     const preview = make('aside', 'terrain-layout-quick');
+    const tools = make('aside', 'terrain-layout-tools');
     const previewCanvas = make('canvas');
     previewCanvas.width = previewCanvas.height = 256;
+    previewCanvas.setAttribute('aria-label', 'Composed terrain preview');
     const previewStatus = make('p', 'hint', 'Preview pending');
     const settings = make('div', 'terrain-layout-settings'), warning = make('p', 'hint');
-    preview.append(make('strong', '', 'Quick Preview'), previewCanvas, previewStatus, settings, warning);
-    scroll.append(grid);
-    workspace.append(scroll, preview);
+    preview.append(make('strong', '', 'Quick Preview'), previewCanvas, previewStatus);
+    tools.append(settings, warning);
+    tiles.append(grid);
+    workspace.append(tiles, preview, tools);
+    warning.setAttribute('role', 'status');
     let previewTimer;
     function queuePreview() {
         clearTimeout(previewTimer);
@@ -98,7 +100,7 @@ export function openTerrainLayoutStudio(node) {
             }
         }, 120);
     }
-    const hint = make('p', 'hint', 'Drag or select two tiles to swap. Right-click a tile to assign an existing output. Apply to update the graph.');
+    const hint = make('p', 'hint', 'Drag or select two tiles to swap. Right-click to assign a source. Apply to save the layout.');
     const footer = make('div', 'terrain-layout-footer');
     const reset = make('button', '', 'Reset Draft');
     reset.onclick = () => { Object.assign(draftParams, originalParams); n = Number(draftParams.gridSize); ports = [...originalPorts]; order = [...ports]; assignments.clear(); selected = null; warning.textContent = ''; syncControls(); draw(); queuePreview(); };
@@ -122,16 +124,8 @@ export function openTerrainLayoutStudio(node) {
     function draw() {
         grid.replaceChildren();
         cells.clear();
-        positions.forEach(p => {
-            const i = ports.indexOf(p);
-            if (i < 0) {
-                const tile = make('button', 'terrain-layout-tile inactive');
-                tile.type = 'button';
-                tile.disabled = true;
-                tile.append(make('span', 'terrain-layout-position', p.toUpperCase()), make('div', 'terrain-layout-thumbnail', '—'));
-                grid.append(tile);
-                return;
-            }
+        grid.style.setProperty('--tile-columns', n);
+        ports.forEach((p, i) => {
             const sourceId = order[i], source = effective(sourceId), tile = make('button', 'terrain-layout-tile');
             tile.type = 'button';
             tile.draggable = true;
@@ -214,8 +208,10 @@ export function openTerrainLayoutStudio(node) {
     placeholder.value = '';
     sourceSelect.append(placeholder);
     candidates.forEach((c, i) => { const option = make('option', '', c.label); option.value = String(i); sourceSelect.append(option); });
-    sourcePanel.append(sourceLabel, sourceSelect, assign, disconnect);
-    preview.append(sourcePanel);
+    const sourceActions = make('div', 'terrain-layout-source-actions');
+    sourceActions.append(assign, disconnect);
+    sourcePanel.append(sourceLabel, sourceSelect, sourceActions);
+    tools.append(sourcePanel);
     function syncSource() {
         const id = order[ports.indexOf(selected)], source = id && effective(id);
         sourceLabel.textContent = selected ? `Tile Source · ${selected.toUpperCase()}` : 'Tile Source · select a tile';
@@ -237,6 +233,7 @@ export function openTerrainLayoutStudio(node) {
     disconnect.onclick = () => setSource(null);
     for (const p of definition.parameters) {
         const spec = parameterControlSpec(p), row = make('label', 'terrain-layout-setting'), input = make(p.type === 'enum' ? 'select' : 'input');
+        input.setAttribute('aria-label', p.label);
         row.append(make('span', '', p.label), input);
         let slider;
         if (p.type === 'enum') {
@@ -253,10 +250,10 @@ export function openTerrainLayoutStudio(node) {
             input.step = spec.step;
             slider = make('input');
             slider.type = 'range';
+            slider.setAttribute('aria-label', `${p.label} slider`);
             slider.min = spec.sliderMin;
             slider.max = spec.sliderMax;
             slider.step = spec.sliderStep;
-            slider.setAttribute('aria-label', p.label);
             slider.oninput = () => { input.value = slider.value; };
             slider.onchange = () => changeSetting(p, Number(slider.value));
             row.append(slider);
@@ -268,6 +265,7 @@ export function openTerrainLayoutStudio(node) {
         const reset = make('button', '', '↺');
         reset.type = 'button';
         reset.title = `Reset ${p.label}`;
+        reset.setAttribute('aria-label', reset.title);
         reset.onclick = () => changeSetting(p, authoringParameterDefault(node.type, p, draftParams));
         row.append(reset);
         settings.append(row);

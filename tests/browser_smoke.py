@@ -11,6 +11,88 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_terrain_composer_compact_editor(self):
+        p = self.page
+        p.set_viewport_size({'width': 1920, 'height': 1080})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {openTerrainLayoutStudio}=await import('/src/editor/properties/terrain/dialogs/terrain-layout-studio.js');
+          const source=createNode('noise',10,60), other=createNode('noise',10,300), composer=createNode('terrain-composer',300,60);
+          const target=()=>s.graph.nodes.find(n=>n.id===composer);
+          for(const id of [source,other]) s.graph.nodes.find(n=>n.id===id).parameters.resolution=128;
+          Object.assign(target().parameters,{gridSize:'2',tileResolution:128});
+          for(const [id,port] of [[source,'r1c1'],[other,'r1c2'],[other,'r2c1'],[other,'r2c2']])
+            if(!connect(id,'heightmap',composer,port)) throw Error('Could not connect composer');
+          select(composer);
+          window.composerTarget=target;
+          window.composerConnection=()=>s.graph.connections.find(e=>e.to.node===composer&&e.from.node===source)?.to.input;
+          window.openLegacyComposer=()=>{target().parameters.gridSize='8';openTerrainLayoutStudio(target());};
+        }""")
+        p.get_by_role('button', name='Open Terrain Layout Studio').click()
+        dialog = p.get_by_role('dialog', name='Terrain Layout Studio')
+        body = dialog.locator('.terrain-layout-body')
+        tiles = dialog.locator('.terrain-layout-tile')
+        expect(dialog).to_be_visible()
+        expect(tiles).to_have_count(4)
+        expect(dialog.locator('.hannes-window-scale')).to_be_visible()
+        expect(dialog.locator('.terrain-layout-quick .hint')).to_contain_text('Composed heightmap', timeout=20000)
+
+        def assert_fits():
+            p.wait_for_function("""()=>{
+              const el=document.querySelector('.terrain-layout-body');
+              if(!el || el.clientHeight===0) return false;
+              return el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1;
+            }""", timeout=10000)
+            self.assertTrue(tiles.evaluate_all("""items=>items.every(el=>{
+              const a=el.getBoundingClientRect();
+              return a.width>0 && Math.abs(a.width-a.height)<=1;
+            })"""))
+            expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
+            expect(dialog.get_by_role('button',name='Assign Output')).to_be_in_viewport()
+            expect(dialog.get_by_role('button',name='Disconnect Tile')).to_be_in_viewport()
+
+        assert_fits()
+        grid = dialog.get_by_label('Grid Size', exact=True)
+        grid.select_option('4')
+        expect(tiles).to_have_count(16)
+        p.set_viewport_size({'width': 1280, 'height': 720})
+        assert_fits()
+        grid.select_option('2')
+        expect(tiles).to_have_count(4)
+        assert_fits()
+        tiles.first.click()
+        expect(dialog.get_by_label('Existing heightmap output')).to_be_enabled()
+        expect(dialog.get_by_role('button',name='Disconnect Tile')).to_be_enabled()
+        dialog.get_by_role('button',name='Disconnect Tile').click()
+        expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_enabled()
+        dialog.get_by_role('button',name='Reset Draft').click()
+        expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_disabled()
+        tiles.first.click()
+        tiles.nth(1).click()
+        dialog.get_by_role('button',name='Apply',exact=True).click()
+        expect(dialog).to_be_hidden()
+        self.assertEqual(p.evaluate('window.composerConnection()'),'r1c2')
+
+        # Legacy 8×8 stays editable; shrinking the window keeps the tools
+        # reachable through one thin body scrollbar rather than clipping.
+        p.evaluate('window.openLegacyComposer()')
+        expect(tiles).to_have_count(64)
+        assert_fits()
+        p.set_viewport_size({'width': 480, 'height': 480})
+        p.wait_for_function("""()=>{
+          const el=document.querySelector('.terrain-layout-body');
+          return el && el.scrollHeight>el.clientHeight &&
+            el.scrollWidth<=el.clientWidth+2 && getComputedStyle(el).scrollbarWidth==='thin';
+        }""",timeout=10000)
+        body.evaluate('el=>el.scrollTop=el.scrollHeight')
+        self.assertGreater(body.evaluate('el=>el.scrollTop'),0)
+        expect(dialog.get_by_role('button',name='Disconnect Tile')).to_be_in_viewport()
+        dialog.get_by_role('button',name='Cancel').click()
+        expect(dialog).to_be_hidden()
+
     def test_group_field_tools(self):
         p = self.page
         p.set_viewport_size(dict(width=1920,height=1080))

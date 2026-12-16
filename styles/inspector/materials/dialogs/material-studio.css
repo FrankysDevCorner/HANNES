@@ -341,39 +341,119 @@
   }
 }
 
-/* Terrain Layout Studio shares the Material Studio shell and controls. */
-.terrain-layout-body { padding: 13px; display: grid; gap: 10px; }
-.terrain-layout-body .hint { margin: 0; }
-.terrain-layout-grid { display: grid; grid-template-columns: repeat(var(--tile-columns), minmax(0,1fr)); gap: 5px; width: min(100%, 62vh); margin: auto; }
-.terrain-layout-dialog .terrain-layout-tile { display: grid; gap: 3px; min-width: 0; padding: 4px; text-align: center; cursor: grab; }
+/* Terrain Layout Studio: the active square grid, preview and tools fit the
+   actual resized dialog, independently of the global app/content zoom. */
+.material-studio-dialog.terrain-layout-dialog {
+  width: min(1120px, calc(100vw - 24px));
+  height: min(760px, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.terrain-layout-dialog > .material-studio-header { flex: none; flex-wrap: wrap; }
+.terrain-layout-dialog > .terrain-layout-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  container: terrain-composer / size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+.terrain-layout-dialog > .terrain-layout-body::-webkit-scrollbar { width: 7px; height: 7px; }
+.terrain-layout-dialog > .terrain-layout-body::-webkit-scrollbar-track { background: #192631; }
+.terrain-layout-dialog > .terrain-layout-body::-webkit-scrollbar-thumb { background: #526b7e; border-radius: 6px; border: 1px solid #192631; }
+.terrain-layout-body .hint { margin: 0; overflow-wrap: anywhere; }
+.terrain-layout-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(145px, 210px) minmax(265px, 315px);
+  grid-template-areas: "tiles preview tools";
+  gap: 12px;
+  align-items: start;
+  flex: 1 0 auto;
+}
+.terrain-layout-tiles { grid-area: tiles; min-width: 0; }
+.terrain-layout-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tile-columns, 2), minmax(0, 1fr));
+  gap: 5px;
+  /* Leave room for the instruction and borders. Do not make legacy
+     8x8 tiles unusably small in a short window; fall back to body scroll. */
+  width: min(100%, max(220px, calc(var(--tile-columns, 2) * 44px), calc(100cqh - 44px)));
+  margin: 0 auto;
+}
+.terrain-layout-dialog .terrain-layout-tile {
+  aspect-ratio: 1;
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  overflow: hidden;
+  text-align: center;
+  cursor: grab;
+}
 .terrain-layout-tile.active { border-color: #8dc7a3; background: #2d4b43; }
-.terrain-layout-position,.terrain-layout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hannes-font-small); }
-.terrain-layout-thumbnail { aspect-ratio: 1; background: #111a22; display: grid; place-items: center; overflow: hidden; font-size: var(--hannes-font-small); overflow-wrap: anywhere; }
+.terrain-layout-position,.terrain-layout-name {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  background: #111a22c9;
+  pointer-events: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--hannes-font-small);
+}
+.terrain-layout-position { top: 2px; }
+.terrain-layout-name { bottom: 2px; }
+.terrain-layout-thumbnail {
+  aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
+  background: #111a22;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: var(--hannes-font-small);
+  overflow-wrap: anywhere;
+}
 .terrain-layout-thumbnail canvas { width: 100%; height: 100%; display: block; }
-.terrain-layout-footer { display: flex; justify-content: space-between; gap: 8px; }
-
-/* Terrain Layout Studio: fixed spatial grid, independently scrolling tiles. */
-.material-studio-dialog.terrain-layout-dialog { width: min(1390px, calc(100vw - 32px)); }
-.terrain-layout-workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(150px,256px); gap: 12px; align-items: start; }
-.terrain-layout-scroll { overflow: auto; max-height: 68vh; min-width: 0; }
-.terrain-layout-grid { grid-template-columns: repeat(8,128px); width: max-content; margin: 0; }
-.terrain-layout-dialog .terrain-layout-tile.inactive { opacity: .32; cursor: default; }
-.terrain-layout-quick { display: grid; gap: 8px; min-width: 0; }
-.terrain-layout-quick canvas { width: 100%; aspect-ratio: 1; background: #111a22; border: 1px solid #43515c; }
-@media(max-width: 650px) { .terrain-layout-workspace { grid-template-columns: minmax(0,1fr); } .terrain-layout-quick { max-width: 200px; } }
-/* Adaptive square tiles: reserve room for dialog chrome and settings. */
-.terrain-layout-scroll { overflow: visible; max-height: none; }
-.terrain-layout-grid { width: min(100%, 1059px, calc(90vh - 150px)); grid-template-columns: repeat(var(--tile-columns,4),minmax(0,1fr)); margin: auto; }
-.terrain-layout-dialog .terrain-layout-tile { aspect-ratio: 1; position: relative; display: block; padding: 2px; overflow: hidden; }
-.terrain-layout-thumbnail { width: 100%; height: 100%; }
-.terrain-layout-position,.terrain-layout-name { position: absolute; left: 2px; right: 2px; background: #111a22c9; pointer-events: none; }
-.terrain-layout-position { top: 2px; }.terrain-layout-name { bottom: 2px; }
-.terrain-layout-settings { display: grid; gap: 5px; }
-.terrain-layout-setting { display: grid; grid-template-columns: minmax(0,1fr) 70px 26px; gap: 3px; align-items: center; }
-.terrain-layout-setting input,.terrain-layout-setting select { min-width: 0; width: 100%; box-sizing: border-box; }
+.terrain-layout-quick, .terrain-layout-tools { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.terrain-layout-quick { grid-area: preview; }
+.terrain-layout-quick canvas { display: block; width: 100%; max-width: 256px; height: auto; aspect-ratio: 1; background: #111a22; border: 1px solid #43515c; box-sizing: border-box; }
+.terrain-layout-tools { grid-area: tools; }
+.terrain-layout-tools > .hint:empty { display: none; }
+.terrain-layout-settings { display: grid; gap: 6px; min-width: 0; }
+.terrain-layout-tools > .terrain-layout-settings:last-child { padding-top: 8px; border-top: 1px solid var(--hannes-dialog-divider); }
+.terrain-layout-setting { display: grid; grid-template-columns: minmax(0, 1fr) 72px var(--hannes-control-height); gap: 6px; align-items: center; }
+.terrain-layout-setting > span { min-width: 0; overflow-wrap: anywhere; }
+.terrain-layout-setting input,.terrain-layout-settings select { min-width: 0; width: 100%; box-sizing: border-box; }
 .terrain-layout-setting input[type=range] { grid-column: 1 / 3; grid-row: 2; padding: 0; }
 .terrain-layout-setting button { grid-column: 3; grid-row: 1; padding: 2px; }
-@media(max-width:650px) { .terrain-layout-grid { width: 100%; } }
+.terrain-layout-source-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.terrain-layout-source-actions button { min-width: 0; white-space: normal; }
+.terrain-layout-footer { display: flex; justify-content: space-between; gap: 8px; flex: none; }
+
+@container terrain-composer (max-width: 850px) {
+  .terrain-layout-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 315px);
+    grid-template-areas: "tiles tools" "preview tools";
+    align-content: start;
+  }
+  .terrain-layout-grid { width: min(100%, max(220px, calc(var(--tile-columns, 2) * 44px), calc(100cqh - 190px))); }
+  .terrain-layout-quick { grid-template-columns: minmax(0, 110px) minmax(0, 1fr); align-items: center; }
+  .terrain-layout-quick > strong { grid-column: 1 / -1; }
+}
+@container terrain-composer (max-width: 560px) {
+  .terrain-layout-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tiles" "preview" "tools"; }
+  .terrain-layout-grid { width: min(100%, 400px); }
+}
 .world-studio-dialog {width:min(1100px,96vw);}
 .world-studio-body {display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,3fr) minmax(160px,1fr);gap:16px;padding:16px;align-items:start;}
 .world-studio-body aside,.world-studio-center {display:flex;flex-direction:column;gap:10px;min-width:0;}
