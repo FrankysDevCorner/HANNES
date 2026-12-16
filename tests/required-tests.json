@@ -147,6 +147,7 @@
     "browser_smoke.BrowserSmoke.test_angular_slope_workshop",
     "browser_smoke.BrowserSmoke.test_terrain_composer_compact_editor",
     "browser_smoke.BrowserSmoke.test_world_studio_compact_editor",
+    "browser_smoke.BrowserSmoke.test_biome_studio_connected_workflow",
     "browser_smoke.BrowserSmoke.test_river_path_placement",
     "browser_smoke.BrowserSmoke.test_group_field_tools",
     "browser_smoke.BrowserSmoke.test_group_terrain_tools",

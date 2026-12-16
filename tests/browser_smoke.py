@@ -176,6 +176,109 @@ class BrowserSmoke(unittest.TestCase):
         dialog.get_by_role('button',name='Cancel',exact=True).click()
         expect(dialog).to_be_hidden()
 
+    def test_biome_studio_connected_workflow(self):
+        p = self.page
+        p.set_viewport_size({'width': 1920, 'height': 1080})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {openAssetStore, prepareTexture}=await import('/src/editor/assets/asset-store.js');
+          const {makeThumbnail}=await import('/src/editor/assets/asset-visual.js');
+          const id=createNode('biome-designer',500,60);
+          window.biomeTarget=()=>s.graph.nodes.find(n=>n.id===id);
+          const db=await openAssetStore();
+          try {
+            const blob=await (await fetch('/assets/template-thumbnails/hannes-starter-abyss.png')).blob();
+            const texture=await prepareTexture(new File([blob],'Biome Test.png',{type:'image/png'}));
+            texture.thumbnail=await makeThumbnail(texture.blob);
+            await db.add(texture);
+          } finally {db.close();}
+          window.connectTerrain=()=>{
+            const noise=createNode('noise',10,60), materials=createNode('height-material-layers',250,60);
+            s.graph.nodes.find(n=>n.id===noise).parameters.resolution=128;
+            if(!connect(noise,'heightmap',materials,'heightmap') || !connect(materials,'heightmap',id,'heightmap'))
+              throw Error('Could not connect terrain');
+            window.connectBiomeMask=()=>{connect(noise,'heightmap',id,'mask2');select(id);};
+            select(id);
+          };
+        }""")
+        launch = p.get_by_role('button',name='Open Biome Editor')
+        launch.click()
+        dialog = p.get_by_role('dialog',name='Biome Studio')
+        preview = dialog.get_by_role('img',name='Connected terrain preview')
+        mode = dialog.get_by_label('Distribution mode')
+        cards = dialog.locator('.biome-choice')
+        expect(dialog.get_by_text('Connected terrain',exact=True)).to_be_visible()
+        expect(dialog.get_by_text('Connect a heightmap to the Biome Designer’s Height input.')).to_be_visible()
+        expect(dialog.get_by_role('button',name='Show example',exact=True)).to_have_count(0)
+        expect(preview).to_have_count(0)
+        expect(dialog.get_by_role('button',name='Surface',exact=True)).to_be_disabled()
+        expect(cards.first).to_contain_text('No mask connected')
+        expect(dialog.locator('.biome-distribution-hint')).to_contain_text('Choose Height or Slope')
+        expect(mode).to_have_value('mask')
+        dialog.get_by_role('button',name='Cancel',exact=True).click()
+
+        p.evaluate('window.connectTerrain()')
+        launch.click()
+        expect(preview).to_be_visible()
+        expect(dialog.locator('.biome-preview-caption')).to_contain_text('3 of 3 biomes need a mask')
+        # Upstream material colors are preserved for uncovered terrain, rather
+        # than incorrectly painting the entire preview with the base color.
+        self.assertTrue(preview.evaluate("""canvas=>{
+          const data=canvas.getContext('2d').getImageData(0,0,128,128).data;
+          for(let i=0;i<data.length;i+=4) if(data[i]!==83 || data[i+1]!==97 || data[i+2]!==75) return true;
+          return false;
+        }"""))
+        p.set_viewport_size({'width':1280,'height':720})
+        expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
+        expect(mode).to_be_in_viewport()
+        expect(preview).to_be_in_viewport()
+        mode.select_option('height')
+        expect(cards.first).to_contain_text('By height')
+        expect(dialog.get_by_label('Minimum value',exact=True)).to_be_visible()
+        mode.select_option('slope')
+        expect(cards.first).to_contain_text('By slope')
+        mode.select_option('everywhere')
+        expect(cards.first).to_contain_text('Everywhere')
+        expect(dialog.locator('.biome-preview-caption')).to_contain_text('2 of 3 biomes')
+        self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[124,166,90,255])
+        dialog.get_by_role('button',name='Regions',exact=True).click()
+        expect(dialog.get_by_role('button',name='Regions',exact=True)).to_have_attribute('aria-pressed','true')
+        self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[124,166,90,255])
+        expect(dialog.locator('.biome-base-surface')).not_to_have_attribute('open','')
+        dialog.locator('.biome-base-surface summary').click()
+        expect(dialog.get_by_text('Incoming terrain materials are used outside biome regions.')).to_be_visible()
+        dialog.get_by_role('button',name='Base texture · Not assigned').click()
+        expect(dialog.locator('.studio-asset-browser > strong')).to_contain_text('Base surface')
+        dialog.locator('.biome-base-surface summary').click()
+        expect(dialog.locator('.studio-asset-browser > strong')).to_contain_text('Lowlands')
+        dialog.get_by_label('Assign Biome Test.png').click()
+        expect(dialog.get_by_role('button',name='Biome texture · Biome Test.png')).to_be_visible()
+        expect(dialog.locator('.studio-asset-browser .asset-card.assigned')).to_have_count(1)
+        dialog.get_by_role('button',name='Apply',exact=True).click()
+        expect(dialog).to_be_hidden()
+        self.assertEqual(p.evaluate('window.biomeTarget().parameters.biomes[0].distribution.mode'),'everywhere')
+        self.assertEqual(p.evaluate('window.biomeTarget().parameters.biomes[0].textureName'),'Biome Test.png')
+        p.evaluate('window.connectBiomeMask()')
+        launch.click()
+        expect(cards.nth(1)).to_contain_text('Mask connected')
+        cards.nth(1).click()
+        expect(dialog.locator('.biome-distribution-hint')).to_contain_text('Biome 2 mask connected')
+        expect(mode).to_have_value('mask')
+        p.set_viewport_size({'width':480,'height':480})
+        p.wait_for_function("""()=>{
+          const el=document.querySelector('.biome-studio-dialog .material-studio-layout');
+          if(!el || el.scrollHeight<=el.clientHeight || el.scrollWidth>el.clientWidth+2) return false;
+          const panels=[...el.children].map(c=>c.getBoundingClientRect());
+          return panels.every((panel,i)=>i===0 || panel.top>=panels[i-1].bottom-1);
+        }""",timeout=10000)
+        dialog.locator('.material-studio-layout').evaluate('el=>el.scrollTop=el.scrollHeight')
+        expect(preview).to_be_in_viewport()
+        expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
+        dialog.get_by_role('button',name='Cancel',exact=True).click()
+
     def test_group_field_tools(self):
         p = self.page
         p.set_viewport_size(dict(width=1920,height=1080))
