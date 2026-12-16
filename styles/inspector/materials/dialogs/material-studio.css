@@ -341,91 +341,255 @@
   }
 }
 
-/* Terrain Layout Studio shares the Material Studio shell and controls. */
-.terrain-layout-body { padding: 13px; display: grid; gap: 10px; }
-.terrain-layout-body .hint { margin: 0; }
-.terrain-layout-grid { display: grid; grid-template-columns: repeat(var(--tile-columns), minmax(0,1fr)); gap: 5px; width: min(100%, 62vh); margin: auto; }
-.terrain-layout-dialog .terrain-layout-tile { display: grid; gap: 3px; min-width: 0; padding: 4px; text-align: center; cursor: grab; }
+/* Terrain Layout Studio: the active square grid, preview and tools fit the
+   actual resized dialog, independently of the global app/content zoom. */
+.material-studio-dialog.terrain-layout-dialog {
+  width: min(1120px, calc(100vw - 24px));
+  height: min(760px, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.terrain-layout-dialog > .material-studio-header { flex: none; flex-wrap: wrap; }
+.terrain-layout-dialog > .terrain-layout-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  container: terrain-composer / size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+.terrain-layout-dialog > .terrain-layout-body::-webkit-scrollbar { width: 7px; height: 7px; }
+.terrain-layout-dialog > .terrain-layout-body::-webkit-scrollbar-track { background: #192631; }
+.terrain-layout-dialog > .terrain-layout-body::-webkit-scrollbar-thumb { background: #526b7e; border-radius: 6px; border: 1px solid #192631; }
+.terrain-layout-body .hint { margin: 0; overflow-wrap: anywhere; }
+.terrain-layout-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(145px, 210px) minmax(265px, 315px);
+  grid-template-areas: "tiles preview tools";
+  gap: 12px;
+  align-items: start;
+  flex: 1 0 auto;
+}
+.terrain-layout-tiles { grid-area: tiles; min-width: 0; }
+.terrain-layout-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tile-columns, 2), minmax(0, 1fr));
+  gap: 5px;
+  /* Leave room for the instruction and borders. Do not make legacy
+     8x8 tiles unusably small in a short window; fall back to body scroll. */
+  width: min(100%, max(220px, calc(var(--tile-columns, 2) * 44px), calc(100cqh - 44px)));
+  margin: 0 auto;
+}
+.terrain-layout-dialog .terrain-layout-tile {
+  aspect-ratio: 1;
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+  overflow: hidden;
+  text-align: center;
+  cursor: grab;
+}
 .terrain-layout-tile.active { border-color: #8dc7a3; background: #2d4b43; }
-.terrain-layout-position,.terrain-layout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hannes-font-small); }
-.terrain-layout-thumbnail { aspect-ratio: 1; background: #111a22; display: grid; place-items: center; overflow: hidden; font-size: var(--hannes-font-small); overflow-wrap: anywhere; }
+.terrain-layout-position,.terrain-layout-name {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  background: #111a22c9;
+  pointer-events: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--hannes-font-small);
+}
+.terrain-layout-position { top: 2px; }
+.terrain-layout-name { bottom: 2px; }
+.terrain-layout-thumbnail {
+  aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
+  background: #111a22;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: var(--hannes-font-small);
+  overflow-wrap: anywhere;
+}
 .terrain-layout-thumbnail canvas { width: 100%; height: 100%; display: block; }
-.terrain-layout-footer { display: flex; justify-content: space-between; gap: 8px; }
-
-/* Terrain Layout Studio: fixed spatial grid, independently scrolling tiles. */
-.material-studio-dialog.terrain-layout-dialog { width: min(1390px, calc(100vw - 32px)); }
-.terrain-layout-workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(150px,256px); gap: 12px; align-items: start; }
-.terrain-layout-scroll { overflow: auto; max-height: 68vh; min-width: 0; }
-.terrain-layout-grid { grid-template-columns: repeat(8,128px); width: max-content; margin: 0; }
-.terrain-layout-dialog .terrain-layout-tile.inactive { opacity: .32; cursor: default; }
-.terrain-layout-quick { display: grid; gap: 8px; min-width: 0; }
-.terrain-layout-quick canvas { width: 100%; aspect-ratio: 1; background: #111a22; border: 1px solid #43515c; }
-@media(max-width: 650px) { .terrain-layout-workspace { grid-template-columns: minmax(0,1fr); } .terrain-layout-quick { max-width: 200px; } }
-/* Adaptive square tiles: reserve room for dialog chrome and settings. */
-.terrain-layout-scroll { overflow: visible; max-height: none; }
-.terrain-layout-grid { width: min(100%, 1059px, calc(90vh - 150px)); grid-template-columns: repeat(var(--tile-columns,4),minmax(0,1fr)); margin: auto; }
-.terrain-layout-dialog .terrain-layout-tile { aspect-ratio: 1; position: relative; display: block; padding: 2px; overflow: hidden; }
-.terrain-layout-thumbnail { width: 100%; height: 100%; }
-.terrain-layout-position,.terrain-layout-name { position: absolute; left: 2px; right: 2px; background: #111a22c9; pointer-events: none; }
-.terrain-layout-position { top: 2px; }.terrain-layout-name { bottom: 2px; }
-.terrain-layout-settings { display: grid; gap: 5px; }
-.terrain-layout-setting { display: grid; grid-template-columns: minmax(0,1fr) 70px 26px; gap: 3px; align-items: center; }
-.terrain-layout-setting input,.terrain-layout-setting select { min-width: 0; width: 100%; box-sizing: border-box; }
+.terrain-layout-quick, .terrain-layout-tools { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.terrain-layout-quick { grid-area: preview; }
+.terrain-layout-quick canvas { display: block; width: 100%; max-width: 256px; height: auto; aspect-ratio: 1; background: #111a22; border: 1px solid #43515c; box-sizing: border-box; }
+.terrain-layout-tools { grid-area: tools; }
+.terrain-layout-tools > .hint:empty { display: none; }
+.terrain-layout-settings { display: grid; gap: 6px; min-width: 0; }
+.terrain-layout-tools > .terrain-layout-settings:last-child { padding-top: 8px; border-top: 1px solid var(--hannes-dialog-divider); }
+.terrain-layout-setting { display: grid; grid-template-columns: minmax(0, 1fr) 72px var(--hannes-control-height); gap: 6px; align-items: center; }
+.terrain-layout-setting > span { min-width: 0; overflow-wrap: anywhere; }
+.terrain-layout-setting input,.terrain-layout-settings select { min-width: 0; width: 100%; box-sizing: border-box; }
 .terrain-layout-setting input[type=range] { grid-column: 1 / 3; grid-row: 2; padding: 0; }
 .terrain-layout-setting button { grid-column: 3; grid-row: 1; padding: 2px; }
-@media(max-width:650px) { .terrain-layout-grid { width: 100%; } }
-.world-studio-dialog {width:min(1100px,96vw);}
-.world-studio-body {display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,3fr) minmax(160px,1fr);gap:16px;padding:16px;align-items:start;}
-.world-studio-body aside,.world-studio-center {display:flex;flex-direction:column;gap:10px;min-width:0;}
-.world-studio-center canvas {width:min(100%,65vh);height:auto;aspect-ratio:1;align-self:center;border:1px solid #526b7e;}
-.world-studio-body select {width:100%;}
-@media(max-width:700px){.world-studio-body{grid-template-columns:1fr;}}
-.world-brush-library{display:flex;flex-direction:column;gap:5px;max-height:48vh;overflow:auto}.world-brush-item{text-align:left;overflow-wrap:anywhere;white-space:normal}.world-brush-item.active,.world-paint-tools .active{outline:1px solid #9bb8c8;background:#354b5b}.world-paint-tools{display:flex;gap:5px;flex-wrap:wrap}.world-studio-center canvas{cursor:crosshair;touch-action:none}
-/* World Studio: compact three-column workspace, shared dialog styling. */
-.world-studio-dialog{width:min(1280px,96vw)}
-.world-studio-body{grid-template-columns:minmax(190px,1fr) minmax(0,2.5fr) minmax(210px,1fr);gap:12px;padding:12px}
-.world-studio-body aside{background:#192631;border:1px solid #354957;border-radius:5px;padding:10px;max-height:70vh;overflow:auto}
-.world-studio-center canvas{width:min(100%,60vh);height:auto;aspect-ratio:1}
-.world-studio-center canvas[hidden],.world-paint-tools[hidden]{display:none}
-.world-section,.world-parameter-list,.world-random-sources{display:flex;flex-direction:column;gap:8px}
-.world-section{border-top:1px solid #405565;padding-top:10px}
-.world-field{display:flex;flex-direction:column;gap:3px;min-width:0}
-.world-field input,.world-field select{width:100%;min-width:0;box-sizing:border-box}
-.world-field-row,.world-source-name{display:flex;align-items:center;gap:6px;justify-content:space-between}
-.world-source-name{justify-content:flex-start;overflow-wrap:anywhere}
-.world-source-entry,.world-parameter-card{border:1px solid #405565;border-radius:4px;padding:7px;display:flex;flex-direction:column;gap:6px}
-.world-studio-footer{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #405565}
-.world-studio-footer button{min-width:76px}
-.world-paint-tools .world-field{flex:1;min-width:90px}
-@media(max-width:760px){.world-studio-body{grid-template-columns:1fr}.world-studio-body aside{max-height:none}}
-/* World Studio: shared control sizing and visible terrain swatches. */
-.world-studio-dialog button {box-sizing:border-box;min-height:var(--hannes-control-height);height:var(--hannes-control-height);padding:5px 9px;border-radius:var(--hannes-control-radius);line-height:1.1;flex-shrink:0}
-.world-studio-dialog .world-brush-item {height:auto;display:flex;align-items:center;gap:8px;border-left:5px solid var(--brush-color);background:color-mix(in srgb,var(--brush-color) 24%,#222c36)}
-.world-studio-dialog .world-brush-item.active {background:color-mix(in srgb,var(--brush-color) 48%,#222c36);outline:1px solid var(--brush-color)}
-.world-source-entry {border-left:5px solid var(--brush-color)}
-.world-paint-tools,.world-generation-tools {align-items:center;display:flex;flex-wrap:wrap;gap:6px}
-.world-generation-tools {border-top:1px solid #405565;padding-top:6px}
-.world-generation-tools[hidden] {display:none}
-.world-fill-option {display:inline-flex;align-items:center;gap:5px}
-.world-paint-tools .world-field {flex-direction:row;align-items:center;min-width:120px}
-.world-studio-center canvas {display:block;pointer-events:auto}
-.world-studio-center canvas[hidden] {display:none}
-/* Unified terrain source cards: independent brush selection and random inclusion. */
-.world-studio-body{grid-template-columns:minmax(240px,1.2fr) minmax(0,2.5fr) minmax(210px,1fr)}
-.world-brush-library{max-height:none;overflow:visible;gap:7px}
-.world-node-card{border:1px solid var(--node-color);border-radius:4px;overflow:hidden;flex-shrink:0}
-.world-node-heading{display:block;padding:7px 9px;background:color-mix(in srgb,var(--node-color) 70%,#192631);overflow-wrap:anywhere}
-.world-output-row{display:grid;grid-template-columns:20px minmax(0,1fr) 48px;align-items:center;gap:5px;padding:3px 5px}
-.world-studio-dialog .world-output-port{width:14px;height:14px;min-height:14px;padding:0;border:2px solid var(--brush-color);border-radius:50%;background:transparent;justify-self:center}
-.world-studio-dialog .world-output-port[aria-pressed=true]{background:var(--brush-color)}
-.world-studio-dialog .world-output-name{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:1px solid transparent;padding:4px}
-.world-studio-dialog .world-output-name.active{background:color-mix(in srgb,var(--brush-color) 30%,#192631);border-color:var(--brush-color)}
-.world-output-row input{width:100%;min-width:0;box-sizing:border-box}
-.world-output-row input[hidden],.world-studio-center [hidden]{display:none}
-@media(max-width:760px){.world-studio-body{grid-template-columns:1fr}}
+.terrain-layout-source-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.terrain-layout-source-actions button { min-width: 0; white-space: normal; }
+.terrain-layout-footer { display: flex; justify-content: space-between; gap: 8px; flex: none; }
 
-.world-variation > summary {cursor:pointer;font-weight:600}
-.world-variation[open] > summary {margin-bottom:8px}
+@container terrain-composer (max-width: 850px) {
+  .terrain-layout-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 315px);
+    grid-template-areas: "tiles tools" "preview tools";
+    align-content: start;
+  }
+  .terrain-layout-grid { width: min(100%, max(220px, calc(var(--tile-columns, 2) * 44px), calc(100cqh - 190px))); }
+  .terrain-layout-quick { grid-template-columns: minmax(0, 110px) minmax(0, 1fr); align-items: center; }
+  .terrain-layout-quick > strong { grid-column: 1 / -1; }
+}
+@container terrain-composer (max-width: 560px) {
+  .terrain-layout-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tiles" "preview" "tools"; }
+  .terrain-layout-grid { width: min(100%, 400px); }
+}
+/* World Studio: the painting area follows the available dialog size, while
+   sources and settings stay compact. Only genuinely overflowing lists scroll. */
+.material-studio-dialog.world-studio-dialog {
+  width: min(1120px, calc(100vw - 24px));
+  height: min(760px, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.world-studio-dialog > .material-studio-header { flex: none; flex-wrap: wrap; }
+.world-studio-summary { min-width: 0; overflow-wrap: anywhere; }
+.world-studio-dialog > .world-studio-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  container: world-studio / size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+.world-studio-workspace {
+  display: grid;
+  grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(210px, 250px);
+  grid-template-areas: "sources center settings";
+  align-items: start;
+  gap: 12px;
+  flex: 1 0 auto;
+}
+.world-studio-sources { grid-area: sources; }
+.world-studio-center { grid-area: center; }
+.world-studio-settings { grid-area: settings; }
+.world-studio-body aside, .world-studio-center {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.world-studio-body aside {
+  box-sizing: border-box;
+  background: #192631;
+  border: 1px solid #354957;
+  border-radius: 5px;
+  padding: 8px;
+  max-height: 100cqh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+}
+.world-studio-body::-webkit-scrollbar, .world-studio-body aside::-webkit-scrollbar { width: 7px; height: 7px; }
+.world-studio-body::-webkit-scrollbar-track, .world-studio-body aside::-webkit-scrollbar-track { background: #192631; }
+.world-studio-body::-webkit-scrollbar-thumb, .world-studio-body aside::-webkit-scrollbar-thumb { background: #526b7e; border-radius: 6px; border: 1px solid #192631; }
+.world-studio-body .hint { margin: 0; overflow-wrap: anywhere; }
+.world-studio-body [hidden] { display: none; }
+.world-studio-toolbar, .world-view-tools, .world-paint-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.world-studio-toolbar { justify-content: space-between; }
+.world-view-tools, .world-paint-tools { flex: 0 1 auto; }
+.world-studio-center canvas {
+  display: block;
+  width: min(100%, max(180px, calc(100cqh - 108px)));
+  height: auto;
+  aspect-ratio: 1;
+  align-self: center;
+  box-sizing: border-box;
+  border: 1px solid #526b7e;
+  cursor: crosshair;
+  touch-action: none;
+}
+.world-studio-center canvas[aria-label="World heightmap preview"] { cursor: default; }
+.world-section, .world-parameter-list, .world-brush-library {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.world-studio-settings > .world-section + .world-section {
+  border-top: 1px solid #405565;
+  padding-top: 8px;
+}
+.world-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 106px);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.world-field > span { overflow-wrap: anywhere; }
+.world-studio-body input, .world-studio-body select { width: 100%; min-width: 0; box-sizing: border-box; }
+.world-paint-tools .world-field { grid-template-columns: auto minmax(64px, 94px); }
+.world-field-row { display: flex; align-items: center; gap: 6px; justify-content: space-between; min-width: 0; }
+.world-field-row > strong { min-width: 0; overflow-wrap: anywhere; }
+.world-parameter-card {
+  border: 1px solid #405565;
+  border-radius: 4px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.world-generation-tools { display: flex; }
+.world-generation-tools > button { width: 100%; }
+.world-studio-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid #405565; flex: none; }
+.world-studio-footer button { min-width: 76px; }
+.world-studio-dialog button { box-sizing: border-box; min-height: var(--hannes-control-height); height: var(--hannes-control-height); padding: 5px 9px; border-radius: var(--hannes-control-radius); line-height: 1.1; flex-shrink: 0; }
+.world-node-card { border: 1px solid var(--node-color); border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.world-node-heading { display: block; padding: 5px 7px; background: color-mix(in srgb,var(--node-color) 70%,#192631); overflow-wrap: anywhere; }
+.world-output-row { display: grid; grid-template-columns: 18px minmax(0,1fr) 48px; align-items: center; gap: 5px; padding: 3px 5px; }
+.world-studio-dialog .world-output-port { width: 14px; height: 14px; min-height: 14px; padding: 0; border: 2px solid var(--brush-color); border-radius: 50%; background: transparent; justify-self: center; }
+.world-studio-dialog .world-output-port[aria-pressed=true] { background: var(--brush-color); }
+.world-studio-dialog .world-output-name { min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: transparent; border: 1px solid transparent; padding: 4px; }
+.world-studio-dialog .world-output-name.active { background: color-mix(in srgb,var(--brush-color) 30%,#192631); border-color: var(--brush-color); }
+.world-variation > summary { cursor: pointer; font-weight: 600; }
+.world-variation[open] > summary { margin-bottom: 6px; }
+@container world-studio (max-width: 850px) {
+  .world-studio-workspace {
+    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
+    grid-template-areas: "sources center" "settings center";
+    align-content: start;
+  }
+  .world-studio-body aside { max-height: none; overflow: visible; }
+}
+@container world-studio (max-width: 560px) {
+  .world-studio-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "center" "sources" "settings"; }
+  .world-studio-center canvas { width: min(100%, 400px, max(180px, calc(100cqh - 108px))); }
+}
 .material-asset-name { display: block; min-width: 0; overflow-wrap: anywhere; font-size: var(--hannes-font-control); opacity: .85; }
 .material-studio-dialog.with-assets{width:min(1120px,94vw)}
 .material-studio-dialog.with-assets .material-studio-layout{grid-template-columns:minmax(140px,.78fr) minmax(300px,1.4fr) minmax(230px,1fr)}
@@ -599,11 +763,184 @@
  .material-studio-dialog.with-assets .material-studio-layout > :nth-child(3) { grid-column:1/-1; border-left:0; border-top:1px solid #405565; padding-top:12px; }
 }
 
-/* Biome Studio has four panels, unlike the three-panel Material Studio. */
+/* Biome Studio: one task-focused inspector alongside a large live preview.
+   The texture browser sits inside Material, not in a permanent fourth column. */
 .material-studio-dialog.biome-studio-dialog.with-assets > .material-studio-layout:not(.is-empty) {
- grid-template-columns:minmax(150px,.8fr) minmax(110px,.55fr) minmax(200px,1.3fr) minmax(190px,1fr);
+  grid-template-columns: minmax(150px, 174px) minmax(0, 1.25fr) minmax(300px, 1fr);
+  grid-template-areas: "biomes preview inspector";
+  grid-template-rows: minmax(0, 1fr);
+  container: biome-studio / size;
+  gap: 12px;
 }
-@container material-studio (max-width: 820px) {
- .material-studio-dialog.biome-studio-dialog.with-assets > .material-studio-layout:not(.is-empty) {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;}
- .material-studio-dialog.biome-studio-dialog.with-assets .material-studio-layout > :nth-child(3) {grid-column:auto;}
+.material-studio-dialog.biome-studio-dialog.with-assets .material-studio-layout > * {
+  scrollbar-gutter: auto;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  min-height: 0;
+}
+.material-studio-dialog.biome-studio-dialog.with-assets .material-studio-layout > .biome-studio-biomes {
+  grid-area: biomes;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.biome-studio-dialog .biome-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 1px;
+}
+.biome-studio-dialog .material-studio-list .biome-choice {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+  min-height: 42px;
+  height: auto;
+  width: 100%;
+  flex: none;
+}
+.biome-choice .material-studio-chip { flex: 0 0 16px; margin-top: 2px; }
+.biome-choice > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.biome-choice strong, .biome-choice small { overflow-wrap: anywhere; }
+.biome-choice small { font-size: var(--hannes-font-small); color: #b6c7d4; line-height: 1.2; }
+.biome-choice .biome-needs-mask { color: #e0c397; }
+.biome-list-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.biome-list-actions > button { min-width: 0; padding-inline: 5px; justify-content: center; }
+.biome-base-group { margin-top: 4px; border-top: 1px solid #405565; padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.biome-base-choice { width: 100%; text-align: left; }
+.biome-studio-dialog .hint { margin: 0; overflow-wrap: anywhere; }
+.material-studio-dialog.biome-studio-dialog.with-assets .material-studio-layout > .biome-studio-preview {
+  grid-area: preview;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  overflow: auto;
+}
+.biome-preview-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.biome-studio-dialog .biome-preview-header .material-studio-section-title { margin: 0; flex-basis: auto; }
+.biome-preview-toggle { display: flex; gap: 6px; }
+.biome-preview-toggle button { flex: 1 1 auto; }
+.biome-preview-map {
+  position: relative;
+  width: min(100%, max(180px, calc(100cqh - 105px)));
+  min-width: 0;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 1px solid #526b7e;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #19252c;
+  display: grid;
+  place-items: center;
+  align-self: center;
+}
+.biome-preview-map canvas { width: 100%; height: auto; aspect-ratio: 1; display: block; }
+.biome-preview-empty { padding: 12px; margin: 0; text-align: center; color: #becbd4; overflow-wrap: anywhere; }
+.material-studio-dialog.biome-studio-dialog.with-assets .material-studio-layout > .biome-studio-inspector {
+  grid-area: inspector;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  padding: 0 0 0 12px;
+  border-left: 1px solid #405565;
+}
+.biome-inspector-heading, .biome-inspector-settings { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.biome-inspector-heading { padding-bottom: 8px; border-bottom: 1px solid #405565; }
+.biome-inspector-tabs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.biome-inspector-tabs button { min-width: 0; }
+.biome-field { display: grid; grid-template-columns: minmax(64px, .58fr) minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
+.biome-field > span { overflow-wrap: anywhere; }
+.biome-studio-dialog .biome-studio-inspector input, .biome-studio-dialog .biome-studio-inspector select { min-width: 0; width: 100%; box-sizing: border-box; }
+.material-studio-dialog.biome-studio-dialog.with-assets .material-studio-number {
+  grid-template-columns: minmax(70px, .9fr) minmax(48px, 1fr) 64px 32px;
+  align-items: center;
+  gap: 5px;
+}
+.material-studio-dialog.biome-studio-dialog.with-assets .material-studio-number label { grid-column: auto; min-width: 0; overflow-wrap: anywhere; }
+.biome-distribution-hint { padding: 8px; border-radius: 5px; background: #192631; border: 1px solid #354957; }
+.biome-material-sample { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.biome-material-swatch { flex: 0 0 48px; height: 48px; border: 1px solid #526b7e; border-radius: 5px; background-size: cover; background-position: center; }
+.biome-material-sample .material-texture-slot { flex: 1 1 auto; min-width: 0; text-align: left; }
+.biome-material-sample > button[aria-label^="Remove"] { flex: 0 0 32px; width: 32px; min-width: 0; padding: 3px; }
+.material-studio-dialog.biome-studio-dialog.with-assets .studio-asset-browser {
+  display: flex;
+  flex: 1 0 210px;
+  min-height: 210px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid #405565;
+  gap: 6px;
+}
+.material-studio-dialog.biome-studio-dialog.with-assets .studio-asset-browser[hidden] { display: none; }
+.biome-studio-dialog .studio-asset-browser > .material-studio-section-title { margin: 0; }
+.biome-studio-dialog .studio-asset-browser > p:empty, .biome-studio-dialog .asset-filters:empty { display: none; }
+.biome-studio-dialog .asset-browser-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .75fr); }
+.biome-studio-dialog .studio-asset-browser .asset-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 1px 3px 4px 1px;
+  scrollbar-gutter: auto;
+}
+.biome-studio-dialog .studio-asset-browser .asset-card {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  align-content: center;
+  gap: 3px 8px;
+  padding: 5px;
+  min-width: 0;
+}
+.biome-studio-dialog .studio-asset-browser .asset-preview {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 58px;
+  height: 58px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0;
+}
+.biome-studio-dialog .studio-asset-browser .asset-preview img {
+  width: 100%; height: 100%; max-height: 100%; object-fit: cover;
+}
+.biome-studio-dialog .studio-asset-browser .asset-card > :not(.asset-preview) {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.biome-studio-dialog .studio-asset-browser .asset-card > :is(small,.asset-actions):empty { display: none; }
+@container material-studio (max-width: 940px) {
+  .material-studio-dialog.biome-studio-dialog.with-assets > .material-studio-layout:not(.is-empty) {
+    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+    grid-template-areas: "biomes preview" "inspector inspector";
+    grid-template-rows: max-content max-content;
+    align-content: start;
+  }
+  .material-studio-dialog.biome-studio-dialog.with-assets .material-studio-layout > * {
+    overflow: visible;
+  }
+  .material-studio-dialog.biome-studio-dialog.with-assets .biome-studio-inspector {
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px solid #405565;
+  }
+  .biome-studio-dialog .biome-choice-list { max-height: 280px; }
+  .biome-studio-dialog .biome-base-group { margin-top: 0; }
+  .biome-studio-dialog .biome-preview-map { max-width: 400px; }
+  .material-studio-dialog.biome-studio-dialog.with-assets .studio-asset-browser { height: 320px; flex: none; }
+}
+@container material-studio (max-width: 520px) {
+  .material-studio-dialog.biome-studio-dialog.with-assets > .material-studio-layout:not(.is-empty) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "biomes" "preview" "inspector";
+    grid-template-rows: repeat(3, max-content);
+  }
+  .biome-studio-dialog .biome-preview-map { width: min(100%, max(180px, calc(100cqh - 100px))); }
 }

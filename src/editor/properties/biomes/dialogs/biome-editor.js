@@ -18,7 +18,10 @@ import { execute as calculateBiomes, biomeConfig, MAX_BIOMES } from "../../../..
 
 export function openBiomeEditor(node) {
   let biomes = biomeConfig(node.parameters).map((b, i) => ({ ...b, textureAssetId: node.parameters.biomes?.[i]?.textureAssetId, texturePbrAssetId: node.parameters.biomes?.[i]?.texturePbrAssetId, textureName: node.parameters.biomes?.[i]?.textureName }));
-  let selected = 0;
+  let selected = 0, biomeTab = "distribution", editingBase = false;
+  const connectedPorts = new Set(visibleGraph().connections.filter(c => c.to.node === node.id).map(c => c.to.input));
+  const maskConnected = i => connectedPorts.has(`mask${i + 1}`);
+  const distributionLabel = (b, i) => ({ height: "By height", slope: "By slope", everywhere: "Everywhere", mask: maskConnected(i) ? "Mask connected" : "No mask connected" })[b.distribution.mode];
   const assets = { key: "texture", revision: 0 };
   const assetPanel = document.createElement("aside");
   assetPanel.className = "studio-asset-browser material-permanent-assets";
@@ -45,12 +48,11 @@ export function openBiomeEditor(node) {
   function slot(key, label, assigned) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "material-texture-slot" + (assets.key === key ? " active" : "");
-    button.setAttribute("aria-pressed", String(assets.key === key));
+    button.className = "material-texture-slot";
     button.textContent = `${label} · ${assigned || "Not assigned"}`;
+    button.title = "Choose a texture from the library, or drop one here";
     button.onclick = () => {
-      assets.key = key;
-      draw();
+      assetPanel.querySelector('input[type="search"]')?.focus();
     };
     const accepts = e => Array.from(e.dataTransfer?.types || []).includes("application/x-hannes-asset");
     button.ondragover = e => {
@@ -88,18 +90,22 @@ export function openBiomeEditor(node) {
   let previewProblem = null;
   try {
     const graph = expandGroups(visibleGraph(), editorState.groups);
-    const outputId = "__biome_studio_preview__";
-    const isolated = {      
-...graph, nodes: [...graph.nodes, { id: outputId, type: "terrain-output-simple", parameters: {} }],
-      connections: [...graph.connections, { from: { node: node.id, output: "terrain" }, to: { node: outputId, input: "heightmap" } }]    
-};
-    const result = evaluateGraph(isolated, { outputNodeId: outputId });
-    const fields = {};
-    for (const connection of graph.connections.filter(c => c.to.node === node.id)) {
-      fields[connection.to.input] = result.nodeOutputs.get(connection.from.node)?.get(connection.from.output);
+    if (!graph.connections.some(c => c.to.node === node.id && c.to.input === "heightmap")) {
+      previewProblem = "Connect a heightmap to the Biome Designer’s Height input.";
+    } else {
+      const outputId = "__biome_studio_preview__";
+      const isolated = {
+        ...graph, nodes: [...graph.nodes, { id: outputId, type: "terrain-output-simple", parameters: {} }],
+        connections: [...graph.connections, { from: { node: node.id, output: "terrain" }, to: { node: outputId, input: "heightmap" } }]
+      };
+      const result = evaluateGraph(isolated, { outputNodeId: outputId });
+      const fields = {};
+      for (const connection of graph.connections.filter(c => c.to.node === node.id)) {
+        fields[connection.to.input] = result.nodeOutputs.get(connection.from.node)?.get(connection.from.output);
+      }
+      if (fields.heightmap) previewInputs = fields;
+      else previewProblem = "Connect a heightmap to the Biome Designer’s Height input.";
     }
-    if (fields.heightmap) previewInputs = fields;
-    else previewProblem = "Connect a Heightmap to enable the terrain preview.";
   } catch (error) {
     previewProblem = `Preview unavailable: ${error.message}`;
   }
@@ -117,36 +123,39 @@ export function openBiomeEditor(node) {
     const image = textureCache.get(uri);
     return image.complete && image.naturalWidth ? image : null;
   }
-  let previewCanvas = null, previewCaption = null, previewMode = "surface", exampleMode = !previewInputs;
+  let previewCanvas = null, previewCaption = null, previewMode = "surface";
   let swatch = null;
-  function exampleInputs() {
-    const size = 128, field = fn => ({ width: size, height: size, data: Float32Array.from({ length: size * size }, (_, i) => fn(i % size / size, Math.floor(i / size) / size)) });
-    const inputs = { heightmap: field((x, y) => .5 + .25 * Math.sin(x * 6) * Math.cos(y * 5)) };
-    biomes.forEach((_, i) => {
-      inputs[`mask${i + 1}`] = field((x, y) => Math.max(0, Math.min(1, 1 - Math.abs(x + .09 * Math.sin(y * 12) - (i + .5) / biomes.length) * biomes.length * 2.5)));
-    });
-    return inputs;
-  }
-  function sampleField(field, size = 128) {
+  function sampleField(field, size = 128, includeMaterials = false) {
     if (!field) return undefined;
-    const data = new Float32Array(size * size);
-    for (let y = 0; y < size; y++)for (let x = 0; x < size; x++) {
-      const sx = Math.min(field.width - 1, Math.floor((x + .5) * field.width / size));
-      const sy = Math.min(field.height - 1, Math.floor((y + .5) * field.height / size));
-      data[y * size + x] = field.data[sy * field.width + sx];
+    const sample = values => {
+      const data = new Float32Array(size * size);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const sx = Math.min(field.width - 1, Math.floor((x + .5) * field.width / size));
+        const sy = Math.min(field.height - 1, Math.floor((y + .5) * field.height / size));
+        data[y * size + x] = values[sy * field.width + sx];
+      }
+      return data;
+    };
+    const sampled = { width: size, height: size, data: sample(field.data) };
+    // Preserve incoming materials on uncovered terrain in the live preview.
+    if (includeMaterials && Array.isArray(field.metadata?.materialLayers) && field.metadata.materialLayers.length) {
+      sampled.metadata = { materialLayers: field.metadata.materialLayers };
+      if (Array.isArray(field.metadata.materialWeightMaps))
+        sampled.metadata.materialWeightMaps = field.metadata.materialWeightMaps.map(sample);
     }
-    return { width: size, height: size, data };
+    return sampled;
   }
   function updatePreview() {
     if (swatch) {
-      const b = biomes[selected];
-      swatch.style.backgroundColor = b.color;
-      swatch.style.backgroundImage = b.texture ? `url("${b.texture}")` : "none";
+      const color = editingBase ? backgroundColor : biomes[selected].color;
+      const texture = editingBase ? backgroundTexture : biomes[selected].texture;
+      swatch.style.backgroundColor = color;
+      swatch.style.backgroundImage = texture ? `url("${texture}")` : "none";
     }
     if (!previewCanvas) return;
-    const source = exampleMode ? exampleInputs() : previewInputs;
+    const source = previewInputs;
     if (!source) return;
-    const size = 128, inputs = Object.fromEntries(Object.entries(source).filter(([k, v]) => v?.data && v.width && v.height).map(([k, v]) => [k, sampleField(v, size)]));
+    const size = 128, inputs = Object.fromEntries(Object.entries(source).filter(([k, v]) => v?.data && v.width && v.height).map(([k, v]) => [k, sampleField(v, size, k === "heightmap")]));
     let result;
     try {
       result = calculateBiomes(inputs, { biomes, softness, backgroundColor, backgroundTexture, backgroundTextureScale });
@@ -204,7 +213,10 @@ export function openBiomeEditor(node) {
       pixels.data[out + 3] = 255;
     }
     context.putImageData(pixels, 0, 0);
-    previewCaption.textContent = (exampleMode ? "Example only · not applied to your graph" : "Live connected terrain") + (previewMode === "regions" ? " · biome colors" : " · surface textures") + (!exampleMode && !Object.keys(previewInputs).some(k => /^mask[1-8]$/.test(k)) ? " · No external masks connected." : "");
+    const waiting = biomes.filter((b, i) => b.distribution.mode === "mask" && !maskConnected(i)).length;
+    previewCaption.textContent = waiting
+      ? `${waiting} of ${biomes.length} biomes need a mask or another distribution mode.`
+      : "Preview updates as you edit. Apply saves your changes.";
   }
 
   const overlay = document.createElement("div");
@@ -257,258 +269,267 @@ export function openBiomeEditor(node) {
     evaluate();
     close();
   };
-  function draw() {
+  function element(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function action(label, run, cls = "") {
+    const button = element("button", cls, label);
+    button.type = "button";
+    button.onclick = run;
+    return button;
+  }
+  function toggle(label, active, run) {
+    const button = action(label, run, active ? "active" : "");
+    button.setAttribute("aria-pressed", String(active));
+    return button;
+  }
+  function selectBiome(index) {
+    selected = index;
+    editingBase = false;
+    assets.key = "texture";
+    draw(true);
+  }
+  function draw(resetFields = false) {
     assets.revision++;
-    const scroll = assetPanel.scrollTop;
+    const libraryScroll = assetPanel.querySelector(".asset-grid")?.scrollTop ?? 0;
+    const fieldScroll = dialog.querySelector(".biome-studio-inspector")?.scrollTop ?? 0;
     dialog.replaceChildren();
-    const header = document.createElement("header");
-    header.className = "material-studio-header";
-    const title = document.createElement("strong");
-    title.textContent = "Biome Studio";
-    const subtitle = document.createElement("span");
-    subtitle.textContent = "Choose a biome and its surface";
-    header.append(title, subtitle);
+    swatch = null;
+    const header = element("header", "material-studio-header");
+    header.append(element("strong", "", "Biome Studio"));
     dialog.append(header);
-    const layout = document.createElement("div");
-    layout.className = "material-studio-layout";
+    const layout = element("div", "material-studio-layout biome-studio-workspace");
     dialog.append(layout);
-    const sidebar = document.createElement("div");
-    sidebar.className = "material-studio-list";
+
+    // Left: choose which region or base surface to edit. List order is priority.
+    const sidebar = element("div", "material-studio-list biome-studio-biomes");
+    sidebar.append(element("strong", "material-studio-section-title", "Biomes"));
+    const list = element("div", "biome-choice-list");
     biomes.forEach((b, i) => {
-      const button = document.createElement("button");
-      button.className = i === selected ? "active" : "";
-      const chip = document.createElement("span");
-      chip.className = "material-studio-chip";
+      const button = toggle("", !editingBase && i === selected, () => selectBiome(i));
+      button.classList.add("biome-choice");
+      const chip = element("span", "material-studio-chip");
       chip.style.background = b.color;
-      button.append(chip, document.createTextNode(b.name));
-      button.onclick = () => {
-        selected = i;
-        assets.key = "texture";
-        draw();
-      };
-      sidebar.append(button);
+      const text = element("span");
+      text.append(element("strong", "", b.name), element("small",
+        b.distribution.mode === "mask" && !maskConnected(i) ? "biome-needs-mask" : "",
+        distributionLabel(b, i)));
+      button.append(chip, text);
+      list.append(button);
     });
-    const actions = document.createElement("div");
-    actions.className = "material-studio-layer-actions";
-    const add = document.createElement("button");
-    add.textContent = "Add biome";
-    add.disabled = biomes.length >= MAX_BIOMES;
-    add.onclick = () => {
+    sidebar.append(list);
+    const actions = element("div", "biome-list-actions");
+    const add = action("Add", () => {
       biomes.push({ name: `Biome ${biomes.length + 1}`, color: "#809080", height: .5, temp: .5, moist: .5, distribution: { mode: "height", min: .3, max: .7, transition: .1 }, region: { source: "mask", x: .5, y: .5, size: .3, softness: .2, shape: "natural", irregularity: .65 } });
-      selected = biomes.length - 1;
-      draw();
-    };
-    const remove = document.createElement("button");
-    remove.textContent = "− Remove biome";
-    remove.disabled = biomes.length <= 1;
-    remove.onclick = () => {
+      selectBiome(biomes.length - 1);
+    });
+    add.setAttribute("aria-label", "Add biome");
+    add.disabled = biomes.length >= MAX_BIOMES;
+    const remove = action("Remove", () => {
       biomes.splice(selected, 1);
-      selected = Math.min(selected, biomes.length - 1);
-      draw();
-    };
+      selectBiome(Math.min(selected, biomes.length - 1));
+    });
+    remove.setAttribute("aria-label", "Remove biome");
+    remove.disabled = editingBase || biomes.length <= 1;
     actions.append(add, remove);
-    sidebar.append(actions);
-    layout.append(sidebar);
-    const preview = document.createElement("div");
-    preview.className = "material-studio-previews";
-    const previewToggle = document.createElement("div");
-    previewToggle.style.cssText = "display:flex;gap:6px;margin-bottom:8px";
+    sidebar.append(actions, element("p", "hint biome-priority", "Lower biomes take priority where regions overlap."));
+    const baseChoice = toggle("Base surface", editingBase, () => {
+      editingBase = true;
+      assets.key = "base";
+      draw(true);
+    });
+    baseChoice.classList.add("biome-base-choice");
+    baseChoice.title = "Edit terrain not covered by a biome";
+    const baseGroup = element("div", "biome-base-group");
+    baseGroup.append(baseChoice, element("p", "hint", "Uncovered terrain"));
+    sidebar.append(baseGroup);
+
+    // Center: keep the actual terrain and its view switch available throughout.
+    const preview = element("div", "material-studio-previews biome-studio-preview");
+    const previewHeader = element("div", "biome-preview-header");
+    previewHeader.append(element("strong", "material-studio-section-title", "Connected terrain"));
+    const previewToggle = element("div", "biome-preview-toggle");
+    const viewButtons = [];
     for (const [mode, label] of [["surface", "Surface"], ["regions", "Regions"]]) {
-      const button = document.createElement("button");
-      button.textContent = label;
-      button.className = previewMode === mode ? "active" : "";
-      button.onclick = () => {
+      const button = toggle(label, previewMode === mode, () => {
         previewMode = mode;
-        draw();
-      };
+        for (const [key, control] of viewButtons) {
+          control.classList.toggle("active", key === mode);
+          control.setAttribute("aria-pressed", String(key === mode));
+        }
+        updatePreview();
+      });
+      button.title = mode === "surface" ? "Show surface colors and textures" : "Show biome regions by color";
+      button.disabled = !previewInputs;
+      viewButtons.push([mode, button]);
       previewToggle.append(button);
     }
-    const sourceToggle = document.createElement("button");
-    sourceToggle.type = "button";
-    sourceToggle.textContent = exampleMode ? "Show connected terrain" : "Show example";
-    sourceToggle.disabled = exampleMode && !previewInputs;
-    sourceToggle.onclick = () => {
-      exampleMode = !exampleMode;
-      draw();
-    };
-    previewToggle.append(sourceToggle);
-    const instructions = document.createElement("p");
-    instructions.className = "hint";
-    instructions.textContent = "Choose a biome, then a color texture from the Library. The surface sample always shows your selection. Example terrain illustrates the materials; connected terrain uses your distribution rules. Regions shows biome colors.";
-    preview.append(instructions, previewToggle);
-    if (previewProblem) {
-      const problem = document.createElement("p");
-      problem.className = "hint";
-      problem.textContent = previewProblem;
-      preview.append(problem);
+    previewHeader.append(previewToggle);
+    preview.append(previewHeader);
+    const map = element("div", "biome-preview-map");
+    if (previewInputs) {
+      const canvas = element("canvas");
+      canvas.width = canvas.height = 128;
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", "Connected terrain preview");
+      previewCanvas = canvas;
+      map.append(canvas);
+    } else {
+      previewCanvas = null;
+      const empty = element("p", "biome-preview-empty", previewProblem);
+      empty.setAttribute("role", "status");
+      map.append(empty);
     }
-    const map = document.createElement("div");
-    map.style.cssText = "position:relative;aspect-ratio:1;border:1px solid #526b7e;border-radius:8px;overflow:hidden;cursor:default;background:#19252c";
-    map.title = "Live preview · biome distribution";
-    const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 128;
-    canvas.style.cssText = "width:100%;height:100%;display:block;image-rendering:auto";
-    previewCanvas = canvas;
-    map.append(canvas);
     preview.append(map);
-    const hint = document.createElement("p");
-    hint.className = "hint";
-    previewCaption = hint;
-    hint.textContent = previewProblem ?? "Preparing live preview";
-    preview.append(hint);
-    layout.append(preview);
-    const fields = document.createElement("div");
-    fields.className = "material-studio-fields";
-    const baseHeading = document.createElement("h3");
-    baseHeading.textContent = "Base Surface · uncovered terrain";
-    fields.append(baseHeading);
-    const baseColorLabel = document.createElement("label");
-    baseColorLabel.textContent = "Base color";
-    const baseColorInput = document.createElement("input");
-    baseColorInput.type = "color";
-    baseColorInput.value = backgroundColor;
-    baseColorInput.oninput = () => {
-      backgroundColor = baseColorInput.value;
-      updatePreview();
-    };
-    baseColorLabel.append(baseColorInput);
-    fields.append(baseColorLabel);
-    fields.append(slot("base", "Base texture", backgroundTexture ? (backgroundTextureAssetId ? "Library asset" : "Embedded texture") : null));
-    if (backgroundTexture) {
-      const remove = document.createElement("button");
-      remove.textContent = "Remove base texture";
-      remove.onclick = () => {
-        backgroundTexture = null;
-        backgroundTextureAssetId = undefined;
-        backgroundTexturePbrAssetId = undefined;
-        draw();
-      };
-      fields.append(remove);
-    }
-    appendBiomeNumericField(fields, {      
-label: "Base texture scale", value: backgroundTextureScale, min: .05, max: 128, defaultValue: 1, onCommit: value => {
-        backgroundTextureScale = value;
-        updatePreview();
-      }    
-});
-    const biomeHeading = document.createElement("h3");
-    biomeHeading.textContent = "Selected biome";
-    fields.append(biomeHeading);
+    previewCaption = element("p", "hint biome-preview-caption");
+    previewCaption.setAttribute("role", "status");
+    if (previewInputs) preview.append(previewCaption);
+
+    // Right: one editing task at a time; the Library belongs to Material only.
+    const fields = element("div", "material-studio-fields biome-studio-inspector");
     const b = biomes[selected];
-    function field(key, label, type) {
-      const wrapper = document.createElement("label");
-      wrapper.textContent = label;
-      const input = document.createElement("input");
-      input.type = type;
-      input.value = b[key];
-      if (type === "number") {
-        input.min = "0";
-        input.max = "1";
-        input.step = "0.01";
+    const material = editingBase || biomeTab === "material";
+    const inspectorHead = element("div", "biome-inspector-heading");
+    inspectorHead.append(element("strong", "", editingBase ? "Base surface" : "Biome settings"));
+    if (!editingBase) {
+      const name = element("input");
+      name.type = "text";
+      name.value = b.name;
+      name.maxLength = 64;
+      name.setAttribute("aria-label", "Biome name");
+      name.title = "Rename biome";
+      name.addEventListener("change", () => {
+        if (!name.value.trim()) { name.value = b.name; return; }
+        b.name = name.value;
+        const caption = list.children[selected]?.querySelector("strong");
+        if (caption) caption.textContent = b.name;
+        assetPanel.setAttribute("aria-label", `Textures for ${b.name}`);
+        if (swatch) swatch.setAttribute("aria-label", `Surface sample for ${b.name}`);
+      });
+      const nameRow = element("label", "biome-field");
+      nameRow.append(element("span", "", "Name"), name);
+      inspectorHead.append(nameRow);
+      const tabs = element("div", "biome-inspector-tabs");
+      tabs.setAttribute("role", "group");
+      tabs.setAttribute("aria-label", "Biome settings");
+      for (const [key, label] of [["distribution", "Distribution"], ["material", "Material"]]) {
+        tabs.append(toggle(label, biomeTab === key, () => {
+          biomeTab = key;
+          draw(true);
+        }));
       }
-      if (type === "text") input.maxLength = 64;
-      input.addEventListener("change", () => {
-        const value = type === "number" ? input.valueAsNumber : input.value;
-        if (type === "number" && (!Number.isFinite(value) || value < 0 || value > 1)) {
-          input.value = b[key];
-          return;
-        }
-        if (key === "name" && !value.trim()) {
-          input.value = b[key];
-          return;
-        }
-        b[key] = value;
-        draw();
-      });
-      if (type === "color") input.addEventListener("input", () => {
-        b[key] = input.value;
-        updatePreview();
-      });
-      wrapper.append(input);
-      fields.append(wrapper);
+      inspectorHead.append(tabs);
     }
-    field("name", "Biome name", "text");
-    field("color", "Biome color", "color");
-    const materialHeading = document.createElement("h3");
-    materialHeading.textContent = `Surface material · ${b.name}`;
-    fields.append(materialHeading);
-    swatch = document.createElement("div");
-    swatch.style.cssText = "height:80px;border:1px solid #526b7e;border-radius:6px;background-size:cover;background-position:center";
-    swatch.setAttribute("role", "img");
-    swatch.setAttribute("aria-label", `Surface sample for ${b.name}`);
-    fields.append(swatch);
-    const textureStatus = document.createElement("p");
-    textureStatus.className = "hint";
-    textureStatus.textContent = b.texture ? "Texture assigned · overrides biome color" : "No texture · biome color used";
-    fields.append(textureStatus);
-    fields.append(slot("texture", "Biome texture", b.texture ? (b.textureName || "Embedded texture") : null));
-    if (b.texture) {
-      const removeTexture = document.createElement("button");
-      removeTexture.textContent = "Remove texture";
-      removeTexture.onclick = () => {
-        setMaterialAsset(b, "texture", null);
+    fields.append(inspectorHead);
+    const settings = element("div", "biome-inspector-settings");
+    fields.append(settings);
+    if (!material) {
+      const d = b.distribution;
+      const mode = element("select");
+      for (const [value, label] of [["height", "Height"], ["slope", "Slope"], ["everywhere", "Everywhere"], ["mask", "External Mask"]]) {
+        const option = element("option", "", label);
+        option.value = value;
+        mode.append(option);
+      }
+      mode.value = d.mode;
+      mode.setAttribute("aria-label", "Distribution mode");
+      mode.onchange = () => {
+        d.mode = mode.value;
         draw();
       };
-      fields.append(removeTexture);
-    }
-    appendBiomeNumericField(fields, {      
-label: "Texture scale (repeats)", value: b.textureScale ?? 1, min: .05, max: 128, defaultValue: 1, onCommit: value => {
-        b.textureScale = value;
+      const modeRow = element("label", "biome-field");
+      modeRow.append(element("span", "", "Mode"), mode);
+      settings.append(modeRow);
+      if (d.mode === "height" || d.mode === "slope") {
+        for (const [key, label, def] of [["min", "Minimum", 0], ["max", "Maximum", 1], ["transition", "Transition", .1]]) {
+          appendBiomeNumericField(settings, { label, value: d[key], defaultValue: def, onCommit: value => {
+            d[key] = value;
+            if (d.min > d.max) {
+              if (key === "min") d.max = d.min; else d.min = d.max;
+              draw();
+            } else updatePreview();
+          } });
+        }
+      }
+      const portLabel = `Biome ${selected + 1} mask`;
+      const help = d.mode === "mask"
+        ? maskConnected(selected)
+          ? `${portLabel} connected. White applies this biome; black leaves it uncovered.`
+          : `No mask connected. Choose Height or Slope for automatic placement, or connect a mask to ${portLabel}.`
+        : d.mode === "slope" ? "0 = flat, 1 = vertical (normalized terrain)."
+        : d.mode === "height" ? "0 = lowest terrain, 1 = highest terrain (normalized height)."
+        : "Covers the whole terrain unless a later biome overlaps it.";
+      settings.append(element("p", "hint biome-distribution-hint", help));
+    } else {
+      const colorInput = element("input");
+      colorInput.type = "color";
+      colorInput.value = editingBase ? backgroundColor : b.color;
+      colorInput.setAttribute("aria-label", editingBase ? "Base color" : "Biome color");
+      colorInput.oninput = () => {
+        if (editingBase) backgroundColor = colorInput.value;
+        else {
+          b.color = colorInput.value;
+          const chip = list.children[selected]?.querySelector(".material-studio-chip");
+          if (chip) chip.style.background = b.color;
+        }
         updatePreview();
-      }    
-});
-
-    const distributionHeading = document.createElement("h3");
-    distributionHeading.textContent = "Distribution";
-    fields.append(distributionHeading);
-    const d = b.distribution ?? (b.distribution = { mode: "mask", min: 0, max: 1, transition: .1 });
-    const mode = document.createElement("select");
-    for (const [value, label] of [["height", "Height"], ["slope", "Slope"], ["everywhere", "Everywhere"], ["mask", "External Mask"]]) {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
-      mode.append(option);
+      };
+      const colorRow = element("label", "biome-field");
+      colorRow.append(element("span", "", "Color"), colorInput);
+      settings.append(colorRow);
+      const texture = editingBase ? backgroundTexture : b.texture;
+      const textureName = editingBase ? (backgroundTextureAssetId ? "Library asset" : "Embedded texture") : (b.textureName || "Embedded texture");
+      const sampleRow = element("div", "biome-material-sample");
+      swatch = element("div", "biome-material-swatch");
+      swatch.setAttribute("role", "img");
+      swatch.setAttribute("aria-label", editingBase ? "Base surface sample" : `Surface sample for ${b.name}`);
+      sampleRow.append(swatch, slot(editingBase ? "base" : "texture", editingBase ? "Base texture" : "Biome texture", texture ? textureName : null));
+      if (texture) {
+        const clear = action("×", () => {
+          if (editingBase) {
+            backgroundTexture = null;
+            backgroundTextureAssetId = undefined;
+            backgroundTexturePbrAssetId = undefined;
+          } else setMaterialAsset(b, "texture", null);
+          draw();
+        });
+        clear.setAttribute("aria-label", editingBase ? "Remove base texture" : "Remove texture");
+        clear.title = editingBase ? "Remove base texture" : "Remove texture";
+        sampleRow.append(clear);
+      }
+      settings.append(sampleRow);
+      if (editingBase && previewInputs?.heightmap?.metadata?.materialLayers?.length) {
+        settings.append(element("p", "hint", "Incoming terrain materials are used outside biome regions."));
+      } else {
+        settings.append(element("p", "hint", texture ? "Texture overrides color." : "Choose a texture below or keep the color."));
+      }
+      appendBiomeNumericField(settings, { label: editingBase ? "Base texture scale" : "Texture scale",
+        value: editingBase ? backgroundTextureScale : b.textureScale ?? 1, min: .05, max: 128, defaultValue: 1,
+        onCommit: value => {
+          if (editingBase) backgroundTextureScale = value;
+          else b.textureScale = value;
+          updatePreview();
+        } });
     }
-    mode.value = d.mode;
-    mode.setAttribute("aria-label", "Distribution mode");
-    mode.onchange = () => {
-      d.mode = mode.value;
-      draw();
-    };
-    fields.append(mode);
-    if (d.mode === "height" || d.mode === "slope") {
-      for (const [key, label, def] of [["min", "Minimum", 0], ["max", "Maximum", 1], ["transition", "Transition", .1]]) appendBiomeNumericField(fields, {        
-label, value: d[key], defaultValue: def, onCommit: value => {
-          d[key] = value;
-          if (d.min > d.max) {
-            if (key === "min") d.max = d.min; else d.min = d.max;
-            draw();
-          } else updatePreview();
-        }      
-});
-    }
-    const maskHint = document.createElement("p");
-    maskHint.className = "hint";
-    maskHint.textContent = d.mode === "mask" ? `Connect a mask to Biome ${selected + 1} mask. White = biome, black = base surface.` : d.mode === "slope" ? "0 = flat, 1 = vertical (normalized terrain). Later biomes take priority." : "Later biomes take priority where regions overlap.";
-    fields.append(maskHint);
-    const footer = document.createElement("div");
-    footer.className = "hannes-dialog-actions studio-dialog-actions";
-    const cancel = document.createElement("button");
-    cancel.textContent = "Cancel";
-    cancel.onclick = close;
+    // Keep the Library mounted (and its search/filter state intact) while hidden.
+    assetPanel.hidden = !material;
+    assetHeading.className = "material-studio-section-title";
+    assetHeading.textContent = "Texture Library";
+    assetPanel.setAttribute("aria-label", editingBase ? "Textures for base surface" : `Textures for ${b.name}`);
+    fields.append(assetPanel);
+    layout.append(sidebar, preview, fields);
+    const footer = element("div", "hannes-dialog-actions studio-dialog-actions");
+    const cancel = action("Cancel", close);
+    const apply = action("Apply", save, "hannes-action-primary");
     addWindowClose(header, cancel);
-
-    const apply = document.createElement("button");
-    apply.textContent = "Apply";
-    apply.onclick = save;
-    apply.classList.add("hannes-action-primary");
     footer.append(cancel, apply);
-    layout.append(fields);
     dialog.append(footer);
-    assetHeading.textContent = `Asset Library · ${assets.key === "base" ? "Base surface" : b.name}`;
-    layout.prepend(assetPanel);
-    assetPanel.scrollTop = scroll;
+    fields.scrollTop = resetFields ? 0 : fieldScroll;
+    const grid = assetPanel.querySelector(".asset-grid");
+    if (grid) grid.scrollTop = libraryScroll;
     for (const card of assetPanel.querySelectorAll("[data-asset-id]")) card.classList.toggle("assigned", card.dataset.assetId === selectedId());
     updatePreview();
   }

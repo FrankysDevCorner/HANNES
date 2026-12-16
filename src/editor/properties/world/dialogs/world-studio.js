@@ -39,7 +39,8 @@ export function openWorldStudio(initialNode) {
     else if (e.ctrlKey || e.metaKey || !dialog.contains(e.target))
         e.stopImmediatePropagation(); };
     closeButton.onclick = close;
-    header.append(make('strong', '', 'World Studio'), make('span', '', 'World configuration'));
+    const worldSummary = make('span', 'world-studio-summary');
+    header.append(make('strong', '', 'World Studio'), worldSummary);
     if (!editorState.activeGroupId && !Array.isArray(initialNode.parameters.worldInputs)) {
         const migrate = make('button', '', 'Convert to wired inputs');
         header.append(migrate);
@@ -59,8 +60,9 @@ export function openWorldStudio(initialNode) {
             }
         };
     }
-    const body = make('div', 'world-studio-body'), left = make('aside'), center = make('div', 'world-studio-center'), right = make('aside');
-    const resolution = make('select'), tileSize = make('select'), grid = { get value() { return String(Number(resolution.value) / Number(tileSize.value)); } }, info = make('p', 'hint'), canvas = make('canvas'), apply = make('button', '', 'Apply');
+    const body = make('div', 'world-studio-body'), workspace = make('div', 'world-studio-workspace');
+    const left = make('aside', 'world-studio-sources'), center = make('div', 'world-studio-center'), right = make('aside', 'world-studio-settings');
+    const resolution = make('select'), tileSize = make('select'), grid = { get value() { return String(Number(resolution.value) / Number(tileSize.value)); } }, canvas = make('canvas'), apply = make('button', '', 'Apply');
     resolution.setAttribute('aria-label', 'World Resolution');
     tileSize.setAttribute('aria-label', 'Tile Size');
     canvas.width = canvas.height = 512;
@@ -80,9 +82,10 @@ export function openWorldStudio(initialNode) {
     radius.setAttribute('aria-label', 'Brush radius');
     const variation = make('div', 'world-parameter-list'), preview = make('canvas'), previewStatus = make('p', 'hint');
     preview.width = preview.height = 512;
+    preview.setAttribute('aria-label', 'World heightmap preview');
     preview.hidden = true;
-    const layoutTab = make('button', '', 'Layout'), previewTab = make('button', '', 'Preview'), tabs = make('div', 'world-paint-tools');
-    function showView(isPreview) { canvas.hidden = isPreview; preview.hidden = !isPreview; tools.hidden = isPreview; generationTools.hidden = isPreview; layoutTab.classList.toggle('active', !isPreview); previewTab.classList.toggle('active', isPreview); }
+    const layoutTab = make('button', '', 'Layout'), previewTab = make('button', '', 'Preview'), tabs = make('div', 'world-view-tools'), toolbar = make('div', 'world-studio-toolbar');
+    function showView(isPreview) { canvas.hidden = isPreview; preview.hidden = !isPreview; tools.hidden = isPreview; generationTools.hidden = isPreview; layoutTab.classList.toggle('active', !isPreview); previewTab.classList.toggle('active', isPreview); layoutTab.setAttribute('aria-pressed', String(!isPreview)); previewTab.setAttribute('aria-pressed', String(isPreview)); }
     layoutTab.onclick = () => showView(false);
     tabs.append(layoutTab, previewTab);
     const blend = make('input');
@@ -91,6 +94,7 @@ export function openWorldStudio(initialNode) {
     blend.max = 50;
     blend.value = 20;
     blend.setAttribute('aria-label', 'Blend Width');
+    blend.title = 'Blend width: 0–50%';
     blend.oninput = () => update();
     previewTab.onclick = async () => { previewTab.disabled = true; previewTab.classList.add("hannes-world-calculating"); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); try {
         if (!overlay.isConnected)
@@ -293,7 +297,7 @@ export function openWorldStudio(initialNode) {
         ctx.fillRect(0, 0, 512, 512);
         randomButton.disabled = !node || !randomEntries.some(e => e.enabled && Number(e.weight.value) > 0);
         if (!node) {
-            info.textContent = 'Create a World to begin.';
+            worldSummary.textContent = 'Create a World to begin.';
             apply.disabled = resolution.disabled = tileSize.disabled = true;
             return;
         }
@@ -318,8 +322,8 @@ export function openWorldStudio(initialNode) {
             ctx.lineTo(512, p);
         }
         ctx.stroke();
-        info.textContent = `${d.count.toLocaleString('en-US')} tiles (${d.grid} × ${d.grid}) · ${d.tile} × ${d.tile} px per tile · ${d.size} × ${d.size} output`;
-        canvas.title = info.textContent;
+        worldSummary.textContent = `${d.grid} × ${d.grid} tiles · ${d.size} × ${d.size} px`;
+        worldSummary.title = canvas.title = `${d.count.toLocaleString('en-US')} tiles (${d.grid} × ${d.grid}) · ${d.tile} × ${d.tile} px per tile · ${d.size} × ${d.size} output`;
         brushInfo.textContent = erasing ? 'Eraser' : brush ? `Painting: ${brushLabel || brush.node}` : 'Select a terrain source';
         paint.title = brushInfo.textContent;
         paint.disabled = !brush;
@@ -343,29 +347,32 @@ export function openWorldStudio(initialNode) {
         return; render(); if (editorState.selected === node.id)
         showProperties(node.id); evaluate(); layout = readWorldLayout(node.parameters.worldLayout); undo = []; update(); close(); };
     randomPanel.className = 'world-section';
-    left.append(make('strong', '', 'Terrain Sources'), library, randomPanel);
+    left.append(make('strong', '', 'Terrain Sources'), library);
     const generationTools = make('div', 'world-generation-tools');
     generationTools.append(randomButton);
-    center.append(tabs, tools, generationTools, canvas, preview);
+    toolbar.append(tabs, tools);
+    center.append(toolbar, canvas, preview);
+    randomPanel.append(generationTools, randomStatus);
     randomSeed.title = 'Seed for the next random world';
     regionCount.title = 'Number of terrain regions';
     // Keep errors visible without reserving space for routine hints.
     randomStatus.setAttribute('role', 'alert');
     previewStatus.setAttribute('role', 'alert');
-    center.append(randomStatus, previewStatus);
+    center.append(previewStatus);
     randomStatus.hidden = previewStatus.hidden = true;
     const settings = make('div', 'world-section');
-    settings.append(make('strong', '', 'World Settings'), field('Map Size', resolution), field('Tile Size', tileSize), field('Blend Width (0–50%)', blend));
+    settings.append(make('strong', '', 'World Settings'), field('Map Size', resolution), field('Tile Size', tileSize), field('Blend Width (%)', blend));
     const params = make('details', 'world-section world-variation');
     const summary = make('summary', '', 'Parameter Variation');
     summary.title = 'Optional per-tile parameter overrides; seeds vary automatically';
     params.append(summary, variation);
-    right.append(settings, params);
+    right.append(settings, randomPanel, params);
     const footer = make('footer', 'world-studio-footer');
     apply.classList.add("hannes-action-primary");
     footer.append(closeButton, apply);
     addWindowClose(header, closeButton);
-    body.append(left, center, right);
+    workspace.append(left, center, right);
+    body.append(workspace);
     dialog.append(header, body, footer);
     overlay.append(dialog);
     document.body.append(overlay);

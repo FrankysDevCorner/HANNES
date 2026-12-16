@@ -5,6 +5,7 @@ import { setMessage } from "../graph/model.js";
 import { showProperties } from "../graph/selection.js";
 import { instanceKey, terrainScope, localTerrainNode, withTerrainScope } from "./terrain-scope.js";
 import { commitGroupEdit } from "../groups/boundary.js";
+import { canEditWithoutOutput } from "../../viewer/tool-context.js";
 import { editorState } from "./state.js";
 
 // The preview exposes sculpt tools only for sculpt layers contributing to the root Output.
@@ -47,14 +48,12 @@ export function get3DSculptAvailability(target = instanceKey(editorState.selecte
     .filter(
       (node) =>
         node.id === target && !node.bypassed &&
-        (painter ? node === painter && !multi &&
-          (node.type !== "mask-painter" || scope.graph.connections.some(c => c.to.node === node.id)) :
+        (painter ? node === painter && canEditWithoutOutput(scope.graph,node) :
           node.type === "sculpt-layer" && scope.graph.connections.some(
             c => c.to.node === node.id && c.to.input === "heightmap")) &&
-        reachable.has(node.id) &&
-        !beforeStage.has(node.id) &&
-        !wrapped &&
-        (!multi || node.parameters.coordinateSpace === "Global (entire Terrain)"),
+        ((painter && !reachable.has(node.id)) || (reachable.has(node.id) &&
+          !beforeStage.has(node.id) && !wrapped &&
+          (!multi || (!painter && node.parameters.coordinateSpace === "Global (entire Terrain)")))),
     )
     .map((node) => node.id);
   return {

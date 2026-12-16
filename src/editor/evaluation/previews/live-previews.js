@@ -23,13 +23,25 @@ function showBusy(jobs = []) {
   for (const el of document.querySelectorAll("#nodes-layer [data-id]")) {
     el.querySelector(".node-preview")?.classList.toggle("hannes-calculating", keys.has(`preview:${el.dataset.id}`));
   }
-  document.getElementById("preview-panel")?.classList.toggle("hannes-main-calculating", keys.has("main"));
+  document.getElementById("preview-panel")?.classList.toggle("hannes-main-calculating", ["main","pad","field","reference"].some(key=>keys.has(key)));
 }
 
 const ADD_OUTPUT = "Add a Terrain Output node from the Nodes palette.";
 const CONNECT_HEIGHTMAP = "Connect a Heightmap to Terrain Output. Click its Heightmap port to add a compatible node.";
 
 let lastMain = null;
+// Leaving a local edit restores only the actual project result, never the temporary job.
+export function restoreMainPreview() {
+  const result = editorState.snapshotPreview;
+  editorState.resultCallback(result, editorState.selectedMainOutputId ?
+    "No terrain to preview. Check the graph status for details." : ADD_OUTPUT);
+  if (!document.getElementById("graph-status").textContent.startsWith("Ready · Local editing preview")) return;
+  if (result && lastMain?.result === result) {
+    setMessage(editorState.activeGroupId
+      ? `Editing ${editorState.activeGroupId} · ${result.width} × ${result.height}`
+      : `Ready · ${lastMain.entry.executionOrder.length} nodes evaluated · ${result.width} × ${result.height}`);
+  } else setMessage(editorState.selectedMainOutputId ? "No terrain to preview. Check the graph status for details." : ADD_OUTPUT);
+}
 const retainedPreviews = new Map();
 let previewScope = null;
 function previewHolder(id) { return [...document.querySelectorAll("#nodes-layer .graph-node[data-id]")].find(el => el.dataset.id === id)?.querySelector(".node-preview"); }
@@ -67,7 +79,7 @@ export function evaluate({ reuseMain = false } = {}) {
       outputNodeId: editorState.selectedMainOutputId,
       graph: editorState.graph,
     });
-  // An upstream pad needs its own surface when a later modifier changes coordinates.
+  // Placement needs a local reference even when its terrain port is not connected.
   const pad = editorState.padEdit;
   const direct = editorState.graph.connections.find(c => c.to.node === editorState.selectedMainOutputId &&
     c.to.input === "heightmap" && c.from.output === "heightmap");
@@ -91,7 +103,7 @@ export function evaluate({ reuseMain = false } = {}) {
       const connections = [...graph.connections.slice(0,-1), { from:reference.from, to:{node:syntheticId,input:"heightmap"} }];
       jobs.push({ key:"reference", expanded, phase:"Reference terrain", outputNodeId:syntheticId, graph:{nodes:graph.nodes,connections} });
     }
-  } else if (pad && pad !== directPad) {
+  } else if (pad) {
     let syntheticId = "__pad_surface__";
     const ids = new Set(surfaceGraph.nodes.map(n => n.id));
     while (ids.has(syntheticId) || ids.has(syntheticId + "_magnitude")) syntheticId += "_";
@@ -144,7 +156,7 @@ export function evaluate({ reuseMain = false } = {}) {
     insights.rows.push(...retainedRows);
     showBusy();
     updateHighlights(retained ? [...results, retained] : results);
-    document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: results.some(entry => entry.error) || !retained && !results.some(entry => entry.key === "main" && entry.result) ? "failed" : "complete" } }));
+    document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: results.some(entry => entry.error) || !retained && !results.some(entry => ["main","pad","field"].includes(entry.key) && entry.result) ? "failed" : "complete" } }));
     const trace = [];
     const comparisonResults = { ...comparison.errors };
     let main = retained;
@@ -186,12 +198,17 @@ export function evaluate({ reuseMain = false } = {}) {
     drawWires(); // Preview and diagnostic DOM may have changed port positions.
     editorState.comparisonCallback(comparisonResults);
     showPerformance(trace, results.at(-1)?.cacheDiagnostics, worker ? "worker" : "fallback", insights);
-    if (!outputs.length) {
-      editorState.resultCallback(null, ADD_OUTPUT);
-      setMessage(editorState.graph.nodes.length ? ADD_OUTPUT : "Add a generator and connect its Heightmap to Terrain Output.");
-      return;
-    }
-    if (!main || main.error || !main.result) {
+    const mainValid = !!(main?.result && !main.error);
+    editorState.snapshotPreview = mainValid ? main.result : null;
+    lastMain = mainValid ? { result: main.result, outputId: editorState.selectedMainOutputId, entry: main } : null;
+    const activePad = editorState.padEdit === pad ? pad : null;
+    const activeField = fieldNode && (fieldNode === editorState.brushEdit || fieldNode === activePad);
+    if (!activePad && !activeField && !mainValid) {
+      if (!outputs.length) {
+        editorState.resultCallback(null, ADD_OUTPUT);
+        setMessage(editorState.graph.nodes.length ? ADD_OUTPUT : "Add a generator and connect its Heightmap to Terrain Output.");
+        return;
+      }
       const missingHeightmap = main?.nodeId === editorState.selectedMainOutputId
         && main?.error?.startsWith("missing required connection:")
         && main.error.endsWith(".heightmap");
@@ -206,11 +223,8 @@ export function evaluate({ reuseMain = false } = {}) {
     }
     const failedPreview = results.find(entry => entry.error && entry.key.startsWith("preview:") && previews.has(entry.key.slice(8)));
     if (failedPreview) document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "error", message: failedPreview.error, nodeId: failedPreview.nodeId } }));
-    editorState.snapshotPreview = main.result;
-    lastMain = { result: main.result, outputId: editorState.selectedMainOutputId, entry: main };
-    const activePad = editorState.padEdit === pad ? pad : null;
-    let surface = activePad && activePad !== directPad ? results.find(entry => entry.key === "pad") : main;
-    if (fieldNode && (fieldNode === editorState.brushEdit || fieldNode === activePad)) {
+    let surface = activePad && (activePad !== directPad || !mainValid) ? results.find(entry => entry.key === "pad") : main;
+    if (activeField) {
       const field = results.find(entry => entry.key === "field");
       surface = field;
       if (field?.result && overlay) {
@@ -220,10 +234,15 @@ export function evaluate({ reuseMain = false } = {}) {
       if (surface?.result?.metadata?.spherical) surface = {error:"Use a planar reference terrain."};
       if (surface?.result) editorState.fieldSample = {node:fieldNode, surface:surface.result, mask:overlay ? field.result : null};
     }
-    if (activePad || directPad) editorState.padSample = { node: activePad || directPad, height: surface?.result?.metadata?.padHeight };
+    if (activePad && surface?.result?.metadata?.spherical) surface = {error:"Use a planar reference terrain."};
+    if ((activePad || directPad) && surface?.result) editorState.padSample = { node: activePad || directPad, height: surface.result.metadata?.padHeight };
     if (!retained || pad || fieldNode) editorState.resultCallback(surface?.result, "Cannot preview this terrain node. Check its terrain input.");
     if (!surface?.result) {
       setMessage(surface?.error || "Cannot preview this terrain node.", true);
+      return;
+    }
+    if (!mainValid || !editorState.activeGroupId && (activePad || activeField) && surface.result !== main.result) {
+      setMessage(`Ready · Local editing preview · ${surface.result.width} × ${surface.result.height}`);
       return;
     }
     setMessage(

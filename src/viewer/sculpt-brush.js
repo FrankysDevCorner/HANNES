@@ -3,7 +3,7 @@ import { hasTerrainInput, terrainTools } from "./tool-context.js";
 import { cancelCraterPlacement } from "../editor/app/crater-placement.js";
 /** 3D sculpt brush: pointer-to-terrain picking, brush cursor and the sculpt toolbar. */
 import { get3DSculptAvailability, craterPlacementRadius, craterPlacementTarget } from "../editor/editor.js";
-import { evaluate } from "../editor/evaluation/evaluate.js";
+import { evaluate, restoreMainPreview } from "../editor/evaluation/evaluate.js";
 import { $ } from "../shared/dom.js";
 import { editorState } from "../editor/app/state.js";
 import { sculptPointer, sculptRaycaster, view } from "./state.js";
@@ -182,13 +182,18 @@ function stopPainting() {
   if (!editorState.brushEdit) return;
   editorState.brushEdit = null;
   editorState.fieldSample = null;
-  if (editorState.snapshotPreview) editorState.resultCallback(editorState.snapshotPreview);
+  restoreMainPreview();
 }
 
 export function bindSculptBrush() {
   const toggle = $("terrain-sculpt-enable");
   toggle.addEventListener("change", () => {
-    if (!toggle.checked) return stopPainting();
+    if (!toggle.checked) {
+      const editing = !!editorState.brushEdit;
+      stopPainting();
+      if (editing) evaluate({reuseMain:true});
+      return;
+    }
     const { painter, mask, available } = get3DSculptAvailability();
     if (!painter || !available) return;
     editorState.brushEdit = painter;
@@ -196,7 +201,7 @@ export function bindSculptBrush() {
     evaluate();
   });
   window.addEventListener("keydown", e => {
-    if (e.key === "Escape" && editorState.brushEdit) stopPainting();
+    if (e.key === "Escape" && editorState.brushEdit) { stopPainting(); evaluate({reuseMain:true}); }
   });
   window.addEventListener("hannes:sculpt-availability", (event) =>
     syncSculptToolbar(event.detail),

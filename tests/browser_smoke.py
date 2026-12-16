@@ -12,6 +12,322 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_terrain_composer_compact_editor(self):
+        p = self.page
+        p.set_viewport_size({'width': 1920, 'height': 1080})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {openTerrainLayoutStudio}=await import('/src/editor/properties/terrain/dialogs/terrain-layout-studio.js');
+          const source=createNode('noise',10,60), other=createNode('noise',10,300), composer=createNode('terrain-composer',300,60);
+          const target=()=>s.graph.nodes.find(n=>n.id===composer);
+          for(const id of [source,other]) s.graph.nodes.find(n=>n.id===id).parameters.resolution=128;
+          Object.assign(target().parameters,{gridSize:'2',tileResolution:128});
+          for(const [id,port] of [[source,'r1c1'],[other,'r1c2'],[other,'r2c1'],[other,'r2c2']])
+            if(!connect(id,'heightmap',composer,port)) throw Error('Could not connect composer');
+          select(composer);
+          window.composerTarget=target;
+          window.composerConnection=()=>s.graph.connections.find(e=>e.to.node===composer&&e.from.node===source)?.to.input;
+          window.openLegacyComposer=()=>{target().parameters.gridSize='8';openTerrainLayoutStudio(target());};
+        }""")
+        p.get_by_role('button', name='Open Terrain Layout Studio').click()
+        dialog = p.get_by_role('dialog', name='Terrain Layout Studio')
+        body = dialog.locator('.terrain-layout-body')
+        tiles = dialog.locator('.terrain-layout-tile')
+        expect(dialog).to_be_visible()
+        expect(tiles).to_have_count(4)
+        expect(dialog.locator('.hannes-window-scale')).to_be_visible()
+        expect(dialog.locator('.terrain-layout-quick .hint')).to_contain_text('Composed heightmap', timeout=20000)
+
+        def assert_fits():
+            p.wait_for_function("""()=>{
+              const el=document.querySelector('.terrain-layout-body');
+              if(!el || el.clientHeight===0) return false;
+              return el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1;
+            }""", timeout=10000)
+            self.assertTrue(tiles.evaluate_all("""items=>items.every(el=>{
+              const a=el.getBoundingClientRect();
+              return a.width>0 && Math.abs(a.width-a.height)<=1;
+            })"""))
+            expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
+            expect(dialog.get_by_role('button',name='Assign Output')).to_be_in_viewport()
+            expect(dialog.get_by_role('button',name='Disconnect Tile')).to_be_in_viewport()
+
+        assert_fits()
+        grid = dialog.get_by_label('Grid Size', exact=True)
+        grid.select_option('4')
+        expect(tiles).to_have_count(16)
+        p.set_viewport_size({'width': 1280, 'height': 720})
+        assert_fits()
+        grid.select_option('2')
+        expect(tiles).to_have_count(4)
+        assert_fits()
+        tiles.first.click()
+        expect(dialog.get_by_label('Existing heightmap output')).to_be_enabled()
+        expect(dialog.get_by_role('button',name='Disconnect Tile')).to_be_enabled()
+        dialog.get_by_role('button',name='Disconnect Tile').click()
+        expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_enabled()
+        dialog.get_by_role('button',name='Reset Draft').click()
+        expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_disabled()
+        tiles.first.click()
+        tiles.nth(1).click()
+        dialog.get_by_role('button',name='Apply',exact=True).click()
+        expect(dialog).to_be_hidden()
+        self.assertEqual(p.evaluate('window.composerConnection()'),'r1c2')
+
+        # Legacy 8×8 stays editable; shrinking the window keeps the tools
+        # reachable through one thin body scrollbar rather than clipping.
+        p.evaluate('window.openLegacyComposer()')
+        expect(tiles).to_have_count(64)
+        assert_fits()
+        p.set_viewport_size({'width': 480, 'height': 480})
+        p.wait_for_function("""()=>{
+          const el=document.querySelector('.terrain-layout-body');
+          return el && el.scrollHeight>el.clientHeight &&
+            el.scrollWidth<=el.clientWidth+2 && getComputedStyle(el).scrollbarWidth==='thin';
+        }""",timeout=10000)
+        body.evaluate('el=>el.scrollTop=el.scrollHeight')
+        self.assertGreater(body.evaluate('el=>el.scrollTop'),0)
+        expect(dialog.get_by_role('button',name='Disconnect Tile')).to_be_in_viewport()
+        dialog.get_by_role('button',name='Cancel').click()
+        expect(dialog).to_be_hidden()
+
+    def test_world_studio_compact_editor(self):
+        p = self.page
+        p.set_viewport_size({'width': 1920, 'height': 1080})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const world=createNode('world',300,60);
+          const target=()=>s.graph.nodes.find(n=>n.id===world);
+          Object.assign(target().parameters,{worldResolution:'256',worldGrid:'4'});
+          for(const y of [60,300]){
+            const source=createNode('noise',10,y);
+            s.graph.nodes.find(n=>n.id===source).parameters.resolution=128;
+            if(!connect(source,'heightmap',world,'source-new')) throw Error('Could not connect world source');
+          }
+          select(world);
+          window.worldTarget=target;
+        }""")
+        p.get_by_role('button',name='Open World Studio').click()
+        dialog = p.get_by_role('dialog',name='World Studio')
+        body = dialog.locator('.world-studio-body')
+        layout = dialog.get_by_label('Paintable world grid')
+        preview = dialog.get_by_label('World heightmap preview')
+        undo = dialog.get_by_role('button',name='Undo',exact=True)
+        apply = dialog.get_by_role('button',name='Apply',exact=True)
+        sources = dialog.locator('.world-output-name')
+        expect(sources).to_have_count(2)
+        expect(dialog.locator('.world-studio-summary')).to_contain_text('4 × 4 tiles')
+
+        def assert_fits():
+            p.wait_for_function("""()=>{
+              const el=document.querySelector('.world-studio-body');
+              if(!el || !el.clientHeight) return false;
+              return [el,...el.querySelectorAll('aside')].every(e=>
+                e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1);
+            }""", timeout=10000)
+            self.assertTrue(dialog.locator('canvas:visible').evaluate("""el=>{
+              const a=el.getBoundingClientRect();
+              return a.width>0 && Math.abs(a.width-a.height)<=1;
+            }"""))
+            expect(apply).to_be_in_viewport()
+            expect(dialog.get_by_role('button',name='Random World',exact=True)).to_be_in_viewport()
+            expect(dialog.locator('.world-variation summary')).to_be_in_viewport()
+
+        assert_fits()
+        p.set_viewport_size({'width':1280,'height':720})
+        assert_fits()
+        sources.nth(1).click()
+        expect(sources.nth(1)).to_have_attribute('aria-pressed','true')
+        dialog.get_by_role('button',name='Random World',exact=True).click()
+        expect(undo).to_be_enabled()
+        undo.click()
+        expect(undo).to_be_disabled()
+        layout.click()
+        expect(undo).to_be_enabled()
+        dialog.get_by_role('button',name='Erase',exact=True).click()
+        layout.click()
+        undo.click()
+        dialog.get_by_role('button',name='Preview',exact=True).click()
+        expect(preview).to_be_visible(timeout=20000)
+        expect(layout).to_be_hidden()
+        dialog.get_by_role('button',name='Layout',exact=True).click()
+        expect(layout).to_be_visible()
+        expect(apply).to_be_enabled()
+        apply.click()
+        expect(dialog).to_be_hidden()
+        self.assertEqual(p.evaluate('Object.keys(JSON.parse(worldTarget().parameters.worldLayout)).length'),1)
+
+        p.get_by_role('button',name='Open World Studio').click()
+        p.set_viewport_size({'width':480,'height':480})
+        p.wait_for_function("""()=>{
+          const el=document.querySelector('.world-studio-body');
+          return el && el.scrollHeight>el.clientHeight &&
+            el.scrollWidth<=el.clientWidth+2 && getComputedStyle(el).scrollbarWidth==='thin';
+        }""",timeout=10000)
+        body.evaluate('el=>el.scrollTop=el.scrollHeight')
+        self.assertGreater(body.evaluate('el=>el.scrollTop'),0)
+        expect(dialog.locator('.world-variation summary')).to_be_in_viewport()
+        expect(dialog.get_by_role('button',name='Cancel',exact=True)).to_be_in_viewport()
+        dialog.get_by_role('button',name='Cancel',exact=True).click()
+        expect(dialog).to_be_hidden()
+
+    def test_biome_studio_connected_workflow(self):
+        p = self.page
+        p.set_viewport_size({'width': 1920, 'height': 1080})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {openAssetStore, prepareTexture}=await import('/src/editor/assets/asset-store.js');
+          const {makeThumbnail}=await import('/src/editor/assets/asset-visual.js');
+          const id=createNode('biome-designer',500,60);
+          window.biomeTarget=()=>s.graph.nodes.find(n=>n.id===id);
+          const db=await openAssetStore();
+          try {
+            const blob=await (await fetch('/assets/template-thumbnails/hannes-starter-abyss.png')).blob();
+            const texture=await prepareTexture(new File([blob],'Biome Test.png',{type:'image/png'}));
+            texture.thumbnail=await makeThumbnail(texture.blob);
+            await db.add(texture);
+          } finally {db.close();}
+          window.connectTerrain=()=>{
+            const noise=createNode('noise',10,60), materials=createNode('height-material-layers',250,60);
+            s.graph.nodes.find(n=>n.id===noise).parameters.resolution=128;
+            if(!connect(noise,'heightmap',materials,'heightmap') || !connect(materials,'heightmap',id,'heightmap'))
+              throw Error('Could not connect terrain');
+            window.connectBiomeMask=()=>{connect(noise,'heightmap',id,'mask2');select(id);};
+            select(id);
+          };
+        }""")
+        launch = p.get_by_role('button',name='Open Biome Editor')
+        launch.click()
+        dialog = p.get_by_role('dialog',name='Biome Studio')
+        preview = dialog.get_by_role('img',name='Connected terrain preview')
+        mode = dialog.get_by_label('Distribution mode')
+        cards = dialog.locator('.biome-choice')
+        distribution_tab = dialog.get_by_role('button',name='Distribution',exact=True)
+        material_tab = dialog.get_by_role('button',name='Material',exact=True)
+        base = dialog.get_by_role('button',name='Base surface',exact=True)
+        library = dialog.locator('.studio-asset-browser')
+        expect(distribution_tab).to_have_attribute('aria-pressed','true')
+        expect(library).to_be_hidden()
+        expect(dialog.get_by_text('Connected terrain',exact=True)).to_be_visible()
+        expect(dialog.get_by_text('Connect a heightmap to the Biome Designer’s Height input.')).to_be_visible()
+        expect(dialog.get_by_role('button',name='Show example',exact=True)).to_have_count(0)
+        expect(preview).to_have_count(0)
+        expect(dialog.get_by_role('button',name='Surface',exact=True)).to_be_disabled()
+        expect(cards.first).to_contain_text('No mask connected')
+        expect(dialog.locator('.biome-distribution-hint')).to_contain_text('Choose Height or Slope')
+        expect(mode).to_have_value('mask')
+        dialog.get_by_role('button',name='Cancel',exact=True).click()
+
+        p.evaluate('window.connectTerrain()')
+        launch.click()
+        expect(preview).to_be_visible()
+        expect(dialog.locator('.biome-preview-caption')).to_contain_text('3 of 3 biomes need a mask')
+        # Upstream material colors are preserved for uncovered terrain, rather
+        # than incorrectly painting the entire preview with the base color.
+        self.assertTrue(preview.evaluate("""canvas=>{
+          const data=canvas.getContext('2d').getImageData(0,0,128,128).data;
+          for(let i=0;i<data.length;i+=4) if(data[i]!==83 || data[i+1]!==97 || data[i+2]!==75) return true;
+          return false;
+        }"""))
+        p.set_viewport_size({'width':1280,'height':720})
+        expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
+        expect(mode).to_be_in_viewport()
+        expect(preview).to_be_in_viewport()
+        self.assertTrue(dialog.locator('.biome-studio-workspace').evaluate("""el=>{
+          const [list,preview,inspector]=Array.from(el.children,e=>e.getBoundingClientRect());
+          return list.right<=preview.left && preview.right<=inspector.left &&
+            el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1;
+        }"""))
+        mode.select_option('height')
+        expect(cards.first).to_contain_text('By height')
+        expect(dialog.get_by_label('Minimum value',exact=True)).to_be_visible()
+        mode.select_option('slope')
+        expect(cards.first).to_contain_text('By slope')
+        mode.select_option('everywhere')
+        expect(cards.first).to_contain_text('Everywhere')
+        expect(dialog.locator('.biome-preview-caption')).to_contain_text('2 of 3 biomes')
+        self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[124,166,90,255])
+        dialog.get_by_role('button',name='Regions',exact=True).click()
+        expect(dialog.get_by_role('button',name='Regions',exact=True)).to_have_attribute('aria-pressed','true')
+        self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[124,166,90,255])
+        # Inspector tasks are mutually exclusive. Preview remains in sight.
+        material_tab.click()
+        expect(material_tab).to_have_attribute('aria-pressed','true')
+        expect(mode).to_have_count(0)
+        expect(library).to_be_visible()
+        expect(library.locator('.asset-card').first).to_be_in_viewport(ratio=1)
+        expect(preview).to_be_in_viewport()
+        expect(dialog.get_by_label('Biome color')).to_be_visible()
+        base.click()
+        expect(base).to_have_attribute('aria-pressed','true')
+        expect(dialog.get_by_role('button',name='Remove biome',exact=True)).to_be_disabled()
+        expect(dialog.get_by_text('Incoming terrain materials are used outside biome regions.')).to_be_visible()
+        expect(library).to_have_attribute('aria-label','Textures for base surface')
+        dialog.get_by_role('button',name='Base texture · Not assigned').click()
+        expect(library.get_by_role('searchbox')).to_be_focused()
+        dialog.get_by_label('Assign Biome Test.png').click()
+        expect(dialog.get_by_role('button',name='Base texture · Library asset')).to_be_visible()
+        cards.first.click()
+        expect(material_tab).to_have_attribute('aria-pressed','true')
+        expect(library).to_have_attribute('aria-label','Textures for Lowlands')
+        expect(dialog.get_by_role('button',name='Biome texture · Not assigned')).to_be_visible()
+        expect(library.locator('.asset-card.assigned')).to_have_count(0)
+        dialog.get_by_label('Assign Biome Test.png').click()
+        expect(dialog.get_by_role('button',name='Biome texture · Biome Test.png')).to_be_visible()
+        expect(library.locator('.asset-card.assigned')).to_have_count(1)
+        name = dialog.get_by_label('Biome name')
+        name.fill('Meadow')
+        name.press('Tab')
+        expect(cards.first).to_contain_text('Meadow')
+        expect(library).to_have_attribute('aria-label','Textures for Meadow')
+        distribution_tab.click()
+        expect(library).to_be_hidden()
+        expect(mode).to_have_value('everywhere')
+        expect(preview).to_be_in_viewport()
+        dialog.get_by_role('button',name='Apply',exact=True).click()
+        expect(dialog).to_be_hidden()
+        self.assertEqual(p.evaluate('window.biomeTarget().parameters.biomes[0].distribution.mode'),'everywhere')
+        self.assertEqual(p.evaluate('window.biomeTarget().parameters.biomes[0].textureName'),'Biome Test.png')
+        self.assertEqual(p.evaluate('window.biomeTarget().parameters.biomes[0].name'),'Meadow')
+        self.assertTrue(p.evaluate('Boolean(window.biomeTarget().parameters.backgroundTextureAssetId)'))
+        p.evaluate('window.connectBiomeMask()')
+        launch.click()
+        expect(cards.nth(1)).to_contain_text('Mask connected')
+        cards.nth(1).click()
+        expect(dialog.locator('.biome-distribution-hint')).to_contain_text('Biome 2 mask connected')
+        expect(mode).to_have_value('mask')
+        p.set_viewport_size({'width':800,'height':720})
+        p.wait_for_function("""()=>{
+          const el=document.querySelector('.biome-studio-workspace');
+          const [list,preview,inspector]=Array.from(el.children,e=>e.getBoundingClientRect());
+          return el.scrollWidth<=el.clientWidth+2 && Math.abs(list.top-preview.top)<=2 &&
+            insiderFits();
+          function insiderFits(){return inspector.top>=Math.max(list.bottom,preview.bottom)-1 &&
+            inspector.width>=el.clientWidth-35;}
+        }""",timeout=10000)
+        p.set_viewport_size({'width':480,'height':480})
+        p.wait_for_function("""()=>{
+          const el=document.querySelector('.biome-studio-dialog .material-studio-layout');
+          if(!el || el.scrollHeight<=el.clientHeight || el.scrollWidth>el.clientWidth+2) return false;
+          const panels=[...el.children].map(c=>c.getBoundingClientRect());
+          return panels.every((panel,i)=>i===0 || panel.top>=panels[i-1].bottom-1);
+        }""",timeout=10000)
+        preview.scroll_into_view_if_needed()
+        expect(preview).to_be_in_viewport()
+        mode.scroll_into_view_if_needed()
+        expect(mode).to_be_in_viewport()
+        expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
+        dialog.get_by_role('button',name='Cancel',exact=True).click()
+
     def test_group_field_tools(self):
         p = self.page
         p.set_viewport_size(dict(width=1920,height=1080))
@@ -64,6 +380,7 @@ class BrowserSmoke(unittest.TestCase):
           const {createNode,connect}=await import('/src/editor/graph/model.js');
           const {select}=await import('/src/editor/graph/selection.js');
           const {editorState:s,positions,navigationStack}=await import('/src/editor/app/state.js');
+          const {view}=await import('/src/viewer/state.js');
           const {createGroupFromSelection}=await import('/src/engine/groups/group-authoring.js');
           const {render}=await import('/src/editor/graph/node-view.js');
           const {evaluate}=await import('/src/editor/evaluation/evaluate.js');
@@ -81,6 +398,7 @@ class BrowserSmoke(unittest.TestCase):
           render();select('outer');evaluate();
           window.path=()=>navigationStack.map(n=>n.instanceId);
           window.params=type=>s.groups.flatMap(g=>g.nodes).find(n=>n.type===type).parameters;
+          window.groupPadReady=()=>!!s.padEdit && s.padSample?.node===s.padEdit && !!view.mesh && !!view.heightmap;
           window.goRoot=()=>{navigateToDepth(0); select(ids[5])};
           window.goInside=()=>{enterGroup('terrain','outer');enterGroup('sites','inner');select(ids[4])};
         }""")
@@ -92,7 +410,9 @@ class BrowserSmoke(unittest.TestCase):
         p.evaluate('goRoot()')
         bar.locator('[data-target-node^="outer/inner/"][title^="Building Pad"]').click(timeout=6000)
         self.assertEqual(p.evaluate('path()'),['outer','inner'])
-        p.wait_for_function("async()=>{const {editorState:s}=await import('/src/editor/app/state.js');return !!s.padEdit && s.padSample?.node===s.padEdit}",timeout=12000)
+        # Poll a synchronous predicate: Playwright can accept an async predicate
+        # immediately even when its resolved value is false. Wait for the mesh too.
+        p.wait_for_function("()=>groupPadReady()",timeout=12000)
         p.locator('#three canvas').click()
         p.wait_for_function("()=>params('building-pad').placed",timeout=6000)
         p.click('#undo-action')
@@ -143,7 +463,10 @@ class BrowserSmoke(unittest.TestCase):
                         expect(toggle).to_have_attribute('aria-pressed','false')
                     else:
                         self.assertFalse(toggle.is_checked())
-                disabled()
+                if required:
+                    disabled()
+                else:
+                    expect(toggle).to_be_enabled()
                 p.evaluate('wireTool()')
                 if required:
                     disabled()
@@ -161,9 +484,74 @@ class BrowserSmoke(unittest.TestCase):
                     p.evaluate("feedTool()")
                     expect(toggle).to_be_enabled()
                 p.evaluate("detachTool('outputs')")
-                disabled()
+                if kind=='crater-stamp':
+                    disabled()
+                else:
+                    expect(toggle).to_be_enabled()
                 p.evaluate("selectOutput()")
                 expect(p.locator('.view-tool:visible')).to_have_count(5)
+
+    def test_mask_tools_without_terrain_output(self):
+        p = self.page
+        p.set_viewport_size(dict(width=1920,height=1080))
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect,disconnectNodePorts}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {view}=await import('/src/viewer/state.js');
+          const n=createNode('noise',10,60);
+          let id, out;
+          const gameIds=new Map();
+          window.addGame=t=>{id=createNode(t,260,60);gameIds.set(t,id);connect(n,'heightmap',id,'heightmap');select(id)};
+          window.target=()=>s.graph.nodes.find(n=>n.id===id);
+          window.localReady=()=>s.padSample?.node===target() && !!view.heightmap && !s.snapshotPreview;
+          window.resetView=()=>!view.heightmap && !s.snapshotPreview;
+          window.hasOutput=()=>s.graph.nodes.some(n=>n.type==='output');
+          window.useMask=t=>{id=gameIds.get(t);out ||= createNode('output',540,60);connect(id,'mask',out,'heightmap');select(id)};
+          window.maskReady=()=>s.snapshotPreview && view.heightmap===s.snapshotPreview &&
+            s.snapshotPreview.data.some(x=>x>0) && s.graph.connections.filter(c=>c.from.node===id).every(c=>c.from.output==='mask');
+          window.maskEditing=()=>s.padSample?.node===target() && s.snapshotPreview && view.heightmap!==s.snapshotPreview &&
+            view.heightmap?.metadata?.operation===target().type;
+          window.detachOutput=()=>disconnectNodePorts(id,'outputs');
+        }""")
+        for kind in ['road-path','river-path','building-pad']:
+            with self.subTest(kind=kind):
+                p.evaluate('t=>addGame(t)',kind)
+                expect(p.locator('#pad-edit')).to_be_enabled()
+                p.click('#pad-edit')
+                p.wait_for_function('()=>localReady()',timeout=20000)
+                self.assertFalse(p.evaluate('hasOutput()'))
+                expect(p.locator('#graph-status')).to_contain_text('Local editing preview')
+                box=p.locator('#three canvas').bounding_box()
+                x,y=box['x']+box['width']/2,box['y']+box['height']/2
+                if kind=='building-pad':
+                    p.mouse.click(x,y)
+                    p.wait_for_function('()=>target().parameters.placed && localReady()',timeout=20000)
+                else:
+                    for count,offset in enumerate([-54,54],1):
+                        p.mouse.click(x+offset,y)
+                        p.wait_for_function('n=>target().parameters.points.length===n && localReady()',arg=count,timeout=20000)
+                p.click('#pad-edit')
+                p.wait_for_function('()=>resetView()')
+                self.assertFalse(p.evaluate('hasOutput()'))
+        # A mask-only connection is a real project output, never the temporary terrain surface.
+        for kind in ['road-path','river-path','building-pad']:
+            with self.subTest(mask_only=kind):
+                p.evaluate('t=>useMask(t)',kind)
+                p.wait_for_function('()=>maskReady()',timeout=20000)
+                expect(p.locator('#pad-edit')).to_be_enabled()
+                p.click('#pad-edit')
+                p.wait_for_function('()=>maskEditing()',timeout=20000)
+                p.click('#pad-edit')
+                p.wait_for_function('()=>maskReady()',timeout=20000)
+                expect(p.locator('#graph-status')).not_to_contain_text('Local editing preview')
+        p.evaluate('detachOutput()')
+        expect(p.locator('#pad-edit')).to_be_enabled()
+        p.click('#pad-edit')
+        p.wait_for_function('()=>localReady()',timeout=20000)
+        p.click('#pad-edit')
+        p.wait_for_function('()=>resetView()')
 
     def test_sculpt_availability(self):
         p = self.page

@@ -5,7 +5,7 @@ import { Vector3 } from "../../vendor/three-0.160.0/three.module.js";
 import { padFrame } from "../engine/nodes/game-design/building-pad/implementation.js";
 import { sampleHeight } from "../engine/nodes/shared/terrain-sampling.js";
 import { editorState as state } from "../editor/app/state.js";
-import { evaluate } from "../editor/evaluation/evaluate.js";
+import { evaluate, restoreMainPreview } from "../editor/evaluation/evaluate.js";
 import { commitGroupEdit } from "../editor/groups/boundary.js";
 import { localTerrainNode, instanceKey, terrainScope } from "../editor/app/terrain-scope.js";
 import { showProperties } from "../editor/graph/selection.js";
@@ -13,6 +13,7 @@ import { cancelCraterPlacement } from "../editor/app/crater-placement.js";
 import { $ } from "../shared/dom.js";
 import { terrainPoint, updateBrushCursor } from "./sculpt-brush.js";
 import { view, pointerState } from "./state.js";
+import { canEditWithoutOutput } from "./tool-context.js";
 import { previewElevation } from "./field-preview.js";
 
 let overlay, gesture, handles = [], lastFrame, bound = false;
@@ -28,18 +29,18 @@ export function placementUnavailable(node,scope=terrainScope(),key=instanceKey(n
   if (scope.locked.has(key)) return "Placement is controlled by group parameters.";
   if (node.bypassed) return "Enable this node to edit it.";
   const output = state.graph.nodes.find(n => n.id === state.selectedMainOutputId);
-  if (!output || (node.type !== "spline" && !scope.graph.connections.some(c => c.to.node === key)))
-    return "Connect a heightmap and a Terrain Output.";
-  if (output.parameters?.gridSize > 1 || output.parameters?.wrapOuterEdges ||
-      view.mesh?.userData.planetMaterial || view.heightmap?.metadata?.spherical)
-    return "Use a single planar terrain for placement.";
-  const path = new Set([output.id]);
+  if (!scope.byId.has(key) || !canEditWithoutOutput(scope.graph, scope.byId.get(key)))
+    return "Connect a heightmap to this node.";
+  const path = new Set(output ? [output.id] : []);
   for (const id of path) {
     for (const edge of scope.graph.connections)
       if (edge.to.node === id && (node.type === "spline" || edge.from.node !== key || edge.from.output === "heightmap"))
         path.add(edge.from.node);
   }
-  return path.has(key) ? "" : "Connect Terrain to the selected output.";
+  if (path.has(key) && (output.parameters?.gridSize > 1 || output.parameters?.wrapOuterEdges ||
+      (state.snapshotPreview && view.heightmap === state.snapshotPreview && view.heightmap?.metadata?.spherical)))
+    return "Use a single planar terrain for placement.";
+  return "";
 }
 
 function resetGesture() {
@@ -47,14 +48,15 @@ function resetGesture() {
   lastFrame = null;
 }
 function finish(restore = true) {
+  const editing = !!state.padEdit;
   resetGesture();
   if (state.padEdit?.type === "spline") state.fieldSample = null;
   state.padEdit = null;
   handles = [];
   overlay?.remove();
   overlay = null;
-  if (restore && state.snapshotPreview && view.heightmap !== state.snapshotPreview)
-    state.resultCallback(state.snapshotPreview);
+  if (restore && editing && view.heightmap !== state.snapshotPreview)
+    restoreMainPreview();
   if (view.renderer) view.renderer.domElement.style.cursor = "grab";
 }
 function sync() {
