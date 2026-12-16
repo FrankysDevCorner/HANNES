@@ -1,6 +1,6 @@
 # Node output export — HANNES 1.5.4
 
-Right-click a node and choose **Export**. All available declared ports are evaluated and exported into one ZIP. A node with no produced data cannot be exported; optional missing ports are recorded as `no-data`. The three conventional Terrain Output dialogs retain their existing formats and settings; use **Export All Outputs (ZIP)** for the evaluated terrain with attached maps and metadata. Seamless Terrain Output uses the direct ZIP route. The separate **Export Material Preset** action on Height Material Layers and PBR Material Layers preserves the existing Library-compatible preset workflow.
+Right-click a node and choose **Export**. The common dialog offers an **Export type** selector with only the modes supported by the node. **All outputs (ZIP)** evaluates all available declared ports in one ZIP. A node with no produced data cannot be exported; optional missing ports are recorded as `no-data`. Terrain Output offers **Terrain maps (ZIP)**, Terrain Output (Simple) offers **Heightmap / color texture**, and Seamless Terrain Output defaults to **All outputs (ZIP)** for its mosaic and tiles. All terrain outputs also offer **Godot (GLB)**. Height Material Layers and PBR Material Layers additionally offer **Material preset (ZIP)** for the Library-compatible preset workflow.
 
 ## Package contents
 
@@ -24,7 +24,7 @@ The built-in node types currently expose raster, material and vector results; th
 
 ## Export for Godot
 
-Right-click a Terrain Output and choose **Export for Godot**, or use the button in the terrain export dialog. Choose a filename, terrain width in meters (the terrain footprint is square), the mesh layout, and whether to generate static collision. The current preview height amplitude and low-poly mesh resolution are respected. Copy the resulting `.glb` into your Godot project and instantiate the imported scene. Godot's native glTF importer handles the mesh and embedded textures; the optional `-col` suffix requests static collision. No plugin is required.
+Right-click a Terrain Output, choose **Export**, then select **Godot (GLB)** under **Export type**. Choose a filename, terrain width in meters (the terrain footprint is square), the mesh layout, and whether to generate static collision. The current preview height amplitude and low-poly mesh resolution are respected. Copy the resulting `.glb` into your Godot project and instantiate the imported scene. Godot's native glTF importer handles the mesh and embedded textures; the optional `-col` suffix requests static collision. No plugin is required.
 
 **Mesh layout:** Single mesh (default) retains the original export. Choose a 2 × 2, 4 × 4 or 8 × 8 grid to export 4, 16 or 64 independently culled and LOD-ready meshes in the same GLB. The mesh geometry, global normals, UVs and shared embedded material are preserved. Very small or low-poly meshes use fewer chunks to avoid empty geometry. Godot can simplify each mesh independently when **Generate LODs** is enabled at import; verify LOD transitions for visible seams on your terrain. More chunks can increase draw calls when everything is visible. Static collision is generated per chunk, but retains all source triangles; this is not collision simplification or streaming.
 

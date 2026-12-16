@@ -134,11 +134,11 @@ Try **Terrain Diagnostics** for comparisons and **Watershed Channel Workshop** o
 
 ## 5. Maps and export
 
-The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export** to package its available output ports. Terrain Output nodes retain their specialized dialogs; **Export All Outputs (ZIP)** additionally exports the evaluated terrain and its attached data. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
+The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export**. Select **All outputs (ZIP)** to package available output ports. Terrain Output nodes offer their specialized map settings and **Godot (GLB)** in the same dialog. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
 
 - **Heightmap:** connect a **Terrain Output (Simple)**, right-click it, select **Export**, choose Heightmap and PNG or RAW. The exported heightmap is 16-bit. Use the target application's import settings to interpret its dimensions and elevation range correctly.
 - **Contour maps:** insert **Topographic Atlas** and select **Contour Lines**. Inspect the contour-line and elevation-band previews. Export the node for color map PNGs and 16-bit masks. **Heightmap to Layer Map** and **Layer Map to Heightmap** are separate color-conversion tools; try **Hypsometric Round Trip** to learn them.
-- **Material maps:** use **PBR Map Production** to learn surface map outputs. A material-layer node can export its evaluated layer masks and a separate portable Material Preset using **Export Material Preset**; a terrain output's available maps depend on the material data supplied to it.
+- **Material maps:** use **PBR Map Production** to learn surface map outputs. A material-layer node can export its evaluated layer masks and a separate portable Material Preset by selecting **Material preset (ZIP)** in the export dialog; a terrain output's available maps depend on the material data supplied to it.
 - **Tiles:** use **Four-Tile Composition Workshop** and **Continuous Tile Export** for examples of composition and continuous tile workflows. Right-click Seamless Terrain Output, Seamless Terrain, Terrain Composer or World and choose Export. The package includes the final mosaic and individual tiles when the result contains a valid multi-tile layout. Seamless tiles share a border; Composer and World tiles do not. Check actual output resolution and manifest.
 
 ZIP exports contain a `manifest.json` describing the category, asset type and exported files. Do not confuse an exported terrain raster with an editable HANNES project. Save the project separately.

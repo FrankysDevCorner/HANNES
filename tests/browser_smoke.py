@@ -4,6 +4,7 @@ import json
 import os
 import threading
 import unittest
+from zipfile import ZipFile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -713,19 +714,38 @@ class BrowserSmoke(unittest.TestCase):
     def tearDown(self):
         self.assertEqual(self.errors, [], 'Uncaught browser errors')
 
+    def _open_node_export(self, node_id):
+        p = self.page
+        node = p.locator(f'.graph-node[data-id="{node_id}"]')
+        node.dispatch_event('contextmenu', {'button': 2, 'clientX': 400, 'clientY': 250})
+        menu = p.locator('#node-context-menu')
+        expect(menu).to_be_visible()
+        entries = menu.locator('[data-action-id^="node.export"]')
+        expect(entries).to_have_count(1)
+        expect(entries).to_have_text('Export')
+        entries.click()
+        dialog = p.get_by_role('dialog', name='Export', exact=True)
+        expect(dialog).to_be_visible()
+        expect(p.locator('.hannes-export-overlay')).to_have_count(1)
+        return dialog
+
     def test_godot_mesh_layout_export(self):
         p = self.page
         p.click('#quick-blank')
-        p.evaluate("""async()=>{
+        output = p.evaluate("""async()=>{
           const {createNode,connect}=await import('/src/editor/graph/model.js');
-          const {openGodotExportDialog}=await import('/src/editor/export/godot/export.js');
           const source=createNode('noise',10,60), output=createNode('output',300,60);
           if (!connect(source,'heightmap',output,'heightmap')) throw Error("Could not connect terrain");
-          window.openTerrainExport=()=>openGodotExportDialog(output);
+          return output;
         }""")
         expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=20000)
-        p.evaluate('window.openTerrainExport()')
-        dialog = p.get_by_role('dialog', name='Export for Godot')
+        dialog = self._open_node_export(output)
+        choice = dialog.get_by_label('Export type')
+        self.assertEqual(choice.locator('option').evaluate_all("items=>items.map(i=>i.value)"), ['maps','godot','outputs'])
+        expect(choice).to_have_value('maps')
+        dialog.evaluate("el=>el.dataset.smokeIdentity='same-dialog'")
+        choice.select_option('godot')
+        expect(dialog).to_have_attribute('data-smoke-identity','same-dialog')
         layout = dialog.get_by_label('Mesh layout')
         expect(layout).to_have_value('1')
         expect(layout.locator('option')).to_have_count(4)
@@ -738,7 +758,7 @@ class BrowserSmoke(unittest.TestCase):
         layout.select_option('4')
         dialog.get_by_label('Generate static collision').uncheck()
         with p.expect_download(timeout=60000) as download:
-            dialog.get_by_role('button', name='Export GLB').click()
+            dialog.get_by_role('button', name='Export', exact=True).click()
         self.assertEqual(download.value.suggested_filename, 'Terrain.glb')
         data = download.value.path().read_bytes()
         self.assertEqual(data[:4], b'glTF')
@@ -747,9 +767,66 @@ class BrowserSmoke(unittest.TestCase):
         self.assertEqual(len(model['meshes']), 16)
         self.assertTrue(all(not node['name'].endswith('-col') for node in model['nodes']))
         expect(p.locator('#graph-status')).to_contain_text('16 terrain meshes', timeout=20000)
-        p.evaluate('window.openTerrainExport()')
-        expect(layout).to_have_value('1')
-        dialog.get_by_role('button',name='Cancel').click()
+        dialog = self._open_node_export(output)
+        choice = dialog.get_by_label('Export type')
+        expect(choice).to_have_value('maps')
+        choice.select_option('godot')
+        expect(dialog.get_by_label('Mesh layout')).to_have_value('1')
+        choice.select_option('maps')
+        expect(dialog.get_by_label('Package name')).to_have_value('Terrain')
+        for channel in ['Albedo', 'Normal', 'Bump', 'Roughness']:
+            dialog.get_by_label(channel, exact=True).uncheck()
+        with p.expect_download(timeout=60000) as download:
+            dialog.get_by_role('button', name='Export', exact=True).click()
+        with ZipFile(download.value.path()) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+            self.assertTrue(any(f['path'].endswith('.png') for f in manifest['files']))
+
+    def test_context_export_modes(self):
+        p = self.page
+        p.click('#quick-blank')
+        nodes = p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const source=createNode('noise',10,60);
+          const simple=createNode('terrain-output-simple',300,60);
+          const seamless=createNode('seamless-terrain-output',300,360);
+          const material=createNode('height-material-layers',10,360);
+          const pbr=createNode('pbr-material-layers',10,680);
+          for (const id of [simple,seamless,material,pbr]) connect(source,'heightmap',id,'heightmap');
+          return {source,simple,seamless,material,pbr};
+        }""")
+        for key, modes in [('source',['outputs']), ('simple',['simple','godot','outputs']),
+                           ('seamless',['outputs','godot']), ('material',['outputs','preset']),
+                           ('pbr',['outputs','preset'])]:
+            dialog = self._open_node_export(nodes[key])
+            choice = dialog.get_by_label('Export type')
+            self.assertEqual(choice.locator('option').evaluate_all("items=>items.map(i=>i.value)"), modes)
+            expect(choice).to_have_value(modes[0])
+            if key == 'simple':
+                # Switch away before the async preview can touch the next mode.
+                choice.select_option('godot')
+                expect(dialog.get_by_label('Mesh layout')).to_be_visible()
+                expect(dialog.get_by_role('button',name='Export',exact=True)).to_be_enabled()
+                choice.select_option('simple')
+                expect(dialog.get_by_label('Heightmap Format')).to_be_visible()
+                expect(dialog.get_by_role('button',name='Export',exact=True)).to_be_enabled(timeout=30000)
+                with p.expect_download(timeout=60000) as download:
+                    dialog.get_by_role('button',name='Export',exact=True).click()
+                with ZipFile(download.value.path()) as archive:
+                    self.assertEqual(json.loads(archive.read('manifest.json'))['assetType'], 'heightmap')
+            elif key in ('source','material','seamless'):
+                if key == 'material':
+                    choice.select_option('preset')
+                with p.expect_download(timeout=60000) as download:
+                    dialog.get_by_role('button',name='Export',exact=True).click()
+                with ZipFile(download.value.path()) as archive:
+                    manifest = json.loads(archive.read('manifest.json'))
+                    self.assertEqual(manifest['assetType'], 'material-preset' if key == 'material' else 'node-output')
+                    if key == 'material':
+                        self.assertIn('material.json',archive.namelist())
+            else:
+                dialog.get_by_role('button',name='Cancel').click()
+            expect(dialog).to_be_hidden()
 
     def test_game_design_workshop(self):
         p = self.page
@@ -1066,26 +1143,27 @@ class BrowserSmoke(unittest.TestCase):
         p.evaluate("""async () => {
             const {editorState: state} = await import('/src/editor/app/state.js');
             const {authoringParameters} = await import('/src/editor/project/terrain-resolution.js');
-            const {openSimpleTextureExportDialog} = await import('/src/editor/export/dialogs/simple-texture-export.js');
+            const {openNodeExportDialog} = await import('/src/editor/export/dialogs/node-export-dialog.js');
             state.graph.nodes = ['noise', 'terrain-output-simple'].map(type =>
                 ({id:type, type, parameters:authoringParameters(type)}));
             state.graph.connections = [{from:{node:'noise',output:'heightmap'},
                 to:{node:'terrain-output-simple',input:'heightmap'}}];
-            openSimpleTextureExportDialog('terrain-output-simple');
+            openNodeExportDialog('terrain-output-simple');
         }""")
         for kind in ['simple', 'project']:
             if kind == 'project':
                 p.evaluate("""async () => {
                     const {editorState: state} = await import('/src/editor/app/state.js');
                     const {authoringParameters} = await import('/src/editor/project/terrain-resolution.js');
-                    const {openProjectExportDialog} = await import('/src/editor/export/dialogs/project-export.js');
+                    const {openNodeExportDialog} = await import('/src/editor/export/dialogs/node-export-dialog.js');
                     Object.assign(state.graph.nodes[1], {type:'output', parameters:authoringParameters('output')});
-                    openProjectExportDialog('terrain-output-simple', 'heightmap');
+                    openNodeExportDialog('terrain-output-simple');
                 }""")
             panel = p.locator('.hannes-export-dialog')
             body = panel.locator('.hannes-export-body')
             buttons = panel.locator('.hannes-export-buttons button')
-            expect(buttons).to_have_count(3)
+            expect(buttons).to_have_count(2)
+            expect(panel.get_by_label("Export type")).to_be_visible()
             for end in [False, True]:
                 body.evaluate('(el, end) => el.scrollTop = end ? el.scrollHeight : 0', end)
                 self.assertTrue(buttons.evaluate_all("""items => items.every(button => {

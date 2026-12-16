@@ -23,3 +23,8 @@
 .hannes-simple-preview-unavailable canvas{opacity:.3}
 .hannes-simple-texture-hint{margin:4px auto 8px!important;text-align:center;font-size:var(--hannes-font-control)!important;max-width:320px}
 .hannes-simple-texture-hint[hidden]{display:none}
+
+/* Keep the selected export type visible while mode-specific options scroll. */
+.hannes-export-mode{flex:none;padding:10px 16px;border-bottom:1px solid var(--hannes-dialog-border)}
+.hannes-export-mode .hannes-export-field{margin:0}
+.hannes-export-body [hidden]{display:none}

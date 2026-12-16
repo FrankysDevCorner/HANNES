@@ -1,4 +1,3 @@
-import { openGodotExportDialog } from "../../export/godot/export.js";
 import { $, editorState, selection, positions } from "../../app/state.js";
 import { evaluate } from "../../evaluation/evaluate.js";
 import {
@@ -15,8 +14,6 @@ import { connect, createNode, deleteNodeById, disconnectNodePorts, duplicateNode
 import { render } from "../node-view.js";
 import { select } from "../selection.js";
 import { alignSelectedNodes, autoArrangeGraph, fitGraph } from "../view-transform.js";
-import { exportSingleNode, exportNodeMaterialPreset } from "../../export/packages/single-node.js";
-import { isPreviewTarget } from "../../../engine/core/graph.js";
 import { nodeExportAction } from "./export-action.js";
 
 import { suggestNodes } from "./suggestions.js";
@@ -102,9 +99,6 @@ export function nodeActionSections(node) {
         node.bypassed ? "enable" : "bypass", () => toggleBypass(node)),
       action("node.appearance", "Appearance", "settings", () => openNodeAppearance(node)),
       exportNode && action("node.export", "Export", "export", exportNode),
-      isPreviewTarget(node) && action("node.export-godot", "Export for Godot", "export", () => openGodotExportDialog(id)),
-      isPreviewTarget(node) && node.type !== "seamless-terrain-output" && action("node.export-all", "Export All Outputs (ZIP)", "export", () => exportSingleNode(id)),
-      ["height-material-layers","pbr-material-layers"].includes(node.type) && action("node.export-material-preset", "Export Material Preset", "export", () => exportNodeMaterialPreset(id)),
     ]),
     section("create", "Create", [
       action("frame.create", "Create Frame from Selection", "frame", () => createFrame()),

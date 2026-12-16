@@ -1,5 +1,3 @@
-import { addWindowClose } from '../../shared/dialogs/window-close.js';
-import { openGodotExportDialog } from "../godot/export.js";
 import { rasterColorTexture, bakeSurfaceLighting } from "../materials/color-texture.js";
 import { exportField } from "./export-field.js";
 import { dispatchEvaluation } from "../../evaluation/evaluate.js";
@@ -14,19 +12,10 @@ import { decodeMaterialTexture } from "../materials/texture-encoding.js";
 import { createExportManifest, exportManifestFile } from "../shared/export-manifest.js";
 
 /** Simple Output: export the terrain color map with optional baked directional lighting. */
-export function openSimpleTextureExportDialog(nodeId) {
+export function renderSimpleTextureExport({ nodeId, content, submit: save, close }) {
   const graph = visibleGraph();
   const edge = graph.connections.find(e => e.to?.node === nodeId && e.to?.input === "heightmap");
-  if (!edge) return setMessage("Connect a Heightmap to Terrain Output (Simple) first.", true);
-  const overlay = document.createElement("div");
-  overlay.className = "hannes-export-overlay";
-  const panel = document.createElement("section");
-  panel.className = "hannes-export-dialog hannes-simple-export-dialog";
-  panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-modal", "true");
-  panel.setAttribute("aria-label", "Terrain Texture Export");
-  const title = document.createElement("h2");
-  title.textContent = "Terrain Export (Simple)";
+  if (!edge) throw new Error("Connect a Heightmap to Terrain Output (Simple) first.");
   const description = document.createElement("p");
   description.textContent = "Export the Heightmap and/or a top-down color texture with optional baked surface lighting.";
   const previewGrid = document.createElement("div");
@@ -84,6 +73,7 @@ export function openSimpleTextureExportDialog(nodeId) {
   let terrain = null;
   let hasTexture = false;
   const syncFields = () => {
+    if (!content.isConnected) return;
     heightFormatField.hidden = !heightCheck.checked;
     textureCheck.disabled = !hasTexture;
     if (!hasTexture) textureCheck.checked = false;
@@ -98,24 +88,8 @@ export function openSimpleTextureExportDialog(nodeId) {
   lighting.addEventListener("change", () => { syncFields(); refreshPreview(); });
   intensity.addEventListener("input", () => refreshPreview());
   ambient.addEventListener("input", () => refreshPreview());
-  const actions = document.createElement("footer");
-  const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
-  const save = document.createElement("button"); save.type = "button"; save.textContent = "Export"; save.disabled = true;
-  const close = () => overlay.remove();
-  cancel.onclick = close;
-  addWindowClose(title, cancel);
-
-  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
-  actions.className = "hannes-export-buttons";
-  save.classList.add("hannes-action-primary"); actions.append(cancel, save);
-  const godot = document.createElement("button"); godot.type = "button"; godot.textContent = "Export for Godot"; godot.onclick = () => { close(); openGodotExportDialog(nodeId); }; actions.prepend(godot);
   syncFields();
-  const content = document.createElement("div");
-  content.className = "hannes-export-body";
   content.append(description, previewGrid, textureHint, status, heightFormatField, textureFormatField, lightingField, advanced, lightingNote, channels);
-  panel.append(title, content, actions);
-  overlay.append(panel);
-  document.body.append(overlay);
 
   let textures = null;
   function colorPixels(width, height) {
@@ -146,14 +120,14 @@ export function openSimpleTextureExportDialog(nodeId) {
   }
   let previewGeneration = 0;
   async function refreshPreview() {
-    if (!terrain || !hasTexture || !overlay.isConnected) return;
+    if (!terrain || !hasTexture || !content.isConnected) return;
     const generation = ++previewGeneration;
     try {
       const pixels = await colorPixels(160, 160);
-      if (generation !== previewGeneration || !overlay.isConnected) return;
+      if (generation !== previewGeneration || !content.isConnected) return;
       drawPreview(texturePreview, pixels, 160, 160);
     } catch (error) {
-      if (generation !== previewGeneration || !overlay.isConnected) return;
+      if (generation !== previewGeneration || !content.isConnected) return;
       hasTexture = false;
       textureHint.hidden = false;
       texturePreview.card.classList.add("hannes-simple-preview-unavailable");
@@ -166,7 +140,7 @@ export function openSimpleTextureExportDialog(nodeId) {
     status.classList.add("hannes-local-busy"); status.textContent = "Preparing export";
     try {
       await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
-      if (!overlay.isConnected) return;
+      if (!content.isConnected) return;
       if (heightCheck.checked && !textureCheck.checked) {
         const source = edge.from;
         if (heightFormat.value === "png16") exportHeightmap16(source.node, source.output, "png");
@@ -176,6 +150,7 @@ export function openSimpleTextureExportDialog(nodeId) {
       }
       const width = terrain.width, height = terrain.height;
       const pixels = await colorPixels(width, height);
+      if (!content.isConnected) return;
       const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
       const ctx = canvas.getContext("2d");
       const image = ctx.createImageData(width, height); image.data.set(pixels); ctx.putImageData(image, 0, 0);
@@ -183,6 +158,7 @@ export function openSimpleTextureExportDialog(nodeId) {
       const blob = await new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error("Texture encoding failed")), mime, 0.95));
       if (blob.type !== mime) throw new Error(`${format.value.toUpperCase()} encoding is not supported by this browser`);
       const color = new Uint8Array(await blob.arrayBuffer());
+      if (!content.isConnected) return;
       const stem = `hannes-${nodeId}`;
       const outputFiles=[{name:`color-texture.${format.value}`,data:color}];
       if (heightCheck.checked) {
@@ -208,6 +184,7 @@ export function openSimpleTextureExportDialog(nodeId) {
       setMessage(`Exported ${archiveName} · ${width} × ${height}`);
       close();
     } catch (error) {
+      if (!content.isConnected) return;
       status.textContent = `Export failed: ${error.message}`;
       setMessage(status.textContent, true);
       save.disabled = false;
@@ -215,14 +192,14 @@ export function openSimpleTextureExportDialog(nodeId) {
   };
   status.classList.add("hannes-local-busy");
   dispatchEvaluation([{ key: "simple-texture", phase: "Texture preview", graph, outputNodeId: nodeId }], async results => {
-    if (!overlay.isConnected) return;
+    if (!content.isConnected) return;
     const entry = results.find(r => r.key === "simple-texture");
     if (!entry?.result) { status.classList.remove("hannes-local-busy"); status.textContent = `Evaluation failed: ${entry?.error ?? "No terrain"}`; return; }
     terrain = entry.result;
     try {
       const stops = terrain.metadata?.materialLayers;
       textures = stops?.length ? await Promise.all(stops.map(decodeMaterialTexture)) : [];
-      if (!overlay.isConnected) return;
+      if (!content.isConnected) return;
       drawHeightPreview();
       hasTexture = Boolean(stops?.length || terrain.metadata?.sourceColorImage);
       textureHint.hidden = hasTexture;
@@ -231,8 +208,9 @@ export function openSimpleTextureExportDialog(nodeId) {
         textureCheck.checked = true;
         await refreshPreview();
       }
+      if (!content.isConnected) return;
       status.textContent = `Source terrain ${terrain.width} × ${terrain.height}`;
       syncFields();
-    } catch (error) { status.textContent = error.message; syncFields(); } finally { status.classList.remove("hannes-local-busy"); }
+    } catch (error) { if (content.isConnected) { status.textContent = error.message; syncFields(); } } finally { status.classList.remove("hannes-local-busy"); }
   });
 }

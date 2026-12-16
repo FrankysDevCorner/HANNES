@@ -175,6 +175,7 @@
     "browser_smoke.BrowserSmoke.test_road_path_placement",
     "browser_smoke.BrowserSmoke.test_game_design_workshop",
     "browser_smoke.BrowserSmoke.test_godot_mesh_layout_export",
+    "browser_smoke.BrowserSmoke.test_context_export_modes",
     "browser_smoke.BrowserSmoke.test_view_action_positions"
   ],
   "building-pad.test.mjs": [
@@ -212,5 +213,11 @@
     "Godot chunks share one embedded PBR material and texture set",
     "Godot chunk grid clamps to tiny and low-poly terrain cells",
     "Godot 2048 terrain retains the capped mesh and switches to compact indices with 64 chunks"
+  ],
+  "export-modes.test.mjs": [
+    "Export modes preserve the specialized terrain defaults and all outputs",
+    "Export modes retain seamless tile ZIP as the default and optional Godot export",
+    "Export modes retain separate portable presets for both material layer nodes",
+    "Export modes expose only evaluated output ZIP for ordinary and grouped nodes"
   ]
 }

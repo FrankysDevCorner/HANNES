@@ -1,5 +1,3 @@
-import { addWindowClose } from '../../shared/dialogs/window-close.js';
-import { openGodotExportDialog } from "../godot/export.js";
 import { exportField } from "./export-field.js";
 import { pbrExportImage } from "../materials/pbr-export-maps.js";
 import { upstreamNodeIds } from "../shared/export-scope.js";
@@ -15,21 +13,21 @@ import { evaluateScalarMapGenerator, grayscaleMapRgba } from "../materials/scala
 import { evaluateSelectedMaterial } from "../materials/selected-source.js";
 import { exportUnifiedTerrain } from "../packages/unified-terrain.js";
 /** Explicit sources and channels for the project package. No implicit last-node wins. */
-export function openProjectExportDialog(nodeId, portId) {
+export function renderProjectExport({ nodeId, content, submit, close }) {
     let graph;
     try {
         graph = expandGroups(visibleGraph(), editorState.groups);
     }
     catch (error) {
-        return setMessage(`Export failed: ${error.message}`, true);
+        throw new Error(`Export failed: ${error.message}`);
     }
     const output = graph.nodes.find(node => node.id === nodeId);
     if (!isPreviewTarget(output))
-        return setMessage("Project export is only available on Terrain Output nodes.", true);
+        throw new Error("Project export is only available on Terrain Output nodes.");
     const incomingFor = input => graph.connections.find(edge => edge.to?.node === nodeId && edge.to?.input === input);
     const heightEdge = incomingFor("heightmap");
     if (!heightEdge && ["output", "terrain-output-material"].includes(output.type))
-        return setMessage("Connect a Heightmap to Terrain Output before exporting.", true);
+        throw new Error("Connect a Heightmap to Terrain Output before exporting.");
     const connectedSource = heightEdge ? { nodeId: heightEdge.from.node, portId: heightEdge.from.output, label: `${graph.nodes.find(n => n.id === heightEdge.from.node)?.title || heightEdge.from.node} · ${heightEdge.from.output}` } : null;
     const upstream = upstreamNodeIds(graph, nodeId);
     function candidates(input, type) {
@@ -58,19 +56,6 @@ export function openProjectExportDialog(nodeId, portId) {
             if (port.type === "material" || port.type === "heightmap")
                 albedoSources.push({ nodeId: node.id, portId: port.id, label: `${node.title || def.label || node.type} (${node.id}) · ${port.label || port.id}` });
     }
-    const overlay = document.createElement("div");
-    overlay.className = "hannes-export-overlay";
-    overlay.setAttribute("role", "presentation");
-    const panel = document.createElement("section");
-    panel.className = "hannes-export-dialog";
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-modal", "true");
-    panel.setAttribute("aria-label", "Project export");
-    const heading = document.createElement("h2");
-    heading.textContent = "Project Export";
-    const content = document.createElement("div");
-    content.className = "hannes-export-body";
-    panel.append(heading, content);
     const info = document.createElement("p");
     info.textContent = "Height drives the preview. Optional map inputs supply export channels; unconnected maps may be derived from Height. Only connected upstream branches are listed.";
     content.append(info);
@@ -184,7 +169,7 @@ export function openProjectExportDialog(nodeId, portId) {
             large.getContext("2d").drawImage(scratch, 0, 0);
             viewer.append(large);
             viewer.onclick = () => viewer.remove();
-            document.body.append(viewer);
+            content.closest(".hannes-export-overlay").append(viewer);
         };
     };
     const updatePreview = channel => {
@@ -193,7 +178,7 @@ export function openProjectExportDialog(nodeId, portId) {
         card.status.textContent = "Rendering";
         // Schedule work after the dialog paints; previews are computed only on source changes.
         setTimeout(() => {
-            if (!overlay.isConnected || version !== previewVersions[channel])
+            if (!content.isConnected || version !== previewVersions[channel])
                 return;
             try {
                 const heightResult = evaluateGraph({ nodes: [...graph.nodes, { id: "__preview_height__", type: "output", parameters: {} }], connections: [...graph.connections, { from: { node: fixedHeight.nodeId, output: fixedHeight.portId }, to: { node: "__preview_height__", input: "heightmap" } }] }, { outputNodeId: "__preview_height__" }).result;
@@ -237,31 +222,6 @@ export function openProjectExportDialog(nodeId, portId) {
         check.addEventListener("change", () => { previewCards[channel].card.classList.toggle("hannes-preview-disabled", !check.checked); });
     }
     // Only explicitly selected channels are exported; no secondary package flags.
-    const buttons = document.createElement("div");
-    buttons.className = "hannes-export-buttons";
-    const cancel = document.createElement("button");
-    cancel.textContent = "Cancel";
-    cancel.type = "button";
-    const submit = document.createElement("button");
-    submit.textContent = "Export";
-    submit.type = "button";
-    submit.classList.add("hannes-action-primary");
-    buttons.append(cancel, submit);
-    const godot = document.createElement("button");
-    godot.type = "button";
-    godot.textContent = "Export for Godot";
-    godot.onclick = () => { close(); openGodotExportDialog(nodeId); };
-    buttons.prepend(godot);
-    panel.append(buttons);
-    overlay.append(panel);
-    const close = () => { document.removeEventListener("keydown", onKey); overlay.remove(); };
-    const onKey = event => { if (event.key === "Escape")
-        close(); };
-    document.addEventListener("keydown", onKey);
-    overlay.addEventListener("click", event => { if (event.target === overlay)
-        close(); });
-    cancel.onclick = close;
-    addWindowClose(heading, cancel);
     submit.onclick = () => {
         const selected = fixedHeight;
         if (!selected || !Object.values(enabled).some(check => check.checked)) {
@@ -281,6 +241,4 @@ export function openProjectExportDialog(nodeId, portId) {
         close();
         exportUnifiedTerrain(selected.nodeId, selected.portId, options);
     };
-    document.body.append(overlay);
-    name.focus();
 }

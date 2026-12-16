@@ -1,4 +1,3 @@
-import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { TERRAIN_CHUNK_GRIDS, terrainGlb, terrainMeshLayout } from './glb.js';
 import { dispatchEvaluation } from '../../evaluation/evaluate.js';
 import { visibleGraph } from '../../groups/group-navigation.js';
@@ -43,17 +42,8 @@ export async function godotImages(terrain) {
   }
   return images;
 }
-export function openGodotExportDialog(nodeId) {
+export function renderGodotExport({ nodeId, content, submit, close }) {
   const graph = visibleGraph();
-  const overlay = document.createElement('div');
-  overlay.className = 'hannes-export-overlay';
-  const panel = document.createElement('section');
-  panel.className = 'hannes-export-dialog';
-  panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-modal', 'true');
-  panel.setAttribute('aria-label', 'Export for Godot');
-  const title = document.createElement('h2');
-  title.textContent = 'Export for Godot';
   const info = document.createElement('p');
   info.textContent = 'Export a static terrain mesh with embedded materials as GLB. Copy the file into your Godot project and instantiate the imported scene. No plugin required.';
   const name = document.createElement('input');
@@ -82,33 +72,7 @@ export function openGodotExportDialog(nodeId) {
   const row = document.createElement('label');
   row.className = 'hannes-export-check';
   row.append(collision, document.createTextNode(' Generate static collision'));
-  const buttons = document.createElement('div');
-  buttons.className = 'hannes-export-buttons';
-  const cancel = document.createElement('button');
-  cancel.textContent = 'Cancel';
-  const submit = document.createElement('button');
-  submit.textContent = 'Export GLB';
-  submit.className = 'hannes-action-primary';
-  buttons.append(cancel, submit);
-  const content = document.createElement("div");
-  content.className = "hannes-export-body";
   content.append(info, exportField('File name', name), exportField('Terrain size (meters)', size), exportField('Mesh layout', meshLayout), layoutHint, row);
-  panel.append(title, content, buttons);
-  overlay.append(panel);
-  document.body.append(overlay);
-  const close = () => {
-    document.removeEventListener('keydown', onKey);
-    overlay.remove();
-  };
-  const onKey = e => {
-    if (e.key === 'Escape') close();
-  };
-  document.addEventListener('keydown', onKey);
-  cancel.onclick = close;
-  addWindowClose(title, cancel);
-  overlay.onclick = e => {
-    if (e.target === overlay) close();
-  };
   submit.onclick = () => {
     if (!size.reportValidity() || !Number(size.value)) return;
     const options = { size: Number(size.value), collision: collision.checked, chunkGrid: Number(meshLayout.value), amplitude: Number(document.getElementById('amplitude')?.value ?? 1) };
@@ -130,5 +94,4 @@ export function openGodotExportDialog(nodeId) {
       }
     });
   };
-  name.focus();
 }
