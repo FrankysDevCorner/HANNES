@@ -81,7 +81,7 @@ Designed for HANNES Terrain Studio and compatible terrain exports from other too
 
 [Download HANNES Terrain Toolkit for Godot](https://github.com/FrankysDevCorner/HANNES-Godot-Toolkit)
 
-![HANNES Godoto Terrain Toolkit](docs/screenshots/terraintoolkit.webp)
+![HANNES Terrain Toolkit for Godot](docs/screenshots/terraintoolkit.png)
 
 ## Terrain showcase
 
