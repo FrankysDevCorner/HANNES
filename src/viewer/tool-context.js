@@ -9,9 +9,14 @@ export function hasTerrainInput(graph, node) {
   return graph.connections.some(c => c.to.node === node.id && c.to.input === "heightmap");
 }
 
+// Mask tools can work against their own surface, independently of the project output.
+export function canEditWithoutOutput(graph, node) {
+  return ["spline","field-painter"].includes(node.type) ||
+    (["road-path","river-path","building-pad","mask-painter"].includes(node.type) && hasTerrainInput(graph,node));
+}
+
 export function terrainTools(graph, focus, output) {
   const nodes = new Map(graph.nodes.map(n => [n.id,n]));
-  if (!nodes.has(output)) return [];
   const inputs = new Map();
   for (const {from,to} of graph.connections) {
     if (!inputs.has(to.node)) inputs.set(to.node,[]);
@@ -25,12 +30,14 @@ export function terrainTools(graph, focus, output) {
       for (const edge of inputs.get(current) ?? []) seen.add(edge.id);
     return seen;
   }
-  const connected = upstream([output]);
-  const starts = (Array.isArray(focus) ? focus : [focus]).filter(id=>connected.has(id));
+  const connected = upstream(nodes.has(output) ? [output] : []);
+  const starts = (Array.isArray(focus) ? focus : [focus]).filter(id=>nodes.has(id));
+  const mainBranch = upstream(starts.filter(id=>connected.has(id)));
   const tools = [];
   for (const id of upstream(starts)) {
     const node = nodes.get(id);
-    if (node && !node.bypassed && toolKinds.has(node.type)) tools.push(node);
+    if (node && !node.bypassed && toolKinds.has(node.type) &&
+      (mainBranch.has(id) || canEditWithoutOutput(graph,node))) tools.push(node);
   }
   return tools;
 }

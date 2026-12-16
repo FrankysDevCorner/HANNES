@@ -458,7 +458,10 @@ class BrowserSmoke(unittest.TestCase):
                         expect(toggle).to_have_attribute('aria-pressed','false')
                     else:
                         self.assertFalse(toggle.is_checked())
-                disabled()
+                if required:
+                    disabled()
+                else:
+                    expect(toggle).to_be_enabled()
                 p.evaluate('wireTool()')
                 if required:
                     disabled()
@@ -476,9 +479,74 @@ class BrowserSmoke(unittest.TestCase):
                     p.evaluate("feedTool()")
                     expect(toggle).to_be_enabled()
                 p.evaluate("detachTool('outputs')")
-                disabled()
+                if kind=='crater-stamp':
+                    disabled()
+                else:
+                    expect(toggle).to_be_enabled()
                 p.evaluate("selectOutput()")
                 expect(p.locator('.view-tool:visible')).to_have_count(5)
+
+    def test_mask_tools_without_terrain_output(self):
+        p = self.page
+        p.set_viewport_size(dict(width=1920,height=1080))
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect,disconnectNodePorts}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {view}=await import('/src/viewer/state.js');
+          const n=createNode('noise',10,60);
+          let id, out;
+          const gameIds=new Map();
+          window.addGame=t=>{id=createNode(t,260,60);gameIds.set(t,id);connect(n,'heightmap',id,'heightmap');select(id)};
+          window.target=()=>s.graph.nodes.find(n=>n.id===id);
+          window.localReady=()=>s.padSample?.node===target() && !!view.heightmap && !s.snapshotPreview;
+          window.resetView=()=>!view.heightmap && !s.snapshotPreview;
+          window.hasOutput=()=>s.graph.nodes.some(n=>n.type==='output');
+          window.useMask=t=>{id=gameIds.get(t);out ||= createNode('output',540,60);connect(id,'mask',out,'heightmap');select(id)};
+          window.maskReady=()=>s.snapshotPreview && view.heightmap===s.snapshotPreview &&
+            s.snapshotPreview.data.some(x=>x>0) && s.graph.connections.filter(c=>c.from.node===id).every(c=>c.from.output==='mask');
+          window.maskEditing=()=>s.padSample?.node===target() && s.snapshotPreview && view.heightmap!==s.snapshotPreview &&
+            view.heightmap?.metadata?.operation===target().type;
+          window.detachOutput=()=>disconnectNodePorts(id,'outputs');
+        }""")
+        for kind in ['road-path','river-path','building-pad']:
+            with self.subTest(kind=kind):
+                p.evaluate('t=>addGame(t)',kind)
+                expect(p.locator('#pad-edit')).to_be_enabled()
+                p.click('#pad-edit')
+                p.wait_for_function('()=>localReady()',timeout=20000)
+                self.assertFalse(p.evaluate('hasOutput()'))
+                expect(p.locator('#graph-status')).to_contain_text('Local editing preview')
+                box=p.locator('#three canvas').bounding_box()
+                x,y=box['x']+box['width']/2,box['y']+box['height']/2
+                if kind=='building-pad':
+                    p.mouse.click(x,y)
+                    p.wait_for_function('()=>target().parameters.placed && localReady()',timeout=20000)
+                else:
+                    for count,offset in enumerate([-54,54],1):
+                        p.mouse.click(x+offset,y)
+                        p.wait_for_function('n=>target().parameters.points.length===n && localReady()',arg=count,timeout=20000)
+                p.click('#pad-edit')
+                p.wait_for_function('()=>resetView()')
+                self.assertFalse(p.evaluate('hasOutput()'))
+        # A mask-only connection is a real project output, never the temporary terrain surface.
+        for kind in ['road-path','river-path','building-pad']:
+            with self.subTest(mask_only=kind):
+                p.evaluate('t=>useMask(t)',kind)
+                p.wait_for_function('()=>maskReady()',timeout=20000)
+                expect(p.locator('#pad-edit')).to_be_enabled()
+                p.click('#pad-edit')
+                p.wait_for_function('()=>maskEditing()',timeout=20000)
+                p.click('#pad-edit')
+                p.wait_for_function('()=>maskReady()',timeout=20000)
+                expect(p.locator('#graph-status')).not_to_contain_text('Local editing preview')
+        p.evaluate('detachOutput()')
+        expect(p.locator('#pad-edit')).to_be_enabled()
+        p.click('#pad-edit')
+        p.wait_for_function('()=>localReady()',timeout=20000)
+        p.click('#pad-edit')
+        p.wait_for_function('()=>resetView()')
 
     def test_sculpt_availability(self):
         p = self.page

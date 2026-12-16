@@ -2,6 +2,7 @@
   "engine.test.mjs": [
     "3D tools follow the focused input branch and ignore insertion order",
     "3D tools deduplicate joined branches and respect bypass and output changes",
+    "Mask tools expose local editing without a Terrain Output",
     "noise is deterministic and seed-sensitive",
     "noise dimensions and finite normalized samples: 2",
     "noise dimensions and finite normalized samples: 8",
@@ -152,6 +153,7 @@
     "browser_smoke.BrowserSmoke.test_group_field_tools",
     "browser_smoke.BrowserSmoke.test_group_terrain_tools",
     "browser_smoke.BrowserSmoke.test_remaining_tool_availability",
+    "browser_smoke.BrowserSmoke.test_mask_tools_without_terrain_output",
     "browser_smoke.BrowserSmoke.test_sculpt_availability",
     "browser_smoke.BrowserSmoke.test_connected_terrain_tools",
     "browser_smoke.BrowserSmoke.test_spline_surface",

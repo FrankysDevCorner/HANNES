@@ -560,10 +560,21 @@ test('3D tools deduplicate joined branches and respect bypass and output changes
   const ids=(focus,out)=>terrainTools(graph,focus,out).map(n=>n.id);
   assert.deepEqual(ids(4,4),[1,2,0]);
   assert.deepEqual(ids(1,4),[1,0]);
-  assert.deepEqual(ids(1,5),[]);
+  assert.deepEqual(ids(1,5),[1]);
   assert.deepEqual(ids(5,5),[2,0]);
   nodes[1].bypassed=true;
   assert.deepEqual(ids(4,4),[2,0]);
   connections.splice(1,1);
   assert.deepEqual(ids(5,5),[2]);
+});
+
+
+test('Mask tools expose local editing without a Terrain Output', async () => {
+  const {terrainTools} = await import('../src/viewer/tool-context.js');
+  const nodes = ['noise','road-path','river-path','building-pad','spline','field-painter','mask-painter','sculpt-layer','crater-stamp','road-path'].map((type,id)=>({type,id}));
+  const graph = {nodes,connections:[1,2,3,6,7,8].map(node=>({from:{node:0,output:'heightmap'},to:{node,input:'heightmap'}}))};
+  for (const id of [1,2,3,4,5,6]) assert.deepEqual(terrainTools(graph,id,null).map(n=>n.id),[id]);
+  for (const id of [0,7,8,9]) assert.deepEqual(terrainTools(graph,id,null),[]);
+  nodes[1].bypassed=true;
+  assert.deepEqual(terrainTools(graph,1,null),[]);
 });
