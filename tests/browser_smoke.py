@@ -1564,7 +1564,7 @@ class BrowserSmoke(unittest.TestCase):
 
     def test_startup(self):
         expect(self.page.locator('#node-palette-search')).to_be_visible()
-        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.4 · Stable · Build 42.1.0.38')
+        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.5 · Stable · Build 42.1.0.39')
 
     def test_asset_preview_sizes(self):
         p = self.page

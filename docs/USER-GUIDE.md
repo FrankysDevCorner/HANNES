@@ -1,4 +1,4 @@
-# HANNES 1.5.4 — User Guide
+# HANNES 1.5.5 — User Guide
 
 **Stable · English interface**
 
@@ -134,7 +134,7 @@ Try **Terrain Diagnostics** for comparisons and **Watershed Channel Workshop** o
 
 ## 5. Maps and export
 
-The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export**. Select **All outputs (ZIP)** to package available output ports. Terrain Output nodes offer their specialized map settings and **Godot (GLB)** in the same dialog. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
+The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export**. Select **All outputs (ZIP)** to package available output ports. Terrain Output nodes offer their specialized map settings and **Godot (GLB)** in the same dialog. For Godot, choose Single mesh or a 2 × 2, 4 × 4 or 8 × 8 chunk grid in the same dialog. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
 
 - **Heightmap:** connect a **Terrain Output (Simple)**, right-click it, select **Export**, choose Heightmap and PNG or RAW. The exported heightmap is 16-bit. Use the target application's import settings to interpret its dimensions and elevation range correctly.
 - **Contour maps:** insert **Topographic Atlas** and select **Contour Lines**. Inspect the contour-line and elevation-band previews. Export the node for color map PNGs and 16-bit masks. **Heightmap to Layer Map** and **Layer Map to Heightmap** are separate color-conversion tools; try **Hypsometric Round Trip** to learn them.
@@ -145,7 +145,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.5.4 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2 and 1.5.3. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.5.5 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3 and 1.5.4. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 

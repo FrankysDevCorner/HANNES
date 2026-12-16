@@ -2,6 +2,24 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.5.5] — Stable · Build 42.1.0.39
+
+**Godot Export & Workflow Update**
+
+### Godot GLB export
+
+- Choose a single mesh (default) or a 2 × 2, 4 × 4 or 8 × 8 grid of independently culled, LOD-ready terrain chunks in one GLB. Global normals, UVs and shared embedded materials are preserved, with optional static collision per mesh.
+- Chunking can improve runtime rendering performance when parts of a terrain are not visible or need less detail. Results depend on terrain, camera, Godot import and hardware. More chunks can increase draw calls when everything is visible. This is not streaming or collision simplification.
+
+### Editor workflows
+
+- One **Export** context-menu entry with a context-aware export-type selector, including terrain maps, heightmap and color, Godot GLB, all outputs and material presets as appropriate.
+- Compact, responsive Terrain Layout Studio and World Studio layouts keep the active canvas and editing controls together.
+- Biome Studio now separates Distribution and Material tasks around a persistent connected-terrain preview. Base Surface has its own assignment target; guidance shows missing inputs and masks.
+- Road / Path, River Path and Building Pad can be edited in 3D without wiring their Terrain output; the required heightmap input remains necessary. Spline, Field Painter and Mask Painter can also use local editing previews independent of the project's Terrain Output. Temporary previews never replace the project graph or export result.
+
+**Compatibility** — Project format 3 is unchanged. Existing projects and the default single-mesh export remain supported. HANNES Terrain Toolkit for Godot remains an independent addon; no addon update is required for this release.
+
 ## [1.5.4] — Stable · Build 42.1.0.38
 
 **Rivers, slopes and connected 3D tools**
