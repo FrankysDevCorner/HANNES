@@ -379,6 +379,7 @@ class BrowserSmoke(unittest.TestCase):
           const {createNode,connect}=await import('/src/editor/graph/model.js');
           const {select}=await import('/src/editor/graph/selection.js');
           const {editorState:s,positions,navigationStack}=await import('/src/editor/app/state.js');
+          const {view}=await import('/src/viewer/state.js');
           const {createGroupFromSelection}=await import('/src/engine/groups/group-authoring.js');
           const {render}=await import('/src/editor/graph/node-view.js');
           const {evaluate}=await import('/src/editor/evaluation/evaluate.js');
@@ -396,6 +397,7 @@ class BrowserSmoke(unittest.TestCase):
           render();select('outer');evaluate();
           window.path=()=>navigationStack.map(n=>n.instanceId);
           window.params=type=>s.groups.flatMap(g=>g.nodes).find(n=>n.type===type).parameters;
+          window.groupPadReady=()=>!!s.padEdit && s.padSample?.node===s.padEdit && !!view.mesh && !!view.heightmap;
           window.goRoot=()=>{navigateToDepth(0); select(ids[5])};
           window.goInside=()=>{enterGroup('terrain','outer');enterGroup('sites','inner');select(ids[4])};
         }""")
@@ -407,7 +409,9 @@ class BrowserSmoke(unittest.TestCase):
         p.evaluate('goRoot()')
         bar.locator('[data-target-node^="outer/inner/"][title^="Building Pad"]').click(timeout=6000)
         self.assertEqual(p.evaluate('path()'),['outer','inner'])
-        p.wait_for_function("async()=>{const {editorState:s}=await import('/src/editor/app/state.js');return !!s.padEdit && s.padSample?.node===s.padEdit}",timeout=12000)
+        # Poll a synchronous predicate: Playwright can accept an async predicate
+        # immediately even when its resolved value is false. Wait for the mesh too.
+        p.wait_for_function("()=>groupPadReady()",timeout=12000)
         p.locator('#three canvas').click()
         p.wait_for_function("()=>params('building-pad').placed",timeout=6000)
         p.click('#undo-action')
