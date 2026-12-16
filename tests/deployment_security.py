@@ -113,11 +113,11 @@ exec /usr/bin/unzip "$@"
         self.assertEqual(result.returncode,0,result.stderr)
         cli=self.output.read_text().strip().removeprefix('cli=')
         self.assertTrue(pathlib.Path(cli).is_relative_to(self.root))
-        env=dict(BUTLER_CLI=cli,RELEASE_TAG='v1.5.4')
+        env=dict(BUTLER_CLI=cli,RELEASE_TAG='v1.5.5')
         self.assertNotEqual(self.shell(PUSH_SH,**env).returncode,0)
         self.assertEqual(self.shell(PUSH_SH,**env,BUTLER_API_KEY='dummy').returncode,0)
         self.assertEqual(self.trace.read_text().splitlines(),['download','unzip','version',
-                         'push dist/HANNES-HTML5.zip frankysdevcorner/hannes:html5 --userversion v1.5.4'])
+                         'push dist/HANNES-HTML5.zip frankysdevcorner/hannes:html5 --userversion v1.5.5'])
 
 if __name__=='__main__':
     unittest.main()
