@@ -1,6 +1,6 @@
 # HANNES 1.5.6 — User Guide
 
-**RC1 · English interface**
+**Stable · English interface**
 
 HANNES is designed to be explored one workflow at a time. This guide explains how to combine tools; the in-app **Node Handbook** is the reference for individual node parameters, ports and examples. Start with the [Quick Start](QUICK-START.md) if you have never used HANNES before.
 
@@ -154,7 +154,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.5.6 RC1 opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4 and 1.5.5. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.5.6 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4 and 1.5.5. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 

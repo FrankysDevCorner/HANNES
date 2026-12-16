@@ -1,6 +1,6 @@
 # HANNES 1.5.6 — Quick Start
 
-**RC1 · English interface**
+**Stable · English interface**
 
 Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.5.6 uses project format 3. Extract it into a separate folder.
 

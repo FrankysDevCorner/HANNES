@@ -2,7 +2,7 @@
 
 All notable user-facing changes to HANNES are documented here.
 
-## [1.5.6] — RC1 · Build 42.1.0.40
+## [1.5.6] — Stable · Build 42.1.0.40
 
 **Transparent terrain resolution**
 
@@ -14,8 +14,6 @@ All notable user-facing changes to HANNES are documented here.
 - Composer, World, Seamless Terrain, spherical maps and explicit Resample retain their specialized size controls.
 
 **Compatibility** — Project format 3 is unchanged. Existing settings remain valid; connections with differing raster sizes can now be evaluated where appropriate. Existing mixed-size PBR merges preserve source texture detail. The Godot Toolkit remains independent and unchanged.
-
-This is a release candidate, not a published stable release.
 
 ## [1.5.5] — Stable · Build 42.1.0.39
 
