@@ -78,7 +78,6 @@ export function renderBiomeControls(node, pane) {
                 label.append(span, input);
                 card.append(label);
             }
-            const region = biome.region;
             const regionNote = document.createElement("p");
             regionNote.className = "hint";
             regionNote.textContent = biome.distribution.mode === "mask" ? `Connect Mask Painter → Biome ${index + 1} mask` : `Distribution: ${biome.distribution.mode} · edit in Biome Studio`;

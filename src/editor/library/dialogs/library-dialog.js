@@ -23,7 +23,7 @@ import { validateGroupEditGraph } from "../../groups/boundary.js";
 import { visibleGraph } from "../../groups/group-navigation.js";
 import { captureHistory, commitHistory } from "../../project/history-controller.js";
 import { allTemplates, persistLibrary, persistTemplates } from "../library-store.js";
-import { addLibraryInstance, duplicateLibraryEntry, customNodeCategory, customNodeVisible, validateLibraryEntry } from "../library.js";
+import { addLibraryInstance, duplicateLibraryEntry, customNodeCategory, customNodeVisible } from "../library.js";
 
 export function insertLibraryEntry(entry, mode = "group", { singleRow = false } = {}) {
   const before = captureHistory();

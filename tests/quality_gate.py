@@ -26,7 +26,7 @@ def require_exact(label, expected, actual):
 
 
 def node_tests(name, expected):
-    run = subprocess.run(['node', '--experimental-default-type=module', '--test',
+    run = subprocess.run(['node', '--test',
                           '--test-reporter=tap', f'tests/{name}'], cwd=ROOT,
                          stdout=subprocess.PIPE, text=True, encoding='utf-8')
     print(run.stdout, flush=True)

@@ -12,7 +12,6 @@ const control = kind => kind === "brush" ? $("terrain-sculpt-enable") :
   kind === "crater" ? $("terrain-crater-enable") : $("pad-edit");
 
 export function bindConnectedTools() {
-  const bar = document.querySelector("#preview-panel .view-actions");
   const slots = new Map();
   let anchor, switching = false;
   function branch(scope) {

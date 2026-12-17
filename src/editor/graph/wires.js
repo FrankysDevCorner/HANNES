@@ -207,28 +207,6 @@ export function attachPortInteraction(dot, id, port, side) {
   });
 }
 
-function portClick(id, port, side) {
-  if (!editorState.pending) {
-    editorState.pending = { node: id, port, side };
-    render();
-    setMessage("Choose a compatible port on another node.");
-    return;
-  }
-  const first = editorState.pending;
-  if (first.side === side) {
-    editorState.pending = { node: id, port, side };
-    render();
-    return;
-  }
-  const from = side === "output" ? { node: id, port } : first;
-  const to = side === "input" ? { node: id, port } : first;
-  if (editorState.activeGroupId && (isBoundaryId(from.node) || isBoundaryId(to.node))) {
-    connectBoundary(from, to);
-    return;
-  }
-  connect(from.node, from.port, to.node, to.port);
-}
-
 // Reuse SVG elements while the graph topology and port DOM stay unchanged.
 // In particular, pointermove must not recreate hit paths or their listeners.
 let wireCache = [];

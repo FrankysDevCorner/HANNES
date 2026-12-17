@@ -1,5 +1,5 @@
 import { placeWire } from "../graph/node-stack.js";
-import { nodesLayer, positions, selection } from "../app/state.js";
+import { nodesLayer, selection } from "../app/state.js";
 import { parameterTargets } from "../../engine/groups/parameter-links.js";
 import { graphPointFromClient } from "../graph/view-transform.js";
 

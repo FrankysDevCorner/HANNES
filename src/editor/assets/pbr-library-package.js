@@ -1,6 +1,6 @@
 import { pbrChannels } from './pbr-asset.js';
 import { prepareTexture } from './asset-store.js';
-import { zipFiles, readZipFiles } from '../export/shared/zip-export.js';
+import { zipFiles } from '../export/shared/zip-export.js';
 import { createExportManifest, exportManifestFile, isHannesExportManifest } from '../export/shared/export-manifest.js';
 const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const mime = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
