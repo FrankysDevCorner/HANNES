@@ -36,7 +36,7 @@ export function fillNodeCategories(container, query, at, { favoriteTypes, toggle
   if (previous.size) {
     container.dataset.category = [...previous].find(([, open]) => open)?.[0] ?? "";
   }
-  const previouslyOpen = container.dataset.category ?? "Generators";
+  const previouslyOpen = container.dataset.category ?? "";
   container.replaceChildren();
   const term = query.trim().toLowerCase();
   const words = term.split(/[-\s]+/);

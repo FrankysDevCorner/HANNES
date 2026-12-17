@@ -506,7 +506,15 @@ test('Game Design workshop links every control, example and offline lesson',asyn
     assert.equal(relatedLessons(type)[0],lesson);
     for(const spec of getOperation(type).parameters) assert.ok(DETAILS[type].parameterNotes[spec.id]);
   }
-  for(const id of [...lesson.templates,...river.templates]){
+  const regions=lessons.find(l=>l.id==='game-design-regions-and-crossings');
+  assert.ok(offline.includes(renderLesson(regions)));
+  assert.ok(offline.includes('href="#game-design-regions-and-crossings"'));
+  assert.deepEqual(regions.templates,['protected-area','river-crossing','meadow-settlement']);
+  for(const type of ['exclusion-zone','bridge-anchors','settlement']){
+    assert.equal(relatedLessons(type)[0],regions);
+    for(const spec of getOperation(type).parameters) assert.ok(DETAILS[type].parameterNotes[spec.id],spec.id);
+  }
+  for(const id of [...lesson.templates,...river.templates,...regions.templates]){
     const t=lessonTemplate(id);
     assert.equal(t.category,'Game Design');
     assert.equal(t.defaultInsertionMode,'nodes');
@@ -520,7 +528,7 @@ test('Game Design recipes produce finite editable terrain at three resolutions',
   const {templateTerminal}=await import('../src/editor/library/template-terminal.js');
   const {validateLibraryEntry}=await import('../src/editor/library/library.js');
   const entries=starterTemplates.filter(t=>t.category==='Game Design');
-  assert.equal(entries.length,5);
+  assert.equal(entries.length,8);
   for(const entry of entries) for(const n of [256,512,1024]){
     const template=materializeTemplateResolution(entry,n);
     validateLibraryEntry(template);
@@ -530,9 +538,27 @@ test('Game Design recipes produce finite editable terrain at three resolutions',
     const {result, nodeOutputs}=evaluateGraph(graph,{outputNodeId:'out'});
     assert.deepEqual([result.width,result.height],[n,n]);
     assert.ok(result.data.every(Number.isFinite));
-    for(const node of root.nodes.filter(n=>['road-path','building-pad','river-path'].includes(n.type))){
+    for(const node of root.nodes.filter(n=>['road-path','building-pad','river-path','exclusion-zone','bridge-anchors','settlement'].includes(n.type))){
       const mask=nodeOutputs.get(node.id).get('mask').data;
-      assert.ok(mask.includes(1) && mask.includes(0));
+      assert.ok(mask.includes(1) && mask.includes(0),entry.name);
+      const outputs=nodeOutputs.get(node.id);
+      if(node.type==='exclusion-zone'){
+        const source=root.nodes.find(n=>n.type==='noise');
+        assert.deepEqual(result.data,nodeOutputs.get(source.id).get('heightmap').data);
+        assert.ok(mask.every((v,i)=>v+outputs.get('allowed').data[i]===1));
+        assert.ok(result.metadata.sourceColorImage.data.length);
+      }
+      if(node.type==='bridge-anchors'){
+        const pads=outputs.get('heightmap').metadata.bridgePads;
+        assert.equal(pads.length,2);
+        assert.equal(pads[0].height,pads[1].height);
+        const mid=Math.floor(n/2)*n+Math.floor(n/2);
+        const river=root.nodes.find(n=>n.type==='river-path');
+        assert.equal(result.data[mid],nodeOutputs.get(river.id).get('heightmap').data[mid]);
+      }
+      if(node.type==='settlement'){
+        assert.equal(outputs.get('heightmap').metadata.settlementPads.length,node.parameters.count);
+      }
     }
   }
 });
@@ -577,4 +603,49 @@ test('Mask tools expose local editing without a Terrain Output', async () => {
   for (const id of [0,7,8,9]) assert.deepEqual(terrainTools(graph,id,null),[]);
   nodes[1].bypassed=true;
   assert.deepEqual(terrainTools(graph,1,null),[]);
+});
+
+test('Terrain Wizard recipes evaluate as ordinary editable graphs with bounded previews', async()=>{
+  const {WIZARD_PROFILES,WIZARD_SURFACES,wizardDefaults,wizardRecipe,evaluateWizard,wizardPreviewPixels,wizardNodeNames}=await import('../src/editor/project/wizard-model.js');
+  const {validateLibraryEntry}=await import('../src/editor/library/library.js');
+  for(const p of WIZARD_PROFILES){
+    const settings=wizardDefaults(p.id,512);
+    const draft=evaluateWizard(settings),recipe=wizardRecipe(settings);
+    assert.deepEqual([draft.result.width,draft.result.height],[128,128],p.id);
+    assert.equal(wizardPreviewPixels(draft.result).length,128*128*4);
+    validateLibraryEntry(recipe.entry);
+    assert.equal(recipe.graph.nodes[0].parameters.resolution,512);
+    assert.equal(recipe.graph.nodes[0].parameters.seed,p.seed);
+    assert.ok(recipe.graph.nodes.every(n=>n.type!=='group'&&getOperation(n.type)),p.id);
+    assert.equal(recipe.graph.connections.length,recipe.graph.nodes.length-1);
+    assert.deepEqual(wizardNodeNames(draft),wizardNodeNames(recipe));
+    const {result}=evaluateGraph(recipe.graph,{outputNodeId:recipe.outputNodeId});
+    assert.deepEqual([result.width,result.height],[512,512],p.id);
+    assert.ok(result.data.every(Number.isFinite));
+    if(p.id==='sites') assert.equal(result.metadata.settlementPads.length,8);
+    if(p.surface!=='Terrain only') assert.ok(result.metadata.materialLayers.length);
+  }
+  for(const surface of WIZARD_SURFACES){
+    const draft=evaluateWizard({...wizardDefaults('hills',128),surface});
+    assert.equal(Boolean(draft.result.metadata.materialLayers),surface!=='Terrain only');
+    assert.ok(wizardPreviewPixels(draft.result).some(v=>v>0&&v<255));
+  }
+});
+
+test('Terrain Wizard customization affects real graph data and validates settings', async()=>{
+  const {wizardDefaults,wizardRecipe,evaluateWizard}=await import('../src/editor/project/wizard-model.js');
+  const s=wizardDefaults('hills',2048),base=evaluateWizard(s);
+  assert.deepEqual(base.graph,evaluateWizard(s).graph);
+  assert.deepEqual(base.result.data,evaluateWizard(s).result.data);
+  for(const patch of [{seed:42},{featureSize:5},{relief:30}]){
+    const variant=evaluateWizard({...s,...patch});
+    assert.notDeepEqual(variant.result.data,base.result.data,JSON.stringify(patch));
+  }
+  for(const values of [{seed:-1},{seed:1.2},{featureSize:0},{relief:Infinity},{resolution:4096},{surface:'Unknown'},{profile:'unknown'}])
+    assert.throws(()=>wizardRecipe({...s,...values}),/Invalid|Unknown/);
+  const final=wizardRecipe(s);
+  assert.equal(final.graph.nodes[0].parameters.resolution,2048);
+  assert.equal(base.graph.nodes[0].parameters.resolution,128);
+  assert.equal(final.graph.nodes.at(-1).parameters.outputResolution,'Input');
+  assert.equal(final.settings.seed,s.seed);
 });

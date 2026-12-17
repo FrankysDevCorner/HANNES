@@ -64,3 +64,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Keep the measured site count visible without rebuilding the inspector. */
+#settlement-status {
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #192631;
+  color: #cbd5df;
+}
+#settlement-status[data-state="ready"] { color: #b6efcd; }
+#settlement-status[data-state="warning"] { color: #efcf97; }

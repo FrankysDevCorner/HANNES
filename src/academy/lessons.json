@@ -30,7 +30,7 @@
     "templates": [],
     "nodes": [],
     "steps": [
-      "Project contains New Project, Open Project, Save Project, portable import/export, HANNES Settings and Reset Graph. Save before using Reset Graph. Under HANNES Settings → Project, Quick start controls the examples shown on an empty graph.",
+      "Project contains New Project, Open Project, Save Project, portable import/export, HANNES Settings and Reset Graph. Save before using Reset Graph. Under HANNES Settings → App, Quick start controls the wizard and examples shown on an empty graph.",
       "Library opens the collection of nodes, templates and reusable assets. Workspace controls panel visibility, Frames / Notes, Minimap and Reset layout.",
       "Snapshots saves and compares project states. Its badge counts saved snapshots in the open project. Performance opens the monitor. Node Handbook and Academy provide reference material and lessons.",
       "The curved arrows Undo and Redo edit history. Minus and plus change graph zoom; the percentage shows its current value. Fit brings the graph into view.",
@@ -1020,5 +1020,35 @@
     "check": "Changing the world scale changes the angle. Camera zoom does not. A mask alone cannot prove that a route is walkable.",
     "challenge": "Insert Slope Mask between River Path and the output. Use Degrees to locate banks steeper than 30°.",
     "troubleshooting": "Use two or more points. Avoid overlapping bends. The river only cuts the terrain. No water is simulated. Match all three dimensions to your engine."
+  },
+  {
+    "id": "game-design-regions-and-crossings",
+    "title": "Protected Areas, Crossings and Settlements",
+    "section": "Terrain Workshops",
+    "level": "Beginner",
+    "minutes": 15,
+    "intro": "Prepare a landscape for world building without adding game objects. Reserve an area, make room for a bridge and distribute level building sites.",
+    "goal": "Use three editable placement tools, understand their masks and learn why not every building site fits.",
+    "templates": [
+      "protected-area",
+      "river-crossing",
+      "meadow-settlement"
+    ],
+    "nodes": [
+      "exclusion-zone",
+      "bridge-anchors",
+      "settlement"
+    ],
+    "steps": [
+      "Save your current project. In a blank root graph, open Protected Area and choose Insert nodes. In 3D View, choose Material → Channel: Albedo. The white polygon marks the excluded region; the blue area lies outside it.",
+      "Select Exclusion Zone and choose Edit region in 3D View. Drag a boundary point, then choose Done. The region changes, but terrain heights do not. Use Exclusion mask for the reserved area or Allowed area mask for the inverse.",
+      "Save the example and start with another blank root graph. Insert River Crossing. Select Bridge Anchors and choose Edit anchors in 3D View. Drag an endpoint along its bank; choose Done. Compare Same height with Follow terrain. The two landing pads are levelled, but the river between them is unchanged.",
+      "Save again, clear the graph and insert Meadow Settlement. Select Settlement. The example starts with eight sites. Choose Edit region, move a boundary point and choose Done. Read the placed/requested site count in Properties.",
+      "Increase Site width or Spacing and watch the count. Restore those values and try a lower Max slope. Height / terrain span represents the relief relative to the shorter physical terrain span; match it to your intended game scale. Change Seed to try another reproducible arrangement.",
+      "Inspect the Building mask and Anchor mask on their respective examples. The mask resolution can be selected independently of the Terrain output. Export only the channels you need for your engine."
+    ],
+    "check": "You can mark a protected region without modifying heights, prepare two separated bridge landing pads, and distribute level sites only where there is sufficient space and suitable slope.",
+    "challenge": "Create your own settlement with six building sites on a larger area. Adjust the boundary, width and spacing rather than raising the slope limit immediately. Reserve part of the landscape using an Exclusion Zone and keep its mask for later object placement.",
+    "troubleshooting": "Use a connected planar heightmap. A region needs at least three boundary points; Bridge Anchors needs two distinct points with space between their transitions. Fewer sites than requested is a valid result. Reduce site size or spacing, enlarge the region or check the physical scale and slope limit. Masks do not spawn objects automatically. The nodes create terrain and masks, not bridge meshes, buildings or roads."
   }
 ]

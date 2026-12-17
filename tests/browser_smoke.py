@@ -630,6 +630,112 @@ class BrowserSmoke(unittest.TestCase):
         p.click('#pad-edit')
         p.wait_for_function('()=>resetView()')
 
+    def test_game_design_r2_placement_and_mask_outputs(self):
+        p=self.page
+        p.set_viewport_size(dict(width=1920,height=1080))
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {view}=await import('/src/viewer/state.js');
+          const source=createNode('noise',10,60), n=createNode('transform',150,60), ids=new Map();
+          Object.assign(s.graph.nodes.find(n0=>n0.id===n).parameters,{scale:0,offset:.5});
+          connect(source,'heightmap',n,'heightmap');
+          const {Vector3}=await import('/vendor/three-0.160.0/three.module.js');
+          window.r2Project=([u,v])=>{
+            const q=new Vector3(u*2-1,0,v*2-1).applyMatrix4(view.mesh.matrixWorld).project(view.camera);
+            const box=view.renderer.domElement.getBoundingClientRect();
+            return [box.left+(q.x+1)*box.width/2,box.top+(1-q.y)*box.height/2];
+          };
+          let current,out;
+          window.addR2=type=>{
+            current=createNode(type,260,60);ids.set(type,current);
+            const params=s.graph.nodes.find(n=>n.id===current).parameters;
+            if(type==='settlement') Object.assign(params,{width:3,length:3,spacing:1,transition:.2,maxSlope:90,count:3});
+            connect(n,'heightmap',current,'heightmap');select(current);
+          };
+          window.r2Node=()=>s.graph.nodes.find(n=>n.id===current);
+          window.r2Ready=()=>s.padSample?.node===r2Node() && !!view.heightmap;
+          window.r2Local=()=>r2Ready()&&!s.snapshotPreview;
+          window.r2Mask=type=>{current=ids.get(type);out ||= createNode('output',540,60);connect(current,'mask',out,'heightmap');select(current)};
+          window.r2Output=()=>!!s.snapshotPreview&&view.heightmap===s.snapshotPreview&&s.snapshotPreview.data.some(x=>x>0);
+          window.r2EditingMask=()=>r2Ready()&&s.snapshotPreview&&view.heightmap!==s.snapshotPreview;
+          window.r2Pads=()=>view.heightmap?.metadata?.settlementPads?.length??0;
+        }""")
+        for kind in ['exclusion-zone','bridge-anchors','settlement']:
+            with self.subTest(kind=kind):
+                p.evaluate('t=>addR2(t)',kind)
+                expect(p.locator('#pad-edit')).to_be_enabled()
+                p.click('#pad-edit')
+                p.wait_for_function('()=>r2Local()',timeout=20000)
+                coords=[(.2,.5),(.8,.5)] if kind=='bridge-anchors' else [(.2,.2),(.8,.2),(.8,.8),(.2,.8)]
+                for count,coord in enumerate(coords,1):
+                    p.mouse.click(*p.evaluate('uv=>r2Project(uv)',coord))
+                    p.wait_for_function('n=>r2Node().parameters.points.length===n&&r2Local()',arg=count,timeout=20000)
+                if kind=='settlement':
+                    p.wait_for_function('()=>r2Pads()>0',timeout=20000)
+                    expect(p.locator('#pad-hint')).to_contain_text('sites placed')
+                if kind=='bridge-anchors':
+                    p.mouse.click(*p.evaluate("r2Project([.5,.5])"))
+                    self.assertEqual(p.evaluate('r2Node().parameters.points.length'),2)
+                grip=p.locator('[data-grip="point"][data-index="0"]')
+                expect(grip).to_be_visible(timeout=12000)
+                initial=p.evaluate('r2Node().parameters.points')
+                pos=grip.bounding_box()
+                a,b=pos['x']+pos['width']/2,pos['y']+pos['height']/2
+                p.mouse.move(a,b);p.mouse.down()
+                x,y=p.evaluate('r2Project([.30,.35])')
+                p.mouse.move(x,y,steps=4);p.mouse.up()
+                p.wait_for_function('old=>JSON.stringify(r2Node().parameters.points)!==JSON.stringify(old)&&r2Local()',arg=initial,timeout=20000)
+                p.click('#undo-action')
+                p.wait_for_function('old=>JSON.stringify(r2Node().parameters.points)===JSON.stringify(old)',arg=initial)
+                # Re-enter after undo if the history restore has exited placement.
+                if p.locator('#pad-edit').get_attribute('aria-pressed')=='true':
+                    p.click('#pad-edit')
+                p.wait_for_function("""async()=>!(await import('/src/viewer/state.js')).view.heightmap""")
+        for kind in ['exclusion-zone','bridge-anchors','settlement']:
+            with self.subTest(mask_only=kind):
+                p.evaluate('t=>r2Mask(t)',kind)
+                p.wait_for_function('()=>r2Output()',timeout=20000)
+                p.click('#pad-edit')
+                p.wait_for_function('()=>r2EditingMask()',timeout=20000)
+                p.click('#pad-edit')
+                p.wait_for_function('()=>r2Output()',timeout=20000)
+
+    def test_settlement_status_without_output_and_after_parameter_changes(self):
+        p=self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {evaluate}=await import('/src/editor/evaluation/evaluate.js');
+          const n=createNode('noise',10,60), t=createNode('transform',150,60), id=createNode('settlement',350,60);
+          const params=i=>s.graph.nodes.find(n=>n.id===i).parameters;
+          Object.assign(params(t),{scale:0,offset:.5});
+          connect(n,'heightmap',t,'heightmap');connect(t,'heightmap',id,'heightmap');
+          window.settlementTest={s,id,params,select,evaluate,connect,createNode};
+          select(id);
+        }""")
+        status=p.locator('#settlement-status')
+        expect(p.get_by_role('spinbutton',name='Max slope (°)',exact=True)).to_have_value('30')
+        expect(status).to_contain_text('three boundary points')
+        p.evaluate("""()=>{const {params,id,evaluate}=settlementTest;Object.assign(params(id),{points:[{x:.2,y:.2},{x:.8,y:.2},{x:.8,y:.8},{x:.2,y:.8}],count:3});evaluate()}""")
+        # Update selected node's actual properties, not merely the overlay.
+        expect(status).to_contain_text('3 / 3 sites placed',timeout=20000)
+        p.evaluate("""()=>{const {params,id,evaluate}=settlementTest;Object.assign(params(id),{width:50,length:50,transition:10});evaluate()}""")
+        expect(status).to_contain_text('0 / 3 sites placed',timeout=20000)
+        expect(status).to_contain_text('Max slope')
+        p.evaluate("""()=>{const {params,id,evaluate}=settlementTest;Object.assign(params(id),{width:8,length:6,transition:1});evaluate()}""")
+        expect(status).to_contain_text('3 / 3 sites placed',timeout=20000)
+        self.assertTrue(p.evaluate("!settlementTest.s.snapshotPreview"))
+        p.evaluate("""()=>{const {id,connect,createNode,select}=settlementTest;const o=createNode('output',560,60);connect(id,'heightmap',o,'heightmap');select(id)}""")
+        expect(status).to_contain_text('3 / 3 sites placed',timeout=20000)
+        p.wait_for_function('()=>!!settlementTest.s.snapshotPreview',timeout=20000)
+        p.evaluate("""()=>{const {s,id,evaluate}=settlementTest;s.graph.nodes.find(n=>n.id===id).bypassed=true;evaluate()}""")
+        expect(status).to_contain_text('bypassed')
+
     def test_sculpt_availability(self):
         p = self.page
         p.click('#quick-blank')
@@ -809,9 +915,11 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('#quick-start')).to_be_hidden()
         p.click('#project-actions-menu summary')
         p.click('#project-settings-action')
-        expect(p.locator('#quick-toggle')).not_to_be_checked()
-        expect(p.locator('#quick-toggle')).to_have_css('width','16px')
         expect(p.locator('#settings-panel-project select').first).to_have_css('height','32px')
+        expect(p.locator('#settings-panel-project #quick-toggle')).to_have_count(0)
+        p.click('#settings-tab-app')
+        expect(p.locator('#settings-panel-app #quick-toggle')).not_to_be_checked()
+        expect(p.locator('#quick-toggle')).to_have_css('width','16px')
         p.check('#quick-toggle')
         p.click('#project-settings-close')
         expect(p.locator('#quick-start')).to_be_visible()
@@ -866,7 +974,7 @@ class BrowserSmoke(unittest.TestCase):
         self.assertTrue(data['snapshots'][0]['protected'])
         p.click('#project-actions-menu summary')
         p.click('#new-project')
-        p.click(confirm)
+        p.locator('#terrain-wizard').get_by_role('button',name='Empty project',exact=True).click()
         p.click(confirm)
         badge = p.locator('#snapshots-badge')
         expect(badge).to_have_text('0')
@@ -1104,6 +1212,62 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('#snapshot-list')).to_contain_text('Ridges')
         expect(p.locator("#snapshots-badge")).to_have_text("1")
 
+    def test_terrain_wizard_creates_editable_project(self):
+        p=self.page
+        p.click('#quick-wizard')
+        wizard=p.locator('#terrain-wizard')
+        expect(wizard).to_be_visible()
+        expect(wizard.locator('.wizard-profile')).to_have_count(8)
+        wizard.locator('.wizard-profile').filter(has_text='River valley').click()
+        wizard.get_by_role('button',name='Next',exact=True).click()
+        expect(wizard.locator('.wizard-preview-status')).to_contain_text('Draft: 128 × 128')
+        def picture(): return wizard.locator('.wizard-preview canvas').evaluate('c=>c.toDataURL()')
+        before=picture()
+        p.fill('#wizard-seed','12345')
+        expect(wizard.get_by_role('button',name='Next',exact=True)).to_be_enabled(timeout=10000)
+        self.assertNotEqual(before,picture())
+        p.fill('#wizard-seed','-1')
+        expect(wizard.get_by_role('button',name='Next',exact=True)).to_be_disabled()
+        p.fill('#wizard-seed','12345')
+        p.select_option('#wizard-resolution','512')
+        p.select_option('#wizard-surface','Clay')
+        expect(wizard.get_by_role('button',name='Next',exact=True)).to_be_enabled(timeout=10000)
+        wizard.get_by_role('button',name='Next',exact=True).click()
+        expect(wizard.locator('.wizard-node-chain')).to_contain_text('River Path')
+        expect(wizard.locator('.wizard-node-chain')).to_contain_text('Stylized Material')
+        wizard.get_by_role('button',name='Back',exact=True).click()
+        expect(p.locator('#wizard-seed')).to_have_value('12345')
+        expect(p.locator('#wizard-resolution')).to_have_value('512')
+        wizard.get_by_role('button',name='Next',exact=True).click()
+        wizard.get_by_role('button',name='Create project',exact=True).click()
+        expect(wizard).to_be_hidden()
+        expect(p.locator('#graph-status')).to_contain_text('Ready',timeout=30000)
+        state=p.evaluate("""async()=>{
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {getProjectSettings}=await import('/src/editor/project/project-actions.js');
+          const {view}=await import('/src/viewer/state.js');
+          return {types:s.graph.nodes.map(n=>n.type),seed:s.graph.nodes[0].parameters.seed,
+            resolution:getProjectSettings().terrainResolution,width:view.heightmap.width,groups:s.groups.length};
+        }""")
+        self.assertEqual(state,{'types':['noise','transform','river-path','stylized-material','terrain-output-simple'],'seed':12345,'resolution':512,'width':512,'groups':0})
+        # The wizard cannot replace an existing graph until explicitly confirmed.
+        p.click('#project-actions-menu summary')
+        p.click('#new-project')
+        wizard.get_by_role('button',name='Empty project',exact=True).click()
+        p.locator('dialog[open]').get_by_role('button',name='Cancel',exact=True).click()
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
+        p.click('#project-actions-menu summary')
+        p.click('#new-project')
+        wizard.get_by_role('button',name='Next',exact=True).click()
+        p.keyboard.press('Escape')
+        expect(wizard).to_be_hidden()
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
+        p.click('#undo-action')
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(0)
+        p.click('#redo-action')
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
+        expect(p.locator('#graph-status')).to_contain_text('Ready',timeout=30000)
+
     def test_quick_start(self):
         p = self.page
         cards = p.locator('#quick-examples button')
@@ -1116,7 +1280,12 @@ class BrowserSmoke(unittest.TestCase):
             p.locator('#undo-action').click()
             expect(p.locator('#quick-start')).to_be_visible()
             expect(p.locator('#nodes-layer > .graph-node')).to_have_count(0)
-        p.locator('#quick-lesson').click()
+        expect(p.locator('#quick-lesson')).to_have_count(0)
+        wizard=p.locator('#quick-wizard')
+        expect(wizard).to_be_visible()
+        self.assertLess(wizard.bounding_box()['y'],cards.first.bounding_box()['y'])
+        self.assertGreaterEqual(wizard.bounding_box()['height'],48)
+        p.locator('#academy-open').click()
         expect(p.locator('#hannes-academy')).to_be_visible()
         expect(p.locator('#hannes-academy')).to_contain_text('Your First Terrain')
         p.locator('#hannes-academy [data-close]').click()
@@ -1125,7 +1294,9 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('#workspace-actions-menu #quick-toggle')).to_have_count(0)
         p.click('#project-actions-menu summary')
         p.click('#project-settings-action')
-        expect(p.locator('#settings-panel-project #quick-toggle')).not_to_be_checked()
+        expect(p.locator('#settings-panel-project #quick-toggle')).to_have_count(0)
+        p.click('#settings-tab-app')
+        expect(p.locator('#settings-panel-app #quick-toggle')).not_to_be_checked()
         p.check('#quick-toggle')
         p.click('#project-settings-close')
         expect(p.locator('#quick-start')).to_be_visible()
@@ -1133,6 +1304,7 @@ class BrowserSmoke(unittest.TestCase):
     def test_palette_search(self):
         p = self.page
         search = p.locator('#node-palette-search')
+        expect(p.locator('.node-category[open]')).to_have_count(0)
         search.fill('erosion')
         results = p.locator('.node-search-results .node-palette-item')
         expect(results).to_have_count(5)
@@ -1142,7 +1314,11 @@ class BrowserSmoke(unittest.TestCase):
         search.fill('erosion hydraulic')
         expect(results.first).to_contain_text('Hydraulic Erosion')
         search.press('Escape')
-        expect(p.locator('.node-category[open] summary')).to_contain_text('Generators')
+        expect(p.locator('.node-category[open]')).to_have_count(0)
+        generators=p.locator('.node-category[data-category="Generators"]')
+        generators.locator('summary').click()
+        expect(generators.locator('summary')).to_be_visible()
+        expect(generators).to_have_attribute('open','')
         search.fill('noise')
         expect(results.first).to_contain_text('Noise')
         search.press('Enter')
@@ -1213,14 +1389,14 @@ class BrowserSmoke(unittest.TestCase):
         expect(dialog).to_have_attribute('data-smoke-identity','same-dialog')
         layout = dialog.get_by_label('Mesh layout')
         expect(layout).to_have_value('1')
-        expect(layout.locator('option')).to_have_count(4)
+        expect(layout.locator('option')).to_have_count(5)
         hint = dialog.get_by_text('Chunks can use Godot LOD and culling independently.', exact=False)
         expect(hint).to_be_hidden()
         layout.select_option('8')
         expect(hint).to_be_visible()
         layout.select_option('1')
         expect(hint).to_be_hidden()
-        layout.select_option('4')
+        layout.select_option('16')
         dialog.get_by_label('Generate static collision').uncheck()
         with p.expect_download(timeout=60000) as download:
             dialog.get_by_role('button', name='Export', exact=True).click()
@@ -1229,9 +1405,9 @@ class BrowserSmoke(unittest.TestCase):
         self.assertEqual(data[:4], b'glTF')
         length = int.from_bytes(data[12:16], 'little')
         model = json.loads(data[20:20+length])
-        self.assertEqual(len(model['meshes']), 16)
+        self.assertEqual(len(model['meshes']), 256)
         self.assertTrue(all(not node['name'].endswith('-col') for node in model['nodes']))
-        expect(p.locator('#graph-status')).to_contain_text('16 terrain meshes', timeout=20000)
+        expect(p.locator('#graph-status')).to_contain_text('256 terrain meshes', timeout=20000)
         dialog = self._open_node_export(output)
         choice = dialog.get_by_label('Export type')
         expect(choice).to_have_value('maps')
@@ -1316,6 +1492,63 @@ class BrowserSmoke(unittest.TestCase):
           const {editorState:s}=await import('/src/editor/app/state.js');
           return s.graph.nodes.map(n=>n.type);
         }"""), ['noise','road-path','building-pad','terrain-output-simple'])
+
+    def test_game_design_r2_academy(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""document.dispatchEvent(new CustomEvent('hannes:open-academy',
+            {detail:{lesson:'game-design-regions-and-crossings'}}))""")
+        academy = p.locator('#hannes-academy')
+        expect(academy).to_contain_text('Protected Areas, Crossings and Settlements')
+        expect(academy.locator('button[data-template]')).to_have_count(3)
+        for node, label in [('exclusion-zone','Allowed area mask'),('bridge-anchors','Anchor mask'),('settlement','Building mask')]:
+            academy.locator(f'button[data-node="{node}"]').click()
+            book=p.locator('#hannes-node-handbook article')
+            expect(book).to_contain_text(label)
+            book.locator('[data-lesson="game-design-regions-and-crossings"]').click()
+        academy.locator('[data-template="meadow-settlement"]').click()
+        entry=p.locator('#hannes-library-modal .library-entry').filter(has_text='Meadow Settlement')
+        expect(entry).to_be_visible()
+        entry.get_by_role('button',name='Insert nodes',exact=True).click()
+        expect(p.locator('#graph-status')).to_contain_text('Ready',timeout=20000)
+        self.assertEqual(p.evaluate("""async()=>{
+          const {view}=await import('/src/viewer/state.js');
+          return view.heightmap.metadata.settlementPads.length;
+        }"""),8)
+
+    def test_game_design_r2_templates(self):
+        for template, name, types in [
+            ('protected-area','Protected Area',['noise','exclusion-zone','heightmap-to-layer-map','output']),
+            ('river-crossing','River Crossing',['noise','transform','river-path','bridge-anchors','terrain-output-simple']),
+            ('meadow-settlement','Meadow Settlement',['noise','transform','settlement','terrain-output-simple']),
+        ]:
+            with self.subTest(template=template):
+                # Each recipe starts with a genuinely empty editor, not the previous graph.
+                context=self.browser.new_context(viewport={'width':1600,'height':1000})
+                try:
+                    p=context.new_page()
+                    p.on('pageerror',lambda error:self.errors.append(str(error)))
+                    p.goto(self.url)
+                    p.locator('#hannes-startup-enter').click(timeout=30000)
+                    p.click('#quick-blank')
+                    p.evaluate("""id=>document.dispatchEvent(new CustomEvent('hannes:browse-academy-template',
+                      {detail:{id:'hannes-starter-'+id}}))""",template)
+                    entry=p.locator('#hannes-library-modal .library-entry').filter(has_text=name)
+                    expect(entry).to_have_count(1)
+                    entry.locator('img').evaluate('(img)=>img.decode()')
+                    entry.get_by_role('button',name='Insert nodes',exact=True).click()
+                    expect(p.locator('#graph-status')).to_contain_text('Ready',timeout=30000)
+                    self.assertEqual(p.evaluate("""async()=>{
+                      const {editorState:s}=await import('/src/editor/app/state.js');
+                      return s.graph.nodes.map(n=>n.type);
+                    }"""),types)
+                    if template=='meadow-settlement':
+                        self.assertEqual(p.evaluate("""async()=>{
+                          const {view}=await import('/src/viewer/state.js');
+                          return view.heightmap.metadata.settlementPads.length;
+                        }"""),8)
+                finally:
+                    context.close()
 
     def test_angular_slope_workshop(self):
         p = self.page
@@ -1641,7 +1874,11 @@ class BrowserSmoke(unittest.TestCase):
 
     def test_startup(self):
         expect(self.page.locator('#node-palette-search')).to_be_visible()
-        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.6 · Stable · Build 42.1.0.40')
+        expected = self.page.evaluate("""async () => {
+            const { RELEASE } = await import('/src/shared/release-info.js');
+            return `v${RELEASE.version} · ${RELEASE.channel} · Build ${RELEASE.build}`;
+        }""")
+        expect(self.page.locator('.graph-brand')).to_contain_text(expected)
 
     def test_asset_preview_sizes(self):
         p = self.page

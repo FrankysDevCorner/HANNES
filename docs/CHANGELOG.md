@@ -2,6 +2,25 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.6.0] — Stable · Build 42.1.0.46
+
+**Terrain Wizard & Game Design**
+
+- Quick Start puts the Terrain Wizard first, removes the redundant Academy shortcut, and exposes the app-wide visibility preference under HANNES Settings → App.
+- Redesigned optional Terrain Wizard: choose a landscape, customize seed/feature size/relief/resolution/style with a calculated draft, then review and create an editable graph. Empty project and existing templates remain available. Wizard settings do not affect the current project until creation is confirmed.
+
+- Added Academy workshop “Protected Areas, Crossings and Settlements” in the editor and offline guide.
+- Godot GLB export: optional 16 × 16 chunk layout (256 meshes), maintaining the 1024 × 1024 geometry cap and existing default.
+- Added three editable Game Design starter templates: Protected Area, River Crossing and Meadow Settlement.
+- Settlement defaults to a 30° slope limit and reports the measured site count with a useful warning in Properties. New editor sessions start with the node categories collapsed.
+
+- Exclusion Zone: editable polygon, complementary exclusion and allowed-area masks.
+- Bridge Anchors: paired aligned landing pads, shared or independent elevation. The span between endpoints is left unchanged.
+- Settlement: deterministic, seed-based distribution of separate level building sites in an editable area, with spacing and slope limits.
+- All three use the existing 3D placement workflow without requiring a Terrain Output. Masks can have independent resolution. No runtime game assets or external dependencies are added.
+
+Project format 3 is unchanged. Existing projects remain supported; projects using these three new nodes require 1.6.0 or a later compatible version.
+
 ## [1.5.6] — Stable · Build 42.1.0.40
 
 **Transparent terrain resolution**

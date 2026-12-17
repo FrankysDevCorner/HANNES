@@ -1,3 +1,4 @@
+import { localTerrainNode } from "../app/terrain-scope.js";
 import { raiseConnectedNodes, applyNodeStack } from "./node-stack.js";
 /** Node selection and showing the properties panel. */
 import { isPreviewTarget } from "../../engine/core/graph.js";
@@ -8,6 +9,11 @@ import { evaluate, syncMainOutputSelector } from "../evaluation/evaluate.js";
 import { updateGroupButton, visibleGraph } from "../groups/group-navigation.js";
 import { renderNodeProperties } from "../properties/node-properties.js";
 import { renderFrames } from "./frames-view.js";
+
+function refreshSettlementSelection() {
+  const node=localTerrainNode();
+  if(node?.type==="settlement") evaluate({reuseMain:true});
+}
 
 function focusPreviewTarget(id) {
   if (editorState.activeGroupId || !id || editorState.selectedMainOutputId === id) return;
@@ -30,6 +36,7 @@ export function toggleSelection(id) {
   updateGroupButton();
   notify3DSculptAvailability();
   if (selection.has(id)) focusPreviewTarget(id);
+  refreshSettlementSelection();
   document.dispatchEvent(new CustomEvent('hannes:node-selection-changed', { detail: { id: editorState.selected } }));
 }
 
@@ -45,6 +52,7 @@ export function select(id) {
   showProperties(id);
   notify3DSculptAvailability();
   focusPreviewTarget(id);
+  refreshSettlementSelection();
   document.dispatchEvent(new CustomEvent('hannes:node-selection-changed', { detail: { id } }));
 }
 

@@ -1,5 +1,5 @@
 import * as THREE from '../../../../vendor/three-0.160.0/three.module.js';
-export const TERRAIN_CHUNK_GRIDS = Object.freeze([1, 2, 4, 8]);
+export const TERRAIN_CHUNK_GRIDS = Object.freeze([1, 2, 4, 8, 16]);
 
 // Small or low-poly terrains cannot have more nonempty chunks than cells.
 export function terrainMeshLayout(terrain, chunkGrid = 1) {

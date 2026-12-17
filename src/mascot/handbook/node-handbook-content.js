@@ -358,9 +358,38 @@ DETAILS['building-pad'] = {
     }
 };
 
+DETAILS['exclusion-zone'] = {
+    example: 'Noise → Exclusion Zone → Combine Masks',
+    tips: 'Choose Edit region in 3D View, place at least three boundary points, and drag or insert points to refine the region. The polygon closes automatically. White in Exclusion mask marks excluded areas; Allowed area mask is the inverse. The source terrain stays unchanged. These masks do not automatically remove objects in a game engine.',
+    parameterNotes: {points:'Boundary points in normalized terrain coordinates. Self-crossing outlines use the even-odd fill rule.'}
+};
+DETAILS['bridge-anchors'] = {
+    example: 'Noise → River Path → Bridge Anchors → Terrain Output (Simple)',
+    tips: 'Choose Edit anchors in 3D View and place an anchor on each bank. Drag either to reposition it. Only the two landing footprints and transitions are changed. This does not create a bridge mesh.',
+    parameterNotes: {width:'Width across the bridge, as a percentage of the shorter terrain span.',
+      length:'Length along the bridge direction, as a percentage of the shorter span.',
+      transition:'Blend distance around each landing, as a percentage of the shorter terrain span.',
+      target:'Same height uses the higher endpoint for both pads. Follow terrain uses each endpoint independently. If the two transitions would overlap along the span, no pads are applied.',
+      points:'Two endpoints define the span and orientation.'}
+};
+DETAILS['settlement'] = {
+    example:'Noise → Settlement → Terrain Output (Simple)',
+    tips:'Choose Edit region in 3D View and outline the buildable region. The seed shuffles candidate sites, and the node reports how many fit. Only suitable, non-overlapping sites are flattened; there are no buildings or roads.',
+    parameterNotes:{count:'Maximum number of sites requested. Fewer may fit.',
+      seed:'Reproducible selection of candidate sites.',width:'Site width as a percentage of the shorter terrain span.',
+      length:'Site length as a percentage of the shorter terrain span.',
+      spacing:'Empty distance between the transition borders, relative to the shorter terrain span.',
+      transition:'Blend distance outside the flat footprint.',
+      maxSlope:'Maximum terrain gradient over a candidate site, in degrees, using the height/span ratio below.',
+      heightSpan:'Physical terrain relief as a percentage of the shorter terrain width. For 100 m width and 40 m relief, use 40.',
+      points:'Editable polygon boundary; sites and transitions stay inside it on the sampled grid.'}
+};
+
 // Resolution is a shared contract, with distinct roles for terrain and masks.
-for (const type of ['building-pad','road-path','river-path']) {
-    DETAILS[type].parameterNotes.maskResolution = 'From input keeps the terrain grid. Choose a smaller or larger grid for the exported mask only; the Terrain output remains unchanged.';
+for (const type of ['building-pad','road-path','river-path','exclusion-zone','bridge-anchors','settlement']) {
+    DETAILS[type].parameterNotes.maskResolution = type==='exclusion-zone'
+        ? 'From input keeps the reference terrain grid. Choose a separate size for both complementary masks.'
+        : 'From input keeps the terrain grid. Choose a smaller or larger grid for the exported mask only; the Terrain output remains unchanged.';
 }
 for (const type of ['math-expression','field-painter','spline','image-guided-terrain','ridged-mountains','fault-lines','script-heightmap']) {
     if (!DETAILS[type]) continue;

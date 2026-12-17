@@ -24,7 +24,7 @@ self.onmessage = async (event) => {
         const { result, executionOrder, profile } = await evaluateScriptGraph(job.graph, {
           outputNodeId:job.outputNodeId, signal:controller.signal, cache, profile:true,
         });
-        results.push({key:job.key, phase:job.phase, result, executionOrder, resolutionProfile:profile});
+        results.push({key:job.key, phase:job.phase, result:job.key==="settlement-status"?undefined:result, executionOrder, resolutionProfile:profile});
         cache.trim();
         continue;
       }
@@ -37,13 +37,13 @@ self.onmessage = async (event) => {
         vectorResolutionBoundaries: job.vectorResolutionBoundaries ?? null,
       });
       let pilot = null;
-      if (job.experimentalVectorPilot === true) {
+      if (job.key!=="settlement-status" && job.experimentalVectorPilot === true) {
         try {
           pilot = runVectorPilot({graph: job.graph, outputNodeId: job.outputNodeId}, {evaluatedResult: result});
         } catch (_) { /* Unsupported pilot: retain the normal evaluated result. */ }
       }
       results.push({ key: job.key, phase: job.phase,
-        result: pilot ? unpackVectorPilot(pilot) : result,
+        result: job.key==="settlement-status"?undefined:pilot ? unpackVectorPilot(pilot) : result,
         executionOrder, profile, experimentalVectorPilotUsed: !!pilot });
     } catch (error) {
       results.push({

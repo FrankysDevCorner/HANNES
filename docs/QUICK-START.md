@@ -1,10 +1,15 @@
-# HANNES 1.5.6 — Quick Start
+# HANNES 1.6.0 Stable — Quick Start
 
-**Stable · English interface**
+**Development · English interface**
 
-Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.5.6 uses project format 3. Extract it into a separate folder.
+Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.6.0 uses project format 3. Extract it into a separate folder.
 
 Create procedural landscapes with a visual graph. Start with a ready-made terrain, change a few parameters, and export a heightmap. You do not need to learn every node first.
+
+## Optional Terrain Wizard
+
+Choose **Terrain Wizard** in the empty graph or **Project → New Project**. Select a landscape, customize it using the calculated draft, then review and create the editable node graph. Choose **Empty project** to skip this workflow. The draft uses up to 128 × 128; the graph uses your selected resolution.
+
 
 ## 1. Start HANNES
 
@@ -40,7 +45,7 @@ HANNES includes its Three.js renderer. No npm installation is required to run th
 
 The default working resolution is 256 × 256 unless you have saved a different preference. Choose **Project → HANNES Settings → Project → Terrain** to set the resolution for new nodes and templates. Existing nodes keep their settings.
 
-On an empty graph, select **Emerald Valley** in Quick start. Select Noise, press **Shift+P** and try **Rocky slopes**. Use **Undo** to return to the original settings. If examples are hidden, enable them under **Project → HANNES Settings → Project → Quick start**.
+On an empty graph, select **Emerald Valley** in Quick start. Select Noise, press **Shift+P** and try **Rocky slopes**. Use **Undo** to return to the original settings. If examples are hidden, enable them under **Project → HANNES Settings → App → Quick start**.
 
 For a different starting point, choose **Project → New Project** to open the Terrain Wizard. Select a starting landscape or an empty graph. The wizard creates editable nodes using the default terrain resolution. Save your existing project before replacing it.
 
@@ -71,7 +76,7 @@ When you need more tools, enable **Terrain Cross-Section**, **Terrain Time Machi
 
 ## 5. Save and export
 
-- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.5.6 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
+- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.6.0 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
 - For a project that references imported textures or PBR assets, use **Export Portable Project** and **Import Portable Project** to transfer referenced assets with the graph. Keep backups of original assets and any custom library entries.
 - Right-click a connected **Terrain Output (Simple)** and choose **Export**. Select **Heightmap / color texture** as the export type, then select **Heightmap**, choose PNG or RAW, and click **Export** once evaluation finishes. The heightmap is 16-bit. A color texture is available when the appropriate material is connected. The ZIP includes a manifest.
 - For Godot, choose **Godot (GLB)** in the same Export dialog, then select **Single mesh** or a chunk grid and optional static collision. See [Node Export](NODE-EXPORT.md#export-for-godot).

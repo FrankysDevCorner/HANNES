@@ -1,10 +1,17 @@
-# HANNES 1.5.6 — User Guide
+# HANNES 1.6.0 — User Guide
 
-**Stable · English interface**
+**Development · English interface**
 
 HANNES is designed to be explored one workflow at a time. This guide explains how to combine tools; the in-app **Node Handbook** is the reference for individual node parameters, ports and examples. Start with the [Quick Start](QUICK-START.md) if you have never used HANNES before.
 
 The welcome screen showcases built-in template landscapes in three slowly sliding sets. Click **Enter Editor** to initialize the workspace, or **Explore Academy** to read the offline lessons without entering the editor. The showcase colors, lighting and cutaway bases are illustrative. There are no slideshow controls; system reduced-motion preferences display a static gallery. The local-first information explains browser storage and local file saving; see [Privacy](PRIVACY.html).
+
+## Terrain Wizard
+
+Open **Project → New Project** or **Terrain Wizard** on an empty graph's quick start. Choose a landscape (including game-development building sites or river valleys), then adjust Seed, Feature size, Relief, Resolution and optional Surface style. The draft is calculated from the same native nodes at up to 128 × 128 for fast feedback, so fine details and placement counts can differ from the final resolution. Feature size controls landform size or frequency, not physical world dimensions; specify meters when exporting GLB. Relief alters actual height samples.
+
+Review the connected node list and select **Create project**. The resulting graph is fully editable, starts at the selected authoring resolution, and uses the ordinary output and evaluation workflow. The wizard changes nothing in the current project before confirmation. If you already have work or snapshots, confirm replacement only after saving as needed; Undo restores the previous project. **Empty project** bypasses the wizard. Existing Library templates and quick examples remain available.
+
 
 ## Find the right workflow
 
@@ -143,7 +150,7 @@ Try **Terrain Diagnostics** for comparisons and **Watershed Channel Workshop** o
 
 ## 5. Maps and export
 
-The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export**. Select **All outputs (ZIP)** to package available output ports. Terrain Output nodes offer their specialized map settings and **Godot (GLB)** in the same dialog. For Godot, choose Single mesh or a 2 × 2, 4 × 4 or 8 × 8 chunk grid in the same dialog. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
+The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export**. Select **All outputs (ZIP)** to package available output ports. Terrain Output nodes offer their specialized map settings and **Godot (GLB)** in the same dialog. For Godot, choose Single mesh or a 2 × 2, 4 × 4, 8 × 8 or 16 × 16 chunk grid in the same dialog. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
 
 - **Heightmap:** connect a **Terrain Output (Simple)**, right-click it, select **Export**, choose Heightmap and PNG or RAW. The exported heightmap is 16-bit. Use the target application's import settings to interpret its dimensions and elevation range correctly.
 - **Contour maps:** insert **Topographic Atlas** and select **Contour Lines**. Inspect the contour-line and elevation-band previews. Export the node for color map PNGs and 16-bit masks. **Heightmap to Layer Map** and **Layer Map to Heightmap** are separate color-conversion tools; try **Hypsometric Round Trip** to learn them.
@@ -154,7 +161,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.5.6 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4 and 1.5.5. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.6.0 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5 and 1.5.6. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 
@@ -210,3 +217,14 @@ See also [MIT License](../LICENSE) and [Third-party notices](../THIRD-PARTY-NOTI
 ## Optional terrain cutaway
 
 In **3D View**, enable **Cutaway** beside Auto-rotate to display four closed side walls and a bottom under the active planar terrain. The colored strata are illustrative, not geological simulation results. The block follows the surface edge, Height slider and rotation. Disable Cutaway to return to the original surface. It starts off in each session and is unavailable for spherical, empty, degenerate or flat Field Painter mask/material-weight previews. Sculpting continues to target the original surface. No graph, material, project or exported data is modified.
+
+
+### Game Design R2 (development build)
+
+Connect a heightmap to Exclusion Zone, Bridge Anchors or Settlement, select the node, then use its placement button in 3D View. No Terrain Output is required during editing. Click to place points, drag existing points, or edit and remove them in Properties. Polygon regions automatically close at three points; use the midpoint + handles to insert vertices.
+
+- **Exclusion Zone** produces an exclusion mask (white inside) and its inverse. Neither output changes your terrain. These are data masks for downstream nodes or external consumers, not automatic object deletion.
+- **Bridge Anchors** requires exactly two points. Width is across the bridge, length along it. Same height levels both pads to the higher endpoint; Follow terrain uses separate heights. If the span is too short for the pads and transitions, it is left unchanged. Bridge geometry is outside this node's scope.
+- **Settlement** places up to the requested count of non-overlapping rectangular building sites in the region. Increase the area, reduce size/spacing or adjust the slope limit if fewer sites fit. Match Height / terrain span to final terrain proportions (40 m relief across 100 m is 40%). The seed is reproducible. Properties reports the number of sites placed, including when not editing in 3D. New Settlement nodes default to a 30° slope limit; saved parameter values are preserved. Buildings and roads are not generated.
+
+Use Mask resolution to size the masks independently. Terrain outputs retain the input resolution.

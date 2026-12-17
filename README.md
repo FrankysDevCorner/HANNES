@@ -1,6 +1,6 @@
 # HANNES
 
-> **Project compatibility** — HANNES 1.5.6 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.5.6. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+> **Project compatibility** — HANNES 1.6.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.6.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
 
 **Heightmap Advanced Node Network Editing System**
 
@@ -53,7 +53,7 @@ Great tools can complement each other. HANNES embraces the open-source ecosystem
 
 Create your terrain in HANNES, export a Godot-ready GLB file, and drag it into your Godot project. Start building your world.
 
-Terrain geometry, embedded textures, materials, and optional static collision — all through the open glTF 2.0 standard. Export a single mesh or a 2 × 2, 4 × 4 or 8 × 8 chunk grid in one GLB. Godot can cull and generate LODs for the chunks independently; performance depends on the scene and hardware.
+Terrain geometry, embedded textures, materials, and optional static collision — all through the open glTF 2.0 standard. Export a single mesh or a 2 × 2, 4 × 4, 8 × 8 or 16 × 16 chunk grid in one GLB. Godot can cull and generate LODs for the chunks independently; performance depends on the scene and hardware.
 
 No additional plugins. No external conversion tools. No proprietary formats.
 
@@ -95,7 +95,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: **1.5.6 Stable**. The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.6.0 Stable** (Terrain Wizard & Game Design). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 

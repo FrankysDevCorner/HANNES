@@ -1,6 +1,7 @@
 import { $, editorState } from "../app/state.js";
 import { starterTemplates } from "../library/starter-templates.js";
 import { insertLibraryEntry } from "../library/dialogs/library-dialog.js";
+import { openTerrainWizard } from "../project/terrain-wizard.js";
 import { fitGraph } from "./view-transform.js";
 
 const key = "hannes-hide-quick-start";
@@ -35,9 +36,7 @@ export function bindQuickStart() {
     };
     $("quick-examples").append(button);
   }
-  $("quick-lesson").onclick = () => document.dispatchEvent(
-    new CustomEvent("hannes:open-academy", { detail: { lesson: "first-terrain" } })
-  );
+  $("quick-wizard").onclick = () => { if(emptyRoot()) void openTerrainWizard(); };
   const toggle = $("quick-toggle");
   function setVisible(visible) {
     dismissed = !visible;

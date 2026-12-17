@@ -94,7 +94,9 @@
     "bad portable manifest fails before any Library write",
     "only a release candidate offers the final build of the same version",
     "Game Design workshop links every control, example and offline lesson",
-    "Game Design recipes produce finite editable terrain at three resolutions"
+    "Game Design recipes produce finite editable terrain at three resolutions",
+    "Terrain Wizard recipes evaluate as ordinary editable graphs with bounded previews",
+    "Terrain Wizard customization affects real graph data and validates settings"
   ],
   "naming.test.mjs": [
     "migrate all known preferences and dynamic tabs without rewriting values",
@@ -155,6 +157,8 @@
     "browser_smoke.BrowserSmoke.test_control_geometry_and_quick_start_preference",
     "browser_smoke.BrowserSmoke.test_field_surface",
     "browser_smoke.BrowserSmoke.test_game_design_workshop",
+    "browser_smoke.BrowserSmoke.test_game_design_r2_templates",
+    "browser_smoke.BrowserSmoke.test_game_design_r2_academy",
     "browser_smoke.BrowserSmoke.test_godot_mesh_layout_export",
     "browser_smoke.BrowserSmoke.test_group_field_tools",
     "browser_smoke.BrowserSmoke.test_group_terrain_tools",
@@ -183,7 +187,10 @@
     "browser_smoke.BrowserSmoke.test_toolbar_and_recovery_settings",
     "browser_smoke.BrowserSmoke.test_view_action_positions",
     "browser_smoke.BrowserSmoke.test_workflow_keys_and_preview",
-    "browser_smoke.BrowserSmoke.test_world_studio_compact_editor"
+    "browser_smoke.BrowserSmoke.test_world_studio_compact_editor",
+    "browser_smoke.BrowserSmoke.test_game_design_r2_placement_and_mask_outputs",
+    "browser_smoke.BrowserSmoke.test_settlement_status_without_output_and_after_parameter_changes",
+    "browser_smoke.BrowserSmoke.test_terrain_wizard_creates_editable_project"
   ],
   "building-pad.test.mjs": [
     "Pad preserves the input and starts with an empty mask",
@@ -218,7 +225,8 @@
     "Godot chunks retain every triangle, normal and global UV on uneven rectangular grids",
     "Godot chunks share one embedded PBR material and texture set",
     "Godot chunk grid clamps to tiny and low-poly terrain cells",
-    "Godot 2048 terrain retains the capped mesh and switches to compact indices with 64 chunks"
+    "Godot 2048 terrain retains the capped mesh and switches to compact indices with 64 chunks",
+    "Godot 4096 terrain offers 256 chunks without changing the existing mesh cap or topology"
   ],
   "export-modes.test.mjs": [
     "Export modes preserve the specialized terrain defaults and all outputs",
@@ -242,5 +250,15 @@
     "measured profiles preserve port dimensions, bypass masks and final output size",
     "readout profiles distinguish material maps and omit unevaluated raster sizes",
     "readout indexing maps nested group ports and prefers the actual instance over local previews"
+  ],
+  "game-design-r2.test.mjs": [
+    "Exclusion Zone yields complementary masks and preserves the reference field",
+    "Exclusion Zone resizes both masks together on a rectangular terrain",
+    "Bridge Anchors share elevation without changing the valley or source",
+    "Bridge Anchors do not fill a short span and reject extra points",
+    "Settlement respects region, spacing, seed and input resolution",
+    "Settlement rejects steep or unfinished regions without modifying terrain",
+    "Game Design R2 points and masks survive project round trips and bypass",
+    "Game Design R2 placement participates in groups and mask-only tool context"
   ]
 }

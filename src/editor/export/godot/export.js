@@ -64,7 +64,7 @@ export function renderGodotExport({ nodeId, content, submit, close }) {
   }
   const layoutHint = document.createElement('p');
   layoutHint.hidden = true;
-  layoutHint.textContent = 'Chunks can use Godot LOD and culling independently. Very small meshes use fewer chunks.';
+  layoutHint.textContent = 'Chunks can use Godot LOD and culling independently. More chunks can increase draw calls. Very small meshes use fewer chunks. Mesh geometry remains capped at 1024 × 1024 cells.';
   meshLayout.addEventListener('change', () => { layoutHint.hidden = meshLayout.value === '1'; });
   const collision = document.createElement('input');
   collision.type = 'checkbox';

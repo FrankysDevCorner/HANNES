@@ -9,7 +9,7 @@ export const hybridGenerators = new Set([
   'math-expression', 'field-painter', 'spline', 'image-guided-terrain',
   'ridged-mountains', 'fault-lines',
 ]);
-const maskGenerators = new Set(['building-pad', 'road-path', 'river-path']);
+const maskGenerators = new Set(['building-pad', 'road-path', 'river-path', 'exclusion-zone', 'bridge-anchors', 'settlement']);
 const terrainOutputs = new Set(['output', 'terrain-output-simple', 'terrain-output-material']);
 const sizes = ['Input', '128', '256', '512', '1024', '2048', '4096'];
 const sizeParameter = (id, label) => ({id, label, type:'enum', default:'Input', options:[...sizes]});
@@ -116,6 +116,7 @@ export function alignNodeInputs(type, inputs, parameters={}) {
 }
 export function resolveGeneratedOutputs(type, result, parameters={}) {
   if (maskGenerators.has(type) && result?.mask && parameters.maskResolution != null && parameters.maskResolution !== 'Input')
-    return {...result,mask:resizeWidth(result.mask,parameters.maskResolution)};
+    return {...result,mask:resizeWidth(result.mask,parameters.maskResolution),
+      ...(type==='exclusion-zone' && result.allowed ? {allowed:resizeWidth(result.allowed,parameters.maskResolution)} : {})};
   return result;
 }

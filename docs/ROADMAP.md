@@ -1,76 +1,62 @@
 # HANNES — Roadmap
 
-Planning snapshot: 2026-12-11. No delivery dates are promised.
+Planning snapshot: 2026-12-17. This is a living planning document, not a delivery schedule. Releases require maintainer approval.
 
-## Released — 1.0.0
+**Easy to learn. Powerful by design.** HANNES is a free, local-first procedural terrain studio, with an emphasis on understandable workflows and productive game-development exports.
 
-The initial public release is available at https://github.com/FrankysDevCorner/HANNES/releases/tag/v1.0.0.
+## 1.6.0 — Release scope
 
-## 1.4.1 — Release preparation
+### Terrain Wizard and Game Design R2
 
-- [x] Technical refinement T10–T17 completed.
-- [ ] Verify hosted CI and browser smoke tests.
-- [ ] Publish after maintainer approval; update demo and screenshots.
+The accepted 1.5.7 development work is included in 1.6.0 instead of a separate release.
 
-## 1.4.0 — Released
+- [x] Optional three-step Terrain Wizard with calculated draft preview, editable native graph, seed, feature size, relief, resolution and optional material style.
+- [x] Direct Empty project action and optional access from the existing quick start.
 
-- [x] Academy refresh and technical refinement series completed.
-- [x] Dependency-free regression suite and technical audit.
-- [x] Publish the GitHub release.
-- [ ] Expand browser and node execution coverage; continue CSS consolidation.
+- [x] Exclusion Zone: editable protected area with complementary masks.
+- [x] Bridge Anchors: two level landing pads without altering the span between them.
+- [x] Settlement: seeded building sites within an editable boundary, with spacing and slope limits and a measured placed/requested count.
+- [x] Unified contextual 3D editing; independent mask resolution and mask-only workflows inherited from previous releases.
+- [x] Start with node categories collapsed.
+- [x] Three editable Game Design templates with calculated previews.
+- [x] Academy workshop covering the three placement tools; offline and in-app guide share the same lesson.
+- [x] Optional 16 × 16 GLB mesh layout (256 chunks), without changing the existing geometry cap, default single-mesh layout or texture resolution.
+- [x] Updated roadmap and export guide.
+- [x] Maintainer acceptance of the development package, including Wizard and Academy. Practical Godot testing continues on target hardware.
+- Full hosted CI, including reproducible QuickJS rebuild and browser regression coverage, is required before publication.
+- [x] Maintainer authorized the Stable release. Package and publish only after the release quality gate passes.
 
-## 1.3.2 — Previous development milestone
+## Released milestones
 
-- [x] Editor refinements through R18 accepted by the maintainer.
-- [x] Final release candidate smoke test and publication after maintainer approval.
-- [ ] Landing-page screenshots and minor cosmetic follow-up, independently of editor release.
+See [Changelog](CHANGELOG.md) for precise release details. Earlier releases through 1.4.1 established the foundation; the following later releases build on them. Outstanding investigations are consolidated below.
 
-## Released — 1.3.1
+- **1.5.6 — Transparent terrain resolution:** explicit generator/output resolution policy, independent auxiliary raster grids and per-port readouts.
+- **1.5.5 — Godot Export & Workflow:** single or 2 × 2, 4 × 4, 8 × 8 GLB chunks; shared Export dialog, compact Terrain Layout/World Studios, Biome Studio and mask-only editing.
+- **1.5.4 — Rivers, slopes and connected 3D tools:** River Path, degree-based slope masks, context-aware placement controls and practice lessons.
+- **1.5.3 — Game Design:** Road / Path, Building Pad, 3D editing, Game Design templates, initial Academy workshop and landing-page alignment.
+- **1.5.2 — Security & Performance:** isolated QuickJS execution, project-scoped consent, worker evaluation and automated quality gate.
+- **1.5.1 — Maintenance & Quality:** naming migration, local data and maintenance.
+- **1.0–1.4:** established the terrain editor, materials, local Library, Academy, portable projects and Godot export.
 
-- [x] Window and Library refinements, asset deletion, script examples and vector learning content.
-- [x] Maintainer acceptance of the development rounds.
-- [x] Published 1.3.1.
+## Terrain Wizard acceptance
 
-## Released — 1.3.0
+- Check the landscape cards, direct empty-project route, customization, preview updates, review, and resulting editable graph.
+- Verify cancellation leaves the current project intact, and confirm replacement/Undo with existing snapshots.
+- Leave the current editor and all Library templates available to experienced users.
 
-- [x] Window controls, Library exports, portable projects, guidance and Academy experiments.
-- [x] Maintainer functional acceptance.
-- [x] Maintainer verified actual update notification.
-- [ ] Monitor intermittent 3D preview issues.
-- [x] Publish 1.3.0 after maintainer approval.
-- [ ] Revisit biome workflow usability; automatic distribution remains under evaluation.
+## Ongoing maintenance and investigation
 
-## Released — 1.2.0
+- Collect real-world feedback on node combinations, independent raster sizes, 3D workflows and Biome Studio. The maintainer reports that resolution readouts now work correctly; monitor for recurrence rather than add speculative fixes.
+- Compare 8 × 8 and 16 × 16 GLB layouts on representative scenes and hardware. A larger chunk count can increase draw calls; headless import tests do not establish GPU performance.
+- Continue regression coverage, CSS consolidation and checks on small viewports, large texture channels, portable projects and memory responsiveness as relevant.
+- Investigate reducing redundant image storage and Base64 overhead only if measurements justify the change. Preserve portability and project compatibility.
+- Evaluate potential Game Design nodes against existing functionality. No additional nodes are approved merely by appearing on this roadmap.
+- Keep tutorials practical and short; a video plan can be developed without a deadline.
 
-- [x] Add Getting Started lessons and local illustrations.
-- [x] Consolidate typography and parameter-help patches.
-- [x] Prepare version metadata and streamline public documentation.
-- [x] Final maintainer approval and publication of 1.2.0.
+## Independent Godot Toolkit
 
-## Released — 1.1.0 and outstanding verification
+HANNES Terrain Toolkit for Godot is a separate MIT-licensed addon with its own repository, version, documentation and release approval. The Studio GLB export does not require the addon. Future addon features belong in its own roadmap.
 
-- [x] Material Studio R3 resizing accepted by the maintainer.
-- [x] Larger texture assignment received positive manual feedback.
-- [x] Draft internal DevLog and public Changelog.
-- [x] Draft architecture overview, contribution guide and roadmap.
-- [ ] Verify 4K and 64 MiB boundaries, invalid inputs and material preset round trips.
-- [x] Maintainer confirmed project save/reopen with large textures.
-- [ ] Verify portable export/import and existing size limits.
-- [ ] Check memory usage and UI responsiveness with several 4K channels.
-- [ ] Regression check UI scales, small viewports and other dialogs.
-- [x] Prepare version metadata and public documentation locally.
-- [x] Add Terrain Wizard, contextual guidance and expanded Academy fundamentals.
-- [x] Add Godot GLB export; import and scene placement confirmed by the maintainer.
-- [ ] Confirm runtime collision in Godot and final browser smoke test.
-- [x] Integrate reviewed changes into the public repository.
-- [x] Obtain final maintainer approval and publish 1.1.0.
+## Scope
 
-## Future investigation — not committed
-
-- Evaluate reducing duplicate runtime image data and Base64 overhead in project persistence. Preserve portability and compatibility; a storage redesign is not part of the current maintenance scope.
-- Consider a lightweight reproducible developer test workflow without adding unnecessary files to the end-user distribution.
-- Continue documenting engine contracts and extension points as development requires.
-
-## Scope and priorities
-
-HANNES remains a heightmap and procedural terrain editor. Material tools support that purpose; expanding into a general-purpose texture authoring suite or adding 8K support is not planned for the current release. No additional feature release or delivery schedule has been approved.
+HANNES remains a procedural terrain and heightmap editor. Material workflows support that purpose. A general-purpose texture suite, game engine, runtime asset spawning system or 8K support is not part of this plan. No additional release is automatic.

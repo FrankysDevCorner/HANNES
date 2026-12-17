@@ -1,6 +1,7 @@
+import { pointPlacementTypes, terrainPlacementTypes } from "../engine/nodes/game-design/placement.js";
 import { segments } from "../engine/nodes/masks/spline/implementation.js";
 import { splineSelection } from "../editor/properties/terrain/spline-editor.js";
-import { drawRoad, roadDraft, roadHint, selectPoint } from "./road-path.js";
+import { drawRoad, drawPlacementPoints, roadDraft, roadHint, selectPoint } from "./road-path.js";
 import { Vector3 } from "../../vendor/three-0.160.0/three.module.js";
 import { padFrame } from "../engine/nodes/game-design/building-pad/implementation.js";
 import { sampleHeight } from "../engine/nodes/shared/terrain-sampling.js";
@@ -20,7 +21,7 @@ let overlay, gesture, handles = [], lastFrame, bound = false;
 export const editingTerrainPlacement = () => state.padEdit;
 const selected = () => {
   const n = localTerrainNode();
-  return ["building-pad","road-path","river-path","spline"].includes(n?.type) ? n : null;
+  return [...terrainPlacementTypes,"spline"].includes(n?.type) ? n : null;
 };
 const round = (n, scale) => Math.round(n * scale) / scale;
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
@@ -67,13 +68,13 @@ function sync() {
   if (!node) { $("pad-hint").textContent = ""; return; }
   const button = $("pad-edit");
   button.disabled = !!reason;
-  const action = state.padEdit ? "Done" : node.type === "spline" ? "Edit spline" : node.type === "river-path" ? "Edit river" : node.type === "road-path" ? "Edit path" : node.parameters.placed ? "Edit pad" : "Place pad";
+  const action = state.padEdit ? "Done" : node.type === "spline" ? "Edit spline" : node.type === "river-path" ? "Edit river" : node.type === "road-path" ? "Edit path" : node.type === "bridge-anchors" ? "Edit anchors" : ["settlement","exclusion-zone"].includes(node.type) ? "Edit region" : node.parameters.placed ? "Edit pad" : "Place pad";
   button.title = button.dataset.toolLabel && button.dataset.targetNode === instanceKey(node.id)
     ? action+" · "+button.dataset.toolLabel : action;
   button.setAttribute("aria-label",button.title);
   button.dataset.tool = node.type !== "building-pad" ? "route" : "pad";
   button.setAttribute("aria-pressed", String(!!state.padEdit));
-  $("pad-hint").textContent = reason || (!state.padEdit ? "" : node.type === "spline" ? "Tap to add, drag a point. Choose the curve in Properties." : ["road-path","river-path"].includes(node.type) ? roadHint(node) : node.parameters.placed
+  $("pad-hint").textContent = reason || (!state.padEdit ? "" : node.type === "spline" ? "Tap to add, drag a point. Choose the curve in Properties." : pointPlacementTypes.includes(node.type) ? roadHint(node) : node.parameters.placed
     ? "Drag the centre, square edges or rotation ring." : "Tap the terrain to place the centre.");
 }
 function toggle() {
@@ -142,7 +143,14 @@ export function drawTerrainPlacement() {
   if (road) {
     handles=[];
     if (spline) drawSpline(p,selection,project,shape);
-    else drawRoad(node,p,field,project,shape,handles);
+    else if (["road-path","river-path"].includes(node.type)) drawRoad(node,p,field,project,shape,handles);
+    else {
+      drawPlacementPoints(node,p,field,project,shape,handles);
+      const n=node.parameters.points.length;
+      const status=node.type==="settlement" && n>=3 ? " · "+(field.metadata?.settlementPads?.length??0)+" / "+node.parameters.count+" sites placed"
+        : node.type==="bridge-anchors" && n===2 && !field.metadata?.bridgePads?.length ? " · Move anchors farther apart." : "";
+      $("pad-hint").textContent=roadHint(node)+status;
+    }
     overlay.replaceChildren(...children);
     return;
   }
@@ -246,7 +254,7 @@ function draft(g, event) {
     points[index]={...points[index],x:round(point.x,100000),y:round(point.y,100000)};
     return {...g.initial,curves};
   }
-  if (["road-path","river-path"].includes(g.node.type)) {
+  if (pointPlacementTypes.includes(g.node.type)) {
     const point=g.kind==="insert" && !g.moved ? g.grip.point : terrainPoint(event);
     return roadDraft(g,point && {x:round(point.x,100000),y:round(point.y,100000)});
   }
@@ -276,7 +284,7 @@ function down(e) {
   if (!e.isPrimary) { resetGesture(); e.stopImmediatePropagation(); return; }
   if (e.button!==0 || gesture) return;
   const grip=hit(e);
-  const kind=grip?.name || (!node.parameters.placed ? "place" : null);
+  const kind=grip?.name || (!node.parameters.placed && !(node.type==="bridge-anchors" && node.parameters.points.length>=2) ? "place" : null);
   if (!kind) return;
   if (state.padSample?.node!==node || !view.mesh) return;
   if (!grip && !terrainPoint(e)) return;
@@ -318,12 +326,12 @@ function up(e) {
   if (!g.moved && g.kind!=="place" && g.kind!=="insert") return;
   const next=draft(g,e);
   if (!next) return;
-  if (["road-path","river-path"].includes(g.node.type) && JSON.stringify(next.points)===JSON.stringify(g.initial.points)) return;
+  if (pointPlacementTypes.includes(g.node.type) && JSON.stringify(next.points)===JSON.stringify(g.initial.points)) return;
   if (Object.keys(next).every(k=>next[k]===g.initial[k])) return;
   if (commitGroupEdit(()=>{ g.node.parameters=next; })===false) return;
   if (g.node.type==="spline") splineSelection.set(g.node,{active:g.curve,
     selected:g.grip?.index ?? next.curves[g.curve].points.length-1});
-  if (["road-path","river-path"].includes(g.node.type)) selectPoint(g.node,g.grip?.index ?? next.points.length-1);
+  if (pointPlacementTypes.includes(g.node.type)) selectPoint(g.node,g.grip?.index ?? next.points.length-1);
   else showProperties(g.node.id);
   sync();
   evaluate();

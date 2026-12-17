@@ -1,6 +1,6 @@
 # HANNES — Architecture
 
-Technical reference for HANNES 1.5.6 Stable.
+Technical reference for HANNES 1.6.0 Stable.
 
 ## Runtime and startup
 
