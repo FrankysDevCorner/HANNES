@@ -1,0 +1,159 @@
+{
+  "format": "hannes-project",
+  "version": 3,
+  "graph": {
+    "nodes": [
+      {
+        "id": "reference",
+        "type": "noise",
+        "parameters": {
+          "resolution": 512,
+          "seed": 42,
+          "scale": 2.5,
+          "octaves": 3,
+          "roughness": 0.55
+        },
+        "title": "Terrain Reference"
+      },
+      {
+        "id": "layout",
+        "type": "settlement-layout",
+        "parameters": {
+          "seed": 42,
+          "style": "Organic",
+          "size": 78,
+          "density": 85,
+          "buildingSize": 5.5,
+          "roadWidth": 1.7,
+          "maskResolution": "Input"
+        }
+      },
+      {
+        "id": "public-space",
+        "type": "combine",
+        "parameters": {
+          "operation": "max",
+          "blend": 0.5,
+          "width": 0.1,
+          "clamp": true
+        },
+        "title": "Roads + Plaza"
+      },
+      {
+        "id": "plan",
+        "type": "combine",
+        "parameters": {
+          "operation": "blend",
+          "blend": 0.75,
+          "width": 0.1,
+          "clamp": true
+        },
+        "title": "Plan Preview (2D)"
+      },
+      {
+        "id": "output",
+        "type": "terrain-output-simple",
+        "parameters": {
+          "outputResolution": "Input"
+        },
+        "title": "Mask Relief (Preview Only)"
+      }
+    ],
+    "connections": [
+      {
+        "from": {
+          "node": "reference",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "layout",
+          "input": "heightmap"
+        }
+      },
+      {
+        "from": {
+          "node": "layout",
+          "output": "roads"
+        },
+        "to": {
+          "node": "public-space",
+          "input": "a"
+        }
+      },
+      {
+        "from": {
+          "node": "layout",
+          "output": "plaza"
+        },
+        "to": {
+          "node": "public-space",
+          "input": "b"
+        }
+      },
+      {
+        "from": {
+          "node": "public-space",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "plan",
+          "input": "a"
+        }
+      },
+      {
+        "from": {
+          "node": "layout",
+          "output": "buildings"
+        },
+        "to": {
+          "node": "plan",
+          "input": "b"
+        }
+      },
+      {
+        "from": {
+          "node": "plan",
+          "output": "heightmap"
+        },
+        "to": {
+          "node": "output",
+          "input": "heightmap"
+        }
+      }
+    ]
+  },
+  "layout": {
+    "reference": {
+      "x": 40,
+      "y": 40
+    },
+    "layout": {
+      "x": 310,
+      "y": 40
+    },
+    "public-space": {
+      "x": 600,
+      "y": 210
+    },
+    "plan": {
+      "x": 870,
+      "y": 55
+    },
+    "output": {
+      "x": 1140,
+      "y": 55
+    }
+  },
+  "previews": [
+    "layout",
+    "plan"
+  ],
+  "viewport": {
+    "x": 10,
+    "y": 15,
+    "zoom": 0.65
+  },
+  "groups": [],
+  "groupLayouts": {},
+  "assets": {}
+}

@@ -2,6 +2,19 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.7.0] — Stable · Build 42.1.0.47
+
+**Hex Grid & Settlement Layout**
+
+- Native Hex Grid Generator with seeded hexagonal elevations, configurable orientation and complementary border and cell masks. Two editable starter templates: Hex Kingdoms and Hex Highlands.
+- Native Settlement Layout with seeded Organic and Regular plans, adjustable size, density, footprint size and road width, plus optional area and exclusion masks. Four independent-use mask outputs identify building footprints, roads, plaza and the settlement envelope. All share the selected mask grid. No terrain alteration, automatic slope filtering, game meshes or navigation is added.
+- Three compact Game Design templates with material previews: Village Layout Basics, Coastal Village Layout and Village with Protected Grove.
+- Optimized the existing Hexagonal Cells Script Node example without changing its calculated output or relaxing script isolation or time budgets. Saved scripts are not silently replaced.
+- Fixed 3D View contextual toolbar clipping when its horizontal scrollbar appears.
+- Updated the User Guide and regression coverage.
+
+Project format 3 is unchanged. Projects using the new native nodes require 1.7.0 or a later compatible version. The separate Godot Toolkit is unchanged.
+
 ## [1.6.0] — Stable · Build 42.1.0.46
 
 **Terrain Wizard & Game Design**

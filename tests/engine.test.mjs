@@ -528,7 +528,7 @@ test('Game Design recipes produce finite editable terrain at three resolutions',
   const {templateTerminal}=await import('../src/editor/library/template-terminal.js');
   const {validateLibraryEntry}=await import('../src/editor/library/library.js');
   const entries=starterTemplates.filter(t=>t.category==='Game Design');
-  assert.equal(entries.length,8);
+  assert.equal(entries.length,11);
   for(const entry of entries) for(const n of [256,512,1024]){
     const template=materializeTemplateResolution(entry,n);
     validateLibraryEntry(template);
@@ -538,11 +538,28 @@ test('Game Design recipes produce finite editable terrain at three resolutions',
     const {result, nodeOutputs}=evaluateGraph(graph,{outputNodeId:'out'});
     assert.deepEqual([result.width,result.height],[n,n]);
     assert.ok(result.data.every(Number.isFinite));
+    const layout=root.nodes.find(n=>n.type==='settlement-layout');
+    if(layout){
+      const terrain=root.connections.find(c=>c.to.node===layout.id&&c.to.input==='heightmap').from;
+      assert.deepEqual(result.data,nodeOutputs.get(terrain.node).get(terrain.output).data,entry.name);
+      const fields=nodeOutputs.get(layout.id);
+      for(const port of ['buildings','roads','plaza','settlement']){
+        const field=fields.get(port);
+        assert.equal(field.width,n);
+        assert.ok(field.data.includes(1)&&field.data.includes(0),entry.name+' '+port);
+      }
+      assert.ok(result.metadata.materialWeightMaps?.length>=3,entry.name);
+      const blocked=root.connections.find(c=>c.to.node===layout.id&&c.to.input==='exclusion')?.from;
+      const area=root.connections.find(c=>c.to.node===layout.id&&c.to.input==='area')?.from;
+      if(blocked) assert.ok(fields.get('settlement').data.every((v,i)=>!v||!nodeOutputs.get(blocked.node).get(blocked.output).data[i]));
+      if(area) assert.ok(fields.get('settlement').data.every((v,i)=>!v||nodeOutputs.get(area.node).get(area.output).data[i]>=.5));
+      assert.ok(graph.nodes.length<=10&&graph.nodes.every(n=>n.type!=='script-heightmap'&&n.type!=='group'));
+    }
     for(const node of root.nodes.filter(n=>['road-path','building-pad','river-path','exclusion-zone','bridge-anchors','settlement'].includes(n.type))){
       const mask=nodeOutputs.get(node.id).get('mask').data;
       assert.ok(mask.includes(1) && mask.includes(0),entry.name);
       const outputs=nodeOutputs.get(node.id);
-      if(node.type==='exclusion-zone'){
+      if(node.type==='exclusion-zone'&&!layout){
         const source=root.nodes.find(n=>n.type==='noise');
         assert.deepEqual(result.data,nodeOutputs.get(source.id).get('heightmap').data);
         assert.ok(mask.every((v,i)=>v+outputs.get('allowed').data[i]===1));

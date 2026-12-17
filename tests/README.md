@@ -14,11 +14,11 @@ Windows users can launch tests/test-engine.bat instead of the last command. The 
 
 | Group argument | Required tests |
 | --- | ---: |
-| engine | QuickJS integrity and rebuild, then 97 engine, 7 naming, 8 Building Pad, 16 Road / Path and River Path, 6 Godot GLB, 4 export-mode and 15 resolution-policy and 8 Game Design R2 tests (161 total) |
+| engine | QuickJS integrity and rebuild, then 97 engine, 7 naming, 8 Building Pad, 16 Road / Path and River Path, 6 Godot GLB, 4 export-mode, 15 resolution-policy, 8 Game Design R2 and 10 Hex Grid tests (171 total) |
 | deployment | 8 offline workflow checks |
 | browser | 9 isolation, 12 permission and 2 migration checks |
 | smoke | 44 editor smoke checks including road and pad interaction and recovery |
-| all | 236 tests plus the QuickJS checks |
+| all | 246 tests plus the QuickJS checks |
 
 The regression workflow runs all four groups on pushes, pull requests and manual dispatch. It also runs the distribution test and two smoke checks against the packaged itch.io build. Each group checks its exact required test names in required-tests.json. Missing, unexpected, failed, skipped or incomplete cases fail the run. Edit the reviewed manifest alongside intentional additions or renames. Use the individual commands below for diagnostics only.
 

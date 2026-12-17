@@ -1,4 +1,4 @@
-# HANNES 1.6.0 — User Guide
+# HANNES 1.7.0 — User Guide
 
 **Development · English interface**
 
@@ -93,6 +93,19 @@ In **Library → Templates**, choose **Game Design** and use **Insert nodes**. O
 
 Use **Mountain Road** to compare height profiles, **Hillside Settlement** to practise level foundations and **Village with Road Network** to explore graph order. Keep a separate copy when sharing projects with older builds that lack these nodes.
 
+
+### Hexagonal terrain and strategy maps
+
+Add **Hex Grid Generator** from **Generators**. It outputs three matching-resolution fields: **Heightmap** (seeded flat elevations), **Border Mask** (cell edges) and **Cell Mask** (the complementary interiors). The Seed changes elevations but never grid geometry. Use Orientation to switch between pointy-top and flat-top hexagons; Cells across controls their nominal size. Set Height variation to zero for a level board and Border width to zero to disable the border. Fine cells and thin borders need sufficient raster resolution.
+
+Try **Hex Kingdoms** for a flat color map (top view, Channel: Albedo) and **Hex Highlands** for raised tiles. Both examples are editable through the normal Library workflow. The generator produces terrain rasters and masks, not discrete gameplay tiles, hex meshes, navigation or a separate map editor.
+
+### Settlement layouts
+
+Choose **Village Layout Basics**, **Coastal Village Layout** or **Village with Protected Grove** in Library → Templates → Game Design. Select the **Settlement Layout** node and adjust its seeded Organic or Regular layout, settlement size, building density, building size and road width. The optional Area Mask defines eligible space; the optional Exclusion Mask blocks space. The connected terrain provides a reference grid; the mask resolution can be chosen independently.
+
+Building, Road and Plaza masks identify separate features; Settlement Mask includes the permitted settlement envelope. Connect these masks to your own terrain or material nodes. The layout does not change elevations, automatically evaluate slope, generate meshes or create navigation. Use masks to avoid unsuitable areas. For slope-aware level building sites, use the existing **Settlement** node instead.
+
 ## 2. Learn and organize
 
 Press / in the editor, type dunes and press Enter. Escape clears a search. Press Escape again to leave the search box. Press Shift+P to open Parameter presets. Select Drifting sand and check the values before applying. Change Frequency to 9 and the preview shows how to return to 6. Applying the same values twice is disabled. Undo returns to the previous settings.
@@ -161,7 +174,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.6.0 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5 and 1.5.6. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.7.0 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5, 1.5.6 and 1.6.0. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 
@@ -219,7 +232,7 @@ See also [MIT License](../LICENSE) and [Third-party notices](../THIRD-PARTY-NOTI
 In **3D View**, enable **Cutaway** beside Auto-rotate to display four closed side walls and a bottom under the active planar terrain. The colored strata are illustrative, not geological simulation results. The block follows the surface edge, Height slider and rotation. Disable Cutaway to return to the original surface. It starts off in each session and is unavailable for spherical, empty, degenerate or flat Field Painter mask/material-weight previews. Sculpting continues to target the original surface. No graph, material, project or exported data is modified.
 
 
-### Game Design R2 (development build)
+### Game Design placement tools
 
 Connect a heightmap to Exclusion Zone, Bridge Anchors or Settlement, select the node, then use its placement button in 3D View. No Terrain Output is required during editing. Click to place points, drag existing points, or edit and remove them in Properties. Polygon regions automatically close at three points; use the midpoint + handles to insert vertices.
 

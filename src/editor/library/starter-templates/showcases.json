@@ -1318,5 +1318,338 @@
         }
       }
     }
+  },
+  {
+    "order": 82,
+    "recipe": {
+      "id": "hex-kingdoms",
+      "name": "Hex Kingdoms",
+      "description": "A flat illustrated strategy board. Hex Grid Generator drives the cell colors and the visible border; the terrain stays flat. View Channel: Albedo from above.",
+      "category": "Cartography",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "hex-grid",
+          {
+            "seed": 481,
+            "cells": 9,
+            "orientation": "Pointy top",
+            "heightVariation": 1,
+            "borderWidth": 4
+          }
+        ],
+        [
+          "height-material-layers",
+          {
+            "layers": [
+              {
+                "name": "Lagoon",
+                "height": 0,
+                "color": "#527d82",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Coastal meadow",
+                "height": 0.24,
+                "color": "#8eb4a3",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Prairie",
+                "height": 0.47,
+                "color": "#c7c78e",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Forest",
+                "height": 0.68,
+                "color": "#77a078",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Highlands",
+                "height": 0.85,
+                "color": "#d0a47c",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Snow",
+                "height": 1,
+                "color": "#eee8d7",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              }
+            ]
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Grid ink",
+            "color": "#394946",
+            "roughness": 0.9,
+            "normalStrength": 0.2
+          }
+        ],
+        [
+          "material-merge",
+          {
+            "blend": 1,
+            "mode": "Linear"
+          }
+        ],
+        [
+          "transform",
+          {
+            "scale": 0,
+            "offset": 0.5
+          }
+        ],
+        [
+          "material-apply",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          1,
+          "material",
+          3,
+          "a"
+        ],
+        [
+          2,
+          "material",
+          3,
+          "b"
+        ],
+        [
+          0,
+          "border",
+          3,
+          "mask"
+        ],
+        [
+          0,
+          "heightmap",
+          4,
+          "heightmap"
+        ],
+        [
+          4,
+          "heightmap",
+          5,
+          "heightmap"
+        ],
+        [
+          3,
+          "material",
+          5,
+          "material"
+        ]
+      ],
+      "last": 5,
+      "extraOutputs": [
+        [
+          0,
+          "border",
+          "border"
+        ],
+        [
+          0,
+          "cell",
+          "cell"
+        ]
+      ]
+    }
+  },
+  {
+    "order": 83,
+    "recipe": {
+      "id": "hex-highlands",
+      "name": "Hex Highlands",
+      "description": "A raised hex-tile landscape. The Cell Mask separates the tiles and the Border Mask colors the gaps. Adjust Height variation or Cell count to explore new layouts.",
+      "category": "Stylized Terrain",
+      "level": "Beginner",
+      "nodes": [
+        [
+          "hex-grid",
+          {
+            "seed": 805,
+            "cells": 7,
+            "orientation": "Flat top",
+            "heightVariation": 1,
+            "borderWidth": 11
+          }
+        ],
+        [
+          "height-material-layers",
+          {
+            "layers": [
+              {
+                "name": "Lowland",
+                "height": 0,
+                "color": "#477b86",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Meadow",
+                "height": 0.24,
+                "color": "#6eaa78",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Forest",
+                "height": 0.5,
+                "color": "#388563",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Rock",
+                "height": 0.73,
+                "color": "#ad9878",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              },
+              {
+                "name": "Snow",
+                "height": 1,
+                "color": "#f3edde",
+                "roughness": 0.9,
+                "normalStrength": 0.4
+              }
+            ]
+          }
+        ],
+        [
+          "material-definition",
+          {
+            "name": "Deep water",
+            "color": "#33594f",
+            "roughness": 0.9,
+            "normalStrength": 0.2
+          }
+        ],
+        [
+          "material-merge",
+          {
+            "blend": 1,
+            "mode": "Linear"
+          }
+        ],
+        [
+          "transform",
+          {
+            "scale": 0.3,
+            "offset": 0.15
+          }
+        ],
+        [
+          "combine",
+          {
+            "operation": "multiply"
+          }
+        ],
+        [
+          "material-apply",
+          {}
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          1,
+          "material",
+          3,
+          "a"
+        ],
+        [
+          2,
+          "material",
+          3,
+          "b"
+        ],
+        [
+          0,
+          "border",
+          3,
+          "mask"
+        ],
+        [
+          0,
+          "heightmap",
+          4,
+          "heightmap"
+        ],
+        [
+          4,
+          "heightmap",
+          5,
+          "a"
+        ],
+        [
+          0,
+          "cell",
+          5,
+          "b"
+        ],
+        [
+          5,
+          "heightmap",
+          6,
+          "heightmap"
+        ],
+        [
+          3,
+          "material",
+          6,
+          "material"
+        ]
+      ],
+      "last": 6,
+      "extraOutputs": [
+        [
+          0,
+          "border",
+          "border"
+        ],
+        [
+          0,
+          "cell",
+          "cell"
+        ]
+      ]
+    }
   }
 ]

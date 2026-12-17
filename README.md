@@ -1,6 +1,6 @@
 # HANNES
 
-> **Project compatibility** — HANNES 1.6.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.6.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+> **Project compatibility** — HANNES 1.7.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.7.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
 
 **Heightmap Advanced Node Network Editing System**
 
@@ -27,7 +27,7 @@ Local-first, with no required account, cloud service or integrated telemetry. Op
 
 ### Node Editor & 3D View
 
-Build procedural landscapes by connecting nodes in a visual graph. Explore terrain generators, combine heightmaps and inspect the resulting surface in an interactive 3D view.
+Build procedural landscapes by connecting nodes in a visual graph. Explore terrain generators, combine heightmaps and inspect the resulting surface in an interactive 3D view. Hex Grid Generator creates regular hexagonal terrain and cell masks. Settlement Layout generates editable plans with building footprints, roads and a plaza, using optional placement masks. Five new starter templates illustrate these workflows.
 
 ![HANNES node editor showing a terrain composition graph and 3D view](docs/screenshots/node-editor.webp)
 
@@ -95,7 +95,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: **1.6.0 Stable** (Terrain Wizard & Game Design). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.7.0 Stable** (Hex Grid & Settlement Layout). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 

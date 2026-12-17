@@ -12,6 +12,102 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_settlement_layout_templates(self):
+        for template,name,count in [
+            ('village-layout-basics','Village Layout Basics',7),
+            ('coastal-village-layout','Coastal Village Layout',9),
+            ('protected-village-layout','Village with Protected Grove',10),
+        ]:
+            with self.subTest(template=template):
+                context=self.browser.new_context(viewport={'width':1600,'height':1000})
+                self.addCleanup(context.close)
+                p=context.new_page()
+                p.on('pageerror',lambda error:self.errors.append(str(error)))
+                context.route('**/*',lambda route:route.continue_() if route.request.url.startswith(self.url) else route.abort())
+                p.goto(self.url)
+                p.locator('#hannes-startup-enter').click(timeout=30000)
+                p.click('#quick-blank')
+                p.evaluate("""id=>document.dispatchEvent(new CustomEvent('hannes:browse-academy-template',
+                  {detail:{id:'hannes-starter-'+id}}))""",template)
+                entry=p.locator('#hannes-library-modal .library-entry').filter(has_text=name)
+                expect(entry).to_have_count(1)
+                entry.locator('img').evaluate('(img)=>img.decode()')
+                entry.get_by_role('button',name='Insert nodes',exact=True).click()
+                expect(p.locator('#graph-status')).to_contain_text('Ready',timeout=30000)
+                result=p.evaluate("""async()=>{
+                  const {editorState:s}=await import('/src/editor/app/state.js');
+                  const {view}=await import('/src/viewer/state.js');
+                  return {count:s.graph.nodes.length,
+                    layouts:s.graph.nodes.filter(n=>n.type==='settlement-layout').length,
+                    noGroups:s.graph.nodes.every(n=>n.type!=='group'),
+                    colors:view.heightmap.metadata.materialLayers.map(l=>l.name),
+                    maps:view.heightmap.metadata.materialWeightMaps.length,
+                    id:s.graph.nodes.find(n=>n.type==='settlement-layout').id};
+                }""")
+                self.assertEqual(result['count'],count)
+                self.assertEqual(result['layouts'],1)
+                self.assertTrue(result['noGroups'])
+                self.assertIn('Building Footprints',result['colors'])
+                self.assertEqual(result['maps'],len(result['colors']))
+                if template=='coastal-village-layout': self.assertIn('Water',result['colors'])
+                if template=='protected-village-layout': self.assertIn('Protected Grove',result['colors'])
+                expect(p.get_by_label('Layout',exact=True)).to_be_visible()
+                zoom=int(p.locator('#zoom-level').inner_text().strip('%'))
+                self.assertGreaterEqual(zoom,55)
+                expect(p.locator('#hannes-library-modal')).to_be_hidden()
+                p.wait_for_function("""()=>{
+                  const stage=document.querySelector('#graph-stage').getBoundingClientRect();
+                  const nodes=[...document.querySelectorAll('#nodes-layer > .graph-node')];
+                  return nodes.length>0&&nodes.every(n=>{
+                    const r=n.getBoundingClientRect();
+                    return r.left>=stage.left&&r.right<=stage.right&&r.top>=stage.top&&r.bottom<=stage.bottom;
+                  });
+                }""",timeout=10000)
+                p.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+
+                if os.environ.get('HANNES_TEMPLATE_SCREENSHOT_DIR'):
+                    p.screenshot(path=str(Path(os.environ['HANNES_TEMPLATE_SCREENSHOT_DIR'])/(template+'.png')))
+
+    def test_settlement_layout_prototype(self):
+        p = self.page
+        source = ROOT / 'projects/prototypes/settlement-layout/HANNES-Settlement-Layout-Example.json'
+        p.set_input_files('#project-file', str(source))
+        layout = p.locator('.graph-node[data-id="layout"]')
+        expect(layout).to_be_visible(timeout=20000)
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
+        for label in ['Building Mask', 'Road Mask', 'Plaza Mask', 'Settlement Mask']:
+            expect(layout).to_contain_text(label)
+        layout.locator('.node-head').click()
+        expect(p.get_by_label('Layout', exact=True)).to_have_value('Organic')
+        expect(p.get_by_label('Mask resolution', exact=True)).to_have_value('Input')
+        def mask_size(port):
+            return layout.locator(f'.port-resolution[data-resolution-side="output"][data-resolution-port="{port}"]')
+        for port in ['buildings','roads','plaza','settlement']:
+            expect(mask_size(port)).to_have_text('512 × 512',timeout=20000)
+        p.get_by_label('Layout', exact=True).select_option('Regular')
+        p.get_by_role('spinbutton', name="Building density (%)", exact=True).fill('0')
+        p.get_by_role('spinbutton', name="Building density (%)", exact=True).press('Tab')
+        p.get_by_label('Mask resolution', exact=True).select_option('128')
+        for port in ['buildings','roads','plaza','settlement']:
+            expect(mask_size(port)).to_have_text('128 × 128',timeout=20000)
+        result = p.evaluate("""async()=>{
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {evaluateGraph}=await import('/src/engine/core/graph.js');
+          const n=s.graph.nodes.find(n=>n.id==='layout');
+          const r=evaluateGraph(s.graph,{outputNodeId:'layout',outputPort:'buildings'});
+          const roads=evaluateGraph(s.graph,{outputNodeId:'layout',outputPort:'roads'});
+          return {style:n.parameters.style, empty:r.result.data.every(v=>v===0),
+            roads:roads.result.data.some(v=>v>0), w:roads.result.width};
+        }""")
+        self.assertEqual(result,{'style':'Regular','empty':True,'roads':True,'w':128})
+        p.get_by_role('spinbutton', name="Building density (%)", exact=True).fill('85')
+        p.get_by_role('spinbutton', name="Building density (%)", exact=True).press('Tab')
+        p.get_by_label('Layout', exact=True).select_option('Organic')
+        p.get_by_label('Mask resolution', exact=True).select_option('Input')
+        expect(mask_size('buildings')).to_have_text('512 × 512',timeout=20000)
+        if os.environ.get('HANNES_SETTLEMENT_SCREENSHOT'):
+            p.screenshot(path=os.environ['HANNES_SETTLEMENT_SCREENSHOT'])
+
     def test_node_resolution_readouts(self):
         p = self.page
         p.click('#quick-blank')
@@ -800,6 +896,26 @@ class BrowserSmoke(unittest.TestCase):
         p.wait_for_function("document.querySelector('#graph-status').textContent.includes('Ready')")
         self.assertEqual(p.evaluate("tools()"),[5,4,3,2,1])
         bar=p.locator('.view-actions')
+        # Force the actual contextual strip into horizontal overflow. Overlay
+        # scrollbars may paint over content without reducing clientHeight.
+        bar.evaluate("(el)=>{el.style.width='220px';el.scrollLeft=el.scrollWidth}")
+        p.wait_for_function("()=>{const el=document.querySelector('#preview-panel .view-actions');return el.scrollWidth>el.clientWidth && el.scrollLeft>0}")
+        clearance=bar.evaluate('''el=>{
+          const tool=[...el.querySelectorAll('.view-tool[data-target-node]')].filter(b=>b.offsetWidth).at(-1);
+          const rect=el.getBoundingClientRect(), button=tool.getBoundingClientRect();
+          const scale=rect.height/el.offsetHeight;
+          const style=getComputedStyle(el);
+          const remaining=el.clientHeight-el.clientTop-(button.bottom-rect.top)/scale;
+          const x=(button.left+button.right)/2,y=button.bottom-3*scale;
+          return {remaining,padding:parseFloat(style.paddingBottom),width:button.width/scale,
+                  clickable:tool.contains(document.elementFromPoint(x,y))};
+        }''')
+        self.assertGreaterEqual(clearance['padding'],12)
+        self.assertGreaterEqual(clearance['remaining'],11)
+        self.assertGreaterEqual(clearance['width'],31)
+        self.assertTrue(clearance['clickable'])
+        # Restore the normal strip before exercising contextual tool activation.
+        bar.evaluate("(el)=>{el.style.removeProperty('width');el.scrollLeft=0}")
         road=bar.get_by_title('Road / Path 2 · North road',exact=True)
         road.click()
         self.assertEqual(p.evaluate('targetIndex()'),3)

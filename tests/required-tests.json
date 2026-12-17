@@ -190,7 +190,9 @@
     "browser_smoke.BrowserSmoke.test_world_studio_compact_editor",
     "browser_smoke.BrowserSmoke.test_game_design_r2_placement_and_mask_outputs",
     "browser_smoke.BrowserSmoke.test_settlement_status_without_output_and_after_parameter_changes",
-    "browser_smoke.BrowserSmoke.test_terrain_wizard_creates_editable_project"
+    "browser_smoke.BrowserSmoke.test_terrain_wizard_creates_editable_project",
+    "browser_smoke.BrowserSmoke.test_settlement_layout_prototype",
+    "browser_smoke.BrowserSmoke.test_settlement_layout_templates"
   ],
   "building-pad.test.mjs": [
     "Pad preserves the input and starts with an empty mask",
@@ -260,5 +262,27 @@
     "Settlement rejects steep or unfinished regions without modifying terrain",
     "Game Design R2 points and masks survive project round trips and bypass",
     "Game Design R2 placement participates in groups and mask-only tool context"
+  ],
+  "hex-grid.test.mjs": [
+    "Hex Grid exposes three normalized deterministic equal-resolution outputs",
+    "Hex Grid uses regular hexagons with constant heights inside each cell",
+    "Hex Grid seed, orientation, border width and height variation are independent",
+    "Hex Grid rejects invalid parameters instead of silently clamping",
+    "Hex Grid shared sample positions keep the same elevations at different resolutions",
+    "Hex Grid all ports connect to ordinary graph consumers and survive project save and load",
+    "Hex Grid Native Resample regenerates masks without changing sibling resolution",
+    "Hex Grid continuous terrain scales density and guards the density limit",
+    "Both Hex Grid showcase recipes evaluate at three authoring resolutions",
+    "Hexagonal Cells script preserves the original QuickJS raster without changing the timeout policy"
+  ],
+  "settlement-layout.test.mjs": [
+    "Settlement Layout yields four deterministic disjoint binary masks without changing terrain",
+    "Settlement Layout seed, style, size, density and widths affect the planned masks",
+    "Settlement Layout aligns differently sized masks and respects allowed and excluded samples",
+    "Settlement Layout removes whole intersected lots without cutting a building",
+    "Settlement Layout supports independent mask resolution and rectangular terrain",
+    "Settlement Layout rejects invalid controls",
+    "Settlement Layout connects all outputs, preserves save loading and clears masks on bypass",
+    "Settlement Layout native resample regenerates its layout with connected optional inputs"
   ]
 }

@@ -13,7 +13,7 @@ export const scriptExamples = [
     ['Terrain', 'Dunes', 'Curved sand ridges.', 'return 0.4+0.15*Math.sin(35*x+3*Math.sin(y*9));'],
     ['Patterns', 'Checkerboard', 'Alternating raised tiles.', 'return (Math.floor(x*8)+Math.floor(y*8))%2 ? 0.7 : 0.3;'],
     ['Patterns', 'Interference', 'Crossing wave fields.', 'return 0.5+0.2*Math.sin(x*45)*Math.cos(y*37);'],
-    ['Patterns', 'Hexagonal Cells', 'Distance to staggered triangular lattice.', 'const u=x*10,v=y*10/Math.sqrt(3);\nconst a=Math.hypot(u-Math.round(u),(v-Math.round(v))*Math.sqrt(3));\nconst b=Math.hypot(u-0.5-Math.round(u-0.5),(v-0.5-Math.round(v-0.5))*Math.sqrt(3));\nreturn 0.2+0.6*Math.min(a,b);'],
+    ['Patterns', 'Hexagonal Cells', 'Distance to staggered triangular lattice.', 'const u=x*10,v=y*5.773502691896258;\nlet a=u-Math.round(u),b=v-Math.round(v);\nif(a<0) a=-a;\nif(b<0) b=-b;\n// The two staggered centres have equal squared distance when a+3*b=1.\nif(a+3*b>1){a=0.5-a;b=0.5-b;}\nreturn 0.2+0.6*Math.sqrt(a*a+3*b*b);'],
     ['Advanced', 'Mandelbrot', 'Bounded escape-time fractal.', 'const a=x*3.2-2.2,b=y*2.4-1.2;\nlet u=0,v=0,i=0;\nfor(;i<32 && u*u+v*v<4;i++){const t=u*u-v*v+a;v=2*u*v+b;u=t;}\nreturn i/32;'],
     ['Advanced', 'Domain Distortion', 'Warped interference.', 'const u=x+0.12*Math.sin(y*20),v=y+0.1*Math.cos(x*17);\nreturn 0.5+0.25*Math.sin(u*35)*Math.cos(v*29);'],
     ['Input Processing', 'Relief Scale', 'Connect a heightmap for meaningful results.', 'return 0.5+(height-0.5)*0.2;'],

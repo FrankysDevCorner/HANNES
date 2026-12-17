@@ -9,7 +9,7 @@ import { validateTypedResult } from "./typed-results.js";
 import { executeVectorResolutionBoundary } from "../resolution/vector-plan-execution.js";
 import { prepareNativeResampleGraph } from "../resolution/editor-native-graph.js";
 import { evaluateSeamless } from "../nodes/shared/algorithms/seamless/seamless-terrain.js";
-import { resolveGeneratedOutputs } from "../resolution/node-resolution-policy.js";
+import { resolveGeneratedOutputs, alignNodeInputs } from "../resolution/node-resolution-policy.js";
 import { getOperation, executeOperation } from "../nodes/registry.js";
 import { digestFingerprint } from "./graph-hash.js";
 
@@ -23,6 +23,11 @@ export function bypassInput(definition) {
 }
 
 function bypassValues(definition, inputs, parameters) {
+  // A mask-only layout has no terrain output to pass through.
+  if (definition.type === "settlement-layout" && inputs.heightmap) {
+    const {width,height}=alignNodeInputs(definition.type,{heightmap:inputs.heightmap},parameters).heightmap;
+    return definition.outputs.map(port=>[port.id,{width,height,data:new Float32Array(width*height),metadata:{kind:port.id==="buildings"?"building-mask":port.id==="roads"?"road-mask":port.id+"-mask"}}]);
+  }
   if (["building-pad","road-path","river-path","bridge-anchors","settlement","exclusion-zone"].includes(definition.type) && inputs.heightmap) {
     const source = inputs.heightmap;
     const mask = {width:source.width,height:source.height,data:new Float32Array(source.data.length),
