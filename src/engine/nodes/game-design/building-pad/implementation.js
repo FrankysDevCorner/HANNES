@@ -28,6 +28,16 @@ export function buildingPad(field, parameters = {}) {
   const target = p.target === "Auto" ? Math.max(0, Math.min(1, sampleHeight(field, p.x, p.y))) : p.height;
   if (!Number.isFinite(target)) throw new RangeError("Invalid terrain height at pad centre.");
   if (p.placed) {
+    applyPad(field,p,target,terrain,mask);
+  }
+  const result = (data, kind) => ({ width, height, data,
+    metadata: { ...field.metadata, operation: "building-pad", kind, padHeight: target } });
+  return { heightmap: result(terrain, "terrain"), mask: result(mask, "pad-mask") };
+}
+
+// Shared bounded footprint kernel; callers allocate their output grids once.
+export function applyPad(field,p,target,terrain,mask) {
+  const {width,height}=field;
     const { c, s, cx, cy, a, b, fade } = padFrame(field, p);
     const rx = Math.abs(c) * a + Math.abs(s) * b + fade;
     const ry = Math.abs(s) * a + Math.abs(c) * b + fade;
@@ -42,11 +52,7 @@ export function buildingPad(field, parameters = {}) {
         const t = d <= 1e-10 ? 0 : d / fade;
         const i = y * width + x;
         mask[i] = 1 - t * t * (3 - 2 * t);
-        terrain[i] = t === 0 ? target : data[i] + (target - data[i]) * mask[i];
+        terrain[i] = t === 0 ? target : field.data[i] + (target - field.data[i]) * mask[i];
       }
     }
-  }
-  const result = (data, kind) => ({ width, height, data,
-    metadata: { ...field.metadata, operation: "building-pad", kind, padHeight: target } });
-  return { heightmap: result(terrain, "terrain"), mask: result(mask, "pad-mask") };
 }

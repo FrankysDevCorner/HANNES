@@ -1,6 +1,6 @@
 import { resolutionDescriptor } from "../../engine/resolution/resolution-descriptor.js";
 export const prefixOf = path => path ? path+'/' : '';
-const rootJob = key => ['main','pad','field','reference'].includes(key);
+const rootJob = key => ['main','pad','field','reference','settlement-status'].includes(key);
 const priority = key => key === 'main' ? 3 : key.startsWith('preview:') ? 2 : 1;
 
 export function indexResolutionProfiles(entries) {

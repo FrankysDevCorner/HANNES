@@ -1,4 +1,4 @@
-import { validPoints } from "../nodes/game-design/road-path/definition.js";
+import { validPlacementPoints, pointPlacementTypes } from "../nodes/game-design/placement.js";
 import { parameterTargets, mappedParameterValue, numericParameter } from "./parameter-links.js";
 import { getOperation } from "../nodes/registry.js";
 import { evaluateGraph } from "../core/graph.js";
@@ -24,7 +24,7 @@ export function expandGroups(graph, groups = [], requestedOutputs = null) {
   requireValid(Array.isArray(groups), "groups must be an array");
   const templates = new Map();
   function checkRoad(n) {
-    if (["road-path","river-path"].includes(n.type)) requireValid(validPoints(n.parameters?.points), n.type === "river-path" ? "invalid river points" : "invalid road points");
+    if (pointPlacementTypes.includes(n.type)) requireValid(validPlacementPoints(n.type,n.parameters?.points), n.type === "river-path" ? "invalid river points" : n.type === "road-path" ? "invalid road points" : "invalid "+n.type+" points");
   }
   graph.nodes.forEach(checkRoad);
   for (const group of groups) {
@@ -149,7 +149,7 @@ export function expandGroups(graph, groups = [], requestedOutputs = null) {
           id: `${prefix}${node.id}`,
           ...(node.type === "world" ? {worldContext:{graph:localGraph,groups,...(Array.isArray(node.parameters?.worldInputs)?{worldId:node.id}:{})}} : {}),
           parameters: { ...node.parameters, ...plainOverrides,
-            ...(["road-path","river-path"].includes(node.type) ? {points: structuredClone(node.parameters.points)} : {}),
+            ...(pointPlacementTypes.includes(node.type) ? {points: structuredClone(node.parameters.points)} : {}),
             ...(scriptControls !== undefined ? {scriptControls} : {}) },
         });
       }

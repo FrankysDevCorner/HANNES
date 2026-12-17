@@ -5,7 +5,7 @@ on:
       release_tag:
         description: Existing stable release tag
         required: true
-        default: v1.5.5
+        default: v1.6.0
         type: string
       upload_to_itch:
         description: Explicitly upload after successful checks

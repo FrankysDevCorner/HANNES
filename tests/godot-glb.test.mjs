@@ -88,16 +88,17 @@ test('Godot single mesh remains the default and preserves collision naming', () 
     assert.deepEqual(bytes, terrainGlb(terrain, { chunkGrid: 1 }));
     assert.equal(parse(bytes).json.nodes[0].name, 'Terrain-col');
     assert.equal(parse(terrainGlb(terrain, { collision: false })).json.nodes[0].name, 'Terrain');
-    assert.deepEqual(TERRAIN_CHUNK_GRIDS, [1, 2, 4, 8]);
+    assert.deepEqual(TERRAIN_CHUNK_GRIDS, [1, 2, 4, 8, 16]);
 });
 
 test('Godot chunks retain every triangle, normal and global UV on uneven rectangular grids', () => {
     const terrain = field(18, 13), before = terrain.data.slice();
     const single = parse(terrainGlb(terrain, { size: 235, amplitude: 1.7 }));
-    for (const grid of [2, 4, 8]) {
+    for (const grid of [2, 4, 8, 16]) {
         const chunks = parse(terrainGlb(terrain, { size: 235, amplitude: 1.7, chunkGrid: grid }));
         compare(terrain, grid, single, chunks);
-        assert.equal(new Set(chunks.json.nodes.map(n => n.name)).size, grid * grid);
+        const { columns, rows } = terrainMeshLayout(terrain, grid);
+        assert.equal(new Set(chunks.json.nodes.map(n => n.name)).size, columns * rows);
         assert.ok(chunks.json.nodes.every(n => n.name.endsWith('-col')));
     }
     assert.deepEqual(terrain.data, before);
@@ -105,7 +106,7 @@ test('Godot chunks retain every triangle, normal and global UV on uneven rectang
 
 test('Godot chunks share one embedded PBR material and texture set', () => {
     const terrain = field(17, 15);
-    const image = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64'));
+    const image = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAHUlEQVR4nGNkYEgRZGAgHrEwCDKQBEY1jGoYOhoAC/ECoGoffgAAAAAASUVORK5CYII=', 'base64'));
     const images = { albedo: image, normal: image, metallicRoughness: image };
     const single = parse(terrainGlb(terrain, { collision: false, images }));
     const chunks = parse(terrainGlb(terrain, { collision: false, images, chunkGrid: 8 }));
@@ -123,13 +124,13 @@ test('Godot chunks share one embedded PBR material and texture set', () => {
 test('Godot chunk grid clamps to tiny and low-poly terrain cells', () => {
     for (const terrain of [field(3, 5), field(93, 65, { lowPolyCells: 4 }), field(2, 2)]) {
         const single = parse(terrainGlb(terrain));
-        const layout = terrainMeshLayout(terrain, 8);
-        const chunks = parse(terrainGlb(terrain, { chunkGrid: 8 }));
-        assert.equal(layout.columns, Math.min(8, layout.segmentsX));
-        assert.equal(layout.rows, Math.min(8, layout.segmentsY));
-        compare(terrain, 8, single, chunks);
+        const layout = terrainMeshLayout(terrain, 16);
+        const chunks = parse(terrainGlb(terrain, { chunkGrid: 16 }));
+        assert.equal(layout.columns, Math.min(16, layout.segmentsX));
+        assert.equal(layout.rows, Math.min(16, layout.segmentsY));
+        compare(terrain, 16, single, chunks);
     }
-    for (const grid of [0, 3, 16, 2.5, '8', NaN])
+    for (const grid of [0, 3, 32, 2.5, '8', NaN])
         assert.throws(() => terrainGlb(field(3, 3), { chunkGrid: grid }), /layout/);
 });
 
@@ -144,4 +145,18 @@ test('Godot 2048 terrain retains the capped mesh and switches to compact indices
     const medium = parse(terrainGlb(terrain, { collision: false, chunkGrid: 4 }));
     compare(terrain, 4, single, medium);
     assert.ok(medium.json.meshes.every(m => medium.json.accessors[m.primitives[0].indices].componentType === 5125));
+});
+
+test('Godot 4096 terrain offers 256 chunks without changing the existing mesh cap or topology', () => {
+    const terrain = field(4096, 4096);
+    const single = parse(terrainGlb(terrain, { collision: false }));
+    const coarse = parse(terrainGlb(terrain, { collision: false, chunkGrid: 8 }));
+    const fine = parse(terrainGlb(terrain, { collision: true, chunkGrid: 16 }));
+    assert.deepEqual(terrainMeshLayout(terrain, 16), { segmentsX: 1024, segmentsY: 1024, columns: 16, rows: 16 });
+    assert.equal(fine.json.meshes.length, 256);
+    assert.ok(fine.json.nodes.every(n => n.name.endsWith('-col')));
+    assert.ok(fine.json.meshes.every(m => fine.json.accessors[m.primitives[0].indices].componentType === 5123));
+    compare(terrain, 8, single, coarse);
+    compare(terrain, 16, single, fine);
+    assert.equal(fine.json.meshes.reduce((sum,m)=>sum+fine.json.accessors[m.primitives[0].indices].count/3,0),2097152);
 });

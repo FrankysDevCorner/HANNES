@@ -121,7 +121,7 @@ const operationTypeOrder = [
     "reroute-material",
     "resolution-resample",
     "terrain-composer", "world", "mesa", "badlands", "alluvial-fan", "river-delta", "sediment-deposition", "fjord", "atoll-archipelago", "coastal-erosion", "alien-terrain", "crystal-landscape", "reality-warp", "material-definition", "material-blend", "advanced-biome-designer",
-    "heightmap-to-layer-map", "layer-map-to-heightmap", "stylized-material", "voxel-terrain", "building-pad", "road-path", "river-path"
+    "heightmap-to-layer-map", "layer-map-to-heightmap", "stylized-material", "voxel-terrain", "building-pad", "road-path", "river-path", "exclusion-zone", "bridge-anchors", "settlement"
 ];
 const nodeModules = [generators, modifiers, math_values, filters, masks, materials, compositing, output, other, gameDesign];
 const rawDefinitions = nodeModules.flatMap((module) => module.definitions).map(def => ({...def, parameters: resolutionParameters(def)}));

@@ -1,3 +1,5 @@
+import { planSettlementStatus, finishSettlementStatus } from "../../properties/terrain/settlement-status.js";
+import { terrainPlacementTypes } from "../../../engine/nodes/game-design/placement.js";
 import { clearResolutionReadouts, updateResolutionReadouts } from "../../graph/resolution-readouts.js";
 import { instanceKey, terrainScope } from "../../app/terrain-scope.js";
 import { nodePreviewGraph } from "../../graph/node-preview-graph.js";
@@ -85,7 +87,7 @@ export function evaluate({ reuseMain = false } = {}) {
   const pad = editorState.padEdit;
   const direct = editorState.graph.connections.find(c => c.to.node === editorState.selectedMainOutputId &&
     c.to.input === "heightmap" && c.from.output === "heightmap");
-  const directPad = editorState.graph.nodes.find(n => n.id === direct?.from.node && ["building-pad","road-path","river-path"].includes(n.type));
+  const directPad = editorState.graph.nodes.find(n => n.id === direct?.from.node && terrainPlacementTypes.includes(n.type) && n.type !== "exclusion-zone");
   editorState.padSample = null;
   const fieldNode = editorState.brushEdit || (pad?.type === "spline" ? pad : null);
   const expanded = !!editorState.activeGroupId && !!(fieldNode || pad);
@@ -109,9 +111,15 @@ export function evaluate({ reuseMain = false } = {}) {
     let syntheticId = "__pad_surface__";
     const ids = new Set(surfaceGraph.nodes.map(n => n.id));
     while (ids.has(syntheticId) || ids.has(syntheticId + "_magnitude")) syntheticId += "_";
-    jobs.push({ key: "pad", expanded, phase: pad.type === "river-path" ? "River Path" : pad.type === "road-path" ? "Road / Path" : "Building Pad", outputNodeId: syntheticId,
-      graph: nodePreviewGraph(surfaceGraph, instanceKey(pad.id), { syntheticId, groups: editorState.groups }) });
+    const graph = nodePreviewGraph(surfaceGraph, instanceKey(pad.id), { syntheticId, groups: editorState.groups });
+    if(pad.type==="exclusion-zone") {
+      const reference=surfaceGraph.connections.find(c=>c.to.node===instanceKey(pad.id) && c.to.input==="heightmap");
+      if(reference) graph.connections[graph.connections.length-1]={from:reference.from,to:{node:syntheticId,input:"heightmap"}};
+    }
+    jobs.push({ key:"pad",expanded,phase: pad.type === "river-path" ? "River Path" : pad.type === "road-path" ? "Road / Path" : pad.type === "building-pad" ? "Building Pad" : pad.type === "bridge-anchors" ? "Bridge Anchors" : pad.type === "settlement" ? "Settlement" : "Exclusion Zone",outputNodeId:syntheticId,graph });
   }
+  const settlementStatus=planSettlementStatus(pad,retained);
+  if(settlementStatus?.job) jobs.push(settlementStatus.job);
   const graphScope = visibleGraph();
   const instancePath = navigationStack.map(item => item.instanceId);
   const updateResolutions = results => updateResolutionReadouts(graphScope,instancePath.join('/'),
@@ -133,6 +141,7 @@ export function evaluate({ reuseMain = false } = {}) {
     insights.rows.push(...retainedRows);
     updateHighlights([retained]);
     updateResolutions([retained]);
+    finishSettlementStatus(settlementStatus,[retained]);
     drawWires();
     showPerformance([], null, "none", insights);
     return;
@@ -142,6 +151,7 @@ export function evaluate({ reuseMain = false } = {}) {
     scheduler.cancel();
     cancelScriptEvaluation();
     updateHighlights([]);
+    finishSettlementStatus(settlementStatus,[]);
     drawWires();
     document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "failed" } }));
     showBusy();
@@ -162,7 +172,8 @@ export function evaluate({ reuseMain = false } = {}) {
     showBusy();
     updateHighlights(retained ? [...results, retained] : results);
     updateResolutions(retained ? [...results, retained] : results);
-    document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: results.some(entry => entry.error) || !retained && !results.some(entry => ["main","pad","field"].includes(entry.key) && entry.result) ? "failed" : "complete" } }));
+    finishSettlementStatus(settlementStatus,retained ? [...results,retained] : results);
+    document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: results.some(entry => entry.error) || !retained && !results.some(entry => (["main","pad","field"].includes(entry.key) && entry.result || entry.key==="settlement-status" && (entry.profile || entry.resolutionProfile))) ? "failed" : "complete" } }));
     const trace = [];
     const comparisonResults = { ...comparison.errors };
     let main = retained;

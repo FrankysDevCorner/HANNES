@@ -1,3 +1,5 @@
+import { renderSettlementStatus } from "./terrain/settlement-status.js";
+import { pointPlacementTypes } from "../../engine/nodes/game-design/placement.js";
 import { hybridGenerators } from "../../engine/resolution/node-resolution-policy.js";
 import { groupById, visibleGraph } from "../groups/group-navigation.js";
 import { renderRoadPoints } from "../../viewer/road-path.js";
@@ -35,6 +37,7 @@ export function renderNodeProperties(id, pane) {
     const node = nodeAt(id), def = nodeDefinition(node);
     // Selected-node inspector: controls live in the dedicated Properties panel.
     renderTitleFields(pane, node, def);
+    if (node.type === "settlement") renderSettlementStatus(node,pane);
     renderPresets(pane, node, def);
     if (node.type === "script-heightmap") {
         const button = document.createElement("button");
@@ -116,7 +119,7 @@ export function renderNodeProperties(id, pane) {
             if (p.id === "cells" && node.parameters.style !== "Low Poly")
                 continue;
         }
-        if (["road-path","river-path"].includes(node.type) && p.id === "points") {
+        if (pointPlacementTypes.includes(node.type) && p.id === "points") {
             renderRoadPoints(node, pane);
             continue;
         }

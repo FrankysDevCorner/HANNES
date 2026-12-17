@@ -23,11 +23,14 @@ export function bypassInput(definition) {
 }
 
 function bypassValues(definition, inputs, parameters) {
-  if (["building-pad","road-path","river-path"].includes(definition.type) && inputs.heightmap) {
+  if (["building-pad","road-path","river-path","bridge-anchors","settlement","exclusion-zone"].includes(definition.type) && inputs.heightmap) {
     const source = inputs.heightmap;
     const mask = {width:source.width,height:source.height,data:new Float32Array(source.data.length),
-      metadata:{kind:definition.type === "river-path" ? "river-mask" : definition.type === "road-path" ? "road-mask" : "pad-mask"}};
-    return Object.entries(resolveGeneratedOutputs(definition.type,{heightmap:source,mask},parameters));
+      metadata:{kind:({"river-path":"river-mask","road-path":"road-mask","bridge-anchors":"anchor-mask","settlement":"building-mask","exclusion-zone":"exclusion-mask"})[definition.type] ?? "pad-mask"}};
+    const values = definition.type === "exclusion-zone"
+      ? {mask,allowed:{...mask,data:new Float32Array(source.data.length).fill(1),metadata:{kind:"allowed-mask"}}}
+      : {heightmap:source,mask};
+    return Object.entries(resolveGeneratedOutputs(definition.type,values,parameters));
   }
   return new Map(definition.outputs.map((output) => {
     const input = definition.inputs.find((port) => port.type === output.type && inputs[port.id] !== undefined);
@@ -341,6 +344,10 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
       inputResolution:portResolutions(Object.entries(inputs)),
       outputResolution:portResolutions(values),
       ...(isPreviewTarget(node) ? {terminalResolution:resolutionDescriptor(result)} : {}),
+      ...(node.type==="settlement" && !bypassed && !noData &&
+        Array.isArray(result?.heightmap?.metadata?.settlementPads)
+        ? {settlementStatus:{placed:result.heightmap.metadata.settlementPads.length,
+            requested:node.parameters?.count ?? 8}} : {}),
     });
     for (const [portId, value] of values) {
       const port = definition.outputs.find((p) => p.id === portId);
