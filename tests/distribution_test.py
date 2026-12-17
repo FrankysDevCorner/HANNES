@@ -45,7 +45,7 @@ const hex=executeOperation('hex-grid',{}, {resolution:32,seed:42});
 const layout=executeOperation('settlement-layout',{heightmap:r.nodeOutputs.get('n').get('heightmap')},{seed:42});
 console.log(JSON.stringify([listOperations(),Array.from(r.nodeOutputs.get('n').get('heightmap').data),Object.fromEntries(Object.entries(hex).map(([id,map])=>[id,Array.from(map.data)])),Object.fromEntries(Object.entries(layout).map(([id,map])=>[id,Array.from(map.data)]))]));'''
                 def run(path):
-                    return subprocess.check_output(['node','--experimental-default-type=module','--input-type=module','-e',code],cwd=path)
+                    return subprocess.check_output(['node','--input-type=module','-e',code],cwd=path)
                 self.assertEqual(run(ROOT),run(target))
 
 if __name__ == '__main__':

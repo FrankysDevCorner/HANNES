@@ -2,6 +2,15 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.7.1] — Stable · Build 42.1.0.48
+
+**Maintenance & Quality**
+
+- Simplified five engine adapters and removed duplicate node declarations, unused imports and inactive editor code.
+- Fixed the regression and distribution runners on Node.js 24 and updated the test inventory documentation.
+
+The 126 registered node types, project format 3, browser storage keys and export formats are unchanged. Projects saved with 1.7.0 remain compatible.
+
 ## [1.7.0] — Stable · Build 42.1.0.47
 
 **Hex Grid & Settlement Layout**

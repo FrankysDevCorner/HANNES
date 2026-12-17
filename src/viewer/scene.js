@@ -41,10 +41,7 @@ export function init3D() {
   // Render only while the preview is actually on screen and the tab is active.
   // IntersectionObserver also catches dock panels hidden via CSS.
   const preview = $("three");
-  const observer = new IntersectionObserver(entries => {
-    previewVisible = entries[0]?.isIntersecting ?? false;
-    syncRenderLoop();
-  });
+  const observer = new IntersectionObserver(syncRenderLoop);
   observer.observe(preview);
   document.addEventListener("visibilitychange", () => { resize(); syncRenderLoop(); });
   window.addEventListener("pageshow", resize);
@@ -63,7 +60,6 @@ export function resize() {
   syncRenderLoop();
 }
 
-let previewVisible = true;
 let failed = false, recoveryAttempts = 0, lastRecovery = -Infinity;
 function recoverRenderer(manual) {
   lastRecovery = performance.now(); recoveryAttempts++;

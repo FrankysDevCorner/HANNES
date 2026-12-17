@@ -1,4 +1,4 @@
-"""Optional browser smoke checks; run from any directory with Playwright installed."""
+"""Required editor smoke checks. Run with Playwright installed."""
 import functools
 import json
 import os

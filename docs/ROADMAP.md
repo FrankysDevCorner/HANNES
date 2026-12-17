@@ -4,14 +4,20 @@ Planning snapshot: 2026-12-17. This is a living planning document, not a deliver
 
 **Easy to learn. Powerful by design.** HANNES is a free, local-first procedural terrain studio, with an emphasis on understandable workflows and productive game-development exports.
 
-## 1.7.0 — Release scope
+## 1.7.1 — Maintenance & Quality
+
+- [x] Remove unused editor code and simplify the internal adapter imports.
+- [x] Check registry compatibility and restore test runner support for Node.js 24.
+- [x] Preserve project format 3 and the existing feature set.
+
+## 1.7.0 — Released
 
 - [x] Native hexagonal grid generator and two editable starter templates.
 - [x] Native settlement plan generator and three compact Game Design templates.
 - [x] Optimized Hexagonal Cells script example; unchanged script isolation.
 - [x] Fix contextual 3D toolbar overflow.
 - [x] Maintainer acceptance of the development package.
-- Full hosted CI and final maintainer authorization are required before publication.
+- [x] Published after maintainer approval and hosted regression checks.
 
 ## 1.6.0 — Release scope
 

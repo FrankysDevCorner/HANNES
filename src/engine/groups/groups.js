@@ -15,7 +15,6 @@ import { normalizeScriptControls } from "../script/script-controls.js";
 function requireValid(condition, message) {
   if (!condition) throw new Error(`invalid group: ${message}`);
 }
-const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 export function expandGroups(graph, groups = [], requestedOutputs = null) {
   requireValid(
     graph && Array.isArray(graph.nodes) && Array.isArray(graph.connections),

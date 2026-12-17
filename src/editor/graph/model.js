@@ -9,7 +9,6 @@ import { removeParameterTargets } from "../../engine/groups/parameter-links.js";
 import { exposePort, unexposePort } from "../../engine/groups/group-ports.js";
 import { expandGroups } from "../../engine/groups/groups.js";
 import {
-  $,
   defs,
   positions,
   groupLayouts, groupPreviews, groupViewports, boundaryPositions,
@@ -135,7 +134,6 @@ export function toggleExposedPort(nodeId, portId, side) {
   const group = groupById(editorState.activeGroupId);
   if (side === "input" && nodeAt(nodeId)?.type === "world" && Array.isArray(nodeAt(nodeId).parameters?.worldInputs)) return setMessage("Wired World inputs cannot be exposed yet.",true);
   const existing = exposedPort(nodeId, portId, side);
-  let error = null;
   const ok = commitGroupEdit(() => {
     if (existing)
       unexposePort(

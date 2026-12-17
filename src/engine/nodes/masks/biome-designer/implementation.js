@@ -7,11 +7,6 @@ export const BIOME_DEFAULTS = [
 ];
 export const MAX_BIOMES = 8;
 const clamp01 = value => Math.max(0, Math.min(1, value));
-// Continuous, deterministic angular distortion: no random state, no seams.
-function naturalRadius(angle, roughness, seed) {
-    const wave = .52 * Math.sin(3 * angle + seed * 1.7) + .3 * Math.sin(7 * angle - seed * 2.3) + .18 * Math.sin(13 * angle + seed * .9);
-    return Math.max(.35, 1 + roughness * .72 * wave);
-}
 export function biomeConfig(p = {}) {
     const source = Array.isArray(p.biomes) ? p.biomes : BIOME_DEFAULTS.map((d, i) => ({
         name: p[`biome${i + 1}Name`] ?? d.name, height: p[`biome${i + 1}Height`] ?? d.height,

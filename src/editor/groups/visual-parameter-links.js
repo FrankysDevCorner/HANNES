@@ -1,6 +1,6 @@
 /** Visual parameter controls are an editor overlay, separate from terrain edges. */
 import { raiseConnectedNodes, applyNodeStack } from "../graph/node-stack.js";
-import { editorState, nodesLayer, positions, selection } from "../app/state.js";
+import { editorState, nodesLayer, positions } from "../app/state.js";
 import { groupById } from "./group-navigation.js";
 import { parameterTargets, numericParameter } from "../../engine/groups/parameter-links.js";
 import {
