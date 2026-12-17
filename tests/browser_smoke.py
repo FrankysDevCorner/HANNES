@@ -1874,7 +1874,11 @@ class BrowserSmoke(unittest.TestCase):
 
     def test_startup(self):
         expect(self.page.locator('#node-palette-search')).to_be_visible()
-        expect(self.page.locator('.graph-brand')).to_contain_text('v1.5.6 · Stable · Build 42.1.0.40')
+        expected = self.page.evaluate("""async () => {
+            const { RELEASE } = await import('/src/shared/release-info.js');
+            return `v${RELEASE.version} · ${RELEASE.channel} · Build ${RELEASE.build}`;
+        }""")
+        expect(self.page.locator('.graph-brand')).to_contain_text(expected)
 
     def test_asset_preview_sizes(self):
         p = self.page
