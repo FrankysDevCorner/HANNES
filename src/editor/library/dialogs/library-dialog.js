@@ -1,3 +1,4 @@
+import { fitGraph } from "../../graph/view-transform.js";
 import { openTemplateDialog } from "./custom-node-dialog.js";
 import { libraryDialog, libraryConfirm } from "../../shared/dialogs/form-dialog.js";
 import { referencesAsset } from "../../assets/asset-resolver.js";
@@ -29,6 +30,7 @@ export function insertLibraryEntry(entry, mode = "group", { singleRow = false } 
   try {
     if (starterTemplates.includes(entry)) entry = materializeTemplateResolution(entry);
     const parent = visibleGraph();
+    const wasEmpty = parent.nodes.length === 0;
     const id = uid();
     const x = Math.max(
       0,
@@ -82,8 +84,12 @@ export function insertLibraryEntry(entry, mode = "group", { singleRow = false } 
     const rootDef = entry.groups.find((g) => g.id === entry.rootGroupId);
     nodes.forEach((n, i) => {
       const p = singleRow ? { x: i * 305, y: 0 } : insertLayout?.[rootDef.nodes[i]?.id];
-      const terminalPosition = entry.showcase && terminal && n.id === terminal.node.id
-        ? { x: mode === "nodes" && insertLayout ? Math.max(0, ...Object.values(insertLayout).map(p => p.x)) + 320 : 320, y: 0 }
+      const terminalPosition = terminal && n.id === terminal.node.id
+        ? (mode === "nodes" && insertLayout && entry.templateTerminal?.layout
+            ? entry.templateTerminal.layout
+            : entry.showcase
+              ? { x: mode === "nodes" && insertLayout ? Math.max(0, ...Object.values(insertLayout).map(p => p.x)) + 320 : 320, y: 0 }
+              : null)
         : null;
       positions.set(
         n.id,
@@ -96,7 +102,17 @@ export function insertLibraryEntry(entry, mode = "group", { singleRow = false } 
     }
     if (terminal) editorState.selectedMainOutputId = terminal.node.id;
     render();
-    select(nodes[0]?.id ?? null);
+    const focus = wasEmpty && mode === "nodes" && entry.focusType
+      ? nodes.find(n=>n.type===entry.focusType)
+      : null;
+    select(focus?.id ?? nodes[0]?.id ?? null);
+    if (focus && !editorState.activeGroupId) {
+      fitGraph();
+      // The canvas uses its own viewport transform, not DOM scroll offsets.
+      // Browser focus/scroll anchoring can leave an offset after insertion.
+      stage.scrollLeft = 0;
+      stage.scrollTop = 0;
+    }
     evaluate();
     commitHistory(before);
     setMessage(
@@ -329,8 +345,17 @@ function libraryItem(entry, { savedIndex = null } = {}) {
     const button = document.createElement("button");
     button.textContent = text;
     button.onclick = () => {
+      const guided = mode === "nodes" && entry.focusType && !editorState.activeGroupId && !visibleGraph().nodes.length;
       insertLibraryEntry(entry, mode);
       closeLibrary();
+      if (guided) requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        // Wait until the modal has closed and focus/scroll anchoring has settled.
+        if (visibleGraph().nodes.some(n=>n.type===entry.focusType)) {
+          stage.scrollLeft = 0;
+          stage.scrollTop = 0;
+          fitGraph();
+        }
+      }));
     };
     actions.append(button);
   };

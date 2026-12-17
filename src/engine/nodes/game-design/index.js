@@ -1,3 +1,5 @@
+import {definition as layoutDefinition} from "./settlement-layout/definition.js";
+import {settlementLayout} from "./settlement-layout/implementation.js";
 import {definition as exclusion} from "./exclusion-zone/definition.js";
 import {exclusionZone} from "./exclusion-zone/implementation.js";
 import {definition as bridge} from "./bridge-anchors/definition.js";
@@ -11,8 +13,9 @@ import { definition } from "./building-pad/definition.js";
 import { buildingPad } from "./building-pad/implementation.js";
 import { requireInput } from "../require-input.js";
 
-export const definitions = [definition, road, river, exclusion, bridge, settlementDefinition];
+export const definitions = [definition, road, river, exclusion, bridge, settlementDefinition, layoutDefinition];
 export const executors = {
+  "settlement-layout": (inputs,params)=>settlementLayout(requireInput(inputs,"heightmap"),inputs.area,inputs.exclusion,params),
   "exclusion-zone": (inputs,params)=>exclusionZone(requireInput(inputs,"heightmap"),params),
   "bridge-anchors": (inputs,params)=>bridgeAnchors(requireInput(inputs,"heightmap"),params),
   "settlement": (inputs,params)=>settlement(requireInput(inputs,"heightmap"),params),

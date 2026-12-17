@@ -385,6 +385,20 @@ DETAILS['settlement'] = {
       points:'Editable polygon boundary; sites and transitions stay inside it on the sampled grid.'}
 };
 
+DETAILS['settlement-layout'] = {
+    example:'Noise → Settlement Layout → Terrain Output (Simple)',
+    tips:'Start with only a Terrain connection. Inspect the four outputs separately; white means selected. Area Mask (white is allowed) positions the settlement using the bounding box of the selected area; Exclusion Mask (white is blocked) removes roads, plaza and lots. The plaza and roads can be clipped or disconnected by these masks. Building footprints are accepted only if completely inside the permitted sampled area. Heights are unchanged: use existing slope or terrain masks to avoid unsuitable sites.',
+    parameterNotes:{
+        seed:'Reproducible street layout and lot selection.',
+        style:'Organic uses curved streets and varied, rotated footprints. Regular uses straight streets and aligned footprints.',
+        size:'Diameter relative to the shorter terrain span, or the shorter side of the Area Mask bounding box.',
+        density:'Fraction of candidate lots to attempt. Fewer may fit; zero leaves only streets and the plaza.',
+        buildingSize:'Nominal building width as a percentage of the settlement diameter. Also changes the block spacing.',
+        roadWidth:'Nominal street width as a percentage of the settlement diameter.',
+        maskResolution:'All four masks use the same grid. Input inherits terrain resolution, or choose an independent mask width. The terrain itself is unchanged.'
+    }
+};
+
 // Resolution is a shared contract, with distinct roles for terrain and masks.
 for (const type of ['building-pad','road-path','river-path','exclusion-zone','bridge-anchors','settlement']) {
     DETAILS[type].parameterNotes.maskResolution = type==='exclusion-zone'

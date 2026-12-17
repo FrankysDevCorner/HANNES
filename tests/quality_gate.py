@@ -11,7 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = {
-    'engine': ('engine.test.mjs', 'naming.test.mjs', 'building-pad.test.mjs', 'road-path.test.mjs', 'godot-glb.test.mjs', 'export-modes.test.mjs', 'resolution-policy.test.mjs', 'game-design-r2.test.mjs'),
+    'engine': ('engine.test.mjs', 'naming.test.mjs', 'building-pad.test.mjs', 'road-path.test.mjs', 'godot-glb.test.mjs', 'export-modes.test.mjs', 'resolution-policy.test.mjs', 'game-design-r2.test.mjs', 'hex-grid.test.mjs', 'settlement-layout.test.mjs'),
     'deployment': ('deployment_security',),
     'browser': ('script_isolation_browser', 'script_permissions_browser', 'naming_browser'),
     'smoke': ('browser_smoke',),

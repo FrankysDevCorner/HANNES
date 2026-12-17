@@ -9,7 +9,7 @@ export const hybridGenerators = new Set([
   'math-expression', 'field-painter', 'spline', 'image-guided-terrain',
   'ridged-mountains', 'fault-lines',
 ]);
-const maskGenerators = new Set(['building-pad', 'road-path', 'river-path', 'exclusion-zone', 'bridge-anchors', 'settlement']);
+const maskGenerators = new Set(['building-pad', 'road-path', 'river-path', 'exclusion-zone', 'bridge-anchors', 'settlement', 'settlement-layout']);
 const terrainOutputs = new Set(['output', 'terrain-output-simple', 'terrain-output-material']);
 const sizes = ['Input', '128', '256', '512', '1024', '2048', '4096'];
 const sizeParameter = (id, label) => ({id, label, type:'enum', default:'Input', options:[...sizes]});
@@ -20,7 +20,7 @@ const equalInputs = {
   'material-merge': ['a','b'], 'material-blend': ['a','b'],
 };
 const primaryInputs = {
-  'inverse-erosion': 'heightmap', 'vector-warp': 'heightmap',
+  'settlement-layout': 'heightmap', 'inverse-erosion': 'heightmap', 'vector-warp': 'heightmap',
   'procedural-material-distribution': 'heightmap', 'material-apply': 'heightmap',
   'biome-material-blend': 'base', 'material-mask': 'material',
   'biome-designer': 'heightmap', 'domain-warp': 'a', 'advanced-biome-designer': 'heightmap',
@@ -102,6 +102,14 @@ export function alignNodeInputs(type, inputs, parameters={}) {
   if (terrainOutputs.has(type)) {
     if (parameters.outputResolution != null && parameters.outputResolution !== 'Input')
       aligned.heightmap = resizeWidth(inputs.heightmap,parameters.outputResolution);
+    return aligned;
+  }
+  // The layout generates only masks; author them directly on the selected
+  // grid rather than interpolating already rasterized building footprints.
+  if (type === 'settlement-layout' && parameters.maskResolution != null && parameters.maskResolution !== 'Input') {
+    const target = resizeWidth(inputs.heightmap,parameters.maskResolution);
+    if (raster(target)) for (const [port,value] of Object.entries(inputs))
+      if (raster(value)) aligned[port] = port === 'heightmap' ? target : resizeRaster(value,target.width,target.height);
     return aligned;
   }
   const equal = equalInputs[type], primary = primaryInputs[type];

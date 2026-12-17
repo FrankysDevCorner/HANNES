@@ -74,10 +74,11 @@ function buildLandscape(spec) {
       last, output: "heightmap"    
 };
   }
-  const nodes = spec.nodes.map(([type, parameters], i) => ({
+  const nodes = spec.nodes.map(([type, parameters, title], i) => ({
     id: `step-${i + 1}`,
     type,
     parameters,
+    ...(title ? {title} : {}),
   }));
   const dependencies = [];
   if (spec.nested) {
@@ -124,12 +125,15 @@ function buildLandscape(spec) {
   );
   const hasEmbeddedTerrainOutput = nodes.some((node) => terrainOutputTypes.has(node.type));
   if (!hasEmbeddedTerrainOutput) {
-    entry.templateTerminal = spec.terminal ?? defaultTerrainOutput;
+    entry.templateTerminal = {...(spec.terminal ?? defaultTerrainOutput), ...(spec.terminalPosition ? {layout:{x:spec.terminalPosition[0],y:spec.terminalPosition[1]}} : {})};
   }
   entry.learningLevel = spec.level;
   entry.category = spec.category;
   entry.showcase = showcases.some(({ recipe }) => recipe.id === spec.id);
-  if (entry.showcase) {
+  if (spec.focusType) entry.focusType = spec.focusType;
+  if (spec.positions) {
+    entry.groups.find(g=>g.id===group.id).editorLayout = Object.fromEntries(nodes.map((n,i)=>[n.id,{x:spec.positions[i][0],y:spec.positions[i][1]}]));
+  } else if (entry.showcase) {
     // Arrange the editable workflow left to right, with parallel branches in rows.
     const depths = new Map(), rows = new Map();
     const depth = id => {

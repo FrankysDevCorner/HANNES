@@ -82,6 +82,19 @@ export const generatorsNotes = {
             "kill": "Sets the kill parameter in the Gray–Scott reaction-diffusion system."
         }
     },
+    "hex-grid": {
+        "overview": "Creates a regular hexagonal grid with deterministic flat cell elevations. The heightmap, border mask and complementary cell mask share one resolution. The masks do not change the terrain height on their own.",
+        "example": "Hex Grid Generator (Heightmap) → Stylized Material → Terrain Output; use Border Mask to blend a contrasting material along the edges.",
+        "tips": "Set Height variation to zero for a flat strategy map. Use the Cell Mask to separate raised tiles, or the Border Mask to draw a map grid. Increase resolution if fine borders are not visible. The output is a raster field, not a collection of separate hexagonal meshes or gameplay cells.",
+        "parameterNotes": {
+            "resolution": "Sets the square raster resolution for all three outputs.",
+            "seed": "Changes cell elevations without changing the grid or its masks.",
+            "cells": "Controls the nominal number of cell widths across the map.",
+            "orientation": "Switches between pointy-top and flat-top hexagons.",
+            "heightVariation": "Changes the spread of cell heights around 0.5. Zero makes every cell flat at the same elevation.",
+            "borderWidth": "Sets the border thickness on each side of an edge as a percentage of the cell apothem. Zero disables the border."
+        }
+    },
     "voronoi": {
         "overview": "Generates a cellular field using seeded feature points. The Mode parameter selects distance, cell identity, or boundary-style output; Cells per axis controls the density and Jitter controls point displacement.",
         "example": "Voronoi / Cellular → Remap → Terrain Output",

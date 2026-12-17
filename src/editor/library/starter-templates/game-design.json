@@ -730,5 +730,624 @@
       "category": "Game Design",
       "level": "Beginner"
     }
+  },
+  {
+    "order": 84,
+    "recipe": {
+      "id": "village-layout-basics",
+      "name": "Village Layout Basics",
+      "description": "Start with flat terrain and a single Settlement Layout. Change Layout or Seed. The remaining nodes only color the separate road, plaza and building masks on the original terrain.",
+      "nodes": [
+        [
+          "math-expression",
+          {
+            "expression": "0.4",
+            "resolutionMode": "Input"
+          },
+          "Flat Terrain"
+        ],
+        [
+          "settlement-layout",
+          {
+            "style": "Regular",
+            "seed": 18,
+            "size": 86,
+            "density": 90,
+            "buildingSize": 5.5,
+            "roadWidth": 1.8
+          },
+          "Settlement Layout"
+        ],
+        [
+          "combine",
+          {
+            "operation": "max"
+          },
+          "Roads + Plaza"
+        ],
+        [
+          "combine",
+          {
+            "operation": "blend",
+            "blend": 0.75
+          },
+          "Combine Plan Masks"
+        ],
+        [
+          "height-material-layers",
+          {
+            "layers": [
+              {
+                "name": "Grass",
+                "height": 0,
+                "color": "#749368"
+              },
+              {
+                "name": "Roads and Plaza",
+                "height": 0.25,
+                "color": "#e3ce9e"
+              },
+              {
+                "name": "Building Footprints",
+                "height": 0.75,
+                "color": "#a55e42"
+              }
+            ]
+          },
+          "Plan Colors"
+        ],
+        [
+          "material-apply",
+          {},
+          "Apply Plan to Terrain"
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          1,
+          "roads",
+          2,
+          "a"
+        ],
+        [
+          1,
+          "plaza",
+          2,
+          "b"
+        ],
+        [
+          2,
+          "heightmap",
+          3,
+          "a"
+        ],
+        [
+          1,
+          "buildings",
+          3,
+          "b"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          5,
+          "heightmap"
+        ],
+        [
+          4,
+          "material",
+          5,
+          "material"
+        ]
+      ],
+      "last": 5,
+      "category": "Game Design",
+      "level": "Beginner",
+      "positions": [
+        [
+          0,
+          0
+        ],
+        [
+          300,
+          0
+        ],
+        [
+          600,
+          0
+        ],
+        [
+          900,
+          0
+        ],
+        [
+          600,
+          235
+        ],
+        [
+          900,
+          235
+        ]
+      ],
+      "terminalPosition": [
+        900,
+        420
+      ],
+      "focusType": "settlement-layout"
+    }
+  },
+  {
+    "order": 85,
+    "recipe": {
+      "id": "coastal-village-layout",
+      "name": "Coastal Village Layout",
+      "description": "Use a height-band mask as the Area Mask. White land determines where the organic village can grow; the shore stays free. Change the band threshold or the layout seed. Plan colors do not change the terrain.",
+      "nodes": [
+        [
+          "math-expression",
+          {
+            "expression": "clamp(0.39 + 0.19 * (y - 0.40 + 0.10 * sin(x * 2 * pi) + 0.025 * sin(x * 5 * pi)), 0, 1)",
+            "resolutionMode": "Input"
+          },
+          "Gentle Coast"
+        ],
+        [
+          "height-band-mask",
+          {
+            "low": 0.39,
+            "high": 1,
+            "feather": 0
+          },
+          "Land Above Sea Level"
+        ],
+        [
+          "settlement-layout",
+          {
+            "style": "Organic",
+            "seed": 12,
+            "size": 98,
+            "density": 90,
+            "buildingSize": 5,
+            "roadWidth": 1.9
+          },
+          "Settlement Layout"
+        ],
+        [
+          "combine",
+          {
+            "operation": "max"
+          },
+          "Roads + Plaza"
+        ],
+        [
+          "combine",
+          {
+            "operation": "blend",
+            "blend": 0.75
+          },
+          "Combine Plan Masks"
+        ],
+        [
+          "combine",
+          {
+            "operation": "blend",
+            "blend": 0.5
+          },
+          "Land + Layout"
+        ],
+        [
+          "height-material-layers",
+          {
+            "layers": [
+              {
+                "name": "Water",
+                "height": 0,
+                "color": "#528789"
+              },
+              {
+                "name": "Land",
+                "height": 0.5,
+                "color": "#749368"
+              },
+              {
+                "name": "Roads and Plaza",
+                "height": 0.625,
+                "color": "#e3ce9e"
+              },
+              {
+                "name": "Building Footprints",
+                "height": 0.875,
+                "color": "#a55e42"
+              }
+            ]
+          },
+          "Plan Colors"
+        ],
+        [
+          "material-apply",
+          {},
+          "Apply Plan to Terrain"
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          1,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          2,
+          "area"
+        ],
+        [
+          2,
+          "roads",
+          3,
+          "a"
+        ],
+        [
+          2,
+          "plaza",
+          3,
+          "b"
+        ],
+        [
+          3,
+          "heightmap",
+          4,
+          "a"
+        ],
+        [
+          2,
+          "buildings",
+          4,
+          "b"
+        ],
+        [
+          1,
+          "heightmap",
+          5,
+          "a"
+        ],
+        [
+          4,
+          "heightmap",
+          5,
+          "b"
+        ],
+        [
+          5,
+          "heightmap",
+          6,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          7,
+          "heightmap"
+        ],
+        [
+          6,
+          "material",
+          7,
+          "material"
+        ]
+      ],
+      "last": 7,
+      "category": "Game Design",
+      "level": "Beginner",
+      "positions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          210
+        ],
+        [
+          300,
+          65
+        ],
+        [
+          600,
+          0
+        ],
+        [
+          900,
+          0
+        ],
+        [
+          600,
+          235
+        ],
+        [
+          900,
+          235
+        ],
+        [
+          600,
+          465
+        ]
+      ],
+      "terminalPosition": [
+        900,
+        465
+      ],
+      "focusType": "settlement-layout"
+    }
+  },
+  {
+    "order": 86,
+    "recipe": {
+      "id": "protected-village-layout",
+      "name": "Village with Protected Grove",
+      "description": "Move the Shape Generator to position the village. Edit the Exclusion Zone in 3D View to reserve a grove. The layout only generates on allowed, unblocked samples; intersected building footprints are rejected as whole lots.",
+      "nodes": [
+        [
+          "math-expression",
+          {
+            "expression": "0.42 + 0.025 * sin(x * 2 * pi) * cos(y * 2 * pi)",
+            "resolutionMode": "Input"
+          },
+          "Rolling Meadow"
+        ],
+        [
+          "shape",
+          {
+            "shape": "rectangle",
+            "centerX": 0.46,
+            "centerY": 0.5,
+            "size": 0.8,
+            "softness": 0.004
+          },
+          "Allowed Building Area"
+        ],
+        [
+          "exclusion-zone",
+          {
+            "points": [
+              {
+                "x": 0.42,
+                "y": 0.24
+              },
+              {
+                "x": 0.58,
+                "y": 0.27
+              },
+              {
+                "x": 0.65,
+                "y": 0.36
+              },
+              {
+                "x": 0.56,
+                "y": 0.42
+              },
+              {
+                "x": 0.4,
+                "y": 0.39
+              }
+            ],
+            "maskResolution": "Input"
+          },
+          "Protected Grove"
+        ],
+        [
+          "settlement-layout",
+          {
+            "style": "Organic",
+            "seed": 51,
+            "size": 100,
+            "density": 100,
+            "buildingSize": 5,
+            "roadWidth": 1.8
+          },
+          "Settlement Layout"
+        ],
+        [
+          "combine",
+          {
+            "operation": "max"
+          },
+          "Roads + Plaza"
+        ],
+        [
+          "combine",
+          {
+            "operation": "blend",
+            "blend": 0.75
+          },
+          "Combine Plan Masks"
+        ],
+        [
+          "combine",
+          {
+            "operation": "max"
+          },
+          "Mark Protected Grove"
+        ],
+        [
+          "height-material-layers",
+          {
+            "layers": [
+              {
+                "name": "Grass",
+                "height": 0,
+                "color": "#749368"
+              },
+              {
+                "name": "Roads and Plaza",
+                "height": 0.25,
+                "color": "#e3ce9e"
+              },
+              {
+                "name": "Building Footprints",
+                "height": 0.75,
+                "color": "#a55e42"
+              },
+              {
+                "name": "Protected Grove",
+                "height": 1,
+                "color": "#345c40"
+              }
+            ]
+          },
+          "Plan Colors"
+        ],
+        [
+          "material-apply",
+          {},
+          "Apply Plan to Terrain"
+        ]
+      ],
+      "links": [
+        [
+          0,
+          "heightmap",
+          2,
+          "heightmap"
+        ],
+        [
+          0,
+          "heightmap",
+          3,
+          "heightmap"
+        ],
+        [
+          1,
+          "heightmap",
+          3,
+          "area"
+        ],
+        [
+          2,
+          "mask",
+          3,
+          "exclusion"
+        ],
+        [
+          3,
+          "roads",
+          4,
+          "a"
+        ],
+        [
+          3,
+          "plaza",
+          4,
+          "b"
+        ],
+        [
+          4,
+          "heightmap",
+          5,
+          "a"
+        ],
+        [
+          3,
+          "buildings",
+          5,
+          "b"
+        ],
+        [
+          0,
+          "heightmap",
+          8,
+          "heightmap"
+        ],
+        [
+          7,
+          "material",
+          8,
+          "material"
+        ],
+        [
+          5,
+          "heightmap",
+          6,
+          "a"
+        ],
+        [
+          2,
+          "mask",
+          6,
+          "b"
+        ],
+        [
+          6,
+          "heightmap",
+          7,
+          "heightmap"
+        ]
+      ],
+      "last": 8,
+      "category": "Game Design",
+      "level": "Intermediate",
+      "positions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          210
+        ],
+        [
+          0,
+          420
+        ],
+        [
+          300,
+          90
+        ],
+        [
+          600,
+          0
+        ],
+        [
+          900,
+          0
+        ],
+        [
+          600,
+          235
+        ],
+        [
+          900,
+          235
+        ],
+        [
+          600,
+          465
+        ]
+      ],
+      "terminalPosition": [
+        900,
+        465
+      ],
+      "focusType": "settlement-layout"
+    }
   }
 ]

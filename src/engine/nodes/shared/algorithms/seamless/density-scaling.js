@@ -14,6 +14,7 @@ import { getOperation } from "../../../registry.js";
 const DENSITY = {
   noise: { scale: ["freq", 1024] },
   "ridged-mountains": { scale: ["freq", 1024] },
+  "hex-grid": { cells: ["freq", 128] },
   voronoi: { cells: ["freq", 4096] },
   "tectonic-plates": { plates: ["freq", 4096] },
   dunes: { frequency: ["freq"], irregularity: ["inv"] },

@@ -74,9 +74,23 @@ main.preview-maximized .preview-analysis {
   flex:0 0 auto;
   align-items:center;
   gap:4px;
+  min-width:0;
   overflow-x:auto;
-  padding:2px;
-  margin:-5px 0 6px;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:#526b7e #192631;
+  /* Overlay scrollbars paint over the padding rather than taking up layout
+     space. Keep the buttons and their focus rings above that paint area.
+     Reserve the same clearance before and after the strip overflows. */
+  padding:2px 2px 14px;
+  margin:-5px 0 0;
+}
+#preview-panel > .view-actions::-webkit-scrollbar { height:7px; }
+#preview-panel > .view-actions::-webkit-scrollbar-track { background:#192631; }
+#preview-panel > .view-actions::-webkit-scrollbar-thumb {
+  background:#526b7e;
+  border:1px solid #192631;
+  border-radius:6px;
 }
 #preview-panel .view-tool {
   position:relative;
