@@ -21,6 +21,12 @@ export function renderRangeNote(p, wrap, spec) {
   rangeNote.textContent = `Range: ${rangeText}${kind}`;
   rangeNote.title =
     "The slider may show a narrower recommended range than the numeric input allows.";
+  rangeNote.id = "inspector-range-" + p.id;
+  const field = wrap.querySelector('input[type="number"]');
+  if (field) {
+    field.setAttribute('aria-describedby', rangeNote.id);
+    field.title = rangeNote.textContent;
+  }
   wrap.append(rangeNote);
 }
 

@@ -1,4 +1,5 @@
 import { validPlacementPoints, pointPlacementTypes } from "../../engine/nodes/game-design/placement.js";
+import { biomeImageKeys, biomeBackgroundKey, readBackgroundSurface, biomeSurfaceMaps } from "../../engine/materials/biome-surface.js";
 import { biomeConfig } from "../../engine/nodes/masks/biome-designer/implementation.js";
 import { normalizeSettings } from "./project-settings.js";
 import { seamlessSettings } from "../../engine/nodes/shared/algorithms/seamless/seamless-terrain.js";
@@ -123,7 +124,17 @@ export function validateProject(document) {
       if (pointPlacementTypes.includes(node.type) && p.id === "points") check(validPlacementPoints(node.type,value), node.type === "river-path" ? "invalid river points" : node.type === "road-path" ? "invalid road points" : "invalid "+node.type+" points");
       else if (node.type === "biome-designer" && p.id === "biomes") {
         check(value === "" || Array.isArray(value), `invalid ${node.id}.${p.id}`);
-        try { biomeConfig({ ...node.parameters, biomes: Array.isArray(value) ? value.map(b => ({ ...b, texture: b?.texture?.assetRef ? document.assets[b.texture.assetRef] : b?.texture })) : value }); }
+        try {
+          const resolveMaps = (surface, keys) => {
+            const result = { ...surface };
+            for (const key of keys) if (surface?.[key]?.assetRef) result[key] = document.assets[surface[key].assetRef];
+            return result;
+          };
+          const parameters = resolveMaps(node.parameters, biomeImageKeys.map(biomeBackgroundKey));
+          parameters.biomes = Array.isArray(value) ? value.map(b => resolveMaps(b, biomeImageKeys)) : value;
+          biomeConfig(parameters);
+          biomeSurfaceMaps(readBackgroundSurface(parameters), 'base surface');
+        }
         catch (error) { throw new Error(`Invalid project: invalid ${node.id}.${p.id}: ${error.message}`); }
       } else if (p.type === "color") check(typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value), `invalid ${node.id}.${p.id}`);
       else if (p.type === "image") check(typeof value === "string" && value.length <= 6000000 && (value === "" || /^\d+:\d+:[A-Za-z0-9+/=]+$/.test(value)), `invalid ${node.id}.${p.id}`);

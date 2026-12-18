@@ -38,12 +38,16 @@ class Distribution(unittest.TestCase):
                 # Run actual registry and graph from each distribution, compare exact output.
                 code = '''import {listOperations,executeOperation} from './src/engine/nodes/registry.js';
 import {evaluateGraph} from './src/engine/core/graph.js';
+import {generateTexture} from './src/engine/textures/texture-generator.js';
+import {createHash} from 'node:crypto';
+const maps=generateTexture({type:'sand',resolution:256}).maps;
+const textureHashes=Object.values(maps).map(bytes=>createHash('sha256').update(bytes).digest('hex'));
 const nodes=[{id:'n',type:'noise',parameters:{resolution:32,seed:42}},{id:'o',type:'output'}];
 const connections=[{from:{node:'n',output:'heightmap'},to:{node:'o',input:'heightmap'}}];
 const r=evaluateGraph({nodes,connections});
 const hex=executeOperation('hex-grid',{}, {resolution:32,seed:42});
 const layout=executeOperation('settlement-layout',{heightmap:r.nodeOutputs.get('n').get('heightmap')},{seed:42});
-console.log(JSON.stringify([listOperations(),Array.from(r.nodeOutputs.get('n').get('heightmap').data),Object.fromEntries(Object.entries(hex).map(([id,map])=>[id,Array.from(map.data)])),Object.fromEntries(Object.entries(layout).map(([id,map])=>[id,Array.from(map.data)]))]));'''
+console.log(JSON.stringify([textureHashes,listOperations(),Array.from(r.nodeOutputs.get('n').get('heightmap').data),Object.fromEntries(Object.entries(hex).map(([id,map])=>[id,Array.from(map.data)])),Object.fromEntries(Object.entries(layout).map(([id,map])=>[id,Array.from(map.data)]))]));'''
                 def run(path):
                     return subprocess.check_output(['node','--input-type=module','-e',code],cwd=path)
                 self.assertEqual(run(ROOT),run(target))

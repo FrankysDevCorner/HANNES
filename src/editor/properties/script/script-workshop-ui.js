@@ -1,3 +1,4 @@
+import { createNamedSaveForm } from "../../shared/dialogs/named-save-form.js";
 import { openScriptLibrary, saveScript } from "../../library/dialogs/library-dialog.js";
 import { scriptApi } from "./script-examples.js";
 export function renderScriptExamples(pane, node, input, commit) {
@@ -5,14 +6,11 @@ export function renderScriptExamples(pane, node, input, commit) {
     section.className = 'script-controls';
     const heading = document.createElement('h4');
     heading.textContent = 'Script Workshop';
-    const browse = document.createElement('button');
-    browse.type = 'button';
-    browse.textContent = 'Browse Scripts';
-    browse.onclick = () => openScriptLibrary(node, input, commit);
-    const save = document.createElement('button');
-    save.type = 'button';
-    save.textContent = 'Save to Library';
-    save.onclick = () => saveScript(node, input.value);
+    const saveForm = createNamedSaveForm({name:node.title || 'My Script', accessibleLabel:'Script name', maxLength:80, description:'',
+      saveLabel:'Save to Library', loadLabel:'Browse Scripts',
+      onSave:values=>saveScript(node,input.value,values),
+      onLoad:()=>openScriptLibrary(node,input,commit,entry=>saveForm.setValues({name:entry.title,description:entry.description}))
+    });
     const details = document.createElement('details');
     const summary = document.createElement('summary');
     summary.textContent = 'Script API Reference';
@@ -20,6 +18,6 @@ export function renderScriptExamples(pane, node, input, commit) {
     api.style.whiteSpace = 'pre-line';
     api.textContent = scriptApi;
     details.append(summary, api);
-    section.append(heading, browse, save, details);
+    section.append(heading, saveForm.form, details);
     pane.append(section);
 }

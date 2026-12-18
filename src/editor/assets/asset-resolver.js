@@ -41,5 +41,5 @@ export async function decodePixels(blob) {
 }
 export function referencesAsset(value,id) {
   if (!value || typeof value!=='object') return false;
-  return Object.entries(value).some(([key,child])=> (key.endsWith('AssetId')&&child===id)||referencesAsset(child,id));
+  return Object.entries(value).some(([key,child])=> ((key.endsWith('AssetId')||key==='pbrSetId')&&child===id)||referencesAsset(child,id));
 }

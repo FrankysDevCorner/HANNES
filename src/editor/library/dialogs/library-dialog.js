@@ -1,6 +1,6 @@
 import { fitGraph } from "../../graph/view-transform.js";
 import { openTemplateDialog } from "./custom-node-dialog.js";
-import { libraryDialog, libraryConfirm } from "../../shared/dialogs/form-dialog.js";
+import { libraryConfirm } from "../../shared/dialogs/form-dialog.js";
 import { referencesAsset } from "../../assets/asset-resolver.js";
 import { renderAssets } from "../../assets/asset-ui.js";
 import { scriptExamples } from "../../properties/script/script-examples.js";
@@ -129,34 +129,32 @@ let assetTarget = null;
 export function openAssetLibrary(commit) {
   openMaterialAssets({ commit, initialKind: 'texture', includePbr: false, includePresets: false });
 }
-export function openMaterialAssets({ commit = null, initialKind = '', includePbr = true, includePresets = true } = {}) {
-  assetTarget = { commit, initialKind, includePbr, includePresets };
+export function openMaterialAssets({ commit = null, initialKind = '', includePbr = true, includePresets = true, includeBiomeSetups = false, onlyKind = '' } = {}) {
+  assetTarget = { commit, initialKind, includePbr, includePresets, includeBiomeSetups, onlyKind };
   editorState.libraryTab = 'assets';
   $("hannes-library-search").value = '';
   openLibrary();
 }
 let scriptTarget = null;
-export function openScriptLibrary(node, input, commit) {
+export function openScriptLibrary(node, input, commit, onLoaded = null) {
   assetTarget = null;
-  scriptTarget = { node, input, commit, groupId: editorState.activeGroupId };
+  scriptTarget = { node, input, commit, onLoaded, groupId: editorState.activeGroupId };
   editorState.libraryTab = "scripts";
   $("hannes-library-search").value = "";
   $("hannes-library-script-category").value = "";
   openLibrary();
 }
-export async function saveScript(node, source) {
-  const values = await libraryDialog("Save Script to Library", [{ key: "title", label: "Name", value: node.title || "My Script", required: true, maxLength: 80 }, { key: "description", label: "Description", multiline: true }], "Save to Library");
-  if (!values?.title) return;
-  const { title, description } = values;
-  try {
-    const canvas = stage.querySelector(`[data-id="${CSS.escape(node.id)}"] .node-preview:not(.preview-error) canvas`);
-    const thumbnail = canvas?.toDataURL("image/png");
-    storeScript(localStorage, { ...(thumbnail ? { thumbnail } : {}), id: crypto.randomUUID(), title, description, category: "My Scripts", source, parameters: { ...structuredClone(node.parameters), source } });
-    setMessage(`Saved ${title} to Scripts.`);
-  }
-  catch (error) {
-    setMessage(`Script save failed: ${error.message}`, true);
-  }
+export function saveScript(node, source, {name, description = ''}) {
+  const title = String(name ?? '').trim();
+  if (!title || title.length > 80) throw Error('Enter a script name (1–80 characters).');
+  if (readScripts(localStorage).some(entry => entry.title.trim().toLowerCase() === title.toLowerCase()))
+    throw Error('Name already exists. Choose a different name.');
+  const canvas = stage.querySelector(`[data-id="${CSS.escape(node.id)}"] .node-preview:not(.preview-error) canvas`);
+  const thumbnail = canvas?.toDataURL("image/png");
+  storeScript(localStorage, { ...(thumbnail ? { thumbnail } : {}), id: crypto.randomUUID(), title, description, category: "My Scripts", source, parameters: { ...structuredClone(node.parameters), source } });
+  const message = `Saved “${title}” to Scripts.`;
+  setMessage(message);
+  return message;
 }
 function insertScript(entry) {
   const id = uid(), node = { id, type: "script-heightmap", title: entry.title, parameters: scriptPresetParameters(entry, defaultParameters("script-heightmap")) };
@@ -252,6 +250,7 @@ function renderScripts(pane) {
       if (!target.input.isConnected || scriptTarget !== target) return;
       target.input.value = entry.source;
       target.commit();
+      target.onLoaded?.(entry);
       closeLibrary();
     });
     button("Insert node", () => {
@@ -434,7 +433,7 @@ export function renderLibrary() {
   const custom = editorState.libraryTab === "custom";
   const scripts = editorState.libraryTab === "scripts";
   const assets = editorState.libraryTab === "assets";
-  $("assets-add-open").hidden = !assets;
+  $("assets-add-status").hidden = !assets || !$("assets-add-status").textContent;
   $("assets-library-actions").hidden = !assets;
   $("assets-filter-host").hidden = !assets;
   $("hannes-library-custom-actions").hidden = !custom;
@@ -458,7 +457,7 @@ inUse: id => referencesAsset([editorState.graph, editorState.groups], id), selec
         if (assetTarget !== target) throw Error("Asset selection expired.");
         await target.commit(record, () => assetTarget === target);
         if (assetTarget === target) closeLibrary();
-      } : null, includePbr: target?.includePbr ?? true, includePresets: target?.includePresets ?? true, initialKind: target?.initialKind || '', allowManage: false, allowJsonImport: true, listLayout: true, filterHost: $("assets-filter-host"), actionHost: $("assets-library-actions")    
+      } : null, includePbr: target?.includePbr ?? true, includePresets: target?.includePresets ?? true, includeBiomeSetups: target?.includeBiomeSetups ?? true, onlyKind: target?.onlyKind || '', initialKind: target?.initialKind || '', allowManage: false, allowJsonImport: true, listLayout: true, filterHost: $("assets-filter-host"), actionHost: $("assets-library-actions"), onCollectionNavigate: () => { $("hannes-library-search").value = ""; }    
 });
     return;
   }

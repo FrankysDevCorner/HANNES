@@ -75,7 +75,7 @@ export function bindLibrary() {
   $("hannes-library-custom-category").onchange = renderLibrary;
   $("hannes-library-show-hidden").onchange = renderLibrary;
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !$("hannes-library-modal").hidden) {
+    if (event.key === "Escape" && !$("hannes-library-modal").hidden && !document.querySelector("dialog[open]")) {
       closeLibrary();
       event.stopPropagation();
     }

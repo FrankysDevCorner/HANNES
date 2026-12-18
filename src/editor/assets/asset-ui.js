@@ -10,7 +10,7 @@ import { makeThumbnail, selectAssets } from './asset-visual.js';
 import { importMaterialPresetPackage, exportLibraryMaterialPreset } from './material-preset-package.js';
 import { downloadBlob } from '../export/shared/download.js';
 import { pbrFileStem } from '../export/materials/pbr-package.js';
-let mainCategory = '', mainSort = 'name';
+let mainCategory = '', mainSort = 'name', mainCollection = null;
 const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined)
     e.textContent = text; return e; };
 const button = (text, fn) => { const b = el('button', text); b.type = 'button'; b.onclick = fn; return b; };
@@ -39,20 +39,30 @@ export async function renderAssets(pane, query = '', options = {}) {
     order.value = sort;
     if (!options.compact)
         filters.append(categories, order);
-    if (options.includePbr || options.includePresets) {
+    if (options.includePbr || options.includePresets || options.includeBiomeSetups) {
         const types = el("select");
         typeFilter = types;
         types.setAttribute("aria-label", "Asset type");
-        for (const [v, t] of [["", "All assets"], ["texture", "Textures"], ["pbr", "PBR Sets"], ...(options.includePresets ? [["preset", "Material Presets"]] : [])])
-            types.add(new Option(t, v));
+        for (const [v, t] of [["", "All assets"], ["texture", "Textures"], ["pbr", "PBR Sets"], ...(options.includePresets ? [["preset", "Material Setups"]] : []), ...(options.includeBiomeSetups ? [["biome-setup", "Biome Setups"]] : [])])
+            if (!options.onlyKind || v === options.onlyKind) types.add(new Option(t, v));
         types.value = kind;
-        types.onchange = () => { kind = types.value; if (kind !== 'texture' && collectionSelect) {
-            selectedCollection = '';
-            collectionSelect.value = '';
-        } void task(refresh); };
+        types.onchange = () => { kind = types.value; if (db) void task(refresh); };
         filters.append(types);
     }
-    let collectionSelect, newCollectionButton, createPbrFromStudio, importImagesForStudio;
+    const mainBrowser = !options.compact && !options.select;
+    const canEdit = mainBrowser && (options.listLayout || options.allowManage);
+    const collectionsEnabled = (mainBrowser || options.selectionOnly) && options.showCollections !== false;
+    let collectionView = mainBrowser ? mainCollection : null;
+    const collectionBar = el('div'); collectionBar.className = 'asset-collection-bar';
+    const changeCollection = value => {
+        collectionView = value;
+        if (mainBrowser) { mainCollection = value; mainCategory = ''; }
+        category = ''; kind = ''; if (typeFilter) typeFilter.value = '';
+        if (options.compact) { query = ''; const search = toolbar.querySelector('input[type=search]'); if(search) search.value = ''; }
+        else { query = ''; options.onCollectionNavigate?.(); }
+        if (db) void task(refresh);
+    };
+    let createPbrFromStudio, importImagesForStudio;
     let materialJsonInput, materialJsonButton;
     if (options.compact) {
         const search = el('input');
@@ -63,21 +73,6 @@ export async function renderAssets(pane, query = '', options = {}) {
         search.oninput = () => { query = search.value; if (db)
             void task(refresh); };
         if (options.selectionOnly) {
-            collectionSelect = el('select');
-            collectionSelect.setAttribute('aria-label', 'Texture set');
-            collectionSelect.add(new Option('All assets', ''));
-            collectionSelect.onchange = () => { selectedCollection = collectionSelect.value; kind = selectedCollection ? 'texture' : ''; if (typeFilter)
-                typeFilter.value = kind; void task(refresh); };
-            toolbar.append(collectionSelect);
-            if (options.allowManage) {
-                newCollectionButton = button('New Texture Set', () => void task(async () => { const value = await editAssetCollection(db, null); if (value) {
-                    await db.saveCollection(value);
-                    selectedCollection = value.id;
-                    await refresh();
-                } }));
-                newCollectionButton.disabled = true;
-                toolbar.append(newCollectionButton);
-            }
             if (options.createPbr) {
                 importImagesForStudio = button('Import Images', () => input.click());
                 importImagesForStudio.disabled = true;
@@ -96,6 +91,7 @@ export async function renderAssets(pane, query = '', options = {}) {
                 toolbar.append(createPbrFromStudio);
             }
         }
+        if (typeFilter) toolbar.append(typeFilter);
         root.append(toolbar);
     }
     if (options.allowJsonImport && !options.compact) {
@@ -139,15 +135,16 @@ export async function renderAssets(pane, query = '', options = {}) {
         options.filterHost.append(filters);
     else
         root.append(filters);
+    if (collectionsEnabled) root.append(collectionBar);
     root.append(status, list);
-    let db, active = 0, detached = false, revision = 0, collections = [], selectedCollection = '';
+    let db, active = 0, detached = false, revision = 0, collections = [];
     const urls = new Set();
     const release = () => { for (const url of urls)
         URL.revokeObjectURL(url); urls.clear(); };
     const onAssetsChanged = e => { if (!db || detached)
-        return; if (e.detail?.kind === 'pbr' && !options.compact && !options.select) {
-        kind = 'pbr';
-        category = '';
+        return; if ((e.detail?.kind === 'pbr' || e.detail?.generated || e.detail?.imported) && !options.compact && !options.select && (e.detail.kind !== 'pbr' || options.includePbr)) {
+        kind = e.detail.kind;
+        category = ''; collectionView = mainCollection = null;
         if (typeFilter)
             typeFilter.value = kind;
     } void task(refresh); };
@@ -216,15 +213,20 @@ export async function renderAssets(pane, query = '', options = {}) {
     function appendAsset(card, a) {
         if (options.listLayout && !options.select) {
             card.append(button('Delete', () => void task(async () => {
+                const records = await db.list();
+                const reason = options.inUse?.(a.id) ? 'Asset is used by the current project.' :
+                    records.some(other => other.id !== a.id && (referencesAsset(other, a.id) || Object.values(other.channels || {}).includes(a.id))) ? 'Asset is used by another Library asset.' : '';
+                if (reason) {
+                    status.textContent = reason;
+                    await libraryDialog('Cannot delete asset', [], 'OK', reason + ' Remove its assignments first.');
+                    return;
+                }
                 if (!await libraryConfirm('Delete asset', `Delete “${a.name}” from local assets? Other saved projects may still need it.`, 'Delete') || detached)
                     return;
-                if (options.inUse?.(a.id))
-                    throw Error("Asset is used by the current project.");
-                if ((await db.list()).some(other => other.id !== a.id && referencesAsset(other, a.id)))
-                    throw Error("Asset is used by another library asset.");
                 if (!await db.remove(a.id))
-                    throw Error("Image is used by a PBR asset.");
+                    throw Error("Asset is used by another Library asset.");
                 await refresh();
+                status.textContent = `Deleted “${a.name}”.`;
             })));
         }
         if (options.listLayout) {
@@ -255,18 +257,53 @@ export async function renderAssets(pane, query = '', options = {}) {
     async function refresh() {
         const rev = ++revision;
         const all = await db.list();
-        collections = options.selectionOnly ? await db.listCollections() : [];
-        if (detached || rev !== revision)
-            return;
-        if (collectionSelect) {
-            if (!collections.some(c => c.id === selectedCollection))
-                selectedCollection = '';
-            collectionSelect.replaceChildren(new Option('All assets', ''), ...collections.map(c => new Option(`${c.name} · ${c.assetIds.length}`, c.id)));
-            collectionSelect.value = selectedCollection;
-            if (newCollectionButton)
-                newCollectionButton.disabled = false;
+        collections = collectionsEnabled ? await db.listCollections() : [];
+        if (detached || rev !== revision) return;
+        const selected = collections.find(c => c.id === collectionView);
+        if (collectionView && collectionView !== 'collections' && !selected) {
+            collectionView = 'collections'; if (mainBrowser) mainCollection = collectionView;
         }
-        const assets = all.filter(a => (a.kind === 'preset' ? !!options.includePresets : (options.includePbr || !options.compact && !options.select || a.kind !== 'pbr')) && (!selectedCollection || a.kind === 'texture' && collections.find(c => c.id === selectedCollection)?.assetIds.includes(a.id)));
+        if (collectionsEnabled) {
+            collectionBar.replaceChildren();
+            if (collectionView === null) collectionBar.append(button('Collections', () => changeCollection('collections')));
+            else {
+                collectionBar.append(button('All assets', () => changeCollection(null)));
+                if (selected) {
+                    collectionBar.append(button('Collections', () => changeCollection('collections')), el('strong', selected.name));
+                } else {
+                    collectionBar.append(el('strong', 'Collections'));
+                    if (mainBrowser) collectionBar.append(button('New Collection', () => void task(async () => {
+                        const value = await editAssetCollection(db, null);
+                        if (value) { await db.saveCollection(value); await refresh(); }
+                    })));
+                }
+            }
+        }
+        if (collectionView === 'collections') {
+            release(); list.replaceChildren();
+            filters.hidden = true; if(typeFilter) typeFilter.hidden = true;
+            const matches = collections.filter(c => c.name.toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
+            status.textContent = `${matches.length} collections`;
+            for(const c of matches) {
+                const card = el('article'); card.className = 'asset-collection-card';
+                const open = button(c.name, () => changeCollection(c.id)); open.className='asset-collection-open';
+                open.setAttribute('aria-label', `Open collection ${c.name}`);
+                const count = all.filter(a=>c.assetIds.includes(a.id) && ['texture','pbr'].includes(a.kind)).length;
+                card.append(open,el('small',`${count} assets`));
+                if(mainBrowser) {
+                    card.append(button('Edit', () => void task(async()=>{
+                        const value = await editAssetCollection(db,c); if(value){await db.saveCollection(value); await refresh();}
+                    })),button('Delete',()=>void task(async()=>{
+                        if(await libraryConfirm('Delete collection',`Delete “${c.name}”? Textures and PBR Sets are retained.`, 'Delete')) {await db.removeCollection(c.id); await refresh();}
+                    })));
+                }
+                list.append(card);
+            }
+            if(!matches.length) list.append(el('p',mainBrowser?'Create a collection to organize your assets.':'No collections found. Create them in Library → Assets.'));
+            return;
+        }
+        filters.hidden = false; if(typeFilter) typeFilter.hidden = false;
+        const assets = all.filter(a => (!options.onlyKind || a.kind === options.onlyKind) && (a.kind === 'biome-setup' ? !!options.includeBiomeSetups : a.kind === 'preset' ? !!options.includePresets : (options.includePbr || !options.compact && !options.select || a.kind !== 'pbr')) && (!selected || ['texture','pbr'].includes(a.kind) && selected.assetIds.includes(a.id)));
         if (detached || rev !== revision)
             return;
         release();
@@ -280,6 +317,17 @@ export async function renderAssets(pane, query = '', options = {}) {
         const total = assets.reduce((n, a) => n + (Number(a.size) || 0) + (a.thumbnail?.size || 0), 0);
         status.textContent = `${visible.length} / ${assets.length} assets · ${(total / 1048576).toFixed(2)} MiB (files + thumbnails)`;
         for (const a of visible) {
+            if (a.kind === 'biome-setup' && options.includeBiomeSetups) {
+                const card = el('article'); card.className='asset-card';
+                const preview=el('div','Biome'); preview.className='asset-preview preset-preview'; preview.style.background=a.previewColor||'#303b43';
+                card.append(preview,el('strong',a.name),el('small',`Biome Setup · ${a.setup?.biomes?.length || 0} biomes`));
+                makeSelectable(card,a,'Biome Setup');
+                if(mainBrowser) card.append(button('Rename',()=>void task(async()=>{
+                    const value=await libraryDialog('Rename Biome Setup',[{key:'name',label:'Name',value:a.name,required:true}],'Save');
+                    if(value){await db.updateMetadata(a.id,value);await refresh();}
+                })));
+                appendAsset(card,a); continue;
+            }
             if (a.kind === 'preset' && options.includePresets) {
                 const count = a.layers?.length || (a.layer ? 1 : 0), firstLayer = a.layers?.[0] || a.layer;
                 const card = el('article');
@@ -308,12 +356,12 @@ export async function renderAssets(pane, query = '', options = {}) {
                     exportButton.title = 'Export portable material preset with its textures';
                     card.append(exportButton);
                 }
-                if (options.allowManage && !options.compact) {
+                if (canEdit) {
                     card.append(button('Rename', async () => { const values = await libraryDialog('Edit Material Preset', [{ key: 'name', label: 'Name', value: a.name, required: true }], 'Save changes'); if (values && !detached) {
                         await db.updateMetadata(a.id, values);
                         await refresh();
                     } }));
-                    card.append(button('Delete', () => task(async () => { if (await libraryConfirm('Delete material preset', `Delete “${a.name}”?`, 'Delete')) {
+                    if (!options.listLayout) card.append(button('Delete', () => task(async () => { if (await libraryConfirm('Delete material preset', `Delete “${a.name}”?`, 'Delete')) {
                         await db.remove(a.id);
                         await refresh();
                     } })));
@@ -324,9 +372,10 @@ export async function renderAssets(pane, query = '', options = {}) {
             if (a.kind === 'pbr') {
                 const card = el('article');
                 card.className = 'asset-card';
-                const preview = el('div');
+                const preview = el(options.selectionOnly ? 'button' : 'div');
+                if (options.selectionOnly) preview.type = 'button';
                 preview.className = 'asset-preview';
-                const thumb = assets.find(x => x.id === a.channels?.albedo)?.thumbnail;
+                const thumb = all.find(x => x.id === a.channels?.albedo)?.thumbnail;
                 if (thumb) {
                     const img = el('img');
                     img.alt = a.name;
@@ -337,7 +386,24 @@ export async function renderAssets(pane, query = '', options = {}) {
                 else
                     preview.textContent = 'PBR';
                 card.append(preview, el('strong', a.name), el('small', 'PBR Set · ' + Object.keys(a.channels || {}).length + ' channels'));
-                makeSelectable(card, a, 'PBR Set');
+                if (options.selectionOnly) {
+                    const choose = () => task(async () => {
+                        const select = options.captureSelection?.() || options.select;
+                        const record = await db.get(a.id);
+                        if (!record) throw Error('PBR Set no longer exists.');
+                        if (!detached) { await select(record); options.onSelected?.(record); }
+                    });
+                    card.dataset.assetId = a.id;
+                    preview.setAttribute('aria-label', `Assign ${a.name}`);
+                    preview.onclick = choose;
+                    card.onclick = e => { if (!preview.contains(e.target)) choose(); };
+                    card.classList.toggle('assigned', options.selectedId?.() === a.id);
+                    card.draggable = true;
+                    card.ondragstart = e => {
+                        e.dataTransfer.setData('application/x-hannes-asset', a.id);
+                        e.dataTransfer.effectAllowed = 'copy';
+                    };
+                } else makeSelectable(card, a, 'PBR Set');
                 if (!options.compact && !options.select) {
                     const exportButton = button('Export ZIP', () => void task(async () => { exportButton.disabled = true; try {
                         const record = await db.get(a.id);
@@ -352,10 +418,10 @@ export async function renderAssets(pane, query = '', options = {}) {
                     } }));
                     card.append(exportButton);
                 }
-                if (options.allowManage && !options.compact) {
+                if (canEdit) {
                     card.append(button('Edit', () => task(async () => { if (await editPbr(db, a))
                         await refresh(); })));
-                    card.append(button('Delete', () => task(async () => { if (await libraryConfirm('Delete PBR Set', `Delete “${a.name}”? Individual textures are retained.`, 'Delete')) {
+                    if (!options.listLayout) card.append(button('Delete', () => task(async () => { if (await libraryConfirm('Delete PBR Set', `Delete “${a.name}”? Individual textures are retained.`, 'Delete')) {
                         await db.remove(a.id);
                         await refresh();
                     } })));
@@ -415,9 +481,10 @@ export async function renderAssets(pane, query = '', options = {}) {
             }
             else if (options.select)
                 makeSelectable(card, a, 'Asset');
-            if (options.allowManage && !options.compact)
+            if (canEdit)
                 actions.append(button('Edit', async () => { const values = await libraryDialog('Edit Asset', [{ key: 'name', label: 'Name', value: a.name, required: true }, { key: 'category', label: 'Category', value: a.category }, { key: 'tags', label: 'Tags (comma separated)', value: (a.tags || []).join(', ') }], 'Save changes'); if (values && !detached)
-                    void task(async () => { await db.updateMetadata(a.id, values); await refresh(); }); }), button('Delete', async () => { if (await libraryConfirm('Delete asset', `Delete ${a.name} from local assets?`, 'Delete') && !detached)
+                    void task(async () => { await db.updateMetadata(a.id, values); await refresh(); }); }));
+            if (canEdit && !options.listLayout) actions.append(button('Delete', async () => { if (await libraryConfirm('Delete asset', `Delete ${a.name} from local assets?`, 'Delete') && !detached)
                     void task(async () => { if (options.inUse?.(a.id))
                         throw Error("Asset is used by the current project."); if (!await db.remove(a.id))
                         throw Error("Image is used by a PBR asset."); await refresh(); }); }));
@@ -464,7 +531,7 @@ export async function renderAssets(pane, query = '', options = {}) {
         materialJsonButton.disabled = false; for (const a of await db.list()) {
         if (detached)
             break;
-        if (a.kind !== 'pbr' && !a.thumbnail) {
+        if (a.kind === 'texture' && !a.thumbnail) {
             try {
                 const record = await db.get(a.id);
                 if (record)
@@ -545,27 +612,29 @@ export async function renderAssets(pane, query = '', options = {}) {
 }
 function editAssetCollection(db, existing) {
     return (async () => {
-        const assets = (await db.list()).filter(a => a.kind !== 'pbr').sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
+        const assets = (await db.list()).filter(a => ['texture','pbr'].includes(a.kind)).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
         return new Promise(resolve => {
             const dialog = el('dialog');
             dialog.className = 'hannes-library-dialog library-form-dialog asset-collection-dialog';
-            const header = el('header', existing ? 'Edit texture set' : 'Create texture set');
+            const header = el('header', existing ? 'Edit Collection' : 'New Collection');
             const close = button('×', () => dialog.close());
             close.className = 'asset-collection-close';
             close.setAttribute('aria-label', 'Close');
             header.append(close);
             const form = el('form');
             form.className = 'hannes-template-form';
-            const nameLabel = el('label', 'Texture set name');
+            const nameLabel = el('label', 'Collection name');
             const name = el('input');
             name.required = true;
             name.maxLength = 64;
             name.value = existing?.name || '';
             nameLabel.append(name);
-            const help = el('p', `${assets.length} available textures. Select the images that belong together.`);
+            const help = el('p', `${assets.length} available assets. Select the textures and PBR Sets that belong together.`);
             help.className = 'hint';
+            const search = el('input'); search.type='search'; search.placeholder='Search textures and PBR Sets'; search.setAttribute('aria-label','Search collection assets');
             const picker = el('div');
             picker.className = 'asset-collection-picker';
+            search.oninput=()=>{ const q=search.value.trim().toLowerCase(); for(const row of picker.querySelectorAll('.asset-collection-option')) row.hidden=!row.textContent.toLowerCase().includes(q); }; 
             const selected = new Set(existing?.assetIds || []);
             for (const asset of assets) {
                 const row = el('label');
@@ -575,27 +644,23 @@ function editAssetCollection(db, existing) {
                 checkbox.value = asset.id;
                 checkbox.checked = selected.has(asset.id);
                 const text = el('span', asset.name);
-                const detail = el('small', `${asset.width} × ${asset.height}`);
+                const detail = el('small', asset.kind === 'pbr' ? 'PBR Set' : `${asset.width} × ${asset.height}`);
                 row.append(checkbox, text, detail);
                 picker.append(row);
             }
             if (!assets.length)
-                picker.append(el('p', 'No textures available yet. Import images into the asset library first.'));
+                picker.append(el('p', 'No textures or PBR Sets yet. You can add them later.'));
             const actions = el('div');
             actions.className = 'hannes-template-actions';
-            const cancel = button('Cancel', () => dialog.close()), save = el('button', 'Save set');
+            const cancel = button('Cancel', () => dialog.close()), save = el('button', 'Save Collection');
             save.type = 'submit';
             save.className = 'hannes-action-primary';
-            save.disabled = !assets.length;
             actions.append(cancel, save);
-            form.append(nameLabel, help, picker, actions);
+            form.append(nameLabel, search, help, picker, actions);
             dialog.setAttribute('aria-label', header.firstChild.textContent);
             dialog.append(header, form);
             let value = null;
-            form.onsubmit = e => { e.preventDefault(); const assetIds = [...picker.querySelectorAll('input[type=checkbox]:checked')].map(input => input.value); if (!assetIds.length) {
-                help.textContent = 'Select at least one texture.';
-                return;
-            } value = { id: existing?.id || `collection:${crypto.randomUUID()}`, name: name.value.trim(), assetIds, updatedAt: Date.now(), createdAt: existing?.createdAt || Date.now() }; if (!value.name) {
+            form.onsubmit = e => { e.preventDefault(); const assetIds = [...picker.querySelectorAll('input[type=checkbox]:checked')].map(input => input.value); value = { id: existing?.id || `collection:${crypto.randomUUID()}`, name: name.value.trim(), assetIds, updatedAt: Date.now(), createdAt: existing?.createdAt || Date.now() }; if (!value.name) {
                 name.focus();
                 return;
             } dialog.close(); };

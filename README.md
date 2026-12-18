@@ -1,6 +1,6 @@
 # HANNES
 
-> **Project compatibility** — HANNES 1.7.1 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.7.1. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+> **Project compatibility** — HANNES 1.8.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.8.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
 
 **Heightmap Advanced Node Network Editing System**
 
@@ -95,7 +95,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: **1.7.1 Stable** (Maintenance & Quality). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.8.0 Stable** (Texture & Material Studio). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 

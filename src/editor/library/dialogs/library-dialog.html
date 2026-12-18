@@ -36,7 +36,10 @@
         </div>
         <div class="library-toolbar-actions">
           <div id="assets-library-actions" hidden>
-            <button id="assets-add-open" type="button">Add Assets</button>
+            <button id="assets-add-textures" type="button">Import Textures</button>
+            <button id="assets-add-pbr" type="button">Assemble PBR Set</button>
+            <button id="assets-add-generate" type="button">Generate Texture</button>
+            <input id="assets-add-files" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
           </div>
           <div id="hannes-library-custom-actions" hidden>
             <button id="library-import">Import node JSON</button>
@@ -45,6 +48,7 @@
           <div id="hannes-library-script-tools" hidden></div>
         </div>
       </div>
+      <p id="assets-add-status" role="status" hidden></p>
     </div>
     <p id="hannes-library-script-hint" hidden></p>
     <div id="hannes-library-results" class="hannes-library-results"></div>

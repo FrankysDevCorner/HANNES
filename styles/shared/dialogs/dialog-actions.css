@@ -261,3 +261,8 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   display: block;
   margin: 10px 0 14px;
 }
+
+/* Assets has direct actions. Wrap instead of hiding them in a menu. */
+#assets-library-actions { flex-wrap:wrap; min-width:0; }
+#assets-library-actions > button { white-space:nowrap; }
+#assets-add-status { margin:0; min-width:0; overflow-wrap:anywhere; color:#b6dfc3; }

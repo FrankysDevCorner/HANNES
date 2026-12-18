@@ -2,6 +2,17 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.8.0] — Stable · Build 42.1.0.50
+
+**Texture & Material Studio**
+
+- Generate repeatable seamless Sand, Grass, Rock and Snow textures locally, from 256 to 2048 pixels per side. Preview a single tile or a 3 × 3 repeat, edit numeric settings, reset controls and undo generator settings. Save an image or a six-channel PBR Set: Albedo, Normal, Height, Roughness, Metallic and Ambient Occlusion.
+- Material Studio and Biome Studio share a clearer surface assignment, material browsing and setup workflow. New setups begin with Sand, Grass, Rock and Snow; saved projects and templates keep their existing layers. Biome Studio supports all PBR channels for individual biomes and the base surface, while preserving incoming materials in uncovered areas.
+- Create named Library collections of textures and PBR Sets, browse collections in either studio, and import or generate assets directly. Edit/Rename and guarded Delete are available in the main Library. Confirm before overwriting a named PBR Set, Material Setup or Biome Setup; individual texture files remain content-addressed.
+- Unified compact Properties and dialog form controls, with aligned labels, help buttons before captions and consistent named-save forms. Resizable Material Studio lists and a compact Academy lesson picker support mouse and keyboard navigation.
+
+Project format 3, 126 registered node types and existing terrain/export algorithms are unchanged. Existing 1.7.1 projects remain compatible. Projects with the expanded Biome PBR channels require 1.8.0 or a later compatible version to retain those channels. Biome Setups are local Library entries; Material and Biome setups are separate because their evaluation models differ. The standalone Godot Toolkit is unchanged.
+
 ## [1.7.1] — Stable · Build 42.1.0.48
 
 **Maintenance & Quality**

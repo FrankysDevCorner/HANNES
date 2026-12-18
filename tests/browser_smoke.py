@@ -12,6 +12,385 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_material_studio_layer_workflow(self):
+        p = self.page
+        p.set_viewport_size({'width':1280,'height':720})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {openAssetStore,prepareTexture}=await import('/src/editor/assets/asset-store.js');
+          const {makeThumbnail}=await import('/src/editor/assets/asset-visual.js');
+          const id=createNode('height-material-layers',300,60);
+          select(id); window.materialTarget=()=>s.graph.nodes.find(n=>n.id===id);
+          const db=await openAssetStore();
+          try{
+            const assets=[],channels={};
+            for(const [key,color] of [['albedo','#ac8d65'],['normal','#8080ff'],['roughness','#888888']]){
+              const c=document.createElement('canvas');c.width=c.height=64;
+              const ctx=c.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,64,64);
+              const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+              const a=await prepareTexture(new File([blob],key+'.png',{type:'image/png'}));
+              a.thumbnail=await makeThumbnail(a.blob);assets.push(a);channels[key]=a.id;
+            }
+            const result=await db.savePbrBundle({name:'Test Sand',channels,normalConvention:'opengl'},assets);
+            if(result.error)throw Error(result.error);
+            window.materialPbrId=result.asset.id;
+            for (let i=0;i<12;i++){
+              const c=document.createElement('canvas');c.width=c.height=8;
+              const ctx=c.getContext('2d');ctx.fillStyle=`rgb(${i*16},90,120)`;ctx.fillRect(0,0,8,8);
+              const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+              const asset=await prepareTexture(new File([blob],`Scroll Test ${i}.png`,{type:'image/png'}));
+              asset.thumbnail=await makeThumbnail(asset.blob);await db.add(asset);
+            }
+            await db.saveCollection({id:"collection:sand",name:"Desert",assetIds:[result.asset.id,channels.albedo]});
+          }finally{db.close();}
+        }""")
+        launch=p.get_by_role('button',name='Open Material Studio')
+        launch.click()
+        d=p.get_by_role('dialog',name='Material Studio')
+        setup_name=d.get_by_label('Material setup name')
+        expect(setup_name).to_be_visible()
+        expect(d.get_by_role('button',name='Save setup',exact=True)).to_be_enabled()
+        expect(d.locator('.biome-choice-list strong')).to_have_text(['Sand','Grass','Rock','Snow'])
+        setup_name.fill('Sand and Stone')
+        for _ in range(3):
+            d.locator('.biome-choice-list button').last.click()
+            d.get_by_role('button',name='Remove layer',exact=True).click()
+        expect(setup_name).to_have_value('Sand and Stone')
+        setup_y=d.locator('.layer-setup-actions').evaluate('el=>el.getBoundingClientRect().y')
+        self.assertTrue(d.evaluate("d=>d.querySelector('.layer-setup-actions').getBoundingClientRect().bottom<=d.querySelector('.biome-choice-list').getBoundingClientRect().top+1"))
+        expect(d.get_by_role('button',name='Surface',exact=True)).to_have_attribute('aria-pressed','true')
+        d.get_by_label('Name',exact=True).fill('Sand')
+        d.get_by_label('Name',exact=True).press('Tab')
+        expect(d.locator('.biome-choice-list')).to_contain_text('Sand')
+        value=d.get_by_label('Texture scale value',exact=True)
+        value.fill('12.5')
+        value.press('Tab')
+        expect(value).to_have_value('12.5')
+        expect(d.get_by_label('Texture scale',exact=True)).to_have_value('12.5')
+        d.get_by_role('button',name='Texture',exact=True).click()
+        expect(d.get_by_label('Live material texture preview')).to_be_visible()
+        expect(d.get_by_label('Interactive illuminated material sphere')).to_be_hidden()
+        d.get_by_role('button',name='Sphere',exact=True).click()
+        if os.environ.get('HANNES_MATERIAL_SCREENSHOT'):
+            p.screenshot(path=os.environ['HANNES_MATERIAL_SCREENSHOT'])
+        self.assertTrue(d.evaluate("""el=>{
+          const rect=q=>el.querySelector(q).getBoundingClientRect();
+          const a=rect('.layer-studio-layers'),b=rect('.layer-studio-preview'),c=rect('.layer-studio-inspector');
+          return a.right<=b.left+1&&b.right<=c.left+1&&
+            rect('footer').bottom<=el.getBoundingClientRect().bottom+1;
+        }"""))
+        d.get_by_role('button',name='Assets',exact=True).click()
+        library=d.locator('.studio-asset-browser')
+        library.get_by_role('button',name='Collections',exact=True).click()
+        library.get_by_role('button',name='Open collection Desert').click()
+        expect(library.locator('.asset-card')).to_have_count(2)
+        library.get_by_label('Assign Test Sand').click()
+        library.get_by_role('button',name='All assets',exact=True).click()
+        expect(d.locator('.layer-material-sample')).to_contain_text('PBR Set · Test Sand')
+        expect(library.get_by_label('Texture set',exact=True)).to_have_count(0)
+        expect(d.locator('header').get_by_role('button',name='Save setup')).to_have_count(0)
+        expect(d.locator('.layer-studio-layers').get_by_role('button',name='Save setup')).to_be_visible()
+        expect(d.get_by_role('button',name='Choose PBR Set',exact=True)).to_have_count(0)
+        expect(library.locator('.asset-card.assigned')).to_have_count(1)
+        self.assertTrue(library.locator('.asset-grid').evaluate("""el=>{
+          const overflow=el.scrollHeight>el.clientHeight;
+          el.scrollTop=el.scrollHeight;
+          const scrollable=el.scrollTop>0 && getComputedStyle(el).overflowY==='auto';
+          el.scrollTop=0;return overflow&&scrollable;
+        }"""))
+        # The list follows the editor's height even when the browser viewport remains fixed.
+        p.set_viewport_size({'width':1600,'height':1000})
+        grid=library.locator('.asset-grid')
+        initial_height=grid.evaluate('el=>el.clientHeight')
+        grip=d.locator('.hannes-window-resize-s').bounding_box()
+        self.assertIsNotNone(grip)
+        p.mouse.move(grip['x']+grip['width']/2,grip['y']+grip['height']/2)
+        p.mouse.down()
+        p.mouse.move(grip['x']+grip['width']/2,grip['y']+grip['height']/2+75,steps=6)
+        p.mouse.up()
+        expect(grid).to_be_visible()
+        p.wait_for_function("""height=>document.querySelector('.layer-studio-dialog .asset-grid').clientHeight>height+30""",arg=initial_height)
+        grown_height=grid.evaluate('el=>el.clientHeight')
+        grip=d.locator('.hannes-window-resize-s').bounding_box()
+        p.mouse.move(grip['x']+grip['width']/2,grip['y']+grip['height']/2)
+        p.mouse.down()
+        p.mouse.move(grip['x']+grip['width']/2,grip['y']+grip['height']/2-75,steps=6)
+        p.mouse.up()
+        p.wait_for_function("""height=>document.querySelector('.layer-studio-dialog .asset-grid').clientHeight<height-30""",arg=grown_height)
+        p.set_viewport_size({'width':1280,'height':720})
+        if os.environ.get('HANNES_MATERIAL_ASSETS_SCREENSHOT'):
+            p.screenshot(path=os.environ['HANNES_MATERIAL_ASSETS_SCREENSHOT'])
+        d.get_by_role('button',name='Remove PBR Set',exact=True).click()
+        expect(d.locator('.layer-material-sample')).to_contain_text('Not assigned')
+        library.get_by_label('Assign Test Sand').click()
+        expect(d.locator('.layer-material-sample')).to_contain_text('PBR Set · Test Sand')
+        library.get_by_label('Assign albedo.png').click()
+        expect(d.locator('.layer-material-sample')).to_contain_text('Texture · albedo.png')
+        library.get_by_label('Assign Test Sand').click()
+        expect(d.locator('.layer-material-sample')).to_contain_text('PBR Set · Test Sand')
+        d.get_by_label('Assign to').select_option('normalMap')
+        expect(library.get_by_label('Assign Test Sand')).to_have_count(0)
+        expect(library.get_by_label('Assign normal.png')).to_be_visible()
+        library.get_by_label('Assign normal.png').click()
+        expect(d.locator('.layer-material-sample')).to_contain_text('normal.png')
+        d.get_by_role('button',name='Add layer',exact=True).click()
+        expect(d.locator('.biome-choice-list button')).to_have_count(2)
+        self.assertAlmostEqual(d.locator('.layer-setup-actions').evaluate('el=>el.getBoundingClientRect().y'),setup_y,delta=1)
+        d.get_by_role('button',name='Surface',exact=True).click()
+        d.get_by_label('Name',exact=True).fill('Stone')
+        d.get_by_label('Name',exact=True).press('Tab')
+        d.locator('.biome-choice-list button').first.click()
+        expect(value).to_have_value('12.5')
+        d.get_by_role('button',name='Apply',exact=True).click()
+        expect(d).to_be_hidden()
+        actual=p.evaluate("""()=>{const l=materialTarget().parameters.layers;
+          return {names:l.map(x=>x.name),scale:l[0].textureScale,
+            set:l[0].pbrSetId===materialPbrId,normal:!!l[0].normalMapAssetId,rough:!!l[0].roughnessMap};}""")
+        self.assertEqual(actual,{'names':['Sand','Stone'],'scale':12.5,'set':True,'normal':True,'rough':True})
+        launch.click()
+        expect(setup_name).to_be_visible()
+        setup_name.fill('Sand and Stone')
+        d.get_by_role('button',name='Save setup',exact=True).click()
+        expect(d.locator('.named-save-status')).to_contain_text('Saved')
+        expect(p.locator('dialog[open]')).to_have_count(0)
+        expect(setup_name).to_have_value('Sand and Stone')
+        d.get_by_role('button',name='Remove layer',exact=True).click()
+        setup_name.fill('SAND AND STONE')
+        d.get_by_role('button',name='Save setup',exact=True).click()
+        confirmation=p.get_by_role('dialog',name='Overwrite asset')
+        expect(confirmation).to_be_visible()
+        confirmation.get_by_role('button',name='Cancel',exact=True).click()
+        expect(d.locator('.named-save-status')).to_contain_text('Overwrite cancelled')
+        setup_name.fill('Temporary draft')
+        d.get_by_role('button',name='Load setup',exact=True).click()
+        full_library=p.locator('#hannes-library-modal')
+        preset=full_library.locator('.asset-card-selectable').filter(has_text='Sand and Stone')
+        expect(preset).to_have_count(1)
+        preset.click()
+        expect(full_library).to_be_hidden()
+        expect(setup_name).to_have_value('Sand and Stone')
+        expect(d.locator('.biome-choice-list button')).to_have_count(2)
+        expect(d.locator('.biome-choice-list')).to_contain_text('Sand')
+        # A confirmed overwrite updates a single Library entry, without applying the draft.
+        before=p.evaluate("""async()=>{const {openAssetStore}=await import('/src/editor/assets/asset-store.js');const db=await openAssetStore();try{return (await db.list()).find(a=>a.kind==='preset')}finally{db.close()}}""")
+        d.get_by_label('Name',exact=True).fill('Updated Sand')
+        d.get_by_label('Name',exact=True).press('Tab')
+        d.get_by_role('button',name='Save setup',exact=True).click()
+        confirmation=p.get_by_role('dialog',name='Overwrite asset')
+        confirmation.get_by_role('button',name='Overwrite',exact=True).click()
+        expect(d.locator('.named-save-status')).to_contain_text('Overwritten')
+        after=p.evaluate("""async()=>{const {openAssetStore}=await import('/src/editor/assets/asset-store.js');const db=await openAssetStore();try{return (await db.list()).filter(a=>a.kind==='preset')}finally{db.close()}}""")
+        self.assertEqual(len(after),1)
+        self.assertEqual(after[0]['id'],before['id'])
+        self.assertEqual(after[0]['layers'][0]['name'],'Updated Sand')
+        d.get_by_label('Name',exact=True).fill('Uncommitted')
+        d.get_by_role('button',name='Cancel',exact=True).click()
+        self.assertEqual(p.evaluate("()=>materialTarget().parameters.layers[0].name"),'Sand')
+        launch.click()
+        # At a narrow viewport the workspace stacks without horizontal overflow
+        # and preserves an accessible footer.
+        p.set_viewport_size({'width':480,'height':720})
+        self.assertTrue(d.evaluate("""el=>{
+          const b=el.getBoundingClientRect(),l=el.querySelector('.material-studio-layout');
+          return b.left>=-1&&b.right<=innerWidth+1&&l.scrollWidth<=l.clientWidth+2&&el.querySelector('footer').getBoundingClientRect().bottom<=b.bottom+1;
+        }"""))
+        d.get_by_role('button',name='Cancel',exact=True).click()
+
+    def test_library_direct_asset_actions(self):
+        p = self.page
+        p.set_viewport_size({'width':1280,'height':720})
+        p.click('#toggle-node-palette')
+        p.click('#hannes-library-assets')
+        library = p.locator('#hannes-library-modal')
+        actions = p.locator('#assets-library-actions')
+        for label in ('Import Textures','Assemble PBR Set','Generate Texture'):
+            expect(actions.get_by_role('button',name=label,exact=True)).to_be_visible()
+        expect(p.locator('dialog[open]')).to_have_count(0)
+        expect(p.locator('#assets-add-open')).to_have_count(0)
+        with p.expect_file_chooser() as picker:
+            actions.get_by_role('button',name='Import Textures').press('Enter')
+        picker.value.set_files(ROOT / 'assets/template-thumbnails/hannes-starter-abyss.png')
+        expect(p.locator('#assets-add-status')).to_contain_text('1 textures added')
+        expect(p.locator('.asset-library-row').filter(has_text='hannes-starter-abyss.png')).to_have_count(1)
+        actions.get_by_role('button',name='Assemble PBR Set').click()
+        editor=p.get_by_role('dialog',name='PBR Asset Editor')
+        expect(editor).to_be_visible()
+        expect(p.locator('dialog[open]')).to_have_count(1)
+        self.assertTrue(editor.evaluate("""d=>Math.abs(d.querySelector('.pbr-layout label input').getBoundingClientRect().bottom-
+          d.querySelector('input[type=search]').getBoundingClientRect().bottom)<=2"""))
+        editor.get_by_label('Material name').fill('Test material')
+        editor.get_by_label('Assign hannes-starter-abyss.png').click()
+        editor.get_by_role('button',name='Save PBR Asset').click()
+        expect(editor).to_be_hidden()
+        row=library.locator('.asset-library-row').filter(has_text='Test material')
+        expect(row).to_have_count(1)
+        row.get_by_role('button',name='Edit',exact=True).click()
+        editor.get_by_label('Material name').fill('Edited material')
+        editor.get_by_role('button',name='Save PBR Asset').click()
+        row=library.locator('.asset-library-row').filter(has_text='Edited material')
+        expect(row).to_have_count(1)
+        expect(row.get_by_role('button',name='Delete',exact=True)).to_have_count(1)
+        row.get_by_role('button',name='Delete',exact=True).click()
+        p.get_by_role('dialog',name='Delete asset').get_by_role('button',name='Delete',exact=True).click()
+        expect(row).to_have_count(0)
+        expect(editor).to_be_hidden()
+        expect(library).to_be_visible()
+        p.get_by_label('Asset type').select_option('')
+        texture=library.locator('.asset-library-row').filter(has_text='hannes-starter-abyss.png')
+        expect(texture).to_have_count(1)
+        texture.get_by_role('button',name='Delete',exact=True).click()
+        p.get_by_role('dialog',name='Delete asset').get_by_role('button',name='Delete',exact=True).click()
+        expect(texture).to_have_count(0)
+        p.click('#hannes-library-templates')
+        expect(actions).to_be_hidden()
+        p.click('#hannes-library-assets')
+        expect(actions).to_be_visible()
+        self.assertTrue(actions.evaluate("""el=>{
+          const rects=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+          return rects.every(r=>Math.abs(r.top-rects[0].top)<=2);
+        }"""))
+        p.set_viewport_size({'width':480,'height':720})
+        self.assertTrue(actions.evaluate("""el=>{
+          const b=el.closest('.hannes-library-dialog').getBoundingClientRect();
+          return [...el.querySelectorAll('button')].every(x=>{const r=x.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1;});
+        }"""))
+        actions.get_by_role('button',name='Generate Texture').click()
+        generator=p.get_by_role('dialog',name='Texture Generator')
+        expect(generator).to_be_visible()
+        generator.press('Escape')
+        expect(generator).to_be_hidden()
+        expect(library).to_be_visible()
+
+    def test_texture_generator_library(self):
+        p = self.page
+        p.set_viewport_size({'width':1280,'height':720})
+        p.click('#toggle-node-palette')
+        p.click('#hannes-library-assets')
+        def launch():
+            p.get_by_role('button',name='Generate Texture',exact=True).click()
+            dialog=p.get_by_role('dialog',name='Texture Generator',exact=True)
+            expect(dialog.locator('.texture-generator-status')).to_contain_text('Ready',timeout=20000)
+            return dialog
+        dialog=launch()
+        dialog.get_by_label('Material',exact=True).select_option('rock')
+        expect(dialog.locator('.texture-generator-status')).to_contain_text('Ready',timeout=20000)
+        dialog.get_by_label('Preview channel').select_option('normal')
+        dialog.get_by_label('Preview tiling').select_option('1')
+        self.assertEqual(dialog.locator('canvas').evaluate('c=>c.width'),256)
+        dialog.get_by_label('Preview tiling').select_option('3')
+        self.assertEqual(dialog.locator('canvas').evaluate('c=>c.width'),768)
+        dialog.get_by_label('Preview channel').select_option('albedo')
+        dialog.get_by_label('Resolution',exact=True).select_option('512')
+        scale=dialog.get_by_label('Detail scale value',exact=True)
+        scale.fill('1.5')
+        scale.press('Tab')
+        expect(scale).to_have_value('1.5')
+        dialog.get_by_role('button',name='Reset Detail scale',exact=True).click()
+        expect(scale).to_have_value('1')
+        dialog.get_by_role('button',name='Undo',exact=True).click()
+        expect(scale).to_have_value('1.5')
+        dialog.get_by_role('button',name='Reset Detail scale',exact=True).click()
+        expect(scale).to_have_value('1')
+        dialog.get_by_label('Seed',exact=True).fill('77')
+        dialog.get_by_label('Seed',exact=True).press('Tab')
+        expect(dialog.get_by_label('Name',exact=True)).to_have_value('Rock 77')
+        dialog.get_by_role('button',name='Undo',exact=True).click()
+        expect(dialog.get_by_label('Seed',exact=True)).to_have_value('42')
+        expect(dialog.get_by_label('Name',exact=True)).to_have_value('Rock 42')
+        expect(dialog.locator('.texture-generator-status')).to_contain_text('Ready',timeout=20000)
+        self.assertTrue(dialog.evaluate("""d=>{
+          const b=d.getBoundingClientRect();
+          return d.querySelector("footer").getBoundingClientRect().bottom<=b.bottom+1 &&
+            d.querySelector("h2").getBoundingClientRect().top>=b.top-1 &&
+            [...d.querySelectorAll(".texture-generator-field")].every(row=>{
+              const [label,control,reset]=[...row.children].map(c=>c.getBoundingClientRect());
+              return label.right<=control.left+1&&control.right<=reset.left+1&&
+                Math.abs((control.top+control.bottom-reset.top-reset.bottom)/2)<=2;
+            });
+        }"""))
+        if os.environ.get('HANNES_TEXTURE_SCREENSHOT'):
+            p.screenshot(path=os.environ['HANNES_TEXTURE_SCREENSHOT'])
+        dialog.get_by_role('button',name='Save PBR Set',exact=True).click()
+        expect(dialog.locator('.texture-generator-status')).to_contain_text('Saved “Rock 42”',timeout=30000)
+        expect(dialog).to_be_visible()
+        expect(dialog.get_by_role('button',name='Save PBR Set',exact=True)).to_be_disabled()
+        result=p.evaluate("""async()=>{
+          const {openAssetStore}=await import('/src/editor/assets/asset-store.js');
+          const db=await openAssetStore();
+          try {
+            const records=await db.list(), set=records.find(r=>r.kind==='pbr');
+            if(!set) throw Error('Generated PBR set missing');
+            const images=await Promise.all(Object.values(set.channels).map(id=>db.get(id)));
+            return {name:set.name,convention:set.normalConvention,channels:Object.keys(set.channels).sort(),
+              images:images.every(a=>a.width===512&&a.height===512&&a.mime==='image/png'&&a.blob.size>0)};
+          } finally {db.close();}
+        }""")
+        self.assertEqual(result,{'name':'Rock 42','convention':'opengl','channels':['albedo','ao','height','metallic','normal','roughness'],'images':True})
+        previous=p.evaluate("""async()=>{const {openAssetStore}=await import('/src/editor/assets/asset-store.js');const db=await openAssetStore();try{return (await db.list()).find(r=>r.kind==='pbr')}finally{db.close()}}""")
+        dialog.get_by_label('Resolution',exact=True).select_option('256')
+        dialog.get_by_role('button',name='Save PBR Set',exact=True).click()
+        confirmation=p.get_by_role('dialog',name='Overwrite asset')
+        expect(confirmation).to_be_visible()
+        confirmation.get_by_role('button',name='Overwrite',exact=True).click()
+        expect(dialog.locator('.texture-generator-status')).to_contain_text('Overwritten “Rock 42”',timeout=30000)
+        actual=p.evaluate("""async()=>{const {openAssetStore}=await import('/src/editor/assets/asset-store.js');const db=await openAssetStore();try{const records=await db.list(),sets=records.filter(r=>r.kind==='pbr');return {id:sets[0].id,count:sets.length,channels:sets[0].channels}}finally{db.close()}}""")
+        self.assertEqual(actual['id'],previous['id'])
+        self.assertEqual(actual['count'],1)
+        self.assertNotEqual(actual['channels'],previous['channels'])
+        # Generate two additional assets without reopening the editor.
+        dialog.get_by_label('Material',exact=True).select_option('sand')
+        dialog.get_by_label('Resolution',exact=True).select_option('256')
+        expect(dialog.locator('.texture-generator-status')).to_contain_text('Ready',timeout=20000)
+        dialog.get_by_role('button',name='Save PBR Set',exact=True).click()
+        expect(dialog.locator('.texture-generator-status')).to_contain_text('Saved “Sand 42”',timeout=30000)
+        expect(dialog).to_be_visible()
+        dialog.get_by_label('Material',exact=True).select_option('grass')
+        expect(dialog.locator('.texture-generator-status')).to_contain_text('Ready',timeout=20000)
+        dialog.get_by_role('button',name='Save Texture',exact=True).click()
+        expect(dialog.locator('.texture-generator-status')).to_contain_text('Saved “Grass 42”',timeout=30000)
+        expect(dialog).to_be_visible()
+        dialog.get_by_role('button',name='Undo',exact=True).click()
+        expect(dialog.get_by_label('Material',exact=True)).to_have_value('sand')
+        dialog.get_by_role('button',name='Close',exact=True).click()
+        expect(dialog).to_be_hidden()
+        expect(p.locator('.asset-library-row').filter(has_text='Grass 42')).to_have_count(1)
+        p.select_option('#assets-filter-host select[aria-label="Asset type"]','pbr')
+        expect(p.locator('.asset-library-row').filter(has_text='Sand 42')).to_have_count(1)
+        expect(p.locator('.asset-library-row').filter(has_text='Rock 42')).to_have_count(1)
+        with p.expect_download(timeout=20000) as downloaded:
+            p.locator('.asset-library-row').filter(has_text='Rock 42').get_by_role('button',name='Export ZIP').click()
+        with ZipFile(downloaded.value.path()) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertTrue({'textures/albedo.png','textures/normal.png','textures/height.png','textures/roughness.png','textures/ao.png','textures/metallic.png'}.issubset(archive.namelist()))
+
+        # Create a collection in the main Library with both an individual texture and a PBR Set.
+        p.get_by_role('button',name='Collections',exact=True).click()
+        p.get_by_role('button',name='New Collection',exact=True).click()
+        collection=p.get_by_role('dialog',name='New Collection')
+        collection.get_by_label('Collection name',exact=True).fill('Landscape')
+        collection.get_by_label('Search collection assets').fill('Rock 42')
+        collection.locator('label.asset-collection-option').filter(has_text='Rock 42').filter(has_text='PBR Set').get_by_role('checkbox').check()
+        collection.get_by_label('Search collection assets').fill('Grass 42')
+        collection.locator('label.asset-collection-option').filter(has_text='Grass 42').get_by_role('checkbox').check()
+        collection.get_by_role('button',name='Save Collection').click()
+        p.locator('#hannes-library-search').fill('Land')
+        p.get_by_role('button',name='Open collection Landscape').click()
+        expect(p.locator('.asset-library-row')).to_have_count(2)
+        p.get_by_role('button',name='Collections',exact=True).click()
+        p.locator('.asset-collection-card').filter(has_text='Landscape').get_by_role('button',name='Delete').click()
+        p.get_by_role('dialog',name='Delete collection').get_by_role('button',name='Delete',exact=True).click()
+        expect(p.locator('.asset-collection-card')).to_have_count(0)
+        p.get_by_role('button',name='All assets',exact=True).click()
+        expect(p.locator('.asset-library-row').filter(has_text='Grass 42')).to_have_count(1)
+        # Deleting the container must not delete its assets.
+        expect(p.locator('.asset-library-row').filter(has_text='Rock 42').filter(has_text='PBR Set')).to_have_count(1)
+        dialog=launch()
+        dialog.press('Escape')
+        expect(dialog).to_be_hidden()
+
     def test_settlement_layout_templates(self):
         for template,name,count in [
             ('village-layout-basics','Village Layout Basics',7),
@@ -350,6 +729,107 @@ class BrowserSmoke(unittest.TestCase):
         dialog.get_by_role('button',name='Cancel',exact=True).click()
         expect(dialog).to_be_hidden()
 
+    def test_biome_studio_pbr_surfaces(self):
+        p = self.page
+        p.set_viewport_size({'width':1280,'height':720})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          const {openAssetStore,prepareTexture}=await import('/src/editor/assets/asset-store.js');
+          const {makeThumbnail}=await import('/src/editor/assets/asset-visual.js');
+          const {generateTexture}=await import('/src/engine/textures/texture-generator.js');
+          const noise=createNode('noise',10,60), id=createNode('biome-designer',300,60);
+          s.graph.nodes.find(n=>n.id===noise).parameters.resolution=32;
+          if(!connect(noise,'heightmap',id,'heightmap')) throw Error('Could not connect terrain');
+          select(id); window.biomePbrTarget=()=>s.graph.nodes.find(n=>n.id===id);
+          const {size,maps}=generateTexture({type:'rock',resolution:256});
+          const db=await openAssetStore();
+          try{
+            const assets=[],channels={};
+            for(const [key,rgba] of Object.entries(maps)){
+              const c=document.createElement('canvas');c.width=c.height=size;
+              c.getContext('2d').putImageData(new ImageData(rgba,size),0,0);
+              const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+              const a=await prepareTexture(new File([blob],key+'.png',{type:'image/png'}));
+              a.thumbnail=await makeThumbnail(a.blob);assets.push(a);channels[key]=a.id;
+            }
+            const result=await db.savePbrBundle({name:'Generated Rock',channels,normalConvention:'opengl'},assets);
+            if(result.error)throw Error(result.error);
+            window.biomePbrId=result.asset.id;
+            await db.saveCollection({id:'collection:rock',name:'Rock collection',assetIds:[result.asset.id]});
+          }finally{db.close();}
+        }""")
+        launch=p.get_by_role('button',name='Open Biome Editor')
+        launch.click()
+        dialog=p.get_by_role('dialog',name='Biome Studio')
+        dialog.get_by_label('Distribution mode').select_option('everywhere')
+        dialog.get_by_role('button',name='Material',exact=True).click()
+        library=dialog.locator('.studio-asset-browser')
+        expect(library.get_by_label('Texture set',exact=True)).to_have_count(0)
+        library.get_by_role('button',name='Collections',exact=True).click()
+        library.get_by_role('button',name='Open collection Rock collection').click()
+        expect(library.locator('.asset-card')).to_have_count(1)
+        library.get_by_label('Assign Generated Rock').click()
+        library.get_by_role('button',name='All assets',exact=True).click()
+        expect(dialog.get_by_role('button',name='Biome PBR Set · Generated Rock')).to_be_visible()
+        expect(library.locator('.asset-card.assigned')).to_have_count(1)
+        if os.environ.get('HANNES_BIOME_PBR_SCREENSHOT'):
+            p.screenshot(path=os.environ['HANNES_BIOME_PBR_SCREENSHOT'])
+        dialog.get_by_role('button',name='Base surface',exact=True).click()
+        library.get_by_label('Assign Generated Rock').click()
+        expect(dialog.get_by_role('button',name='Base PBR Set · Generated Rock')).to_be_visible()
+        setup_name=dialog.get_by_label('Biome setup name')
+        expect(setup_name).to_be_visible()
+        setup_name.fill('Rock region')
+        dialog.get_by_role('button',name='Save setup',exact=True).click()
+        expect(dialog.locator('.named-save-status')).to_contain_text('Saved')
+        expect(p.locator('dialog[open]')).to_have_count(0)
+        expect(setup_name).to_have_value('Rock region')
+        dialog.get_by_role('button',name='Remove base texture',exact=True).click()
+        expect(dialog.get_by_role('button',name='Base texture · Not assigned')).to_be_visible()
+        dialog.get_by_role('button',name='Save setup',exact=True).click()
+        confirmation=p.get_by_role('dialog',name='Overwrite asset')
+        expect(confirmation).to_be_visible()
+        confirmation.get_by_role('button',name='Cancel',exact=True).click()
+        expect(dialog.locator('.named-save-status')).to_contain_text('Overwrite cancelled')
+        setup_name.fill('Uncommitted name')
+        dialog.get_by_role('button',name='Load setup',exact=True).click()
+        picker=p.locator('#hannes-library-modal')
+        expect(picker.locator('.asset-card-selectable').filter(has_text='Rock region')).to_have_count(1)
+        picker.locator('.asset-card-selectable').filter(has_text='Rock region').click()
+        expect(picker).to_be_hidden()
+        expect(setup_name).to_have_value('Rock region')
+        # Loading restores the entire draft, not only the active material.
+        dialog.get_by_role('button',name='Material',exact=True).click()
+        expect(dialog.get_by_role('button',name='Biome PBR Set · Generated Rock')).to_be_visible()
+        dialog.get_by_role('button',name='Apply',exact=True).click()
+        expect(dialog).to_be_hidden()
+        actual=p.evaluate("""async()=>{
+          const {execute}=await import('/src/engine/nodes/masks/biome-designer/implementation.js');
+          const {projectAssetIds}=await import('/src/editor/project/portable-project.js');
+          const {serializeProject,parseProject}=await import('/src/editor/project/project.js');
+          const node=window.biomePbrTarget(), keys=['texture','normalMap','roughnessMap','bumpMap','metallicMap','aoMap'];
+          const json=serializeProject({nodes:[node],connections:[]},new Map([[node.id,{x:0,y:0}]]));
+          const params=parseProject(json).graph.nodes[0].parameters;
+          const out=execute({heightmap:{width:2,height:2,data:new Float32Array(4)}},params);
+          return {maps:out.terrain.metadata.materialLayers.slice(0,2).every(layer=>keys.every(k=>layer[k]?.startsWith('data:image/png;base64,'))),
+            baseId:params.backgroundNormalMapPbrAssetId===window.biomePbrId,
+            biomeId:params.biomes[0].normalMapPbrAssetId===window.biomePbrId,
+            assets:projectAssetIds({graph:{nodes:[node]}}).size};
+        }""")
+        self.assertEqual(actual,{'maps':True,'baseId':True,'biomeId':True,'assets':7})
+        launch.click()
+        dialog.get_by_role('button',name='Material',exact=True).click()
+        expect(dialog.get_by_role('button',name='Biome PBR Set · Generated Rock')).to_be_visible()
+        library.get_by_label('Asset type').select_option('texture')
+        library.get_by_label('Assign albedo.png').click()
+        expect(dialog.get_by_role('button',name='Biome texture · albedo.png')).to_be_visible()
+        dialog.get_by_role('button',name='Apply',exact=True).click()
+        self.assertTrue(p.evaluate("""()=>{const p=window.biomePbrTarget().parameters;
+          return !p.biomes[0].normalMap&&!p.biomes[0].pbrSetId&&!!p.backgroundNormalMap}"""))
+
     def test_biome_studio_connected_workflow(self):
         p = self.page
         p.set_viewport_size({'width': 1920, 'height': 1080})
@@ -395,6 +875,7 @@ class BrowserSmoke(unittest.TestCase):
         expect(dialog.get_by_role('button',name='Show example',exact=True)).to_have_count(0)
         expect(preview).to_have_count(0)
         expect(dialog.get_by_role('button',name='Surface',exact=True)).to_be_disabled()
+        expect(cards.locator('strong')).to_have_text(['Sand','Grass','Rock','Snow'])
         expect(cards.first).to_contain_text('No mask connected')
         expect(dialog.locator('.biome-distribution-hint')).to_contain_text('Choose Height or Slope')
         expect(mode).to_have_value('mask')
@@ -403,7 +884,7 @@ class BrowserSmoke(unittest.TestCase):
         p.evaluate('window.connectTerrain()')
         launch.click()
         expect(preview).to_be_visible()
-        expect(dialog.locator('.biome-preview-caption')).to_contain_text('3 of 3 biomes need a mask')
+        expect(dialog.locator('.biome-preview-caption')).to_contain_text('4 of 4 biomes need a mask')
         # Upstream material colors are preserved for uncovered terrain, rather
         # than incorrectly painting the entire preview with the base color.
         self.assertTrue(preview.evaluate("""canvas=>{
@@ -427,11 +908,11 @@ class BrowserSmoke(unittest.TestCase):
         expect(cards.first).to_contain_text('By slope')
         mode.select_option('everywhere')
         expect(cards.first).to_contain_text('Everywhere')
-        expect(dialog.locator('.biome-preview-caption')).to_contain_text('2 of 3 biomes')
-        self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[124,166,90,255])
+        expect(dialog.locator('.biome-preview-caption')).to_contain_text('3 of 4 biomes')
+        self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[201,180,134,255])
         dialog.get_by_role('button',name='Regions',exact=True).click()
         expect(dialog.get_by_role('button',name='Regions',exact=True)).to_have_attribute('aria-pressed','true')
-        self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[124,166,90,255])
+        self.assertEqual(preview.evaluate("c=>Array.from(c.getContext('2d').getImageData(64,64,1,1).data)"),[201,180,134,255])
         # Inspector tasks are mutually exclusive. Preview remains in sight.
         material_tab.click()
         expect(material_tab).to_have_attribute('aria-pressed','true')
@@ -451,7 +932,7 @@ class BrowserSmoke(unittest.TestCase):
         expect(dialog.get_by_role('button',name='Base texture · Library asset')).to_be_visible()
         cards.first.click()
         expect(material_tab).to_have_attribute('aria-pressed','true')
-        expect(library).to_have_attribute('aria-label','Textures for Lowlands')
+        expect(library).to_have_attribute('aria-label','Textures for Sand')
         expect(dialog.get_by_role('button',name='Biome texture · Not assigned')).to_be_visible()
         expect(library.locator('.asset-card.assigned')).to_have_count(0)
         dialog.get_by_label('Assign Biome Test.png').click()
@@ -1127,11 +1608,14 @@ class BrowserSmoke(unittest.TestCase):
                 const {editorState:s} = await import('/src/editor/app/state.js');
                 const {renderNodeProperties} = await import('/src/editor/properties/node-properties.js');
                 const {authoringParameters} = await import('/src/editor/project/terrain-resolution.js');
+                const {DEFAULT_MATERIAL_LAYERS} = await import('/src/engine/materials/layer-parameters.js');
                 const pane = document.querySelector('#node-properties'), failures = [];
                 const cases = listOperations().map(op=>[op.type,{}]);
                 cases.push(['slope-mask',{units:'Degrees'}],['curve-remap',{mode:'anchors'}],['combine',{operation:'blend'}],
                     ['combine',{operation:'smoothstep'}],['remap',{mode:'manual'}],
                     ['stylized-material',{palette:'Custom',style:'Toon'}]);
+                for (const type of ['height-material-layers','pbr-material-layers','procedural-material-distribution'])
+                    cases.push([type,{layers:structuredClone(DEFAULT_MATERIAL_LAYERS)}]);
                 for (const [type,overrides] of cases) {
                     const node = {id:'probe',type,parameters:{...authoringParameters(type),...overrides}};
                     s.graph.nodes=[node]; s.selected=node.id;
@@ -1140,12 +1624,34 @@ class BrowserSmoke(unittest.TestCase):
                     await Promise.resolve();
                     const bounds=pane.getBoundingClientRect();
                     const title=pane.querySelector('input[type=text]').getBoundingClientRect();
+                    for(const row of pane.querySelectorAll('.property-compact-field')) {
+                        if(!row.getClientRects().length)continue;
+                        const label=row.querySelector(':scope > .property-caption'), field=row.querySelector(':scope > .property-field-row, :scope > input');
+                        if(label && field && getComputedStyle(row).gridTemplateColumns.split(' ').length===2 && label.getBoundingClientRect().right>field.getBoundingClientRect().left+1)
+                            failures.push([type,'label/control overlap',label.textContent]);
+                        const slider=row.querySelector('input[type=range]'), number=row.querySelector('input[type=number]');
+                        if(slider&&number&&slider.getBoundingClientRect().right>number.getBoundingClientRect().left+1)
+                            failures.push([type,'slider/value order',label?.textContent]);
+                    }
+                    for (const help of pane.querySelectorAll('.compact-help')) {
+                        if(help.parentElement.firstChild!==help)
+                            failures.push([type,'help must precede caption',help.getAttribute('aria-label')]);
+                    }
+                    for (const row of pane.querySelectorAll('.material-layer-field')) {
+                        if(!row.getClientRects().length) continue;
+                        const label=row.querySelector(':scope > span:first-child'), field=row.querySelector(':scope > .property-field-row, :scope > input, :scope > select');
+                        if(label && field && row.clientWidth>=150) {
+                            const a=label.getBoundingClientRect(),b=field.getBoundingClientRect();
+                            if(getComputedStyle(row).display!=='grid'||a.right>b.left+1||Math.abs((a.top+a.bottom-b.top-b.bottom)/2)>3)
+                                failures.push([type,'layer label/control alignment',label.textContent]);
+                        }
+                    }
                     for (const el of pane.querySelectorAll('button,input,select,textarea,canvas')) {
                         if (!el.getClientRects().length) continue;
                         const r=el.getBoundingClientRect();
                         if(r.left<bounds.left-1 || r.right>title.right+1 || r.width<1)
                             failures.push([type,'bounds',el.outerHTML.slice(0,90)]);
-                        if(el.matches('.property-reset') &&
+                        if(el.matches('.property-reset') && !el.closest('.material-layer-property') &&
                             (Math.abs(r.right-title.right)>1 || r.width!==32 || r.height!==32))
                             failures.push([type,'reset',r.width,r.height]);
                         if(el.matches('input:not([type=checkbox],[type=radio]),select') && r.height!==32)
@@ -1172,6 +1678,8 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('#inspector-field-blend')).to_have_value('0')
         p.click('[data-combine-blend] .property-reset')
         expect(p.locator('#inspector-field-blend')).to_have_value('0.5')
+        if os.environ.get('HANNES_PROPERTIES_SCREENSHOT'):
+            p.locator('#props-panel').screenshot(path=os.environ['HANNES_PROPERTIES_SCREENSHOT'])
         p.wait_for_function("""() => {
             const m=document.querySelector('#hannes-mascot .hannes-character').getBoundingClientRect();
             const r=document.querySelector('#node-properties').getBoundingClientRect();
@@ -1212,6 +1720,56 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('#recovery-interval')).to_have_value('5')
         expect(p.locator('#recovery-limit')).to_have_value('5')
 
+    def test_script_named_save_workflow(self):
+        p=self.page
+        p.set_viewport_size({'width':1280,'height':720})
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode}=await import('/src/editor/graph/model.js');
+          const {select}=await import('/src/editor/graph/selection.js');
+          select(createNode('script-heightmap',100,100));
+        }""")
+        permission=p.get_by_role('dialog',name='Run Script Nodes?')
+        expect(permission).to_be_visible()
+        permission.get_by_role('button',name='Run listed scripts').click()
+        expect(permission).to_be_hidden()
+        p.get_by_role('button',name='Open Script Editor').click()
+        d=p.get_by_role('dialog',name='Script Editor')
+        name=d.get_by_label('Script name',exact=True)
+        description=d.get_by_label('Script description',exact=True)
+        source=d.get_by_label('JavaScript source')
+        expect(name).to_be_visible()
+        expect(description).to_be_visible()
+        name.fill('Saved Gradient')
+        description.fill('Original description')
+        source.fill('return x;')
+        d.get_by_role('button',name='Save to Library',exact=True).click()
+        expect(d.locator('.named-save-status')).to_contain_text('Saved')
+        expect(p.locator('dialog[open]')).to_have_count(0)
+        source.fill('return y;')
+        name.fill('SAVED GRADIENT')
+        d.get_by_role('button',name='Save to Library',exact=True).click()
+        expect(d.locator('.named-save-status')).to_contain_text('Name already exists')
+        name.fill('Temporary name')
+        description.fill('Changed description')
+        d.get_by_role('button',name='Browse Scripts',exact=True).click()
+        library=p.locator('#hannes-library-modal')
+        library.locator('#hannes-library-search').fill('Saved Gradient')
+        entry=library.locator('.library-entry').filter(has_text='Saved Gradient')
+        expect(entry).to_have_count(1)
+        entry.get_by_role('button',name='Load source',exact=True).click()
+        p.get_by_role('dialog',name='Replace script source').get_by_role('button',name='Replace source',exact=True).click()
+        expect(library).to_be_hidden()
+        expect(name).to_have_value('Saved Gradient')
+        expect(description).to_have_value('Original description')
+        expect(source).to_have_value('return x;')
+        name.fill('Second Gradient')
+        d.get_by_role('button',name='Save to Library',exact=True).click()
+        expect(d.locator('.named-save-status')).to_contain_text('Saved')
+        self.assertEqual(p.evaluate("""async()=>{const {readScripts}=await import('/src/editor/library/script-library.js');return readScripts(localStorage).map(s=>[s.title,s.source]);}"""),[['Saved Gradient','return x;'],['Second Gradient','return x;']])
+        d.get_by_role('button',name='Close',exact=True).click()
+        expect(d).to_be_hidden()
+
     def test_preset_and_learning(self):
         p = self.page
         p.locator('#quick-examples button').nth(1).click()
@@ -1224,9 +1782,15 @@ class BrowserSmoke(unittest.TestCase):
         p.click('#hannes-academy [data-close]')
         p.click('.related-lessons summary')
         p.click('.parameter-presets summary')
+        name=p.get_by_label('Preset name',exact=True)
+        expect(name).to_be_visible()
+        expect(p.locator('.parameter-presets button:nth-child(2)')).to_be_disabled()
+        name.fill('My valley')
         p.click('.parameter-presets button:nth-child(2)')
-        p.fill('dialog[open] input:visible','My valley')
-        p.click('dialog[open] button[type=submit]')
+        expect(p.locator('dialog[open]')).to_have_count(0)
+        expect(p.locator('.parameter-presets .named-save-status')).to_contain_text('Saved')
+        p.click('.parameter-presets button:nth-child(2)')
+        expect(p.locator('.parameter-presets .named-save-status')).to_contain_text('Choose a different preset name')
         expect(p.locator('.parameter-presets select')).to_have_value('2')
         numeric = p.locator('#node-properties input[type=number]')
         original = numeric.nth(2).input_value()
@@ -1236,6 +1800,7 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('.preset-changes')).to_have_text('Already applied')
         p.select_option('.parameter-presets select','2')
         p.click('.parameter-presets button:first-child')
+        expect(name).to_have_value('My valley')
         expect(numeric.nth(2)).to_have_value(original)
         p.click('#undo-action')
         expect(numeric.nth(2)).to_have_value('8')
@@ -2038,6 +2603,35 @@ class BrowserSmoke(unittest.TestCase):
         for trigger, window in [('academy-open', 'hannes-academy'), ('node-handbook-open', 'hannes-node-handbook')]:
             self.page.locator('#' + trigger).click()
             expect(self.page.locator('#' + window)).to_be_visible()
+            if window == 'hannes-academy':
+                academy=self.page.locator('#'+window)
+                picker=academy.locator('[data-lesson]')
+                picker.click()
+                menu=academy.get_by_role('listbox',name='Academy lessons')
+                expect(menu).to_be_visible()
+                self.assertTrue(menu.evaluate("""el=>{
+                  const bounds=el.getBoundingClientRect(),root=el.closest('#hannes-academy').getBoundingClientRect();
+                  return getComputedStyle(el).scrollbarWidth==='thin'&&el.scrollHeight>el.clientHeight
+                    &&bounds.bottom<=root.bottom&&bounds.right<=root.right;
+                }"""))
+                self.page.keyboard.press('End')
+                expect(menu.get_by_role('option').last).to_be_focused()
+                self.page.keyboard.press('Escape')
+                expect(menu).to_be_hidden()
+                expect(academy).to_be_visible()
+                expect(picker).to_be_focused()
+                picker.press('ArrowDown')
+                expect(menu).to_be_visible()
+                self.page.keyboard.press('Home')
+                self.page.keyboard.press('ArrowDown')
+                chosen=menu.get_by_role('option').nth(1).inner_text()
+                self.page.keyboard.press('Enter')
+                expect(menu).to_be_hidden()
+                expect(picker).to_contain_text(chosen)
+                expect(academy).to_have_attribute('data-view','lesson')
+                picker.click()
+                academy.locator('[data-home]').click()
+                expect(menu).to_be_hidden()
             self.page.locator('#' + window + ' [data-close]').click()
             expect(self.page.locator('#' + window)).to_be_hidden()
 

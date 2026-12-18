@@ -28,7 +28,8 @@ export function renderVisualHelp(node, p, wrap) {
     button.title = description;
     button.setAttribute('aria-label', `Help: ${p.label}`);
     button.setAttribute('aria-expanded', 'false');
-    caption.append(button);
+    caption.classList.add('property-help-caption');
+    caption.prepend(button);
     // Keep the focused parameter from committing and rebuilding the inspector before click.
     button.addEventListener('pointerdown', e => e.preventDefault());
     button.addEventListener('click', e => {

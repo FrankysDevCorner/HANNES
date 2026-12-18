@@ -1,8 +1,12 @@
+import { confirmAssetOverwrite } from '../../../assets/dialogs/confirm-asset-overwrite.js';
+import { createNamedSaveForm } from "../../../shared/dialogs/named-save-form.js";
 import { clientToLayout } from "../../../../shared/ui-scale.js";
 import { renderMaterialPreviews } from "../studio-previews.js";
 import { DEFAULT_MATERIAL_LAYERS, materialLayers } from "../layer-values.js";
 import { resolvePbrLayer } from "../../../assets/pbr-studio.js";
+import { biomeImageKeys, replaceBiomeSurface } from "../../../../engine/materials/biome-surface.js";
 import { resolveAsset } from "../../../assets/asset-resolver.js";
+import { renderAssets } from "../../../assets/asset-ui.js";
 import { openAssetStore } from "../../../assets/asset-store.js";
 import { $ } from "../../../app/state.js";
 import { evaluate } from "../../../evaluation/evaluate.js";
@@ -17,72 +21,47 @@ import { openMaterialAssets } from "../../../library/dialogs/library-dialog.js";
 
 export function openMaterialStudio(node) {
   const launcher = document.activeElement;
-  const legacyLayers = materialLayers(node);
-  const hasCustomLegacyLayers = legacyLayers.some((layer, i) => {
-    const base = DEFAULT_MATERIAL_LAYERS[i];
-    const legacyHeight = node.parameters?.[`height${i + 1}`];
-    return (legacyHeight != null && Number(legacyHeight) !== base.height) ||
-      (node.parameters?.[`color${i + 1}`] && node.parameters[`color${i + 1}`] !== base.color) ||
-      !!node.parameters?.[`texture${i + 1}`];
-  });
-  const initialLayers = structuredClone(Array.isArray(node.parameters?.layers) ? node.parameters.layers : (hasCustomLegacyLayers ? legacyLayers : []));
-  let draftLayers = structuredClone(initialLayers);
+  const initialLayers = structuredClone(materialLayers(node));
+  let draftLayers = structuredClone(initialLayers.length ? initialLayers : DEFAULT_MATERIAL_LAYERS);
   const current = () => draftLayers;
   let selected = 0;
-  let saveSetupEditing = false;
-  let saveSetupName = 'Material Setup';
-  const assets = { key: "texture", revision: 0 };
+  let inspectorTab = "surface", previewMode = "sphere";
+  let assetPanel = null, assetPanelMode = null;
+  const channelSpecs = [
+    ["surface", "Texture / PBR Set"], ["texture", "Albedo only"], ["normalMap", "Normal"],
+    ["roughnessMap", "Roughness"], ["metallicMap", "Metallic"],
+    ["bumpMap", "Height / bump"], ["aoMap", "Ambient occlusion"]
+  ];
+  const assets = { key: "surface", revision: 0 };
   const captureTarget = (key = assets.key) => {
     const index = selected, revision = ++assets.revision;
-    return async record => {
+    return async (record, stillCurrent = () => true) => {
+      if (!stillCurrent()) return;
       if (record?.kind === 'preset') {
         const presetLayers = record.layers || (record.layer ? [record.layer] : null);
-        if (!Array.isArray(presetLayers) || !presetLayers.length || !overlay.isConnected || index !== selected || revision !== assets.revision) return;
+        if (!Array.isArray(presetLayers) || !presetLayers.length || !overlay.isConnected || index !== selected || revision !== assets.revision || !stillCurrent()) return;
         selected = 0;
+        setupForm.setValues({ name: record.name });
+        setupForm.setStatus(`Loaded “${record.name}”.`);
         saveLayers(structuredClone(presetLayers));
         setMessage(`Applied material preset “${record.name}” · ${presetLayers.length} layers.`);
         return;
       }
+      if (!current()[index]) throw Error("Load a material preset or add a layer first.");
       if (record?.kind === 'pbr') {
+        if (key !== "surface") throw Error("Choose an individual texture for this map.");
         const channels = await resolvePbrLayer(record);
-        if (!overlay.isConnected || index !== selected || revision !== assets.revision) return;
+        if (!overlay.isConnected || index !== selected || revision !== assets.revision || !stillCurrent()) return;
         const layers = structuredClone(current());
         const target = layers[index];
-        for (const field of [
-          "texture",
-          "normalMap",
-          "roughnessMap",
-          "metallicMap",
-          "bumpMap",
-          "aoMap",
-          "textureName",
-          "normalMapName",
-          "roughnessMapName",
-          "metallicMapName",
-          "bumpMapName",
-          "aoMapName",
-          "textureAssetId",
-          "normalMapAssetId",
-          "roughnessMapAssetId",
-          "metallicMapAssetId",
-          "bumpMapAssetId",
-          "aoMapAssetId",
-          "texturePbrAssetId",
-          "normalMapPbrAssetId",
-          "roughnessMapPbrAssetId",
-          "metallicMapPbrAssetId",
-          "bumpMapPbrAssetId",
-          "aoMapPbrAssetId",
-          "pbrSetId",
-          "pbrSetName"
-        ]) delete target[field];
-        Object.assign(target, channels);
+        replaceBiomeSurface(target, channels);
         saveLayers(layers);
         setMessage(`Applied PBR Set “${record.name}” to ${target.name || "material layer"}.`);
         return;
       }
+      if (record?.kind !== "texture") throw Error("Choose a texture.");
       const data = await resolveAsset(record, "data-url");
-      if (!overlay.isConnected || index !== selected || revision !== assets.revision) return;
+      if (!overlay.isConnected || index !== selected || revision !== assets.revision || !stillCurrent()) return;
       changeAsset(key, data, record.name, record.id);
     };
   };
@@ -90,7 +69,7 @@ export function openMaterialStudio(node) {
   overlay.className = "material-studio-overlay";
   overlay.setAttribute("role", "presentation");
   const dialog = document.createElement("section");
-  dialog.className = "material-studio-dialog with-assets";
+  dialog.className = "material-studio-dialog with-assets layer-studio-dialog";
   dialog.setAttribute("role", "dialog");
   dialog.setAttribute("aria-modal", "true");
   dialog.setAttribute("aria-label", "Material Studio");
@@ -134,40 +113,32 @@ export function openMaterialStudio(node) {
     close();
   };
   const openLibraryForChannel = (key = assets.key, initialKind = '') => {
-    assets.key = key;
-    openMaterialAssets({ commit: record => captureTarget(key)(record), initialKind });
+    openMaterialAssets({ commit: captureTarget(key), initialKind, onlyKind: initialKind === "preset" ? "preset" : "" });
   };
-  const openSetupSaveForm = () => {
-    saveSetupName = 'Material Setup';
-    saveSetupEditing = true;
-    render();
-  };
-  const saveMaterialSetup = async name => {
-    let db;
-    const layers = structuredClone(current());
-    try {
-      db = await openAssetStore();
-      const result = await db.saveMaterialPreset(name, layers);
-      if (result.error) throw Error(result.error);
-      saveSetupEditing = false;
-      saveSetupName = 'Material Setup';
-      setMessage(`Saved material setup “${result.asset.name}” · ${result.asset.layers.length} layers.`);
-      render();
-    } catch (error) {
-      setMessage(error.message, true);
+  const setupForm = createNamedSaveForm({ name: 'Material Setup', label: 'Setup name', accessibleLabel: 'Material setup name',
+    allowOverwrite:true, saveLabel: 'Save setup', loadLabel: 'Load setup',
+    onLoad: () => openLibraryForChannel('surface', 'preset'),
+    onSave: async ({name}) => {
+      const layers = structuredClone(current());
+      let db;
+      try {
+        db = await openAssetStore();
+        const decision = await confirmAssetOverwrite(db, 'preset', name);
+        if (decision.cancelled) return 'Overwrite cancelled.';
+        const result = await db.saveMaterialPreset(name, layers, decision.previous);
+        if (result.error) throw Error(result.error);
+        setMessage(`Saved material setup “${result.asset.name}” · ${result.asset.layers.length} layers.`);
+        return `${decision.previous ? "Overwritten" : "Saved"} “${result.asset.name}”.`;
+      } finally { db?.close(); }
     }
-    finally {
-      db?.close();
-    }
-  };
-  const change = (field, value) => {
-    const layers = structuredClone(current());
-    layers[selected][field] = value;
-    saveLayers(layers);
-  };
+  });
+  setupForm.form.classList.add('layer-setup-actions');
   const changeAsset = (key, data, name, assetId) => {
     const layers = structuredClone(current());
-    setMaterialAsset(layers[selected], key, data, name, assetId);
+    if (key === "surface") {
+      replaceBiomeSurface(layers[selected]);
+      if (data) setMaterialAsset(layers[selected], "texture", data, name, assetId);
+    } else setMaterialAsset(layers[selected], key, data, name, assetId);
     saveLayers(layers);
   };
   const editList = (action) => {
@@ -179,6 +150,8 @@ export function openMaterialStudio(node) {
   };
   function render() {
     assets.revision++;
+    const oldScroll = dialog.querySelector(".layer-studio-inspector > .biome-inspector-settings:not([hidden])")?.scrollTop ?? 0;
+    const libraryScroll = assetPanel?.querySelector(".asset-grid")?.scrollTop ?? 0;
     dialog.replaceChildren();
     const grip = document.createElement("div");
     grip.className = "material-studio-resize-grip";
@@ -207,21 +180,6 @@ export function openMaterialStudio(node) {
     header.className = "material-studio-header";
     const title = document.createElement("strong");
     title.textContent = "Material Studio";
-    const subtitle = document.createElement("span");
-    subtitle.textContent = "Draft editing · Apply updates the terrain";
-    const libraryButton = document.createElement("button");
-    libraryButton.type = "button";
-    libraryButton.className = "material-studio-library-button";
-    libraryButton.textContent = "Library";
-    libraryButton.hidden = !current().length;
-    libraryButton.onclick = () => current().length ? openLibraryForChannel(assets.key, '') : openMaterialAssets({ initialKind: 'preset' });
-    const savePresetButton = document.createElement("button");
-    savePresetButton.type = "button";
-    savePresetButton.className = "material-studio-save-preset";
-    savePresetButton.textContent = "Save setup";
-    savePresetButton.title = "Save the complete material setup to the Library";
-    savePresetButton.hidden = !current().length;
-    savePresetButton.onclick = openSetupSaveForm;
     const dismiss = document.createElement("button");
     dismiss.type = "button";
     dismiss.className = "material-studio-close";
@@ -229,42 +187,8 @@ export function openMaterialStudio(node) {
     dismiss.setAttribute("aria-label", "Close Material Studio");
     dismiss.title = "Close";
     dismiss.onclick = close;
-    header.append(title, subtitle, savePresetButton, libraryButton, dismiss);
+    header.append(title, dismiss);
     dialog.append(header);
-    if (saveSetupEditing && current().length) {
-      const saveRow = document.createElement('form');
-      saveRow.className = 'material-studio-save-row';
-      const label = document.createElement('label');
-      label.textContent = 'Save complete setup to the Library';
-      const nameInput = document.createElement('input');
-      nameInput.type = 'text';
-      nameInput.value = saveSetupName;
-      nameInput.maxLength = 64;
-      nameInput.required = true;
-      nameInput.setAttribute('aria-label', 'Material setup name');
-      nameInput.oninput = () => {
-        saveSetupName = nameInput.value;
-      };
-      label.append(nameInput);
-      const save = document.createElement('button');
-      save.type = 'submit';
-      save.className = 'hannes-action-primary';
-      save.textContent = 'Save';
-      const cancelSave = document.createElement('button');
-      cancelSave.type = 'button';
-      cancelSave.textContent = 'Cancel';
-      cancelSave.onclick = () => {
-        saveSetupEditing = false;
-        render();
-      };
-      saveRow.onsubmit = e => {
-        e.preventDefault();
-        void saveMaterialSetup(nameInput.value.trim());
-      };
-      saveRow.append(label, save, cancelSave);
-      dialog.append(saveRow);
-      nameInput.focus();
-    }
     const layout = document.createElement("div");
     layout.className = "material-studio-layout";
     dialog.append(layout);
@@ -282,6 +206,7 @@ export function openMaterialStudio(node) {
     applyButton.disabled = !current().length;
     footer.append(cancel, applyButton);
     dialog.append(footer);
+    setupForm.setAvailable(current().length > 0);
     if (!current().length) {
       layout.classList.add('is-empty');
       const empty = document.createElement('div');
@@ -295,200 +220,237 @@ export function openMaterialStudio(node) {
       add.className = 'hannes-action-primary';
       add.textContent = 'Add first layer';
       add.onclick = () => editList('add');
-      const load = document.createElement('button');
-      load.type = 'button';
-      load.textContent = 'Load Material Setting';
-      load.onclick = () => openLibraryForChannel('texture', 'preset');
       const actions = document.createElement('div');
       actions.className = 'material-studio-empty-actions';
-      actions.append(add, load);
-      empty.append(heading, copy, actions);
+      actions.append(add);
+      empty.append(heading, copy, setupForm.form, actions);
       layout.append(empty);
       return;
     }
     const sidebar = document.createElement("div");
-    sidebar.className = "material-studio-list";
+    sidebar.className = "material-studio-list layer-studio-layers";
     const sidebarHeading = document.createElement("strong");
     sidebarHeading.className = "material-studio-section-title";
     sidebarHeading.textContent = "Material Layers";
+    sidebar.append(setupForm.form);
     sidebar.append(sidebarHeading);
+    const list = document.createElement("div");
+    list.className = "biome-choice-list";
     current().forEach((layer, i) => {
       const btn = document.createElement("button");
-      btn.className = i === selected ? "active" : "";
+      btn.type = "button";
+      btn.className = i === selected ? "biome-choice active" : "biome-choice";
+      btn.setAttribute("aria-pressed", String(i === selected));
       const chip = document.createElement("span");
       chip.className = "material-studio-chip";
       chip.style.background = layer.color;
-      btn.append(chip, document.createTextNode(layer.name ?? `Layer ${i + 1}`));
+      const copy = document.createElement("span");
+      const layerName = document.createElement("strong");
+      layerName.textContent = layer.name ?? `Layer ${i + 1}`;
+      const kind = document.createElement("small");
+      kind.textContent = layer.pbrSetName ? "PBR Set" : layer.texture ? "Texture" : "Color";
+      copy.append(layerName, kind);
+      btn.append(chip, copy);
       btn.onclick = () => {
         selected = i;
         render();
       };
-      sidebar.append(btn);
+      list.append(btn);
     });
+    sidebar.append(list);
     const actions = document.createElement("div");
-    actions.className = "material-studio-layer-actions";
+    actions.className = "biome-list-actions";
     for (const [action, label, disabled] of [
-      ["add", "Add layer", current().length >= 64],
-      ["remove", "− Remove layer", current().length <= 1],
+      ["add", "Add", current().length >= 64],
+      ["remove", "Remove", current().length <= 1],
     ]) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label;
+      button.setAttribute("aria-label", `${label} layer`);
       button.disabled = disabled;
       button.onclick = () => editList(action);
       actions.append(button);
     }
     sidebar.append(actions);
     layout.append(sidebar);
-    const panel = document.createElement("div");
-    panel.className = "material-studio-fields";
-    const parameterHeading = document.createElement("strong");
-    parameterHeading.className = "material-studio-section-title";
-    parameterHeading.textContent = "Parameters";
-    panel.append(parameterHeading);
-    layout.append(panel);
-    const previews = document.createElement("div");
-    previews.className = "material-studio-previews";
-    const previewHeading = document.createElement("strong");
-    previewHeading.className = "material-studio-section-title";
-    previewHeading.textContent = "Preview";
-    previews.append(previewHeading);
-    layout.append(previews);
     const layer = current()[selected];
-    renderMaterialPreviews(previews, layer);
-    const field = (name, input) => {
+    const panel = document.createElement("div");
+    panel.className = "material-studio-fields layer-studio-inspector";
+    const parameterHeading = document.createElement("strong");
+    parameterHeading.textContent = "Layer settings";
+    const head = document.createElement("div");
+    head.className = "biome-inspector-heading";
+    head.append(parameterHeading);
+    const field = (parent, name, input) => {
       const label = document.createElement("label");
-      label.textContent = name;
-      label.append(input);
-      panel.append(label);
+      label.className = "biome-field";
+      const caption = document.createElement("span");
+      caption.textContent = name;
+      label.append(caption, input);
+      parent.append(label);
       return input;
     };
-    const subsection = (text) => {
-      const heading = document.createElement("strong");
-      heading.className = "material-studio-subheading";
-      heading.textContent = text;
-      panel.append(heading);
-    };
-    subsection("Layer");
     const name = document.createElement("input");
     name.value = layer.name ?? "";
     name.maxLength = 64;
-    name.onchange = () => change("name", name.value);
-    field("Name", name);
+    name.onchange = () => {
+      if (!name.value.trim()) { name.value = layer.name ?? ""; return; }
+      // Rename in place: do not discard the focused inspector or restart previews.
+      draftLayers[selected].name = name.value;
+      list.children[selected].querySelector("strong").textContent = name.value;
+    };
+    field(head, "Name", name);
+    const tabs = document.createElement("div");
+    tabs.className = "biome-inspector-tabs";
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "Layer settings");
+    for (const [key,label] of [["surface","Surface"],["assets","Assets"]]) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.classList.toggle("active", inspectorTab === key);
+      btn.setAttribute("aria-pressed", String(inspectorTab === key));
+      btn.onclick = () => {
+        if (inspectorTab === key) return;
+        inspectorTab = key;
+        render();
+        dialog.querySelector(`.biome-inspector-tabs button[aria-pressed="true"]`)?.focus();
+        dialog.querySelector(".layer-studio-inspector > .biome-inspector-settings:not([hidden])").scrollTop = 0;
+      };
+      tabs.append(btn);
+    }
+    head.append(tabs);
+    panel.append(head);
+    const previews = document.createElement("div");
+    previews.className = "material-studio-previews layer-studio-preview";
+    const previewHeader = document.createElement("div");
+    previewHeader.className = "biome-preview-header";
+    const previewHeading = document.createElement("strong");
+    previewHeading.className = "material-studio-section-title";
+    previewHeading.textContent = "Preview";
+    const previewToggle = document.createElement("div");
+    previewToggle.className = "biome-preview-toggle";
+    previewToggle.setAttribute("role", "group");
+    previewToggle.setAttribute("aria-label", "Material preview");
+    const previewBody = document.createElement("div");
+    previewBody.className = "layer-preview-body";
+    previews.append(previewHeader,previewBody);
+    previewHeader.append(previewHeading,previewToggle);
+    layout.append(previews,panel);
+    const updatePreviewMode = () => {
+      [...previewBody.querySelectorAll("canvas")].forEach((canvas,i) => canvas.hidden = (i === 0 ? "texture" : "sphere") !== previewMode);
+      previewBody.querySelector(".hint").hidden = previewMode !== "sphere";
+      for (const button of previewToggle.children) {
+        const active = button.dataset.mode === previewMode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+    };
+    for (const [mode,label] of [["sphere","Sphere"],["texture","Texture"]]) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.dataset.mode = mode;
+      btn.onclick = () => { previewMode = mode; updatePreviewMode(); };
+      previewToggle.append(btn);
+    }
+    const updateSurfacePreview = () => {
+      previewBody.replaceChildren();
+      renderMaterialPreviews(previewBody, layer);
+      updatePreviewMode();
+    };
+    updateSurfacePreview();
+    const updateField = (field,value) => {
+      layer[field] = value;
+      if(field === "color") list.children[selected].querySelector(".material-studio-chip").style.background = value;
+      updateSurfacePreview();
+    };
+    const surface = document.createElement("div");
+    surface.className = "biome-inspector-settings";
+    surface.hidden = inspectorTab !== "surface";
+    panel.append(surface);
     const color = document.createElement("input");
     color.type = "color";
     color.value = layer.color;
-    color.onchange = () => change("color", color.value);
-    field("Fallback color", color);
-    subsection("Assets");
-    const pbrRow = document.createElement("div");
-    pbrRow.className = "material-studio-asset-row material-studio-pbr-row";
-    const pbrLabel = document.createElement("span");
-    pbrLabel.className = "material-texture-slot";
-    pbrLabel.textContent = `PBR Set · ${layer.pbrSetName || "Not assigned"}`;
-    const choosePbr = document.createElement("button");
-    choosePbr.type = "button";
-    choosePbr.textContent = layer.pbrSetName ? "Change" : "Choose PBR Set";
-    choosePbr.onclick = () => openLibraryForChannel("pbrSet", "pbr");
-    pbrRow.append(pbrLabel, choosePbr);
-    if (layer.pbrSetName) {
+    color.onchange = () => updateField("color", color.value);
+    field(surface, "Fallback color", color);
+    const mapSettings = document.createElement("div");
+    mapSettings.className = "biome-inspector-settings layer-map-settings";
+    mapSettings.hidden = inspectorTab !== "assets";
+    panel.append(mapSettings);
+    const channel = document.createElement("select");
+    for (const [key,label] of channelSpecs) {
+      const option = new Option(label + ((key === "surface" ? biomeImageKeys.some(map => !!layer[map]) : !!layer[key]) ? " ✓" : ""),key);
+      channel.append(option);
+    }
+    channel.value = assets.key;
+    channel.onchange = () => {
+      assets.key = channel.value;
+      render();
+      dialog.querySelector(".layer-map-settings select")?.focus();
+    };
+    field(mapSettings, "Assign to", channel);
+    const key = assets.key;
+    const label = channelSpecs.find(spec => spec[0] === key)[1];
+    const row = document.createElement("div");
+    row.className = "biome-material-sample layer-material-sample";
+    const slot = document.createElement("button");
+    slot.type = "button";
+    slot.className = "material-texture-slot";
+    const isSurface = key === "surface";
+    const isPbr = isSurface && Boolean(layer.pbrSetId || layer.pbrSetName);
+    const mapKey = isSurface ? "texture" : key;
+    const assigned = isSurface ? biomeImageKeys.some(map => !!layer[map]) : Boolean(layer[key]);
+    const swatch = document.createElement("span");
+    swatch.className = "biome-material-swatch";
+    swatch.setAttribute("aria-label", "Assigned material sample");
+    swatch.setAttribute("role", "img");
+    swatch.style.backgroundColor = isSurface ? layer.color : "transparent";
+    if (layer[mapKey]) swatch.style.backgroundImage = `url("${layer[mapKey]}")`;
+    const assignment = isPbr ? layer.pbrSetName || "PBR Set" : materialAssetLabel(layer,mapKey);
+    const slotLabel = isSurface ? (isPbr ? "PBR Set" : "Texture") : label;
+    slot.textContent = `${slotLabel} · ${assignment || (assigned ? "Individual maps" : "Not assigned")}`;
+
+    slot.title = "Choose from the Library below or drop a texture here";
+    slot.onclick = () => assetPanel?.querySelector('input[type="search"]')?.focus();
+    const accepts = e => Array.from(e.dataTransfer?.types || []).includes("application/x-hannes-asset");
+    slot.ondragover = e => {
+      if (accepts(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }
+    };
+    slot.ondrop = async e => {
+      if (!accepts(e)) return;
+      e.preventDefault();
+      const commit = captureTarget(key);
+      const id = e.dataTransfer.getData("application/x-hannes-asset");
+      let db;
+      try {
+        db = await openAssetStore();
+        const record = await db.get(id);
+        if (key !== "surface" && record?.kind !== "texture") throw Error("Choose an individual texture for this map.");
+        await commit(record);
+      } catch (error) { setMessage(error.message,true); }
+      finally { db?.close(); }
+    };
+    row.append(swatch, slot);
+    if (assigned) {
       const clear = document.createElement("button");
       clear.type = "button";
-      clear.textContent = "Clear";
-      clear.title = "Remove the PBR Set from this layer";
-      clear.onclick = () => {
-        const layers = structuredClone(current());
-        for (const key of [
-          "texture",
-          "normalMap",
-          "roughnessMap",
-          "metallicMap",
-          "bumpMap",
-          "aoMap",
-          "textureName",
-          "normalMapName",
-          "roughnessMapName",
-          "metallicMapName",
-          "bumpMapName",
-          "aoMapName",
-          "textureAssetId",
-          "normalMapAssetId",
-          "roughnessMapAssetId",
-          "metallicMapAssetId",
-          "bumpMapAssetId",
-          "aoMapAssetId",
-          "texturePbrAssetId",
-          "normalMapPbrAssetId",
-          "roughnessMapPbrAssetId",
-          "metallicMapPbrAssetId",
-          "bumpMapPbrAssetId",
-          "aoMapPbrAssetId",
-          "pbrSetId",
-          "pbrSetName"
-        ]) delete layers[selected][key];
-        saveLayers(layers);
-      };
-      pbrRow.append(clear);
+      clear.textContent = "×";
+      clear.title = isSurface ? (isPbr ? "Remove PBR Set" : "Remove surface assignment") : `Remove ${label}`;
+      clear.setAttribute("aria-label",clear.title);
+      clear.onclick = () => changeAsset(key,null);
+      row.append(clear);
     }
-    panel.append(pbrRow);
-    const assetHint = document.createElement("p");
-    assetHint.className = "hint";
-    assetHint.textContent = "A PBR Set fills its available channels. Replace individual channels below if needed.";
-    panel.append(assetHint);
-    for (const [key, label] of [
-      ["texture", "Albedo / base color"],
-      ["normalMap", "Normal"],
-      ["roughnessMap", "Roughness"],
-      ["metallicMap", "Metallic"],
-      ["bumpMap", "Height / bump"],
-      ["aoMap", "Ambient occlusion"],
-    ]) {
-      const row = document.createElement("div");
-      row.className = "material-studio-asset-row";
-      const slot = document.createElement("span");
-      slot.className = "material-texture-slot";
-      slot.textContent = `${label} · ${layer[key] ? materialAssetLabel(layer, key) : "Not assigned"}`;
-      const choose = document.createElement("button");
-      choose.type = "button";
-      choose.textContent = "Choose";
-      choose.onclick = () => openLibraryForChannel(key, "texture");
-      const accepts = e => Array.from(e.dataTransfer?.types || []).includes("application/x-hannes-asset");
-      slot.ondragover = e => {
-        if (accepts(e)) {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "copy";
-        }
-      };
-      slot.ondrop = async e => {
-        if (!accepts(e)) return;
-        e.preventDefault();
-        assets.key = key;
-        const id = e.dataTransfer.getData("application/x-hannes-asset");
-        const commit = captureTarget(key);
-        let db;
-        try {
-          db = await openAssetStore();
-          await commit(await db.get(id));
-        } catch (error) {
-          setMessage(error.message, true);
-        } finally {
-          db?.close();
-        }
-      };
-      row.append(slot, choose);
-      if (layer[key]) {
-        const clear = document.createElement("button");
-        clear.type = "button";
-        clear.textContent = "×";
-        clear.title = `Remove ${label}`;
-        clear.setAttribute("aria-label", `Remove ${label}`);
-        clear.onclick = () => changeAsset(key, null);
-        row.append(clear);
-      }
-      panel.append(row);
+    mapSettings.append(row);
+    if (isSurface) {
+      const hint = document.createElement("p");
+      hint.className = "hint";
+      hint.textContent = isPbr ? `${biomeImageKeys.filter(map=>layer[map]).length} maps assigned. Select a map above to override it individually.` : "Choose a texture or PBR Set below. A new surface replaces the previous assignment.";
+      mapSettings.append(hint);
     }
     const generators = visibleGraph().nodes.filter((n) => n.type === "normal-map-generator");
-    if (generators.length) {
+    if (generators.length && key === "normalMap") {
       const chooser = document.createElement("select");
       for (const generator of generators) {
         const option = document.createElement("option");
@@ -496,7 +458,7 @@ export function openMaterialStudio(node) {
         option.textContent = `Normal Map Generator · ${generator.id}`;
         chooser.append(option);
       }
-      field("Generated normal source", chooser);
+      field(mapSettings,"Generated normal source", chooser);
       const apply = document.createElement("button");
       apply.type = "button";
       apply.textContent = "Apply generated normal map";
@@ -510,15 +472,43 @@ export function openMaterialStudio(node) {
           setMessage(`Normal map import failed: ${error.message}`, true);
         }
       };
-      panel.append(apply);
+      mapSettings.append(apply);
     }
-    subsection("Surface");
+    const browserMode = assets.key === "surface" ? "surface" : "map";
+    const selectedAssetId = () => {
+      const target = current()[selected];
+      return assets.key === "surface"
+        ? target?.pbrSetId || target?.texturePbrAssetId || target?.textureAssetId
+        : target?.[`${assets.key}AssetId`] || target?.[`${assets.key}PbrAssetId`];
+    };
+    if (inspectorTab === "assets" && (!assetPanel || assetPanelMode !== browserMode)) {
+      assetPanel = document.createElement("aside");
+      assetPanel.className = "studio-asset-browser material-permanent-assets";
+      assetPanelMode = browserMode;
+      const title = document.createElement("strong");
+      title.className = "material-studio-section-title";
+      title.textContent = "Material Library";
+      assetPanel.append(title);
+      mapSettings.append(assetPanel);
+      void renderAssets(assetPanel,"",{
+        compact:true,selectionOnly:true,includePbr:browserMode === "surface",
+        captureSelection:()=>captureTarget(), selectedId:selectedAssetId
+      });
+    } else if (assetPanel) {
+      mapSettings.append(assetPanel);
+      for (const card of assetPanel.querySelectorAll("[data-asset-id]")) {
+        card.classList.toggle("assigned",card.dataset.assetId === selectedAssetId());
+      }
+      const grid=assetPanel.querySelector(".asset-grid");
+      if(grid)grid.scrollTop=libraryScroll;
+    }
+
     for (const [key, label, min, max, step, initial] of [
-      ["textureScale", "Texture scale (repeats)", 0.05, 128, 0.25, 1],
-      ["textureVariation", "Texture Variation (%)", 0, 100, 1, 0],
-      ["textureRotation", "Texture rotation (degrees)", -360, 360, 1, 0],
-      ["roughness", "Surface roughness (matte ↔ glossy)", 0.04, 1, 0.01, 1],
-      ["normalStrength", "Normal map strength", 0, 2, 0.05, 1],
+      ["textureScale", "Texture scale", 0.05, 128, 0.05, 1],
+      ["textureVariation", "Variation (%)", 0, 100, 1, 0],
+      ["textureRotation", "Rotation (°)", -360, 360, 1, 0],
+      ["roughness", "Roughness", 0.04, 1, 0.01, 1],
+      ["normalStrength", "Normal strength", 0, 2, 0.05, 1],
     ]) {
       const line = document.createElement("div");
       line.className = "material-studio-number";
@@ -527,7 +517,7 @@ export function openMaterialStudio(node) {
       const slider = document.createElement("input");
       slider.type = "range";
       slider.min = String(min);
-      slider.max = String(key === "textureScale" ? 32 : max);
+      slider.max = String(max);
       slider.step = String(step);
       slider.value = String(layer[key] ?? initial);
       const number = document.createElement("input");
@@ -536,27 +526,33 @@ export function openMaterialStudio(node) {
       number.max = String(max);
       number.step = "any";
       number.value = String(layer[key] ?? initial);
+      slider.setAttribute("aria-label",label);
+      number.setAttribute("aria-label",`${label} value`);
+      slider.title = number.title = `${label}: ${min}–${max}`;
+      slider.oninput = () => { number.value = slider.value; };
       slider.onchange = () => {
         number.value = slider.value;
-        change(key, Number(slider.value));
+        updateField(key, Number(slider.value));
       };
       number.onchange = () => {
         const value = Number(number.value);
-        if (Number.isFinite(value) && value >= min && value <= max) change(key, value);
+        if (number.value.trim() && Number.isFinite(value) && value >= min && value <= max) { slider.value = String(value); updateField(key, value); }
         else number.value = String(layer[key] ?? initial);
       };
       const reset = document.createElement("button");
       reset.textContent = "↺";
-      reset.title = "Reset to default";
-      reset.onclick = () => change(key, initial);
+      reset.title = `Reset ${label} to ${initial}`;
+      reset.setAttribute("aria-label", reset.title);
+      reset.type = "button";
+      reset.onclick = () => { slider.value = number.value = String(initial); updateField(key, initial); };
       line.append(caption, slider, number, reset);
-      panel.append(line);
+      surface.append(line);
     }
     const note = document.createElement("p");
     note.className = "hint";
-    note.textContent =
-      "Use the previews to review this draft. Apply saves it to the terrain. Roughness is blended across the terrain using material weights; normal maps affect terrain lighting at mesh-vertex resolution.";
-    panel.append(note);
+    note.textContent = "Changes remain a draft until Apply. Preview lighting is approximate.";
+    surface.append(note);
+    (inspectorTab === "assets" ? mapSettings : surface).scrollTop = oldScroll;
   }
   render();
   dialog.querySelector(".material-studio-close")?.focus();

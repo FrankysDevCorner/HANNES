@@ -18,11 +18,12 @@ import { renderRangeNote, renderParameterSlider } from "./numeric-controls.js";
 /** One parameter row: label, input control, slider, range note, expose toggle and reset. */
 export function renderParameterRow(id, pane, node, p) {
   const wrap = document.createElement("div");
-  wrap.className = "property";
+  wrap.className = p.type === "text" ? "property property-long-field" : "property property-compact-field";
   if (editorState.activeGroupId && !(node.type === "terrain-composer" && ["gridSize","tileResolution"].includes(p.id))) {
     renderGroupExposure(id, p, wrap);
   }
   const label = document.createElement("span");
+  label.className = "property-caption";
   const caption = document.createElement("label");
   caption.textContent = p.label;
   caption.htmlFor = "inspector-field-" + p.id;

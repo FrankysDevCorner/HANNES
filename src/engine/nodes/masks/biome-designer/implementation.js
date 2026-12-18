@@ -1,3 +1,4 @@
+import { biomeSurfaceMaps, readBackgroundSurface } from "../../../materials/biome-surface.js";
 import { materialWeights } from "../../shared/algorithms/materials/material-layers.js";
 /** Pure, instance-local biome classification; reuses the existing material metadata pipeline. */
 export const BIOME_DEFAULTS = [
@@ -15,7 +16,7 @@ export function biomeConfig(p = {}) {
     if (source.length < 1 || source.length > MAX_BIOMES)
         throw new RangeError("Biome count must be 1–8");
     return source.map((b, i) => {
-        const result = { name: String(b.name ?? `Biome ${i + 1}`).slice(0, 64), color: b.color ?? "#809080", texture: b.texture ?? null, textureScale: Number(b.textureScale ?? 1) };
+        const result = { name: String(b.name ?? `Biome ${i + 1}`).slice(0, 64), color: b.color ?? "#809080", ...biomeSurfaceMaps(b, `biome ${i + 1}`), textureScale: Number(b.textureScale ?? 1) };
         if (!/^#[0-9a-f]{6}$/i.test(result.color))
             throw new TypeError(`Invalid biome color ${i + 1}`);
         for (const key of ["height", "temp", "moist"]) {
@@ -24,8 +25,6 @@ export function biomeConfig(p = {}) {
                 throw new RangeError(`Invalid biome ${key} ${i + 1}`);
             result[key] = n;
         }
-        if (result.texture !== null && (typeof result.texture !== "string" || !/^data:image\/(?:png|jpeg|webp);base64,/.test(result.texture)))
-            throw new TypeError(`Invalid biome texture ${i + 1}`);
         if (!Number.isFinite(result.textureScale) || result.textureScale < .05 || result.textureScale > 128)
             throw new RangeError(`Invalid biome texture scale ${i + 1}`);
         const region = b.region ?? BIOME_DEFAULTS[i]?.region ?? { source: "manual", x: .5, y: .5, size: .3, softness: .2 };
@@ -66,8 +65,8 @@ export function execute(inputs, p = {}) {
     const biomes = biomeConfig(p), softness = Number(p.softness ?? .12);
     if (p.backgroundColor !== undefined && !/^#[0-9a-f]{6}$/i.test(p.backgroundColor))
         throw new TypeError("Invalid base surface color");
-    if (p.backgroundTexture != null && (typeof p.backgroundTexture !== "string" || !/^data:image\/(?:png|jpeg|webp);base64,/.test(p.backgroundTexture)))
-        throw new TypeError("Invalid base surface texture");
+    const background = readBackgroundSurface(p);
+    const backgroundMaps = biomeSurfaceMaps(background, 'base surface');
     if (!Number.isFinite(Number(p.backgroundTextureScale ?? 1)) || Number(p.backgroundTextureScale ?? 1) < .05 || Number(p.backgroundTextureScale ?? 1) > 128)
         throw new RangeError("Invalid base surface texture scale");
     if (!Number.isFinite(softness) || softness <= 0 || softness > 1)
@@ -116,7 +115,7 @@ export function execute(inputs, p = {}) {
     // Height Material Layers can use implicit elevation weights, whereas other
     // material nodes provide explicit byte-scale weight maps.
     const baseLayers = hasSourceLayers ? structuredClone(sourceLayers) : [
-        { name: "Base Surface", color: p.backgroundColor ?? "#53614b", texture: p.backgroundTexture ?? null, textureScale: Number(p.backgroundTextureScale ?? 1) }
+        { name: "Base Surface", color: background.color, ...backgroundMaps, textureScale: background.textureScale }
     ];
     const baseMaps = baseLayers.map(() => new Float32Array(n));
     const biomeMaps = biomes.map(() => new Float32Array(n));
@@ -144,7 +143,7 @@ export function execute(inputs, p = {}) {
         for (let j = 0; j < biomes.length; j++)
             biomeMaps[j][i] = Math.round(255 * masks[j][i]);
     }
-    const layers = [...baseLayers, ...biomes.map((b, i) => ({ name: b.name, color: b.color, height: b.height, index: i + 1, texture: b.texture, textureScale: b.textureScale }))];
+    const layers = [...baseLayers, ...biomes.map((b, i) => ({ name: b.name, color: b.color, height: b.height, index: i + 1, ...biomeSurfaceMaps(b, `biome ${i + 1}`), textureScale: b.textureScale }))];
     const terrain = { ...h, metadata: { ...h.metadata, materialLayers: layers, materialWeightMaps: [...baseMaps, ...biomeMaps], operation: "biome-colored-terrain" } };
     const result = { terrain };
     for (let i = 0; i < MAX_BIOMES; i++)

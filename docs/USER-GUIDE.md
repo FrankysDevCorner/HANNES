@@ -1,4 +1,4 @@
-# HANNES 1.7.1 — User Guide
+# HANNES 1.8.0 — User Guide
 
 **Development · English interface**
 
@@ -121,7 +121,7 @@ Click the question mark next to Asymmetry. Compare two fixed examples with the c
 
 Leave text fields and selectors before using these shortcuts. Open dialogs keep their own keyboard controls. You can also use the existing buttons and disclosure arrows.
 
-Named presets are local to the browser. They save scalar values for a node type. Resolution, image files, scripts and custom group controls stay unchanged. Choose **Save as…** to keep your current settings. Only your own presets can be deleted.
+Named presets are local to the browser. They save scalar values for a node type. Resolution, image files, scripts and custom group controls stay unchanged. Enter a **Name**, then choose **Save** to keep your current settings. Applying a preset fills the name field; choose a different name to save a new entry. Only your own presets can be deleted.
 
 ### Learning tools
 
@@ -139,11 +139,21 @@ For larger graphs, use the context menu to create frames and sticky notes, or se
 Terrain shape and surface appearance are separate concerns. Start with **Rock & Grass Material Transition** or **PBR Elevation Layer Workshop** from the Templates library.
 
 1. Select the **Height Material Layers** node in an appropriate material graph and open Material Studio from its Properties.
-2. Add a layer (or load an existing material setup). Configure the layer and choose textures or a PBR Set from the Library. Repeat for other layers as needed.
-3. Inspect the draft previews. Click **Apply** to update the terrain, or **Cancel** to discard unapplied edits.
-4. Use **Save setup** to save the complete layer configuration as a reusable Material Preset.
+2. Add a layer (or choose **Load setup**). The left list selects the active layer. Use **Surface** in the right inspector for color and surface controls. Use **Assets** to assign textures or a PBR Set directly from the integrated Library. Choose Texture / PBR Set to replace the complete surface as in Biome Studio, or choose an individual map (including Albedo only) to override that channel. Click the × next to the assigned surface or map to remove it. Repeat for other layers as needed.
+3. Switch between the illuminated **Sphere** and flat **Texture** previews in the center. Click **Apply** to update the terrain, or **Cancel** to discard unapplied edits.
+4. Enter a **Setup name** and use **Save setup** above the layer list to save the complete layer configuration as a reusable Material Preset. **Load setup** opens the preset chooser.
 
-**Library → Assets → Add Assets** is the place to import image files and assemble PBR Sets. The asset catalog distinguishes individual textures, PBR Sets and Material Presets. Selecting a texture or PBR Set assigns it to the active layer; loading a Material Preset replaces the draft layer stack. Library texture cards offer Export Image; PBR Sets and Material Presets offer Export ZIP with separate image files. Keep the original assets and use portable project exports for transfers.
+**Library → Assets** offers three direct actions: **Import Textures**, **Assemble PBR Set** and **Generate Texture**. Only the selected editor or file picker opens separately. The asset catalog distinguishes individual textures, PBR Sets, Material Setups and Biome Setups. Use Edit or Rename to update an entry, and Delete to remove unused entries. PBR Sets and studio setups may be overwritten after confirmation; individual texture images remain content-addressed and unchanged. Selecting a texture or PBR Set assigns it to the active layer; loading a Material Preset replaces the draft layer stack. Library texture cards offer Export Image; PBR Sets and Material Presets offer Export ZIP with separate image files. Keep the original assets and use portable project exports for transfers.
+
+**Biome Studio:** In the Material tab, select a texture or PBR Set from the Material Library, either for a biome or for the base surface. All available PBR channels are assigned together, with the existing texture scale. The surface preview displays base color; the evaluated terrain uses the PBR maps through the existing material pipeline. Selecting an individual texture replaces the entire previous PBR assignment. Incoming terrain materials still take priority on uncovered terrain. New PBR biome projects require this updated editor to retain all channels.
+
+**Collections:** Open Collections in Library → Assets, create a named collection, then select existing textures and PBR Sets. Search collection names and open a collection in either studio. Collections reference assets without copying them; deleting a collection does not delete its assets.
+
+**Studio setups:** The Setup name, Load setup and Save setup controls remain above the layer list. Loading restores the saved setup name. Save under a new name for a separate copy, or confirm Overwrite to replace a uniquely named existing setup. Existing graph assignments remain unchanged until Apply. Material and Biome setups are separate because their distribution rules differ. Biome Setup saves biomes, distribution, base surface and transition softness locally; it does not save graph connections. Material Studio can feed material layers into the Biome Designer via the terrain connection; uncovered areas retain incoming materials. Both use the same Library textures/PBR Sets and collections.
+
+**Script Editor:** Enter the name and optional description in the visible Library form, then choose Save to Library. Browse Scripts loads the selected source and its name/description; ports and controls are retained. Apply remains separate from Library saving. Choose a new name for a new copy.
+
+**Texture Generator:** Choose **Generate Texture** in Library → Assets, select Sand, Rock, Grass or Snow, then adjust the seed, base color, detail scale, variation and material-specific control. Metallic defaults to zero for these natural materials. AO strength adjusts an approximate local cavity-occlusion map from the generated height field. Choose 256, 512, 1024 or 2048 pixels per tile. The interactive 256-pixel preview can show one tile or a 3 × 3 repeat and switch between Albedo, Normal, Height, Roughness, Metallic and Ambient Occlusion. Save Texture stores the color PNG; Save PBR Set stores all six maps with an OpenGL tangent-space normal map. Both are saved locally in the Library and can be assigned to existing material layers or exported using the existing asset export actions. The generator stays open after saving so you can change settings and generate another asset. Reset buttons restore that field’s default; Undo restores the previous settings edit without deleting saved assets. Generation is procedural and requires no internet connection. Large maps may take longer to encode and save. Seamless means the edges connect; repeated visual motifs may still be noticeable.
 
 Try **PBR Map Production** to explore generated normal, bump and roughness maps, or **Biome Mask Workshop** and **Advanced Biome Distribution** to learn material distribution. The built-in showcase graphs can be explored without importing external textures.
 
@@ -174,7 +184,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.7.1 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5, 1.5.6, 1.6.0 and 1.7.0. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.8.0 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5, 1.5.6, 1.6.0, 1.7.0 and 1.7.1. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 

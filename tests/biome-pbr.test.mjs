@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execute, biomeConfig } from '../src/engine/nodes/masks/biome-designer/implementation.js';
+import { biomeImageKeys, readBackgroundSurface, writeBackgroundSurface, replaceBiomeSurface } from '../src/engine/materials/biome-surface.js';
+import { projectAssetIds } from '../src/editor/project/portable-project.js';
+const image = 'data:image/png;base64,AAAA';
+const maps = Object.fromEntries(biomeImageKeys.map(key=>[key,image]));
+const biome = { name:'Meadow',height:.5,temp:.5,moist:.5,color:'#617a4a',distribution:{mode:'height',min:.5,max:1,transition:0},textureScale:4 };
+const terrain = {width:2,height:2,data:new Float32Array([0,.2,.6,1])};
+test('Biome Designer forwards all PBR maps using unchanged coverage and texture scale',()=>{
+    const p={biomes:[{...biome,...maps}]};
+    const out=execute({heightmap:terrain},p);
+    const plain=execute({heightmap:terrain},{biomes:[biome]});
+    for(const key of biomeImageKeys) assert.equal(out.terrain.metadata.materialLayers[1][key],maps[key]);
+    assert.equal(out.terrain.metadata.materialLayers[1].textureScale,4);
+    assert.deepEqual(out.terrain.metadata.materialWeightMaps,plain.terrain.metadata.materialWeightMaps);
+    assert.deepEqual(out.biome1,plain.biome1);
+});
+test('Biome Designer base PBR maps round-trip and upstream material coverage keeps priority',()=>{
+    const p={biomes:[biome]};
+    const base={...maps,color:'#53614b',textureScale:5};
+    writeBackgroundSurface(p, base);
+    assert.deepEqual(readBackgroundSurface(p),base);
+    const out=execute({heightmap:terrain},p);
+    for(const key of biomeImageKeys) assert.equal(out.terrain.metadata.materialLayers[0][key],maps[key]);
+    const source={...terrain,metadata:{materialLayers:[{name:'Upstream',color:'#ffffff',normalMap:image}],materialWeightMaps:[new Float32Array([255,255,255,255])]}};
+    const next=execute({heightmap:source},p);
+    assert.deepEqual(next.terrain.metadata.materialLayers[0],source.metadata.materialLayers[0]);
+    assert.deepEqual([...next.terrain.metadata.materialWeightMaps[0]],[255,255,0,0]);
+});
+test('Biome material replacement clears stale PBR channels and portable asset provenance',()=>{
+    const setId='pbr:12345678-1234-1234-1234-123456789012';
+    const imageId='sha256:'+'1'.repeat(64), otherId='sha256:'+'2'.repeat(64);
+    const layer={...biome,...maps,pbrSetId:setId,pbrSetName:'Set',normalMapAssetId:imageId,normalMapPbrAssetId:setId};
+    const doc={graph:{nodes:[{parameters:{biomes:[layer]}}]}};
+    assert.deepEqual([...projectAssetIds(doc)].sort(),[setId,imageId].sort());
+    replaceBiomeSurface(layer,{texture:image,textureAssetId:otherId,textureName:'Color'});
+    assert.deepEqual([...projectAssetIds(doc)],[otherId]);
+    assert.equal(layer.distribution,biome.distribution);
+    assert.equal(layer.textureScale,4);
+    assert.equal(layer.normalMap,undefined);
+    assert.equal(layer.pbrSetId,undefined);
+});
+test('Biome Designer rejects invalid PBR image values and accepts legacy single textures',()=>{
+    assert.throws(()=>biomeConfig({biomes:[{...biome,normalMap:'https://example.com/image.png'}]}),/Invalid biome/);
+    assert.throws(()=>execute({heightmap:terrain},{biomes:[biome],backgroundRoughnessMap:123}),/Invalid base surface/);
+    assert.equal(biomeConfig({biomes:[{...biome,texture:image}]})[0].texture,image);
+    assert.equal(biomeConfig({biomes:[biome]})[0].normalMap,undefined);
+});
+test('Biome PBR project serialization pools all maps and restores references',async()=>{
+    const {serializeProject,parseProject}=await import('../src/editor/project/project.js');
+    const {definition}=await import('../src/engine/nodes/masks/biome-designer/definition.js');
+    const params=Object.fromEntries(definition.parameters.map(p=>[p.id,p.default]));
+    params.biomes=[{...biome,...maps}];
+    writeBackgroundSurface(params,{...maps,color:'#53614b',textureScale:2});
+    const graph={nodes:[{id:'bio',type:'biome-designer',parameters:params}],connections:[]};
+    const json=serializeProject(graph,new Map([['bio',{x:0,y:0}]]));
+    const packed=JSON.parse(json);
+    assert.equal(Object.keys(packed.assets).length,1);
+    assert.equal(packed.graph.nodes[0].parameters.backgroundNormalMap.assetRef,'image-1');
+    assert.equal(packed.graph.nodes[0].parameters.biomes[0].bumpMap.assetRef,'image-1');
+    assert.deepEqual(parseProject(json).graph.nodes[0].parameters,params);
+});

@@ -1,3 +1,4 @@
+import { createLessonPicker } from "./lesson-picker.js";
 import { readSetting } from "../shared/storage-migration.js";
 import { fitWindow } from '../shared/window-resize.js';
 /** Non-modal learning companion. Does not edit, reset or evaluate the graph. */
@@ -28,9 +29,9 @@ export function initializeAcademy() {
     root.id = 'hannes-academy';
     root.hidden = true;
     root.setAttribute('aria-label', 'HANNES Academy');
-    root.innerHTML = `<div class="academy-header"><strong>HANNES Academy</strong><div class="academy-header-actions"><button type="button" data-expand class="hannes-expand-control" aria-label="Expand Academy" title="Expand Academy" aria-pressed="false"></button><button type="button" data-close aria-label="Close Academy" title="Close Academy">×</button></div></div><div class="academy-tools"><div class="academy-navigation"><button type="button" data-home>⌂ Academy home</button><label>Lesson <select data-lesson aria-label="Select lesson"></select></label></div><div class="academy-progress"><progress max="${lessons.length}" value="0" aria-label="Completed lessons"></progress><span data-progress aria-live="polite"></span></div><a href="./docs/ACADEMY.html" target="_blank" rel="noopener">Open complete offline guide ↗</a></div><article class="academy-content" tabindex="0"></article><div class="academy-footer"><button type="button" data-prev>← Previous</button><button type="button" data-complete aria-pressed="false">Mark complete</button><button type="button" data-next>Next →</button></div><div class="academy-resize" aria-hidden="true" title="Resize Academy"></div>`;
+    root.innerHTML = `<div class="academy-header"><strong>HANNES Academy</strong><div class="academy-header-actions"><button type="button" data-expand class="hannes-expand-control" aria-label="Expand Academy" title="Expand Academy" aria-pressed="false"></button><button type="button" data-close aria-label="Close Academy" title="Close Academy">×</button></div></div><div class="academy-tools"><div class="academy-navigation"><button type="button" data-home>⌂ Academy home</button><div class="academy-lesson-control"><span>Lesson</span><div class="academy-lesson-picker"><button type="button" data-lesson aria-label="Select lesson"><span></span><i aria-hidden="true"></i></button></div></div></div><div class="academy-progress"><progress max="${lessons.length}" value="0" aria-label="Completed lessons"></progress><span data-progress aria-live="polite"></span></div><a href="./docs/ACADEMY.html" target="_blank" rel="noopener">Open complete offline guide ↗</a></div><article class="academy-content" tabindex="0"></article><div class="academy-footer"><button type="button" data-prev>← Previous</button><button type="button" data-complete aria-pressed="false">Mark complete</button><button type="button" data-next>Next →</button></div><div class="academy-resize" aria-hidden="true" title="Resize Academy"></div>`;
     document.body.append(root);
-    const picker = root.querySelector('[data-lesson]'), article = root.querySelector('article'), progress = root.querySelector('progress'), status = root.querySelector('[data-progress]'), done = root.querySelector('[data-complete]'), prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
+    const picker = createLessonPicker(root, lessons, showLesson), article = root.querySelector('article'), progress = root.querySelector('progress'), status = root.querySelector('[data-progress]'), done = root.querySelector('[data-complete]'), prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
     function save() {
         try {
             localStorage.setItem(KEY, JSON.stringify({ lesson: lessons[current].id, completed: [...completed] }));
@@ -46,20 +47,8 @@ export function initializeAcademy() {
         status.textContent = `${completed.size} / ${lessons.length} complete${storageAvailable ? '' : ' · session only'}`;
         done.textContent = isDone ? '✓ Completed' : 'Mark complete';
         done.setAttribute('aria-pressed', String(isDone));
-        for (const [i, option] of [...picker.options].entries())
-            option.textContent = `${completed.has(lessons[i].id) ? '✓ ' : ''}${lessonNumber(i)} — ${lessons[i].title} (${lessons[i].level})`;
+        picker.update(current, lessons.map((lesson, i) => `${completed.has(lesson.id) ? '✓ ' : ''}${lessonNumber(i)} — ${lesson.title} (${lesson.level})`));
     }
-    lessons.forEach((lesson, i) => { const option = document.createElement('option'); option.value = String(i); if (lesson.section) {
-        let group = [...picker.querySelectorAll('optgroup')].find(item => item.label === lesson.section);
-        if (!group) {
-            group = document.createElement('optgroup');
-            group.label = lesson.section;
-            picker.append(group);
-        }
-        group.append(option);
-    }
-    else
-        picker.append(option); });
     function showHome() {
         root.dataset.view = "home";
         article.innerHTML = renderHome(current, completed);
@@ -68,7 +57,6 @@ export function initializeAcademy() {
     function showLesson(index) {
         root.dataset.view = "lesson";
         current = Math.max(0, Math.min(lessons.length - 1, index));
-        picker.value = String(current);
         article.innerHTML = renderLesson(lessons[current], { interactive: true, assetBase: './assets' });
         article.scrollTop = 0;
         mountExperiment(article, lessons[current].id);
@@ -77,7 +65,7 @@ export function initializeAcademy() {
         save();
         updateProgress();
     }
-    function close(focus = false) { root.hidden = true; launcher.setAttribute('aria-expanded', 'false'); if (focus)
+    function close(focus = false) { picker.close(); root.hidden = true; launcher.setAttribute('aria-expanded', 'false'); if (focus)
         launcher.focus({ preventScroll: true }); }
     const expand = root.querySelector("[data-expand]");
     let restore = null;
@@ -99,9 +87,8 @@ export function initializeAcademy() {
         root.hidden = false;
         launcher.setAttribute('aria-expanded', 'true');
         clampPosition();
-        picker.focus({ preventScroll: true });
+        picker.button.focus({ preventScroll: true });
     }
-    picker.value = String(current);
     updateProgress();
     showHome();
     root.querySelector("[data-home]").addEventListener("click", showHome);
@@ -109,7 +96,6 @@ export function initializeAcademy() {
     document.addEventListener('hannes:open-academy', e => { const index = lessons.findIndex(l => l.id === e.detail?.lesson); if (index >= 0)
         showLesson(index); open(); });
     root.querySelector('[data-close]').addEventListener('click', () => close(true));
-    picker.addEventListener('change', () => showLesson(Number(picker.value)));
     prev.addEventListener('click', () => showLesson(current - 1));
     next.addEventListener('click', () => showLesson(current + 1));
     done.addEventListener('click', () => { const id = lessons[current].id; if (completed.has(id))

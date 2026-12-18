@@ -1,9 +1,14 @@
+import { confirmAssetOverwrite } from '../../../assets/dialogs/confirm-asset-overwrite.js';
+import { createNamedSaveForm } from "../../../shared/dialogs/named-save-form.js";
+import { openMaterialAssets } from '../../../library/dialogs/library-dialog.js';
+import { setMessage } from '../../../graph/model.js';
 import { libraryDialog } from '../../../shared/dialogs/form-dialog.js';
 import { addWindowClose } from '../../../shared/dialogs/window-close.js';
 import { renderAssets } from "../../../assets/asset-ui.js";
 import { openAssetStore } from "../../../assets/asset-store.js";
 import { resolveAsset } from "../../../assets/asset-resolver.js";
-import { setMaterialAsset } from "../../materials/material-asset-name.js";
+import { resolvePbrLayer } from "../../../assets/pbr-studio.js";
+import { biomeImageKeys, readBackgroundSurface, writeBackgroundSurface, replaceBiomeSurface } from "../../../../engine/materials/biome-surface.js";
 import { appendBiomeNumericField } from '../biome-numeric-field.js';
 /** Biome Studio: the Material Studio layout, with instance-local biome editing. */
 import { evaluateGraph } from "../../../../engine/core/graph.js";
@@ -17,7 +22,7 @@ import { visibleGraph } from "../../../groups/group-navigation.js";
 import { execute as calculateBiomes, biomeConfig, MAX_BIOMES } from "../../../../engine/nodes/masks/biome-designer/implementation.js";
 
 export function openBiomeEditor(node) {
-  let biomes = biomeConfig(node.parameters).map((b, i) => ({ ...b, textureAssetId: node.parameters.biomes?.[i]?.textureAssetId, texturePbrAssetId: node.parameters.biomes?.[i]?.texturePbrAssetId, textureName: node.parameters.biomes?.[i]?.textureName }));
+  let biomes = biomeConfig(node.parameters).map((b, i) => ({ ...node.parameters.biomes?.[i], ...b }));
   let selected = 0, biomeTab = "distribution", editingBase = false;
   const connectedPorts = new Set(visibleGraph().connections.filter(c => c.to.node === node.id).map(c => c.to.input));
   const maskConnected = i => connectedPorts.has(`mask${i + 1}`);
@@ -28,19 +33,22 @@ export function openBiomeEditor(node) {
   const assetHeading = document.createElement("strong"), assetStatus = document.createElement("p");
   assetStatus.setAttribute("role", "status");
   assetPanel.append(assetHeading, assetStatus);
-  const selectedId = () => assets.key === "base" ? backgroundTextureAssetId : biomes[selected]?.textureAssetId;
+  const surfaceFor = key => key === 'base' ? background : biomes[selected];
+  const selectedId = () => {
+    const target = surfaceFor(assets.key);
+    return target?.pbrSetId || target?.texturePbrAssetId || target?.textureAssetId;
+  };
   function captureTarget(key = assets.key) {
-    const biome = biomes[selected], revision = ++assets.revision;
+    const target = surfaceFor(key), revision = ++assets.revision;
     return async record => {
-      if (record?.kind !== 'texture') throw Error('Biome Studio supports individual color textures only.');
-      const data = await resolveAsset(record, "data-url");
-      if (!overlay.isConnected || revision !== assets.revision || biome !== biomes[selected]) return;
-      if (key === "base") {
-        backgroundTexture = data;
-        backgroundTextureAssetId = record.id;
-        backgroundTexturePbrAssetId = undefined;
-      }
-      else setMaterialAsset(biome, "texture", data, record.name, record.id);
+      let fields;
+      if (record?.kind === 'pbr') fields = await resolvePbrLayer(record);
+      else if (record?.kind === 'texture') fields = {
+        texture: await resolveAsset(record, "data-url"), textureAssetId: record.id, textureName: record.name
+      };
+      else throw Error('Choose a texture or PBR Set.');
+      if (!overlay.isConnected || revision !== assets.revision || target !== surfaceFor(key)) return;
+      replaceBiomeSurface(target, fields);
       previewMode = "surface";
       draw();
     };
@@ -50,7 +58,7 @@ export function openBiomeEditor(node) {
     button.type = "button";
     button.className = "material-texture-slot";
     button.textContent = `${label} · ${assigned || "Not assigned"}`;
-    button.title = "Choose a texture from the library, or drop one here";
+    button.title = "Choose a texture or PBR Set from the library, or drop one here";
     button.onclick = () => {
       assetPanel.querySelector('input[type="search"]')?.focus();
     };
@@ -79,12 +87,41 @@ export function openBiomeEditor(node) {
     };
     return button;
   }
-  let backgroundTexturePbrAssetId = node.parameters.backgroundTexturePbrAssetId;
-  let backgroundTextureAssetId = node.parameters.backgroundTextureAssetId;
   let softness = Number(node.parameters.softness ?? .12);
-  let backgroundColor = node.parameters.backgroundColor ?? "#53614b";
-  let backgroundTexture = node.parameters.backgroundTexture ?? null;
-  let backgroundTextureScale = Number(node.parameters.backgroundTextureScale ?? 1);
+  let background = readBackgroundSurface(node.parameters);
+  const setupForm = createNamedSaveForm({name:'Biome Setup', label:'Setup name', accessibleLabel:'Biome setup name',
+    allowOverwrite:true, saveLabel:'Save setup', loadLabel:'Load setup', onLoad:loadSetup,
+    onSave:async ({name}) => {
+      biomeConfig({biomes});
+      if (!Number.isFinite(softness) || softness <= 0 || softness > 1) throw Error('Transition softness must be between 0 and 1.');
+      const setup=structuredClone({biomes,softness,background});
+      let db;
+      try {
+        db = await openAssetStore();
+        const decision = await confirmAssetOverwrite(db, 'biome-setup', name);
+        if (decision.cancelled) return 'Overwrite cancelled.';
+        const result = await db.saveBiomeSetup(name,setup, decision.previous);
+        if (result.error) throw Error(result.error);
+        setMessage(`Saved biome setup “${result.asset.name}”.`);
+        return `${decision.previous ? "Overwritten" : "Saved"} “${result.asset.name}”.`;
+      } finally { db?.close(); }
+    }
+  });
+  setupForm.form.classList.add('layer-setup-actions');
+  function loadSetup() {
+    openMaterialAssets({initialKind:'biome-setup',includePbr:false,includePresets:false,includeBiomeSetups:true,onlyKind:'biome-setup',commit: record=>{
+      if(!overlay.isConnected) return;
+      if(record?.kind !== 'biome-setup') throw Error('Choose a Biome Setup.');
+      const setup=structuredClone(record.setup);
+      const next=biomeConfig({biomes:setup.biomes});
+      if(!Number.isFinite(setup.softness)||setup.softness<=0||setup.softness>1) throw Error('Invalid setup transition softness.');
+      if(!setup.background || !/^#[0-9a-f]{6}$/i.test(setup.background.color)) throw Error('Invalid setup base surface.');
+      biomes=next.map((b,i)=>({...setup.biomes[i],...b}));
+      softness=setup.softness; background=setup.background;
+      setupForm.setValues({name:record.name}); setupForm.setStatus(`Loaded “${record.name}”.`);
+      selectBiome(0); setMessage(`Loaded biome setup “${record.name}”.`);
+    }});
+  }
   // Resolve actual connected terrain fields once. Edits recompute only a small preview.
   let previewInputs = null;
   let previewProblem = null;
@@ -147,8 +184,8 @@ export function openBiomeEditor(node) {
   }
   function updatePreview() {
     if (swatch) {
-      const color = editingBase ? backgroundColor : biomes[selected].color;
-      const texture = editingBase ? backgroundTexture : biomes[selected].texture;
+      const color = editingBase ? background.color : biomes[selected].color;
+      const texture = editingBase ? background.texture : biomes[selected].texture;
       swatch.style.backgroundColor = color;
       swatch.style.backgroundImage = texture ? `url("${texture}")` : "none";
     }
@@ -158,7 +195,9 @@ export function openBiomeEditor(node) {
     const size = 128, inputs = Object.fromEntries(Object.entries(source).filter(([k, v]) => v?.data && v.width && v.height).map(([k, v]) => [k, sampleField(v, size, k === "heightmap")]));
     let result;
     try {
-      result = calculateBiomes(inputs, { biomes, softness, backgroundColor, backgroundTexture, backgroundTextureScale });
+      const parameters = { biomes, softness };
+      writeBackgroundSurface(parameters, background);
+      result = calculateBiomes(inputs, parameters);
     }
     catch (error) {
       previewCaption.textContent = `Preview: ${error.message}`;
@@ -232,7 +271,7 @@ export function openBiomeEditor(node) {
     overlay.remove();
   };
   const onKey = e => {
-    if (e.key === "Escape" && !document.querySelector("dialog[open]")) close();
+    if (e.key === "Escape" && !document.querySelector("dialog[open]") && document.getElementById("hannes-library-modal")?.hidden) close();
   };
   document.addEventListener("keydown", onKey);
   overlay.addEventListener("pointerdown", e => {
@@ -253,11 +292,7 @@ export function openBiomeEditor(node) {
     const before = captureHistory();
     node.parameters.biomes = biomes.map(b => ({ ...b }));
     node.parameters.softness = softness;
-    node.parameters.backgroundColor = backgroundColor;
-    node.parameters.backgroundTexture = backgroundTexture;
-    if (backgroundTextureAssetId) node.parameters.backgroundTextureAssetId = backgroundTextureAssetId; else delete node.parameters.backgroundTextureAssetId;
-    if (backgroundTexturePbrAssetId) node.parameters.backgroundTexturePbrAssetId = backgroundTexturePbrAssetId; else delete node.parameters.backgroundTexturePbrAssetId;
-    node.parameters.backgroundTextureScale = backgroundTextureScale;
+    writeBackgroundSurface(node.parameters, background);
     // Connections to removed biome outputs must not survive invisibly.
     const graph = visibleGraph();
     graph.connections = graph.connections.filter(c =>
@@ -306,7 +341,7 @@ export function openBiomeEditor(node) {
 
     // Left: choose which region or base surface to edit. List order is priority.
     const sidebar = element("div", "material-studio-list biome-studio-biomes");
-    sidebar.append(element("strong", "material-studio-section-title", "Biomes"));
+    sidebar.append(setupForm.form,element("strong", "material-studio-section-title", "Biomes"));
     const list = element("div", "biome-choice-list");
     biomes.forEach((b, i) => {
       const button = toggle("", !editingBase && i === selected, () => selectBiome(i));
@@ -466,10 +501,10 @@ export function openBiomeEditor(node) {
     } else {
       const colorInput = element("input");
       colorInput.type = "color";
-      colorInput.value = editingBase ? backgroundColor : b.color;
+      colorInput.value = editingBase ? background.color : b.color;
       colorInput.setAttribute("aria-label", editingBase ? "Base color" : "Biome color");
       colorInput.oninput = () => {
-        if (editingBase) backgroundColor = colorInput.value;
+        if (editingBase) background.color = colorInput.value;
         else {
           b.color = colorInput.value;
           const chip = list.children[selected]?.querySelector(".material-studio-chip");
@@ -480,36 +515,36 @@ export function openBiomeEditor(node) {
       const colorRow = element("label", "biome-field");
       colorRow.append(element("span", "", "Color"), colorInput);
       settings.append(colorRow);
-      const texture = editingBase ? backgroundTexture : b.texture;
-      const textureName = editingBase ? (backgroundTextureAssetId ? "Library asset" : "Embedded texture") : (b.textureName || "Embedded texture");
+      const surface = editingBase ? background : b;
+      const texture = surface.texture, isPbr = Boolean(surface.pbrSetId || surface.texturePbrAssetId);
+      const assigned = biomeImageKeys.some(key => Boolean(surface[key]));
+      const textureName = isPbr ? (surface.pbrSetName || 'PBR Set') :
+        editingBase ? (surface.textureAssetId ? "Library asset" : "Embedded texture") : (b.textureName || "Embedded texture");
       const sampleRow = element("div", "biome-material-sample");
       swatch = element("div", "biome-material-swatch");
       swatch.setAttribute("role", "img");
       swatch.setAttribute("aria-label", editingBase ? "Base surface sample" : `Surface sample for ${b.name}`);
-      sampleRow.append(swatch, slot(editingBase ? "base" : "texture", editingBase ? "Base texture" : "Biome texture", texture ? textureName : null));
-      if (texture) {
+      const label = editingBase ? (isPbr ? 'Base PBR Set' : 'Base texture') : (isPbr ? 'Biome PBR Set' : 'Biome texture');
+      sampleRow.append(swatch, slot(editingBase ? "base" : "texture", label, assigned ? textureName : null));
+      if (assigned) {
         const clear = action("×", () => {
-          if (editingBase) {
-            backgroundTexture = null;
-            backgroundTextureAssetId = undefined;
-            backgroundTexturePbrAssetId = undefined;
-          } else setMaterialAsset(b, "texture", null);
+          replaceBiomeSurface(surface);
           draw();
         });
         clear.setAttribute("aria-label", editingBase ? "Remove base texture" : "Remove texture");
-        clear.title = editingBase ? "Remove base texture" : "Remove texture";
+        clear.title = isPbr ? 'Remove PBR Set' : clear.getAttribute('aria-label');
         sampleRow.append(clear);
       }
       settings.append(sampleRow);
       if (editingBase && previewInputs?.heightmap?.metadata?.materialLayers?.length) {
         settings.append(element("p", "hint", "Incoming terrain materials are used outside biome regions."));
       } else {
-        settings.append(element("p", "hint", texture ? "Texture overrides color." : "Choose a texture below or keep the color."));
+        settings.append(element("p", "hint", isPbr ? `PBR Set · ${biomeImageKeys.filter(key=>surface[key]).length} maps. Preview shows base color.` : texture ? "Texture overrides color." : "Choose a texture or PBR Set below, or keep the color."));
       }
       appendBiomeNumericField(settings, { label: editingBase ? "Base texture scale" : "Texture scale",
-        value: editingBase ? backgroundTextureScale : b.textureScale ?? 1, min: .05, max: 128, defaultValue: 1,
+        value: editingBase ? background.textureScale : b.textureScale ?? 1, min: .05, max: 128, defaultValue: 1,
         onCommit: value => {
-          if (editingBase) backgroundTextureScale = value;
+          if (editingBase) background.textureScale = value;
           else b.textureScale = value;
           updatePreview();
         } });
@@ -517,7 +552,7 @@ export function openBiomeEditor(node) {
     // Keep the Library mounted (and its search/filter state intact) while hidden.
     assetPanel.hidden = !material;
     assetHeading.className = "material-studio-section-title";
-    assetHeading.textContent = "Texture Library";
+    assetHeading.textContent = "Material Library";
     assetPanel.setAttribute("aria-label", editingBase ? "Textures for base surface" : `Textures for ${b.name}`);
     fields.append(assetPanel);
     layout.append(sidebar, preview, fields);
@@ -535,5 +570,5 @@ export function openBiomeEditor(node) {
   }
   document.body.append(overlay);
   draw();
-  void renderAssets(assetPanel, "", { compact: true, selectionOnly: true, includePbr: false, captureSelection: () => captureTarget(), selectedId });
+  void renderAssets(assetPanel, "", { compact: true, selectionOnly: true, includePbr: true, captureSelection: () => captureTarget(), selectedId });
 }
