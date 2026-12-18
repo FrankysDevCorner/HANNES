@@ -2086,8 +2086,9 @@ class BrowserSmoke(unittest.TestCase):
         p.click('#recovery-hint')
         expect(p.locator("#settings-panel-project")).to_be_visible()
         p.click('.drafts button:first-of-type')
-        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(4)
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
         expect(p.locator('#graph-status')).to_contain_text('Ready',timeout=20000)
+        self._assert_quick_terrain(p, ['ridged-mountains','gaussian-blur','height-material-layers','remap','terrain-output-simple'])
         p.click('#snapshots-action')
         expect(p.locator('#snapshot-list')).to_contain_text('Ridges')
         expect(p.locator("#snapshots-badge")).to_have_text("1")
@@ -2148,15 +2149,37 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
         expect(p.locator('#graph-status')).to_contain_text('Ready',timeout=30000)
 
+    def _assert_quick_terrain(self, p, types):
+        # Quick Start uses the same authored templates as the Library. The
+        # extra visible Remap is intentional: verify the exact editable chain,
+        # its relief stage and terrain output rather than merely counting nodes.
+        actual = p.evaluate("""async()=>{
+          const {editorState:s}=await import('/src/editor/app/state.js');
+          const {evaluateGraph}=await import('/src/engine/core/graph.js');
+          const nodes=s.graph.nodes, last=nodes.at(-1);
+          const relief=nodes.filter(n=>n.title==='Template Height');
+          const {result}=evaluateGraph(s.graph,{outputNodeId:last.id});
+          return {types:nodes.map(n=>n.type),relief:relief.map(n=>[n.type,n.parameters.outputEnd,n.parameters.clamp]),
+            bounded:!!result?.data?.length&&result.data.every(h=>Number.isFinite(h)&&h>=-1e-6&&h<=.500001)};
+        }""")
+        self.assertEqual(actual,{'types':types,'relief':[['remap',.5,False]],'bounded':True})
+
     def test_quick_start(self):
         p = self.page
         cards = p.locator('#quick-examples button')
         expect(cards).to_have_count(3)
-        for i, count in enumerate([4, 5, 4]):
+        expected = [
+            ('Quiet Ridges',['ridged-mountains','gaussian-blur','height-material-layers','remap','terrain-output-simple']),
+            ('Emerald Valley',['noise','river-carving','remap','height-material-layers','remap','terrain-output-simple']),
+            ('Clay Island',['island-archipelago','gaussian-blur','stylized-material','remap','terrain-output-simple']),
+        ]
+        for i, (name, types) in enumerate(expected):
+            expect(cards.nth(i)).to_contain_text(name)
             cards.nth(i).click()
             expect(p.locator('#quick-start')).to_be_hidden()
-            expect(p.locator('#nodes-layer > .graph-node')).to_have_count(count)
+            expect(p.locator('#nodes-layer > .graph-node')).to_have_count(len(types))
             expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=20000)
+            self._assert_quick_terrain(p,types)
             p.locator('#undo-action').click()
             expect(p.locator('#quick-start')).to_be_visible()
             expect(p.locator('#nodes-layer > .graph-node')).to_have_count(0)
