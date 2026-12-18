@@ -23,5 +23,13 @@ export function templateTerminal(entry, root, id, source) {
     connections.push({from:height.from,to:{node:stageId,input:"heightmap"}});
     height.from={node:stageId,output:"heightmap"}; stages.push(stage);
   }
+  if(spec.heightRemap){
+    const stageId=`${id}-relief`;
+    const stage={id:stageId,type:"remap",title:"Template Height",parameters:{...Object.fromEntries(getOperation("remap").parameters.map(p=>[p.id,p.default])),...spec.heightRemap}};
+    const height=connections.find(c=>c.to.input==="heightmap");
+    if(!height) throw Error("Missing template relief source");
+    connections.push({from:height.from,to:{node:stageId,input:"heightmap"}});
+    height.from={node:stageId,output:"heightmap"}; stages.push(stage);
+  }
   return {stages,node:{id,type:spec.type,parameters:{...Object.fromEntries(def.parameters.map(p=>[p.id,p.default])),...spec.parameters}},connections};
 }

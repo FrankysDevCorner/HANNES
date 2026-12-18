@@ -34,6 +34,7 @@ export function bindLibrary() {
     option.value = option.textContent = category;
     $("hannes-library-category").append(option);
   }
+  $("hannes-library-category").value = "Game Worlds";
   document.addEventListener("hannes:browse-node-templates", event => {
     if (typeof event.detail?.type !== "string") return;
     editorState.libraryTab = "templates";

@@ -61,3 +61,42 @@ test('Biome PBR project serialization pools all maps and restores references',as
     assert.equal(packed.graph.nodes[0].parameters.biomes[0].bumpMap.assetRef,'image-1');
     assert.deepEqual(parseProject(json).graph.nodes[0].parameters,params);
 });
+
+test('Biome variation and macro variation survive surface setup, evaluation and project round-trip', async()=>{
+    const {serializeProject,parseProject}=await import('../src/editor/project/project.js');
+    const {definition}=await import('../src/engine/nodes/masks/biome-designer/definition.js');
+    const params=Object.fromEntries(definition.parameters.map(p=>[p.id,p.default]));
+    params.biomes=[{...biome,...maps,textureVariation:60,macroVariation:50}];
+    const base={...maps,color:'#53614b',textureScale:2,textureVariation:35,macroVariation:45};
+    writeBackgroundSurface(params,base);
+    assert.deepEqual(readBackgroundSurface(params),base);
+    const graph={nodes:[{id:'bio',type:'biome-designer',parameters:params}],connections:[]};
+    const packed=serializeProject(graph,new Map([['bio',{x:0,y:0}]]));
+    const restored=parseProject(packed).graph.nodes[0].parameters;
+    const out=execute({heightmap:terrain},restored);
+    assert.deepEqual(out.terrain.metadata.materialLayers.map(l=>[l.textureVariation,l.macroVariation]),[[35,45],[60,50]]);
+    assert.deepEqual(out.terrain.data,terrain.data);
+    assert.deepEqual(out.terrain.metadata.materialWeightMaps,execute({heightmap:terrain},{biomes:[biome]}).terrain.metadata.materialWeightMaps);
+    assert.equal(biomeConfig({biomes:[biome]})[0].textureVariation,0);
+    assert.equal(biomeConfig({biomes:[biome]})[0].macroVariation,0);
+});
+
+test('Texture and macro variation suppress exact repetition without changing height, masks or physical channels',async()=>{
+    const {materialExportData}=await import('../src/editor/export/materials/material-export.js');
+    const {macroColorFactor,macroField,sampleVariedPixels}=await import('../src/engine/nodes/shared/algorithms/materials/material-uv.js');
+    const {materialStops}=await import('../src/engine/nodes/shared/algorithms/materials/material-layers.js');
+    const base={height:0,name:'Ground',color:'#668866',textureScale:8,textureVariation:0,macroVariation:0,normalMap:image,bumpMap:image};
+    const material=materialStops({layers:[{...base,textureVariation:60,macroVariation:70}]})[0];
+    assert.equal(material.textureVariation,60); assert.equal(material.macroVariation,70);
+    assert.equal(macroColorFactor(base,.3,.2),1);
+    assert.equal(macroField(0,.37),macroField(1,.37));
+    assert.equal(macroField(.2,0),macroField(.2,1));
+    assert.notEqual(macroColorFactor(material,.1,.2),macroColorFactor(material,.225,.2));
+    const pixels=new Uint8Array(4*4*4).map((_,i)=>i*11%256);
+    assert.notDeepEqual(sampleVariedPixels(material,.1,.2,pixels,4,4),sampleVariedPixels(material,.225,.2,pixels,4,4));
+    const result=stops=>materialExportData({...terrain,metadata:{materialLayers:stops}},()=>[.4,.5,.4],{width:64,height:64,sampleChannel:(_,u,v,key)=>key==='normalMap'?[.5,.5,1]:[.6,.6,.6]});
+    const old=result([base]),next=result([{...base,macroVariation:70}]);
+    assert.notDeepEqual(old.colors,next.colors);
+    assert.deepEqual(next.colors,result([{...base,macroVariation:70}]).colors);
+    for(const key of ['masks','splats','roughness','metallic','normal','bump'])assert.deepEqual(next[key],old[key]);
+});

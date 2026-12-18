@@ -1,3 +1,4 @@
+import { restoreChoiceListScroll } from '../../../shared/dialogs/choice-list-scroll.js';
 import { confirmAssetOverwrite } from '../../../assets/dialogs/confirm-asset-overwrite.js';
 import { createNamedSaveForm } from "../../../shared/dialogs/named-save-form.js";
 import { openMaterialAssets } from '../../../library/dialogs/library-dialog.js';
@@ -9,6 +10,7 @@ import { openAssetStore } from "../../../assets/asset-store.js";
 import { resolveAsset } from "../../../assets/asset-resolver.js";
 import { resolvePbrLayer } from "../../../assets/pbr-studio.js";
 import { biomeImageKeys, readBackgroundSurface, writeBackgroundSurface, replaceBiomeSurface } from "../../../../engine/materials/biome-surface.js";
+import { texturePixelOffset, sampleVariedPixels, textureVariation, macroColorFactor } from "../../../../engine/nodes/shared/algorithms/materials/material-uv.js";
 import { appendBiomeNumericField } from '../biome-numeric-field.js';
 /** Biome Studio: the Material Studio layout, with instance-local biome editing. */
 import { evaluateGraph } from "../../../../engine/core/graph.js";
@@ -90,7 +92,7 @@ export function openBiomeEditor(node) {
   let softness = Number(node.parameters.softness ?? .12);
   let background = readBackgroundSurface(node.parameters);
   const setupForm = createNamedSaveForm({name:'Biome Setup', label:'Setup name', accessibleLabel:'Biome setup name',
-    allowOverwrite:true, saveLabel:'Save setup', loadLabel:'Load setup', onLoad:loadSetup,
+    allowOverwrite:true, onLoad:loadSetup,
     onSave:async ({name}) => {
       biomeConfig({biomes});
       if (!Number.isFinite(softness) || softness <= 0 || softness > 1) throw Error('Transition softness must be between 0 and 1.');
@@ -220,7 +222,7 @@ export function openBiomeEditor(node) {
       c.height = Math.min(512, image.naturalHeight);
       const ctx = c.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(image, 0, 0, c.width, c.height);
-      return { pixels: ctx.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height, scale: layer.textureScale ?? 1 };
+      return { pixels: ctx.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
     });
     for (let i = 0; i < size * size; i++) {
       const x = i % size, y = Math.floor(i / size), out = i * 4;
@@ -233,21 +235,22 @@ export function openBiomeEditor(node) {
         const color = colors[winner];
         for (let channel = 0; channel < 3; channel++)pixels.data[out + channel] = color[channel];
       } else {
-        for (let channel = 0; channel < 3; channel++) {
-          let sum = 0, total = 0;
-          for (let k = 0; k < maps.length; k++) {
-            const w = maps[k][i];
-            if (w <= 0) continue;
-            let value = colors[k][channel], tex = textures[k];
-            if (tex) {
-              const tx = Math.floor(((x / size * tex.scale) % 1) * tex.width), ty = Math.floor(((y / size * tex.scale) % 1) * tex.height);
-              value = tex.pixels[(ty * tex.width + tx) * 4 + channel];
-            }
-            sum += w * value;
-            total += w;
+        let total=0;
+        const sum=[0,0,0],u=(x+.5)/size,v=(y+.5)/size;
+        for(let k=0;k<maps.length;k++){
+          const w=maps[k][i];
+          if(w<=0)continue;
+          const layer=layers[k],tex=textures[k];
+          let rgb=colors[k];
+          if(tex){
+            const offset=texturePixelOffset(layer,u,v,tex.width,tex.height);
+            rgb=textureVariation(layer)?sampleVariedPixels(layer,u,v,tex.pixels,tex.width,tex.height):tex.pixels.subarray(offset,offset+3);
           }
-          pixels.data[out + channel] = total ? sum / total : 0;
+          const factor=macroColorFactor(layer,u,v);
+          for(let c=0;c<3;c++)sum[c]+=w*Math.max(0,Math.min(255,rgb[c]*factor));
+          total+=w;
         }
+        for(let c=0;c<3;c++)pixels.data[out+c]=total?sum[c]/total:0;
       }
       pixels.data[out + 3] = 255;
     }
@@ -329,8 +332,10 @@ export function openBiomeEditor(node) {
   }
   function draw(resetFields = false) {
     assets.revision++;
+    const listScroll = dialog.querySelector(".biome-choice-list")?.scrollTop ?? 0;
     const libraryScroll = assetPanel.querySelector(".asset-grid")?.scrollTop ?? 0;
     const fieldScroll = dialog.querySelector(".biome-studio-inspector")?.scrollTop ?? 0;
+    const settingsScroll = dialog.querySelector(".biome-inspector-settings")?.scrollTop ?? 0;
     dialog.replaceChildren();
     swatch = null;
     const header = element("header", "material-studio-header");
@@ -370,7 +375,7 @@ export function openBiomeEditor(node) {
     remove.setAttribute("aria-label", "Remove biome");
     remove.disabled = editingBase || biomes.length <= 1;
     actions.append(add, remove);
-    sidebar.append(actions, element("p", "hint biome-priority", "Lower biomes take priority where regions overlap."));
+    sidebar.append(actions);
     const baseChoice = toggle("Base surface", editingBase, () => {
       editingBase = true;
       assets.key = "base";
@@ -378,9 +383,7 @@ export function openBiomeEditor(node) {
     });
     baseChoice.classList.add("biome-base-choice");
     baseChoice.title = "Edit terrain not covered by a biome";
-    const baseGroup = element("div", "biome-base-group");
-    baseGroup.append(baseChoice, element("p", "hint", "Uncovered terrain"));
-    sidebar.append(baseGroup);
+
 
     // Center: keep the actual terrain and its view switch available throughout.
     const preview = element("div", "material-studio-previews biome-studio-preview");
@@ -428,7 +431,12 @@ export function openBiomeEditor(node) {
     const b = biomes[selected];
     const material = editingBase || biomeTab === "material";
     const inspectorHead = element("div", "biome-inspector-heading");
-    inspectorHead.append(element("strong", "", editingBase ? "Base surface" : "Biome settings"));
+    const scope = element("div", "biome-inspector-tabs biome-inspector-scope");
+    scope.setAttribute("role", "group");
+    scope.setAttribute("aria-label", "Edit surface");
+    scope.append(toggle("Biome settings", !editingBase, () => selectBiome(selected)), baseChoice);
+    inspectorHead.append(scope);
+    if (editingBase) inspectorHead.append(element("p", "hint", "Uncovered terrain"));
     if (!editingBase) {
       const name = element("input");
       name.type = "text";
@@ -548,6 +556,11 @@ export function openBiomeEditor(node) {
           else b.textureScale = value;
           updatePreview();
         } });
+      for(const [key,label] of [["textureVariation","Variation (%)"],["macroVariation","Macro variation (%)"]]){
+        appendBiomeNumericField(settings,{label:editingBase?"Base "+label.toLowerCase():label,
+          value:surface[key]??0,min:0,max:100,step:1,defaultValue:0,
+          onCommit:value=>{surface[key]=value;updatePreview();}});
+      }
     }
     // Keep the Library mounted (and its search/filter state intact) while hidden.
     assetPanel.hidden = !material;
@@ -562,7 +575,9 @@ export function openBiomeEditor(node) {
     addWindowClose(header, cancel);
     footer.append(cancel, apply);
     dialog.append(footer);
+    restoreChoiceListScroll(list, listScroll);
     fields.scrollTop = resetFields ? 0 : fieldScroll;
+    settings.scrollTop = resetFields ? 0 : settingsScroll;
     const grid = assetPanel.querySelector(".asset-grid");
     if (grid) grid.scrollTop = libraryScroll;
     for (const card of assetPanel.querySelectorAll("[data-asset-id]")) card.classList.toggle("assigned", card.dataset.assetId === selectedId());

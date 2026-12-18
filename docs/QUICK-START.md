@@ -1,8 +1,8 @@
-# HANNES 1.8.0 Stable — Quick Start
+# HANNES 1.9.0 Stable — Quick Start
 
 **Development · English interface**
 
-Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.8.0 uses project format 3. Extract it into a separate folder.
+Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.9.0 uses project format 3. Extract it into a separate folder.
 
 Create procedural landscapes with a visual graph. Start with a ready-made terrain, change a few parameters, and export a heightmap. You do not need to learn every node first.
 
@@ -49,7 +49,7 @@ On an empty graph, select **Emerald Valley** in Quick start. Select Noise, press
 
 For a different starting point, choose **Project → New Project** to open the Terrain Wizard. Select a starting landscape or an empty graph. The wizard creates editable nodes using the default terrain resolution. Save your existing project before replacing it.
 
-- Click **Library → Templates**, select **Beginner**, and search for **Emerald Valley**.
+- Click **Library → Templates**, select **Beginner**, and search for **Emerald Valley**. Alternatively, start with the featured **Game Worlds** category for textured, game-oriented landscapes.
 - Choose **Insert nodes** or **Insert as nodes** (depending on the template's default insertion mode). This gives you an editable graph rather than a single group. Click **Fit** if necessary.
 - Select a node and change one parameter in **Properties**. Try the Noise seed, then compare the result in **3D View**. Use Undo if you prefer the previous result.
 - In the 3D view, drag to orbit, scroll to zoom, and right-drag to pan. Select **Reset camera** to return to the default view.
@@ -76,7 +76,7 @@ When you need more tools, enable **Terrain Cross-Section**, **Terrain Time Machi
 
 ## 5. Save and export
 
-- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.8.0 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
+- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.9.0 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
 - For a project that references imported textures or PBR assets, use **Export Portable Project** and **Import Portable Project** to transfer referenced assets with the graph. Keep backups of original assets and any custom library entries.
 - Right-click a connected **Terrain Output (Simple)** and choose **Export**. Select **Heightmap / color texture** as the export type, then select **Heightmap**, choose PNG or RAW, and click **Export** once evaluation finishes. The heightmap is 16-bit. A color texture is available when the appropriate material is connected. The ZIP includes a manifest.
 - For Godot, choose **Godot (GLB)** in the same Export dialog, then select **Single mesh** or a chunk grid and optional static collision. See [Node Export](NODE-EXPORT.md#export-for-godot).

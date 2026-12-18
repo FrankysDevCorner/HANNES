@@ -1,3 +1,4 @@
+import { macroColorFactor } from "../../../engine/nodes/shared/algorithms/materials/material-uv.js";
 import { materialWeights, hexRgb } from "../../../engine/nodes/shared/algorithms/materials/material-layers.js";
 
 /** All exported channels derive from the same material metadata used by the preview. */
@@ -75,7 +76,8 @@ export function materialExportData(terrain, sampleTexture = () => null, options 
       splats[Math.floor(k / 4)][i * 4 + (k % 4)] = byte;
       const tex = sampleTexture(stops[k], u, v);
       const ao=options.sampleChannel?.(stops[k],u,v,"aoMap");
-      const rgb = (tex ?? hexRgb(stops[k].color)).map(channel=>channel*(ao?.[0]??1));
+      const macro=macroColorFactor(stops[k],u,v);
+      const rgb = (tex ?? hexRgb(stops[k].color)).map(channel=>Math.max(0,Math.min(1,channel*macro))*(ao?.[0]??1));
       r += normalized[k] * rgb[0];
       g += normalized[k] * rgb[1];
       b += normalized[k] * rgb[2];
@@ -152,6 +154,7 @@ export function materialExportManifest(bundle) {
       color: layer.color,
       textureScale: layer.textureScale ?? 1,
       textureVariation: layer.textureVariation ?? 0,
+      macroVariation: layer.macroVariation ?? 0,
       textureRotation: layer.textureRotation ?? 0,
       roughness: layer.roughness ?? 1,
       metallic: layer.metallic ?? 0,

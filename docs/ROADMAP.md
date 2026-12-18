@@ -4,6 +4,14 @@ Planning snapshot: 2026-12-18. This is a living planning document, not a deliver
 
 **Easy to learn. Powerful by design.** HANNES is a free, local-first procedural terrain studio, with an emphasis on understandable workflows and productive game-development exports.
 
+## 1.9.0 — Game Worlds
+
+- [x] Six game-oriented templates with editable graphs and textured surfaces.
+- [x] Balanced default template relief and improved texture variation.
+- [x] Consistent studio and dialog controls.
+- [x] Maintainer acceptance and release approval.
+- Full hosted quality gate required before publication.
+
 ## 1.8.0 — Stable
 
 - [x] Seamless procedural textures and six-channel PBR Sets.

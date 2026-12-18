@@ -2,6 +2,7 @@ import { confirmAssetOverwrite } from './dialogs/confirm-asset-overwrite.js';
 import { texturePresets, textureResolutions, generatedChannels, normalizeTextureSettings } from '../../engine/textures/texture-generator.js';
 import { openAssetStore, prepareTexture } from './asset-store.js';
 import { makeThumbnail } from './asset-visual.js';
+import { pbrDisplayChannels, pbrChannelLabel } from './pbr-channel-labels.js';
 import { addWindowClose } from '../shared/dialogs/window-close.js';
 
 const el = (tag, text, cls) => {
@@ -40,7 +41,7 @@ export function showTextureGenerator() {
   const preview = el('section', '', 'texture-generator-preview');
   const controls = el('section', '', 'texture-generator-controls');
   const toolbar = el('div', '', 'texture-generator-toolbar');
-  const channel = select(generatedChannels.map(key => [key, key === 'ao' ? 'Ambient occlusion' : key[0].toUpperCase() + key.slice(1)]));
+  const channel = select(pbrDisplayChannels.map(key => [key, pbrChannelLabel(key)]));
   channel.setAttribute('aria-label', 'Preview channel');
   const tiling = select([['1', 'Single tile'], ['3', '3 × 3 tiles']]);
   tiling.value = '3';

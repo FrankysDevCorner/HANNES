@@ -1,5 +1,5 @@
 import { materialWeights } from "../../engine/nodes/shared/algorithms/materials/material-layers.js";
-import { textureVariation } from "../../engine/nodes/shared/algorithms/materials/material-uv.js";
+import { textureVariation, macroVariation } from "../../engine/nodes/shared/algorithms/materials/material-uv.js";
 import { materialImageCache, terrainPbrTextures, view } from "../state.js";
 import * as THREE from "../../../vendor/three-0.160.0/three.module.js";
 
@@ -49,7 +49,7 @@ export function createSplatMaterial(heightmapData, triplanar = true) {
     terrainPbrTextures.push(tex);
     return tex;
   });
-  const uniforms = { hannesWeights: { value: weightTex } };
+  const uniforms = { hannesWeights: { value: weightTex }, hannesMacro: { value: new THREE.Vector4(...Array.from({length:4},(_,i)=>macroVariation(stops[i]))) } };
   for (let i = 0; i < 4; i++) {
     uniforms[`hannesLayer${i}`] = { value: textures[i] || textures[0] };
     const stop = stops[i];
@@ -83,6 +83,7 @@ export function createSplatMaterial(heightmapData, triplanar = true) {
       uniform vec3 hannesTransform0; uniform vec3 hannesTransform1;
       uniform vec3 hannesTransform2; uniform vec3 hannesTransform3;
       uniform float hannesVariation0, hannesVariation1, hannesVariation2, hannesVariation3;
+      uniform vec4 hannesMacro;
       vec2 hannesTile(vec2 uv, vec3 t) {
         vec2 p = uv - 0.5;
         return vec2(p.x*t.y-p.y*t.z, p.x*t.z+p.y*t.y)*t.x + 0.5;
@@ -90,6 +91,19 @@ export function createSplatMaterial(heightmapData, triplanar = true) {
       // Terrain plane spans [-1,1] in X/Z. Each projection uses the same
       // tile density, so cliff faces don't stretch the top-down texture.
       float hannesHash(vec2 p,float k) { float n=mod(dot(p,vec2(37.0,57.0))+k*101.0,251.0); return mod(n*n,251.0)/251.0; }
+      float hannesMacroNoise(vec2 uv,float n,float seed) {
+        vec2 p=fract(uv)*n,cell=floor(p),f=smoothstep(vec2(0.0),vec2(1.0),fract(p));
+        float a=mix(hannesHash(mod(cell,n),seed),hannesHash(mod(cell+vec2(1.0,0.0),n),seed),f.x);
+        float b=mix(hannesHash(mod(cell+vec2(0.0,1.0),n),seed),hannesHash(mod(cell+vec2(1.0),n),seed),f.x);
+        return mix(a,b,f.y);
+      }
+      vec4 hannesMacroFactors(vec2 uv) {
+        if(dot(hannesMacro,vec4(1.0))<=0.0)return vec4(1.0);
+        vec2 p=vec2(uv.x,1.0-uv.y);
+        float field=.72*hannesMacroNoise(p,4.0,3.0)+.28*hannesMacroNoise(p,9.0,7.0);
+        // Texture samples are linear; the CPU bake modulates encoded sRGB.
+        return pow(vec4(1.0)+.34*hannesMacro*(2.0*field-1.0),vec4(2.2));
+      }
       vec3 hannesSample(sampler2D tex,vec2 p,float amount) {
         if(amount<=0.0) return texture2D(tex,p).rgb;
         vec2 cell=floor(p), f=smoothstep(vec2(0.0),vec2(1.0),fract(p));
@@ -111,7 +125,7 @@ export function createSplatMaterial(heightmapData, triplanar = true) {
       }
       void main() {`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', triplanar ? `
-      vec4 hannesW = texture2D(hannesWeights, hannesUv);
+      vec4 hannesW = texture2D(hannesWeights, hannesUv) * hannesMacroFactors(hannesUv);
       vec3 hannesBlend = pow(abs(normalize(hannesNormal)), vec3(4.0));
       hannesBlend /= max(dot(hannesBlend, vec3(1.0)), 0.00001);
       vec3 hannesColor = hannesTriplanar(hannesLayer0, hannesTransform0, hannesBlend,hannesVariation0) * hannesW.r
@@ -120,7 +134,7 @@ export function createSplatMaterial(heightmapData, triplanar = true) {
         + hannesTriplanar(hannesLayer3, hannesTransform3, hannesBlend,hannesVariation3) * hannesW.a;
       diffuseColor.rgb *= hannesColor;
     ` : `
-      vec4 hannesW = texture2D(hannesWeights, hannesUv);
+      vec4 hannesW = texture2D(hannesWeights, hannesUv) * hannesMacroFactors(hannesUv);
       vec3 hannesColor = hannesSample(hannesLayer0, hannesTile(hannesUv, hannesTransform0),hannesVariation0) * hannesW.r
         + hannesSample(hannesLayer1, hannesTile(hannesUv, hannesTransform1),hannesVariation1) * hannesW.g
         + hannesSample(hannesLayer2, hannesTile(hannesUv, hannesTransform2),hannesVariation2) * hannesW.b

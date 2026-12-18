@@ -96,7 +96,9 @@
     "Game Design workshop links every control, example and offline lesson",
     "Game Design recipes produce finite editable terrain at three resolutions",
     "Terrain Wizard recipes evaluate as ordinary editable graphs with bounded previews",
-    "Terrain Wizard customization affects real graph data and validates settings"
+    "Terrain Wizard customization affects real graph data and validates settings",
+    "Game Worlds are featured and contain self-contained editable terrain at each level",
+    "all 93 supplied templates keep finite terrain relief between zero and one half"
   ],
   "naming.test.mjs": [
     "migrate all known preferences and dynamic tabs without rewriting values",
@@ -156,6 +158,7 @@
     "browser_smoke.BrowserSmoke.test_context_export_modes",
     "browser_smoke.BrowserSmoke.test_control_geometry_and_quick_start_preference",
     "browser_smoke.BrowserSmoke.test_field_surface",
+    "browser_smoke.BrowserSmoke.test_game_worlds_library_and_textured_glb",
     "browser_smoke.BrowserSmoke.test_game_design_workshop",
     "browser_smoke.BrowserSmoke.test_game_design_r2_templates",
     "browser_smoke.BrowserSmoke.test_game_design_r2_academy",
@@ -193,6 +196,7 @@
     "browser_smoke.BrowserSmoke.test_terrain_wizard_creates_editable_project",
     "browser_smoke.BrowserSmoke.test_settlement_layout_prototype",
     "browser_smoke.BrowserSmoke.test_settlement_layout_templates",
+    "browser_smoke.BrowserSmoke.test_studio_layer_actions_stay_visible",
     "browser_smoke.BrowserSmoke.test_texture_generator_library",
     "browser_smoke.BrowserSmoke.test_biome_studio_pbr_surfaces",
     "browser_smoke.BrowserSmoke.test_library_direct_asset_actions",
@@ -303,6 +307,8 @@
     "Biome Designer base PBR maps round-trip and upstream material coverage keeps priority",
     "Biome material replacement clears stale PBR channels and portable asset provenance",
     "Biome Designer rejects invalid PBR image values and accepts legacy single textures",
-    "Biome PBR project serialization pools all maps and restores references"
+    "Biome PBR project serialization pools all maps and restores references",
+    "Biome variation and macro variation survive surface setup, evaluation and project round-trip",
+    "Texture and macro variation suppress exact repetition without changing height, masks or physical channels"
   ]
 }

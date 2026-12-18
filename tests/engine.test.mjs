@@ -541,7 +541,10 @@ test('Game Design recipes produce finite editable terrain at three resolutions',
     const layout=root.nodes.find(n=>n.type==='settlement-layout');
     if(layout){
       const terrain=root.connections.find(c=>c.to.node===layout.id&&c.to.input==='heightmap').from;
-      assert.deepEqual(result.data,nodeOutputs.get(terrain.node).get(terrain.output).data,entry.name);
+      const original=nodeOutputs.get(terrain.node).get(terrain.output).data;
+      if(entry.rootGroupId.endsWith('coastal-village-layout')){
+        assert.ok(result.data.every((v,i)=>Math.abs(v-original[i]*.5)<1e-6),entry.name);
+      }else assert.deepEqual(result.data,original,entry.name);
       const fields=nodeOutputs.get(layout.id);
       for(const port of ['buildings','roads','plaza','settlement']){
         const field=fields.get(port);
@@ -561,7 +564,7 @@ test('Game Design recipes produce finite editable terrain at three resolutions',
       const outputs=nodeOutputs.get(node.id);
       if(node.type==='exclusion-zone'&&!layout){
         const source=root.nodes.find(n=>n.type==='noise');
-        assert.deepEqual(result.data,nodeOutputs.get(source.id).get('heightmap').data);
+        assert.ok(result.data.every((v,i)=>Math.abs(v-nodeOutputs.get(source.id).get('heightmap').data[i]*.5)<1e-6));
         assert.ok(mask.every((v,i)=>v+outputs.get('allowed').data[i]===1));
         assert.ok(result.metadata.sourceColorImage.data.length);
       }
@@ -665,4 +668,80 @@ test('Terrain Wizard customization affects real graph data and validates setting
   assert.equal(base.graph.nodes[0].parameters.resolution,128);
   assert.equal(final.graph.nodes.at(-1).parameters.outputResolution,'Input');
   assert.equal(final.settings.seed,s.seed);
+});
+
+test('Game Worlds are featured and contain self-contained editable terrain at each level', async()=>{
+  const {starterTemplates,TEMPLATE_CATEGORIES,materializeTemplateResolution}=await import('../src/editor/library/starter-templates.js');
+  const {templateTerminal}=await import('../src/editor/library/template-terminal.js');
+  const {validateLibraryEntry}=await import('../src/editor/library/library.js');
+  const entries=starterTemplates.filter(t=>t.category==='Game Worlds');
+  assert.equal(TEMPLATE_CATEGORIES[0],'Game Worlds');
+  assert.deepEqual(starterTemplates.slice(0,6),entries);
+  assert.deepEqual(entries.map(t=>t.learningLevel),['Beginner','Beginner','Intermediate','Intermediate','Advanced','Advanced']);
+  assert.equal(new Set(starterTemplates.map(t=>t.rootGroupId)).size,starterTemplates.length);
+  for(const entry of entries){
+    assert.equal(entry.defaultInsertionMode,'nodes');
+    assert.ok(JSON.stringify(entry).length<970000,'Template must fit the current library import limit');
+    for(const n of [256,512,1024]){
+      const t=materializeTemplateResolution(entry,n);
+      validateLibraryEntry(t);
+      const root=t.groups.find(g=>g.id===t.rootGroupId);
+      const terminal=templateTerminal(t,root,'out',b=>b.from);
+      const graph={nodes:[...root.nodes,terminal.node],connections:[...root.connections,...terminal.connections]};
+      const {result}=evaluateGraph(graph,{outputNodeId:'out'});
+      assert.deepEqual([result.width,result.height],[n,n]);
+      assert.ok(result.data.every(h=>Number.isFinite(h)&&h>=0&&h<=1),entry.name);
+      const materials=result.metadata.materialLayers;
+      assert.ok(materials?.length>=3);
+      assert.ok(materials.some(l=>['texture','normalMap','roughnessMap'].every(k=>l[k]?.startsWith('data:image/webp;base64,'))));
+      assert.ok(materials.every(l=>!l.pbrSetId),'No external Library assets');
+      assert.ok(materials.filter(l=>l.texture).every(l=>l.textureScale>=14&&l.textureScale<=18),entry.name+' texture density');
+    }
+  }
+});
+
+test('all 93 supplied templates keep finite terrain relief between zero and one half',async()=>{
+  const {starterTemplates,materializeTemplateResolution}=await import('../src/editor/library/starter-templates.js');
+  const {templateTerminal}=await import('../src/editor/library/template-terminal.js');
+  const {expandGroups}=await import('../src/engine/groups/groups.js');
+  const {validateLibraryEntry}=await import('../src/editor/library/library.js');
+  const {evaluateScriptGraph}=await import('../src/engine/script/script-graph-evaluation.js');
+  assert.equal(starterTemplates.length,93);
+  const resolution=Number(process.env.HANNES_TEMPLATE_RELIEF_RESOLUTION??256);
+  assert.ok([256,512,1024,2048].includes(resolution),"Unsupported template audit resolution");
+  // Exercise the real isolated QuickJS worker without depending on browser Worker APIs.
+  const prior=globalThis.self;
+  let response,compiled;
+  globalThis.self={postMessage(value){response=value;}};
+  try{
+    await import('../src/engine/script/script-heightmap-worker.js');
+    const runScript=async(field,source,parameters,options)=>{
+      response=null;
+      await self.onmessage({data:{source,parameters,compiled,field:{width:field.width,height:field.height,values:field.data},
+        extraFields:Object.fromEntries(Object.entries(options.extraFields).map(([name,value])=>[name,{width:value.width,height:value.height,values:value.data}])),outputPorts:options.outputPorts}});
+      assert.ok(response?.values instanceof Float32Array,response?.error);
+      compiled=response.compiled??compiled;
+      return {...field,data:response.values,metadata:{...field.metadata,operation:'script-heightmap'}};
+    };
+    for(const entry of starterTemplates){
+      const template=materializeTemplateResolution(entry,resolution);
+      validateLibraryEntry(template);
+      const root=template.groups.find(g=>g.id===template.rootGroupId);
+      const end=templateTerminal(template,root,'relief-check-output',b=>b.from);
+      const graph=expandGroups({nodes:[...root.nodes,...end.stages,end.node],connections:[...root.connections,...end.connections]},
+        template.groups.filter(g=>g.id!==root.id));
+      const {result}=graph.nodes.some(n=>n.type==='script-heightmap')
+        ? await evaluateScriptGraph(graph,{outputNodeId:end.node.id,runScript})
+        : evaluateGraph(graph,{outputNodeId:end.node.id});
+      assert.ok(result?.data?.length,entry.name+' returned no terrain');
+      assert.ok(result.data.every(h=>Number.isFinite(h)&&h>=-1e-6&&h<=.500001),entry.name+' exceeded relief bounds');
+      const finalRemaps=graph.nodes.filter(n=>n.title==='Template Height');
+      assert.ok(finalRemaps.length<=1,entry.name+' has duplicate height stages');
+      if(finalRemaps.length)assert.equal(finalRemaps[0].parameters.clamp,false,entry.name+' clips peaks');
+      assert.ok(!result.metadata?.materialWeightMaps||result.metadata.materialWeightMaps.every(m=>m.length===result.data.length),entry.name+' lost material weights');
+    }
+  }finally{
+    if(prior===undefined)delete globalThis.self;
+    else globalThis.self=prior;
+  }
 });

@@ -7,6 +7,7 @@ export function createNamedSaveForm({ name, label = 'Name', accessibleLabel = la
   const field = (caption, control) => {
     const row = document.createElement('label');
     row.className = 'named-save-field';
+    if (control.matches('textarea')) row.classList.add('named-save-multiline');
     const text = document.createElement('span'); text.textContent = caption;
     row.append(text, control); form.append(row);
   };
@@ -20,7 +21,7 @@ export function createNamedSaveForm({ name, label = 'Name', accessibleLabel = la
     desc.value = description; desc.setAttribute('aria-label', 'Script description');
     field('Description', desc);
   }
-  const load = document.createElement('button'); load.type = 'button'; load.textContent = loadLabel;
+  const load = document.createElement('button'); load.type = 'button'; load.textContent = loadLabel; load.title = 'Load a named entry from the Library.';
   const save = document.createElement('button'); save.type = 'submit'; save.textContent = saveLabel;
   save.title = allowOverwrite ? 'Save a named Library entry. Confirm before overwriting an existing entry.' : 'Save a new named Library entry. Existing entries are not overwritten.';
   const controls = document.createElement('div'); controls.className = 'named-save-actions';

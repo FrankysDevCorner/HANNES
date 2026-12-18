@@ -279,3 +279,15 @@ body :is(#snapshots-action,.graph-tools > .toolbar-actions > button, .graph-tool
 
 .terrain-layout-dialog > .terrain-layout-body {min-height:0; min-width:0; overflow:auto}
 .terrain-layout-dialog > .terrain-layout-footer {flex:none; margin:0; padding:10px 16px}
+
+/* Keep the geometry and footer stable across export mode changes. */
+.hannes-export-overlay > .hannes-export-multimode {
+  max-width: min(660px,100%); height:min(620px,90vh,calc(100vh - 40px));
+}
+.hannes-export-overlay > .hannes-export-multimode.hannes-export-with-maps {
+  max-width:min(760px,100%); height:min(700px,90vh,calc(100vh - 40px));
+}
+.hannes-export-multimode > .hannes-export-body { flex:1 1 auto; }
+@media (max-height:300px) {
+  .hannes-export-multimode > .hannes-export-body { flex:none; }
+}

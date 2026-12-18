@@ -12,8 +12,12 @@ import showcases from "./starter-templates/showcases.json" with { type: "json" }
 import gameDesign from "./starter-templates/game-design.json" with { type: "json" };
 import stylizedTerrain from "./starter-templates/stylized-terrain.json" with { type: "json" };
 
+import { gameWorldRecipes } from "./starter-templates/game-worlds.js";
+import { prepareTemplateRelief } from "./starter-templates/template-relief.js";
+
 export const TEMPLATE_LEVELS = Object.freeze(["Beginner", "Intermediate", "Advanced"]);
 export const TEMPLATE_CATEGORIES = Object.freeze([
+  "Game Worlds",
   "Stylized Terrain",
   "Mountains",
   "Desert & Badlands",
@@ -42,9 +46,9 @@ const orderedRecipes = [
 if (orderedRecipes.some((entry, index) => entry.order !== index)) {
   throw new Error("Starter template order must be unique and contiguous.");
 }
-// Feature stylized templates first, preserving the original order within both sets.
-const recipes = orderedRecipes.map(({ recipe }) => recipe)
-  .sort((a, b) => Number(b.category === "Stylized Terrain") - Number(a.category === "Stylized Terrain"));
+// Feature Game Worlds first, then retain the previous stylized-first order.
+const recipes = [...gameWorldRecipes, ...orderedRecipes.map(({ recipe }) => recipe)
+  .sort((a, b) => Number(b.category === "Stylized Terrain") - Number(a.category === "Stylized Terrain"))];
 
 const terrainOutputTypes = new Set([
   "output",
@@ -57,23 +61,8 @@ const defaultTerrainOutput = {
   inputs: { heightmap: "heightmap" },
 };
 
-const reducedRelief = new Set([
-  "silk-sea", "golden-labyrinth", "fractal-nightmare", "chaos-theory",
-  "copper-veins", "seamless-sands", "obsidian-rose", "salt-and-ochre",
-  "painted-oasis", "copper-garden", "obsidian-forge", "silver-tides",
-  "endless-dunes", "continental-crossroads",
-]);
-function buildLandscape(spec) {
-  if (reducedRelief.has(spec.id)) {
-    const last = spec.nodes.length;
-    spec = {      
-...spec, nodes: [...spec.nodes, ["remap", {
-        mode: "manual", inputStart: 0, inputEnd: 1,
-        outputStart: 0.4, outputEnd: 0.6, clamp: false,
-      }]], links: [...spec.links, [spec.last, spec.output ?? "heightmap", last, "heightmap"]],
-      last, output: "heightmap"    
-};
-  }
+function buildLandscape(recipe) {
+  const spec = prepareTemplateRelief(recipe);
   const nodes = spec.nodes.map(([type, parameters, title], i) => ({
     id: `step-${i + 1}`,
     type,
@@ -165,6 +154,7 @@ export function templateNodeTypes(entry) {
   types.delete("group");
   if (entry.templateTerminal?.type) types.add(entry.templateTerminal.type);
   if (entry.templateTerminal?.seamlessModifier) types.add("seamless-terrain");
+  if (entry.templateTerminal?.heightRemap) types.add("remap");
   return [...types];
 }
 export function templatesForNode(type) {

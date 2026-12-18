@@ -794,7 +794,6 @@
 .biome-choice .biome-needs-mask { color: #e0c397; }
 .biome-list-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .biome-list-actions > button { min-width: 0; padding-inline: 5px; justify-content: center; }
-.biome-base-group { margin-top: 4px; border-top: 1px solid #405565; padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
 .biome-base-choice { width: 100%; text-align: left; }
 .biome-studio-dialog .hint { margin: 0; overflow-wrap: anywhere; }
 .material-studio-dialog.biome-studio-dialog.with-assets .material-studio-layout > .biome-studio-preview {
@@ -835,6 +834,19 @@
   border-left: 1px solid #405565;
 }
 .biome-inspector-heading, .biome-inspector-settings { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* Keep the material picker in view when additional settings take up space.
+   Only the settings and asset grid scroll independently in the desktop column. */
+.material-studio-dialog.biome-studio-dialog.with-assets .biome-studio-inspector > .biome-inspector-settings {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #526b7e #192631;
+  overscroll-behavior: contain;
+}
+.biome-inspector-settings > * { flex-shrink: 0; }
+
 .biome-inspector-heading { padding-bottom: 8px; border-bottom: 1px solid #405565; }
 .biome-inspector-tabs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
 .biome-inspector-tabs button { min-width: 0; }
@@ -854,8 +866,8 @@
 .biome-material-sample > button[aria-label^="Remove"] { flex: 0 0 32px; width: 32px; min-width: 0; padding: 3px; }
 .material-studio-dialog.biome-studio-dialog.with-assets .studio-asset-browser {
   display: flex;
-  flex: 1 0 210px;
-  min-height: 210px;
+  flex: 1 0 230px;
+  min-height: 230px;
   padding: 10px 0 0;
   border: 0;
   border-top: 1px solid #405565;
@@ -863,6 +875,7 @@
 }
 .material-studio-dialog.biome-studio-dialog.with-assets .studio-asset-browser[hidden] { display: none; }
 .biome-studio-dialog .studio-asset-browser > .material-studio-section-title { margin: 0; }
+.biome-studio-dialog .studio-asset-browser .asset-browser > p[role="status"] { margin: 0; }
 .biome-studio-dialog .studio-asset-browser > p:empty, .biome-studio-dialog .asset-filters:empty { display: none; }
 .biome-studio-dialog .asset-browser-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .75fr); }
 .biome-studio-dialog .studio-asset-browser .asset-grid {
@@ -913,8 +926,11 @@
     border-left: 0;
     border-top: 1px solid #405565;
   }
+  .material-studio-dialog.biome-studio-dialog.with-assets .biome-studio-inspector > .biome-inspector-settings {
+    flex: none;
+    overflow: visible;
+  }
   .biome-studio-dialog .biome-choice-list { max-height: 280px; }
-  .biome-studio-dialog .biome-base-group { margin-top: 0; }
   .biome-studio-dialog .biome-preview-map { max-width: 400px; }
   .material-studio-dialog.biome-studio-dialog.with-assets .studio-asset-browser { height: 320px; flex: none; }
 }

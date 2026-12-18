@@ -95,7 +95,7 @@ export function openWorldStudio(initialNode) {
     blend.value = 20;
     blend.setAttribute('aria-label', 'Blend Width');
     blend.title = 'Blend width: 0–50%';
-    blend.oninput = () => update();
+
     previewTab.onclick = async () => { previewTab.disabled = true; previewTab.classList.add("hannes-world-calculating"); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); try {
         if (!overlay.isConnected)
             return;
@@ -169,6 +169,26 @@ export function openWorldStudio(initialNode) {
         variation.append(controls);
     }
     function field(label, input) { const wrap = make('label', 'world-field'); wrap.append(make('span', '', label), input); return wrap; }
+    function rangeField(label, slider, defaultValue, onChange = () => {}) {
+        const wrap = make('div', 'world-range-field');
+        const number = make('input'), reset = make('button', 'property-reset', '↺');
+        number.type = 'number';
+        number.min = slider.min; number.max = slider.max; number.step = '1';
+        number.setAttribute('aria-label', label + ' value');
+        reset.type = 'button'; reset.title = 'Reset ' + label; reset.setAttribute('aria-label', reset.title);
+        const sync = () => { number.value = slider.value; };
+        slider.addEventListener('input', () => { sync(); onChange(); });
+        number.addEventListener('change', () => {
+            if (number.value.trim() && Number.isFinite(Number(number.value))) slider.value = number.value;
+            sync(); onChange();
+        });
+        reset.onclick = () => { slider.value = defaultValue; sync(); onChange(); };
+        wrap.append(make('span', '', label), slider, number, reset);
+        sync();
+        return { wrap, sync };
+    }
+    const brushRange = rangeField('Brush Radius', radius, 0);
+    const blendRange = rangeField('Blend Width (%)', blend, 20, update);
     const randomPanel = make('div'), randomSeed = make('input'), regionCount = make('input'), randomButton = make('button', '', 'Random World'), randomStatus = make('p', 'hint');
     randomSeed.type = regionCount.type = 'number';
     randomSeed.value = String(freshSeed());
@@ -267,7 +287,7 @@ export function openWorldStudio(initialNode) {
         layout = undo.pop();
         update();
     } };
-    tools.append(paint, erase, back, field('Brush Radius', radius));
+    tools.append(paint, erase, back, brushRange.wrap);
     canvas.style.touchAction = 'none';
     function point(e) { const r = canvas.getBoundingClientRect(), g = Number(grid.value); return [Math.max(0, Math.min(g - 1, Math.floor((e.clientX - r.left) / r.width * g))), Math.max(0, Math.min(g - 1, Math.floor((e.clientY - r.top) / r.height * g)))]; }
     function stroke(e) { const p = point(e), a = last ?? p, steps = Math.max(Math.abs(p[0] - a[0]), Math.abs(p[1] - a[1]), 1); for (let i = 0; i <= steps; i++)
@@ -337,7 +357,7 @@ export function openWorldStudio(initialNode) {
     let initialSettings;
     const settingsSnapshot = () => serializeStudioSettings(regionCount.value, randomEntries, savedRules);
     regionCount.oninput = update;
-    function load(id) { node = graph.nodes.find(n => n.type === 'world' && n.id === id) || null; resolution.value = node?.parameters.worldResolution ?? '4096'; tileSize.value = String(Number(resolution.value) / Number(node?.parameters.worldGrid ?? '8')); blend.value = node?.parameters.worldBlend ?? 20; layout = readWorldLayout(node?.parameters.worldLayout); undo = []; erasing = false; regionCount.value = readStudioSettings(node?.parameters.worldStudioSettings).regionCount; refreshLibrary(); initialSettings = settingsSnapshot(); update(); }
+    function load(id) { node = graph.nodes.find(n => n.type === 'world' && n.id === id) || null; resolution.value = node?.parameters.worldResolution ?? '4096'; tileSize.value = String(Number(resolution.value) / Number(node?.parameters.worldGrid ?? '8')); blend.value = node?.parameters.worldBlend ?? 20; blendRange.sync(); layout = readWorldLayout(node?.parameters.worldLayout); undo = []; erasing = false; regionCount.value = readStudioSettings(node?.parameters.worldStudioSettings).regionCount; refreshLibrary(); initialSettings = settingsSnapshot(); update(); }
     resolution.onchange = tileSize.onchange = update;
     apply.onclick = async () => { if (!node || !graph.nodes.includes(node))
         return; worldDimensions(resolution.value, grid.value); if (!regionCount.reportValidity())
@@ -361,7 +381,7 @@ export function openWorldStudio(initialNode) {
     center.append(previewStatus);
     randomStatus.hidden = previewStatus.hidden = true;
     const settings = make('div', 'world-section');
-    settings.append(make('strong', '', 'World Settings'), field('Map Size', resolution), field('Tile Size', tileSize), field('Blend Width (%)', blend));
+    settings.append(make('strong', '', 'World Settings'), field('Map Size', resolution), field('Tile Size', tileSize), blendRange.wrap);
     const params = make('details', 'world-section world-variation');
     const summary = make('summary', '', 'Parameter Variation');
     summary.title = 'Optional per-tile parameter overrides; seeds vary automatically';

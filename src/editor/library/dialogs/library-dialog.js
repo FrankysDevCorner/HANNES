@@ -239,7 +239,7 @@ function renderScripts(pane) {
     };
     if (target) button("Load source", async () => {
       if (!target.input.isConnected || target.groupId !== editorState.activeGroupId || nodeAt(target.node.id) !== target.node) {
-        setMessage("Script target changed. Reopen Browse Scripts.", true);
+        setMessage("Script target changed. Reopen the Script Editor and choose Load.", true);
         return;
       }
       if (target.node.parameters.scriptOutputs?.length || entry.parameters?.scriptOutputs?.length) {
@@ -302,7 +302,7 @@ function libraryItem(entry, { savedIndex = null } = {}) {
     const image = document.createElement("img");
     image.className = "template-thumbnail";
     image.src = `./assets/template-thumbnails/${entry.rootGroupId}.png`;
-    image.alt = `${entry.name} height relief`;
+    image.alt = `${entry.name} ${entry.category === "Game Worlds" ? "terrain preview" : "height relief"}`;
     image.loading = "lazy";
     image.width = 96;
     image.height = 96;

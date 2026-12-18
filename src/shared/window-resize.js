@@ -16,7 +16,7 @@ function bounds(el) {
 // Keep fixed controls and the multi-column studio layouts usable while resizing.
 function minimum(el, b) {
     const reader = el.matches(readers);
-    const base = reader ? 420 : el.matches('#hannes-library-modal > .hannes-library-dialog') ? (el.parentElement.classList.contains('assets-mode') ? 1180 : 680) : el.matches('.biome-studio-dialog,.terrain-layout-dialog,.world-studio-dialog') ? 960 : 860;
+    const base = reader ? 420 : el.matches('#hannes-library-modal > .hannes-library-dialog') ? 680 : el.matches('.biome-studio-dialog,.terrain-layout-dialog,.world-studio-dialog') ? 960 : 860;
     let fixedHeight = 0, fixedWidth = 0;
     for (const child of el.children) {
         if (!visible(child) || child.matches('.hannes-window-resize,.academy-resize,.hannes-handbook-resize'))
@@ -125,7 +125,8 @@ function initializeGeometry(el) {
     }
     const studio = el.matches('.material-studio-dialog');
     const min = minimum(el, b);
-    const w = Math.min(b.w, Math.max(min.w, Math.min(studio ? 1120 : 850, b.w)));
+    const library = el.matches('#hannes-library-modal > .hannes-library-dialog');
+    const w = Math.min(b.w, Math.max(min.w, Math.min(studio ? 1120 : library ? 1180 : 850, b.w)));
     const h = Math.min(b.h, Math.max(min.h, Math.min(studio ? 760 : 700, b.h)));
     el.style.width = `${w}px`;
     el.style.height = `${h}px`;

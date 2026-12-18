@@ -1,3 +1,4 @@
+import { restoreChoiceListScroll } from '../../../shared/dialogs/choice-list-scroll.js';
 import { confirmAssetOverwrite } from '../../../assets/dialogs/confirm-asset-overwrite.js';
 import { createNamedSaveForm } from "../../../shared/dialogs/named-save-form.js";
 import { clientToLayout } from "../../../../shared/ui-scale.js";
@@ -116,7 +117,7 @@ export function openMaterialStudio(node) {
     openMaterialAssets({ commit: captureTarget(key), initialKind, onlyKind: initialKind === "preset" ? "preset" : "" });
   };
   const setupForm = createNamedSaveForm({ name: 'Material Setup', label: 'Setup name', accessibleLabel: 'Material setup name',
-    allowOverwrite:true, saveLabel: 'Save setup', loadLabel: 'Load setup',
+    allowOverwrite:true,
     onLoad: () => openLibraryForChannel('surface', 'preset'),
     onSave: async ({name}) => {
       const layers = structuredClone(current());
@@ -150,6 +151,7 @@ export function openMaterialStudio(node) {
   };
   function render() {
     assets.revision++;
+    const listScroll = dialog.querySelector(".biome-choice-list")?.scrollTop ?? 0;
     const oldScroll = dialog.querySelector(".layer-studio-inspector > .biome-inspector-settings:not([hidden])")?.scrollTop ?? 0;
     const libraryScroll = assetPanel?.querySelector(".asset-grid")?.scrollTop ?? 0;
     dialog.replaceChildren();
@@ -506,6 +508,7 @@ export function openMaterialStudio(node) {
     for (const [key, label, min, max, step, initial] of [
       ["textureScale", "Texture scale", 0.05, 128, 0.05, 1],
       ["textureVariation", "Variation (%)", 0, 100, 1, 0],
+      ["macroVariation", "Macro variation (%)", 0, 100, 1, 0],
       ["textureRotation", "Rotation (°)", -360, 360, 1, 0],
       ["roughness", "Roughness", 0.04, 1, 0.01, 1],
       ["normalStrength", "Normal strength", 0, 2, 0.05, 1],
@@ -552,6 +555,7 @@ export function openMaterialStudio(node) {
     note.className = "hint";
     note.textContent = "Changes remain a draft until Apply. Preview lighting is approximate.";
     surface.append(note);
+    restoreChoiceListScroll(list, listScroll);
     (inspectorTab === "assets" ? mapSettings : surface).scrollTop = oldScroll;
   }
   render();
