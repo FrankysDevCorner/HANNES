@@ -22,18 +22,34 @@ Use English for UI strings, documentation and user-facing errors. Follow existin
 
 ## Validation
 
-Run the dependency-free regression suite with Node.js 22 from the project root:
+Run the release quality gate from the project root using Node.js 22.16 or 24, Python 3.12, npm and Chromium.
 
 ```sh
-node --test tests/engine.test.mjs
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python -B tests/quality_gate.py all
+python -B tests/distribution_test.py
 ```
 
-On Windows, `tests/test-engine.bat` runs the same command. See [test documentation](../tests/README.md) for coverage and limitations. With GitHub Actions enabled, pushes and pull requests run the engine suite. A manual workflow run also executes the Chromium tests. It uses Node.js 22 on Linux, without npm installation or deployment. Report actual manual and automated checks, including untested paths. For JavaScript syntax checking, use `node --check path/to/module.js` with Node.js 22.
+GitHub Actions runs the complete regression workflow on every push, pull request and manual dispatch, including:
 
-For editor changes, verify startup, graph editing, preview, project save/reopen and relevant exports. For UI changes, test supported UI scales and dialog resizing. For material changes, verify Library assignment, PBR sets, invalid inputs, project persistence and memory behavior. Include reproduction steps, browser/version and screenshots where helpful. Record any untested paths.
+- Engine regression tests
+- Reproducible QuickJS rebuild and integrity verification
+- Deployment safety checks
+- Script isolation, permissions and migration tests
+- Chromium editor smoke tests
+- Distribution and packaged application checks
+
+The quality gate verifies the exact required test inventory. Missing, unexpected, skipped, incomplete or failed tests fail the run. Update the reviewed test inventory alongside intentional test additions or renames.
+
+See the [test documentation](../tests/README.md) for platform-specific requirements, coverage, limitations and diagnostic commands. For JavaScript syntax checking, use `node --check path/to/module.js` with a supported Node.js version.
+
+For editor changes, verify startup, graph editing, preview, project save/reopen and relevant exports. For UI changes, test supported UI scales and dialog resizing. For material changes, verify Library assignment, PBR sets, invalid inputs, project persistence and memory behavior. Include reproduction steps, browser/version and screenshots where helpful. Report actual manual and automated checks, including untested paths.
+
+Development and test dependencies are not required to run the HANNES application. A local static server is sufficient.
 
 ## License
 
 HANNES is distributed under the MIT license. Contributions intended for inclusion should be compatible with that license. Preserve third-party notices and bundled dependency licenses.
 
-This guide is a proposed maintainer workflow, not an assertion that branch protection or contribution policies are already configured, or that the workflow has run successfully on GitHub.
+This guide describes the contribution workflow; it does not assert that branch protection or other repository enforcement policies are configured.
