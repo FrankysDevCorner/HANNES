@@ -1095,6 +1095,14 @@ class BrowserSmoke(unittest.TestCase):
         expect(library.locator('.asset-card').first).to_be_in_viewport(ratio=1)
         expect(preview).to_be_in_viewport()
         expect(dialog.get_by_label('Biome color')).to_be_visible()
+        # Extra material controls must scroll without pushing the picker away.
+        for height in (600, 720):
+            p.set_viewport_size({'width':1280,'height':height})
+            macro = dialog.get_by_label('Macro variation (%) value',exact=True)
+            macro.scroll_into_view_if_needed()
+            expect(macro).to_be_in_viewport(ratio=1)
+            expect(library.locator('.asset-card').first).to_be_in_viewport(ratio=1)
+            expect(dialog.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
         base.click()
         expect(base).to_have_attribute('aria-pressed','true')
         expect(dialog.get_by_role('button',name='Remove biome',exact=True)).to_be_disabled()

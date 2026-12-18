@@ -335,6 +335,7 @@ export function openBiomeEditor(node) {
     const listScroll = dialog.querySelector(".biome-choice-list")?.scrollTop ?? 0;
     const libraryScroll = assetPanel.querySelector(".asset-grid")?.scrollTop ?? 0;
     const fieldScroll = dialog.querySelector(".biome-studio-inspector")?.scrollTop ?? 0;
+    const settingsScroll = dialog.querySelector(".biome-inspector-settings")?.scrollTop ?? 0;
     dialog.replaceChildren();
     swatch = null;
     const header = element("header", "material-studio-header");
@@ -576,6 +577,7 @@ export function openBiomeEditor(node) {
     dialog.append(footer);
     restoreChoiceListScroll(list, listScroll);
     fields.scrollTop = resetFields ? 0 : fieldScroll;
+    settings.scrollTop = resetFields ? 0 : settingsScroll;
     const grid = assetPanel.querySelector(".asset-grid");
     if (grid) grid.scrollTop = libraryScroll;
     for (const card of assetPanel.querySelectorAll("[data-asset-id]")) card.classList.toggle("assigned", card.dataset.assetId === selectedId());
