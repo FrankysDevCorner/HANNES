@@ -158,7 +158,8 @@ function renderTitleFields(pane, node, def) {
     helpButton.title = def.description || 'Open Node Handbook';
     helpButton.setAttribute('aria-label', 'Open Node Handbook');
     helpButton.onclick = () => document.dispatchEvent(new CustomEvent('hannes:open-node-handbook', { detail: { type: node.type } }));
-    heading.append(helpButton);
+    heading.prepend(helpButton);
+    heading.classList.add("property-help-caption");
     pane.append(heading);
     const related = relatedLessons(node.type);
     if (related.length) {
@@ -179,8 +180,11 @@ function renderTitleFields(pane, node, def) {
         pane.append(links);
     }
     const titleLabel = document.createElement("label");
-    titleLabel.className = "property";
-    titleLabel.textContent = "Node title";
+    titleLabel.className = "property property-compact-field";
+    const caption = document.createElement("span");
+    caption.className = "property-caption";
+    caption.textContent = "Node title";
+    titleLabel.append(caption);
     const titleInput = document.createElement("input");
     titleInput.type = "text";
     titleInput.maxLength = 80;

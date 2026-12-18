@@ -1,7 +1,8 @@
 // Project-local image assets. Runtime nodes continue to use data URLs;
 // only the serialized project document contains asset references.
 const IMAGE = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
-const KEYS = new Set(["texture", "normalMap", "roughnessMap", "metallicMap", "bumpMap", "aoMap", "backgroundTexture"]);
+import { biomeImageKeys, biomeBackgroundKey } from "../../engine/materials/biome-surface.js";
+const KEYS = new Set([...biomeImageKeys, ...biomeImageKeys.map(biomeBackgroundKey)]);
 const REF = "assetRef";
 function visit(value, fn) {
   if (Array.isArray(value)) {

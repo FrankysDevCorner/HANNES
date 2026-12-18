@@ -192,7 +192,12 @@
     "browser_smoke.BrowserSmoke.test_settlement_status_without_output_and_after_parameter_changes",
     "browser_smoke.BrowserSmoke.test_terrain_wizard_creates_editable_project",
     "browser_smoke.BrowserSmoke.test_settlement_layout_prototype",
-    "browser_smoke.BrowserSmoke.test_settlement_layout_templates"
+    "browser_smoke.BrowserSmoke.test_settlement_layout_templates",
+    "browser_smoke.BrowserSmoke.test_texture_generator_library",
+    "browser_smoke.BrowserSmoke.test_biome_studio_pbr_surfaces",
+    "browser_smoke.BrowserSmoke.test_library_direct_asset_actions",
+    "browser_smoke.BrowserSmoke.test_material_studio_layer_workflow",
+    "browser_smoke.BrowserSmoke.test_script_named_save_workflow"
   ],
   "building-pad.test.mjs": [
     "Pad preserves the input and starts with an empty mask",
@@ -284,5 +289,20 @@
     "Settlement Layout rejects invalid controls",
     "Settlement Layout connects all outputs, preserves save loading and clears masks on bypass",
     "Settlement Layout native resample regenerates its layout with connected optional inputs"
+  ],
+  "texture-generator.test.mjs": [
+    "texture generator validates settings and output dimensions",
+    "texture generator is deterministic and seed sensitive",
+    "all four surface fields wrap continuously on both axes at every detail scale",
+    "normal map uses wrapped central differences and OpenGL green convention",
+    "texture types and detail settings produce distinct material maps",
+    "metallic defaults to dielectric and ambient occlusion follows local cavities"
+  ],
+  "biome-pbr.test.mjs": [
+    "Biome Designer forwards all PBR maps using unchanged coverage and texture scale",
+    "Biome Designer base PBR maps round-trip and upstream material coverage keeps priority",
+    "Biome material replacement clears stale PBR channels and portable asset provenance",
+    "Biome Designer rejects invalid PBR image values and accepts legacy single textures",
+    "Biome PBR project serialization pools all maps and restores references"
   ]
 }

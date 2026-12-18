@@ -1,4 +1,4 @@
-import { libraryDialog, libraryConfirm } from "../shared/dialogs/form-dialog.js";
+import { libraryConfirm } from "../shared/dialogs/form-dialog.js";
 import { commitGroupEdit } from "../groups/boundary.js";
 import { nodeAt } from "../graph/model.js";
 import { render } from "../graph/node-view.js";
@@ -25,15 +25,21 @@ export function renderPresets(pane, node, def) {
   const defaults = examples[node.type] ?? [];
   const box = document.createElement("details");
   box.className = "parameter-presets";
-  box.innerHTML = '<summary title="Parameter presets (Shift+P)" aria-keyshortcuts="Shift+P">Parameter presets</summary><select aria-label="Choose preset"></select><output class="preset-changes" aria-live="polite"></output><div><button>Apply</button><button>Save as…</button><button class="hannes-remove">Delete</button></div><small>Local settings only. Resolution, images and custom data stay unchanged.</small>';
+  box.innerHTML = '<summary title="Parameter presets (Shift+P)" aria-keyshortcuts="Shift+P">Parameter presets</summary><select aria-label="Choose preset"></select><output class="preset-changes" aria-live="polite"></output><label class="named-save-field"><span>Name</span><input type="text" aria-label="Preset name" maxlength="60" placeholder="Preset name" required></label><div><button type="button">Apply</button><button type="button">Save</button><button type="button" class="hannes-remove">Delete</button></div><output class="named-save-status" role="status" aria-live="polite"></output><small>Local settings only. Resolution, images and custom data stay unchanged.</small>';
   const list = box.querySelector("select");
   const [apply,save,remove] = box.querySelectorAll("button");
+  const nameInput = box.querySelector('input');
+  const status = box.querySelector('.named-save-status');
+  let storageAvailable = true;
+  const updateSave = () => { save.disabled = !storageAvailable || !nameInput.value.trim(); };
+  const feedback = (message = '', error = false) => { status.textContent = message; status.classList.toggle('is-error',error); };
+  nameInput.oninput = () => { feedback(); updateSave(); };
   const read = () => {
     const rows = JSON.parse(localStorage.getItem(key) || "[]");
     if (!Array.isArray(rows) || rows.some(r => !r || typeof r.name !== "string" || !r.values)) throw Error("Invalid preset data.");
     return rows;
   };
-  const preview = box.querySelector("output");
+  const preview = box.querySelector(".preset-changes");
   let rows = [];
   function changes() {
     const values = rows[list.selectedIndex]?.values ?? {};
@@ -60,15 +66,15 @@ export function renderPresets(pane, node, def) {
   }
   function refresh(index = 0) {
     try { rows = [...defaults, ...read()]; }
-    catch { rows = defaults; save.disabled = true; box.querySelector("small").textContent = "Local storage unavailable."; }
+    catch { rows = defaults; storageAvailable = false; box.querySelector("small").textContent = "Local storage unavailable."; }
     list.replaceChildren();
     rows.forEach((row,i) => list.add(new Option(row.name, String(i))));
     if (!rows.length) list.add(new Option("No saved presets", ""));
     list.disabled = apply.disabled = !rows.length;
     list.selectedIndex = Math.min(index,list.length-1);
-    updatePreview();
+    updatePreview(); updateSave();
   }
-  list.onchange = updatePreview;
+  list.onchange = () => { nameInput.value = rows[list.selectedIndex]?.name ?? ""; feedback(); updateSave(); updatePreview(); };
   box.ontoggle = updatePreview;
   box.addEventListener("hannes:refresh-preset", updatePreview);
   apply.onclick = () => {
@@ -91,18 +97,20 @@ export function renderPresets(pane, node, def) {
       setMessage("Applied " + name + ". Undo to revert.");
     } catch (e) { setMessage(e.message,true); }
   };
-  save.onclick = async () => {
-    const result = await libraryDialog("Save " + def.label + " preset", [{key:"name",label:"Preset name",maxLength:60,required:true}]);
-    if (!result?.name || nodeAt(node.id) !== node) return;
+  save.onclick = () => {
+    const name = nameInput.value.trim();
+    if (!name || nodeAt(node.id) !== node) return;
     try {
       const own = read();
-      if ([...defaults,...own].some(r => r.name.toLowerCase() === result.name.toLowerCase())) throw Error("Choose a different preset name.");
+      if ([...defaults,...own].some(r => r.name.toLowerCase() === name.toLowerCase())) throw Error("Choose a different preset name.");
       const values = Object.fromEntries(fields.map(p => [p.id,checked(p,node.parameters[p.id] ?? p.default)]));
-      own.push({name:result.name,values});
+      own.push({name,values});
       localStorage.setItem(key,JSON.stringify(own));
       refresh(defaults.length + own.length - 1);
-    } catch (e) { setMessage("Preset not saved: " + e.message,true); }
+      feedback(`Saved “${name}”.`); setMessage(`Saved preset “${name}”.`);
+    } catch (e) { feedback(e.message,true); setMessage("Preset not saved: " + e.message,true); }
   };
+  nameInput.onkeydown = event => { if (event.key === "Enter") { event.preventDefault(); if (!save.disabled) save.click(); } };
   remove.onclick = async () => {
     const row = rows[list.selectedIndex];
     if (!row || defaults.includes(row) || !await libraryConfirm("Delete preset", "Delete " + row.name + "?", "Delete")) return;

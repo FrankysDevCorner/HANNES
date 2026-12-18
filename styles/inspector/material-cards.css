@@ -22,7 +22,7 @@
   min-width: 0;
   box-sizing: border-box;
 }
-#node-properties .material-layer-property > label {
+#node-properties .material-layer-property > label:not(.material-layer-field) {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -40,7 +40,7 @@
   flex:none; box-sizing:border-box;
 }
 #node-properties .material-layer-field {
-  display:flex; flex-direction:column; gap:6px; min-width:0; font-size:var(--hannes-font-control);
+  min-width:0; font-size:var(--hannes-font-control);
 }
 #node-properties .material-layer-field > span:first-child { opacity:.75; }
 #node-properties .material-layer-field > input:not([type="color"]),

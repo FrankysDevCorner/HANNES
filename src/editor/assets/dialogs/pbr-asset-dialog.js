@@ -1,3 +1,4 @@
+import { confirmAssetOverwrite } from './confirm-asset-overwrite.js';
 import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { pbrChannels } from '../pbr-asset.js';
 import { renderAssets } from '../asset-ui.js';
@@ -91,7 +92,13 @@ export async function editPbr(db, previous = null, draft = null) {
       busy = true;
       save.disabled = cancel.disabled = true;
       try {
-        const r = await db.savePbr({ name: name.value, category: category.value, tags: tags.value, channels, normalConvention: convention.value }, previous);
+        let target = previous;
+        if (!target) {
+          const decision = await confirmAssetOverwrite(db, 'pbr', name.value);
+          if (decision.cancelled) { status.textContent = 'Overwrite cancelled.'; return; }
+          target = decision.previous;
+        }
+        const r = await db.savePbr({ name: name.value, category: category.value, tags: tags.value, channels, normalConvention: convention.value }, target, {uniqueName:true});
         if (r.error) throw Error(r.error);
         result = r.asset;
         dialog.close();

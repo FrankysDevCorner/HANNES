@@ -2,6 +2,7 @@ import { readSetting } from "../../shared/storage-migration.js";
 /** Project authoring resolution with a legacy device fallback. Only new nodes/templates and explicit resets
  * consume it; the engine, saved graphs, imports and cache identities stay deterministic. */
 import { getOperation } from '../../engine/nodes/registry.js';
+import { DEFAULT_MATERIAL_LAYERS } from '../../engine/materials/layer-parameters.js';
 
 export const TERRAIN_RESOLUTION_KEY = 'hannes-default-terrain-resolution-v1';
 export const DEFAULT_TERRAIN_RESOLUTION = 256;
@@ -52,6 +53,14 @@ export function authoringParameters(type, resolution = readTerrainResolution()) 
   const def = getOperation(type);
   const base = Object.fromEntries(def.parameters.map(p => [p.id, p.default]));
   const result = Object.fromEntries(def.parameters.map(p => [p.id, authoringParameterDefault(type, p, base, resolution)]));
+  if (type === 'biome-designer') {
+    const positions = [[.25,.25],[.75,.25],[.25,.75],[.75,.75]];
+    result.biomes = DEFAULT_MATERIAL_LAYERS.map((layer, i) => ({
+      ...layer, temp: [.85,.65,.4,.15][i], moist: [.2,.7,.35,.3][i],
+      region: {source:'manual',x:positions[i][0],y:positions[i][1],size:.26,softness:.2},
+      distribution:{mode:'mask'}
+    }));
+  }
   if (type === 'script-heightmap') Object.assign(result, {scriptInputMode:'custom', scriptResolution:normalizeTerrainResolution(resolution), scriptInputs:[]});
   return result;
 }

@@ -16,12 +16,12 @@ function bounds(el) {
 // Keep fixed controls and the multi-column studio layouts usable while resizing.
 function minimum(el, b) {
     const reader = el.matches(readers);
-    const base = reader ? 420 : el.matches('#hannes-library-modal > .hannes-library-dialog') ? 680 : el.matches('.biome-studio-dialog,.terrain-layout-dialog,.world-studio-dialog') ? 960 : 860;
+    const base = reader ? 420 : el.matches('#hannes-library-modal > .hannes-library-dialog') ? (el.parentElement.classList.contains('assets-mode') ? 1180 : 680) : el.matches('.biome-studio-dialog,.terrain-layout-dialog,.world-studio-dialog') ? 960 : 860;
     let fixedHeight = 0, fixedWidth = 0;
     for (const child of el.children) {
         if (!visible(child) || child.matches('.hannes-window-resize,.academy-resize,.hannes-handbook-resize'))
             continue;
-        if (!child.matches('header,footer,.academy-header,.hannes-handbook-header,.academy-footer,.academy-tools,.hannes-handbook-tools,.studio-dialog-actions,.material-studio-save-row,.world-studio-footer,.terrain-layout-footer,.hannes-window-scale'))
+        if (!child.matches('header,footer,.academy-header,.hannes-handbook-header,.academy-footer,.academy-tools,.hannes-handbook-tools,.studio-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-window-scale'))
             continue;
         fixedHeight += child.offsetHeight;
         // scrollWidth is at least clientWidth even without overflow.

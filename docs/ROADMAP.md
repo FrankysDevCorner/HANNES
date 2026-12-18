@@ -1,8 +1,14 @@
 # HANNES — Roadmap
 
-Planning snapshot: 2026-12-17. This is a living planning document, not a delivery schedule. Releases require maintainer approval.
+Planning snapshot: 2026-12-18. This is a living planning document, not a delivery schedule. Releases require maintainer approval.
 
 **Easy to learn. Powerful by design.** HANNES is a free, local-first procedural terrain studio, with an emphasis on understandable workflows and productive game-development exports.
+
+## 1.8.0 — Stable
+
+- [x] Seamless procedural textures and six-channel PBR Sets.
+- [x] Material and Biome Studio workflow, shared collections, named saves and consistent properties.
+- [x] Maintainer acceptance and release approval.
 
 ## 1.7.1 — Maintenance & Quality
 

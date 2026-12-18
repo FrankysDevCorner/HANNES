@@ -73,3 +73,174 @@
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:var(--field-gap);
 }
 #node-properties .curve-presets > button {min-width:0}
+
+/* Texture Generator-inspired form alignment across the selected-node inspector.
+   Full-width image, text and drawing editors retain their working area. */
+#node-properties {
+  --inspector-label: var(--hannes-form-field-label);
+  --inspector-value: minmax(0, 1fr);
+  --inspector-reset: var(--hannes-control-height);
+  --inspector-slider-value: var(--hannes-form-slider-value);
+}
+#node-properties .property-compact-field,
+#node-properties .property-compact-field.property-boolean,
+#node-properties .material-layer-field,
+#node-properties .script-property-field {
+  display:grid;
+  grid-template-columns:var(--inspector-label) var(--inspector-value);
+  align-items:center;
+  gap:4px 8px;
+  min-width:0;
+}
+#node-properties .property-compact-field > .property-caption {
+  grid-column:1;
+  grid-row:1;
+  min-width:0;
+  color:var(--hannes-form-caption);
+  line-height:1.35;
+}
+#node-properties .property-compact-field > :is(.property-field-row,input,select) {
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+}
+#node-properties .property-compact-field > :is(small,.parameter-link-controls) {
+  grid-column:1/-1;
+}
+#node-properties .property-compact-field .parameter-range-note {
+  /* Preserve accessible bounds and exact numeric keyboard entry, without a
+     repeated range line beneath each control. */
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+#node-properties .property-compact-field.property-boolean > .property-field-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+#node-properties .property-compact-field.property-boolean input[type=checkbox] {
+  width:16px;
+  margin:0;
+  align-self:center;
+}
+#node-properties .property-compact-field .property-field-row > button.property-reset,
+#node-properties .material-layer-field .property-field-row > button {
+  width:var(--inspector-reset);
+  min-width:var(--inspector-reset);
+  height:var(--hannes-control-height);
+  min-height:var(--hannes-control-height);
+}
+#node-properties .property-compact-field .property-field-row--slider,
+#node-properties .material-layer-field .property-field-row--slider {
+  display:grid;
+  grid-template-columns:minmax(24px, 1fr) minmax(0,var(--inspector-slider-value)) var(--inspector-reset);
+  gap:4px;
+  align-items:center;
+}
+#node-properties .property-compact-field .property-field-row--slider > input[type=range],
+#node-properties .material-layer-field .property-field-row--slider > input[type=range] {
+  grid-column:1;
+  grid-row:1;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:0;
+  accent-color:var(--hannes-form-slider-accent);
+}
+#node-properties .property-compact-field .property-field-row--slider > input[type=number],
+#node-properties .material-layer-field .property-field-row--slider > input[type=number] {
+  grid-column:2;
+  grid-row:1;
+  width:100%;
+  min-width:0;
+  padding-inline:3px;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  background:transparent;
+  border-color:transparent;
+  appearance:textfield;
+}
+#node-properties .property-field-row--slider > input[type=number]::-webkit-inner-spin-button,
+#node-properties .property-field-row--slider > input[type=number]::-webkit-outer-spin-button { appearance:none; margin:0; }
+#node-properties .property-field-row--slider > input[type=number]:is(:focus,:hover) {
+  border-color:var(--hannes-control-edge);
+  background:var(--hannes-property-surface);
+}
+#node-properties .property-compact-field .property-field-row--slider > button,
+#node-properties .material-layer-field .property-field-row--slider > button {
+  grid-column:3;
+  grid-row:1;
+}
+#node-properties :is(.property-compact-field,.material-layer-field,.script-property-field) > input[type=color] {
+  width:100%;
+  height:30px;
+  padding:2px;
+  box-sizing:border-box;
+}
+#node-properties .material-layer-field > :first-child { min-width:0; overflow-wrap:anywhere; }
+#node-properties .material-layer-field > :is(input,select,.property-field-row) { width:100%; min-width:0; box-sizing:border-box; }
+#node-properties .material-layer-field > :first-child,
+#node-properties .script-property-field > :first-child { color:var(--hannes-form-caption); opacity:1; }
+#node-properties .material-layer-field > :is(.material-asset-name,small),
+#node-properties .script-property-field > small { grid-column:1/-1; }
+#node-properties .property-long-field > .property-field-row > textarea {
+  width:100%; min-width:0;
+}
+@container inspector (max-width:215px) {
+  #node-properties .property-compact-field,
+  #node-properties .property-compact-field.property-boolean,
+  #node-properties .script-property-field {
+    grid-template-columns:minmax(0,1fr);
+    gap:4px;
+  }
+  #node-properties .property-compact-field > .property-caption,
+  #node-properties .property-compact-field > :is(.property-field-row,input,select) {
+    grid-column:1;
+    grid-row:auto;
+  }
+  #node-properties .property-compact-field.property-boolean {
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  #node-properties .property-compact-field.property-boolean > .property-field-row { grid-column:2; grid-row:1; gap:8px; }
+}
+#node-properties .property-compact-field > .property-caption {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+#node-properties .property-compact-field > .property-caption > label { min-width:0; overflow-wrap:anywhere; }
+#node-properties .property-compact-field > .property-caption > .compact-help { margin:0; }
+
+/* Context help precedes its caption and stays at the first line when text wraps. */
+#node-properties .property-help-caption {
+  display:flex;
+  align-items:flex-start;
+  gap:4px;
+  min-width:0;
+}
+#node-properties .property-help-caption > .compact-help {
+  margin:0;
+  flex:0 0 16px;
+}
+#node-properties .property-caption.property-help-caption { align-items:flex-start; }
+
+/* Layer cards have more inset padding than ordinary properties. Compact the
+   numeric field so captions can remain beside their controls at 1280px. */
+@container inspector (max-width:260px) {
+  #node-properties .material-layer-field {
+    --inspector-slider-value:44px;
+    grid-template-columns:minmax(0,30%) minmax(0,1fr);
+    gap:4px 6px;
+  }
+  #node-properties .material-layer-field .property-field-row--slider {
+    grid-template-columns:minmax(16px,1fr) minmax(0,var(--inspector-slider-value)) var(--inspector-reset);
+  }
+}
+@container inspector (max-width:185px) {
+  #node-properties .material-layer-field { grid-template-columns:minmax(0,1fr); gap:4px; }
+}

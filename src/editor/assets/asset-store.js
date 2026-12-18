@@ -1,6 +1,7 @@
 import { validateTextureSize, validateTextureDimensions } from './texture-policy.js';
 import { makePbrAsset, pbrUsesImage } from './pbr-asset.js';
 import { assetMetadata } from './asset-visual.js';
+import { referencesAsset } from './asset-resolver.js';
 // Content-addressed local assets. Original bytes are never resampled.
 export const textureTypes = ['image/png', 'image/jpeg', 'image/webp'];
 export async function prepareTexture(file, decode = async blob => {
@@ -24,6 +25,28 @@ export async function prepareTexture(file, decode = async blob => {
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   const id = 'sha256:' + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
   return { id, kind: 'texture', name: file.name || 'Texture', mime: file.type, width, height, size: blob.size, createdAt: Date.now(), blob };
+}
+// Check names and the explicitly confirmed record in the write transaction.
+function insertNamedSetup(store, done, asset, previous = null) {
+  const name = asset.name.toLowerCase();
+  const request = store.openCursor();
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (!cursor) {
+      if (previous) { done({error:'Setup changed or was deleted. Try again.'}); return; }
+      store.add(asset); done({asset}); return;
+    }
+    const existing = cursor.value;
+    if (existing.kind === asset.kind && String(existing.name).trim().toLowerCase() === name) {
+      if (previous?.id === existing.id && previous.updatedAt === existing.updatedAt) {
+        const replacement = {...asset, id:existing.id, createdAt:existing.createdAt};
+        cursor.update(replacement); done({asset:replacement}); return;
+      }
+      done({error:'Name already exists. Choose a different name.'});
+      return;
+    }
+    cursor.continue();
+  };
 }
 export async function openAssetStore(factory = globalThis.indexedDB) {
   // Reuse existing stores in place to avoid duplicating large texture blobs.
@@ -95,11 +118,17 @@ export async function openAssetStore(factory = globalThis.indexedDB) {
             done(true);
           };
         }),
-        savePbr: (values, previous = null) => run('readwrite', (s, done) => {
+        savePbr: (values, previous = null, options = {}) => run('readwrite', (s, done) => {
           const r = s.getAll();
           r.onsuccess = () => {
             try {
-              if (previous && !r.result.some(a => a.id === previous.id && a.kind === 'pbr')) throw Error('Material no longer exists.');
+              const current = previous && r.result.find(a => a.id === previous.id && a.kind === 'pbr');
+              if (previous && !current) throw Error('Material no longer exists.');
+              if (options.uniqueName) {
+                if (previous && previous.updatedAt !== current.updatedAt) throw Error('Material changed. Reopen the editor.');
+                if (r.result.some(a => a.kind === 'pbr' && a.id !== previous?.id && String(a.name).trim().toLowerCase() === String(values.name).trim().toLowerCase()))
+                  throw Error('Name already exists. Choose a different name.');
+              }
               const asset = makePbrAsset(values, r.result, previous);
               s.put(asset);
               done({ asset });
@@ -108,7 +137,44 @@ export async function openAssetStore(factory = globalThis.indexedDB) {
             }
           };
         }),
-        saveMaterialPreset: (name, layers) => run('readwrite', (s, done) => {
+        // Validate first, then commit all generated images and their PBR set atomically.
+        savePbrBundle: (values, images, options = {}) => run('readwrite', (s, done) => {
+          const r = s.getAll();
+          r.onsuccess = () => {
+            const existing = new Map(r.result.map(record => [record.id, record]));
+            const additions = [];
+            let asset;
+            try {
+              for (const image of images) {
+                if (image?.kind !== 'texture' || !image.id || !image.blob) throw Error('Invalid generated texture.');
+                const old = existing.get(image.id);
+                if (old && old.kind !== 'texture') throw Error('Asset conflict.');
+                if (!old) {
+                  existing.set(image.id, image);
+                  additions.push(image);
+                }
+              }
+              const matches = r.result.filter(a => a.kind === 'pbr' && String(a.name).trim().toLowerCase() === String(values.name).trim().toLowerCase());
+              const previous = options.previous;
+              if ((options.uniqueName || previous) && (previous ? matches.length !== 1 || matches[0].id !== previous.id || matches[0].updatedAt !== previous.updatedAt : matches.length))
+                throw Error('A PBR Set with this name changed or already exists. Check the Library and try again.');
+              asset = makePbrAsset(values, [...existing.values()], previous ? matches[0] : null);
+            } catch (error) {
+              done({ error: error.message });
+              return;
+            }
+            for (const image of additions) s.add(image);
+            if (options.previous) s.put(asset); else s.add(asset);
+            done({ asset });
+          };
+        }),
+        saveBiomeSetup: (name, setup, previous = null) => run('readwrite', (s, done) => {
+          const title = String(name).trim();
+          if (!title || !Array.isArray(setup?.biomes) || !setup.biomes.length) { done({error:'Enter a setup name and add a biome.'}); return; }
+          const now = Date.now(), asset = {id:`biome-setup:${crypto.randomUUID()}`,kind:'biome-setup',name:title,setup:structuredClone(setup),previewColor:setup.biomes[0]?.color,createdAt:now,updatedAt:now};
+          insertNamedSetup(s, done, asset, previous);
+        }),
+        saveMaterialPreset: (name, layers, previous = null) => run('readwrite', (s, done) => {
           const now = Date.now(), asset = { id: `preset:${crypto.randomUUID()}`, kind: 'preset', name: String(name).trim(), layers: structuredClone(layers), previewColor: layers[0]?.color || '#303b43', createdAt: now, updatedAt: now };
           if (!asset.name) {
             done({ error: 'Enter a preset name.' });
@@ -118,8 +184,7 @@ export async function openAssetStore(factory = globalThis.indexedDB) {
             done({ error: 'Add a material layer before saving a preset.' });
             return;
           }
-          s.add(asset);
-          done({ asset });
+          insertNamedSetup(s, done, asset, previous);
         }),
         saveMaterialPresetBundle: (name, layers, assets = []) => run('readwrite', (s, done) => {
           const title = String(name).trim();
@@ -157,7 +222,7 @@ export async function openAssetStore(factory = globalThis.indexedDB) {
         remove: id => run('readwrite', (s, done) => {
           const r = s.getAll();
           r.onsuccess = () => {
-            if (pbrUsesImage(r.result, id)) {
+            if (pbrUsesImage(r.result, id) || r.result.some(a => a.id !== id && referencesAsset(a, id))) {
               done(false);
               return;
             }

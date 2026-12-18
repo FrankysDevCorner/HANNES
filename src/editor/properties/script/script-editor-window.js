@@ -1,3 +1,4 @@
+import { createNamedSaveForm } from "../../shared/dialogs/named-save-form.js";
 import { editorState } from '../../app/state.js';
 import { nodeAt } from '../../graph/model.js';
 import { commitGroupEdit } from '../../groups/boundary.js';
@@ -63,14 +64,16 @@ export function openScriptEditor(node) {
       close();
     }
   }
-  const save = button('Save to Library', () => { if (valid()) void saveScript(node, source.value); });
-  save.className = 'material-studio-save-preset';
-  const browse = button('Browse Scripts', () => { if (valid()) openScriptLibrary(node, source, () => { status.textContent = 'Source loaded. Apply to update terrain.'; }); });
-  browse.className = 'material-studio-library-button';
+  const saveForm = createNamedSaveForm({name:node.title || 'My Script', accessibleLabel:'Script name', maxLength:80, description:'',
+    saveLabel:'Save to Library', loadLabel:'Browse Scripts',
+    onSave:values=>{ if (!valid()) throw Error('Script target changed. Reopen the editor.'); return saveScript(node, source.value, values); },
+    onLoad:()=>{ if (valid()) openScriptLibrary(node, source, () => { status.textContent = 'Source loaded. Apply to update terrain.'; },
+      entry=>{saveForm.setValues({name:entry.title,description:entry.description});saveForm.setStatus(`Loaded “${entry.title}”.`);}); }
+  });
   const dismiss = button('×', close);
   dismiss.className = 'material-studio-close';
   dismiss.setAttribute('aria-label', 'Close Script Editor');
-  header.append(title, subtitle, save, browse, dismiss);
+  header.append(title, subtitle, dismiss);
   const layout = document.createElement('div');
   layout.className = 'material-studio-layout script-editor-layout';
   const code = document.createElement('div');
@@ -90,6 +93,7 @@ export function openScriptEditor(node) {
   function refresh() {
     controls.replaceChildren();
     if (!valid()) { controls.textContent = 'Script target changed.'; return; }
+    controls.append(saveForm.form);
     renderScriptControls(controls, node, refresh);
     renderScriptInputs(controls, node, refresh);
     renderScriptOutputs(controls, node, refresh);

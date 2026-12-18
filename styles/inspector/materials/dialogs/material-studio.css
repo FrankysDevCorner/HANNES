@@ -19,23 +19,6 @@
   font-size: var(--hannes-font-body);
   letter-spacing: 0.02em;
 }
-.material-studio-library-button {
-  flex:0 0 auto;
-  margin-left:auto;
-  padding:6px 10px !important;
-  border:1px solid #688197;
-  background:#263744;
-  color:#e8edf2;
-}
-.material-studio-save-preset { flex:0 0 auto; }
-.asset-intake { padding:20px; width:min(460px,90vw); }
-.asset-intake > p { margin:10px 0; }
-.asset-intake > button { margin:5px 6px 5px 0; }
-.asset-intake [role="status"] { min-height:1.5em; overflow-wrap:anywhere; }
-.material-studio-save-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 13px; border-bottom:1px solid #405565; background:#1b2933; }
-.material-studio-save-row label { display:flex; align-items:center; gap:8px; margin-right:auto; color:#dce7ef; }
-.material-studio-save-row input { width:min(260px,40vw); }
-.material-studio-save-row button { flex:0 0 auto; }
 .material-studio-asset-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:6px; }
 .material-studio-asset-row .material-texture-slot { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .material-studio-asset-row > button { min-height:31px; }
@@ -751,7 +734,6 @@
 .material-studio-dialog.with-assets .material-studio-number label { grid-column: 1/-1; }
 .material-studio-dialog.with-assets .material-studio-number input { min-width: 0; width: 100%; }
 .material-studio-dialog.with-assets .material-studio-header { flex-wrap: wrap; }
-.material-studio-dialog.with-assets > .material-studio-save-row { flex: 0 0 auto; }
 .material-studio-dialog.with-assets > .material-studio-layout.is-empty { overflow: auto; }
 .material-studio-dialog.with-assets * { scrollbar-width: thin; scrollbar-color: #526b7e #192631; }
 .material-studio-dialog.with-assets *::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -943,4 +925,29 @@
     grid-template-rows: repeat(3, max-content);
   }
   .biome-studio-dialog .biome-preview-map { width: min(100%, max(180px, calc(100cqh - 100px))); }
+}
+
+/* Procedural texture generator uses the existing Library dialog palette. */
+.texture-generator.asset-detail { width:min(820px,94vw); max-width:94vw; padding:16px; }
+.texture-generator-layout { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:18px; margin-top:12px; }
+.texture-generator-preview { min-width:0; display:flex; flex-direction:column; gap:8px; }
+.texture-generator-toolbar { display:flex; gap:6px; }
+.texture-generator-toolbar select { flex:1; min-width:0; }
+.texture-generator-preview canvas { display:block; width:100%; aspect-ratio:1; max-height:56vh; object-fit:contain; background:#17212a; border:1px solid #405565; border-radius:4px; }
+.texture-generator-caption,.texture-generator-status { font-size:var(--hannes-font-small); color:#aabfce; margin:4px 0; overflow-wrap:anywhere; }
+.texture-generator-controls { display:grid; align-content:start; gap:10px; min-width:0; }
+.texture-generator-field { display:flex; flex-direction:column; gap:4px; min-width:0; font-size:var(--hannes-font-control); }
+.texture-generator-field > input,.texture-generator-field > select { width:100%; box-sizing:border-box; }
+.texture-generator-field input[type=color] { height:32px; padding:2px; }
+.texture-generator-seed,.texture-generator-range { display:flex; gap:8px; align-items:center; min-width:0; }
+.texture-generator-seed input,.texture-generator-range input { flex:1; width:0; min-width:0; }
+.texture-generator-range output { min-width:3em; text-align:right; font-variant-numeric:tabular-nums; color:#b6c8d6; }
+.texture-generator-status { min-height:1.5em; margin-top:12px; }
+.texture-generator-actions { flex-wrap:wrap; }
+.texture-generator-actions .primary { border-color:#6a9c92; background:#305b51; color:#e4f4ee; }
+@media (max-width:620px) { .texture-generator-layout { grid-template-columns:1fr; } .texture-generator-preview canvas { max-height:37vh; } }
+@media (min-width:621px) {
+  .texture-generator-field { display:grid; grid-template-columns:104px minmax(0,1fr); align-items:center; gap:7px; }
+  .texture-generator-controls { gap:8px; }
+  .texture-generator-range input { height:25px; padding:0; }
 }

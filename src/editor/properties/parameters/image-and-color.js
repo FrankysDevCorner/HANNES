@@ -90,8 +90,8 @@ export function renderImageUpload(pane, node, parameter) {
 }
 
 export function renderColorInput(pane,node,p) {
-  const wrap=document.createElement("label");wrap.className="property";
-  const title=document.createElement("span");title.textContent=p.label;
+  const wrap=document.createElement("label");wrap.className="property property-compact-field";
+  const title=document.createElement("span");title.className="property-caption";title.textContent=p.label;
   const input=document.createElement("input");input.type="color";input.value=node.parameters[p.id]??p.default;
   input.addEventListener("change",()=>{
     const ok=commitGroupEdit(()=>{node.parameters[p.id]=input.value;});
