@@ -48,7 +48,8 @@ export function renderScriptInputs(pane, node, refreshInspector) {
     slider.addEventListener('input',()=>{resolution.value=slider.value;});
     slider.addEventListener('change',commitResolution);
     reset.addEventListener('click',()=>{resolution.value=String(readTerrainResolution());commitResolution();});
-    const controls=document.createElement('div'); controls.className='script-resolution-controls'; controls.append(resolution,slider,reset);
+    const controls=document.createElement('div'); controls.className='script-resolution-controls'; controls.append(slider,resolution,reset);
+    slider.setAttribute('aria-label','Resolution slider'); resolution.setAttribute('aria-label','Resolution'); reset.setAttribute('aria-label','Reset resolution');
     resRow.append(label,controls);section.append(resRow);
   }
   section.append(hint);

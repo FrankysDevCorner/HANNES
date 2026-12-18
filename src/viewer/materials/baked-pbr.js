@@ -1,3 +1,4 @@
+import { macroColorFactor } from "../../engine/nodes/shared/algorithms/materials/material-uv.js";
 import { blendedTangentNormal, materialWeights } from "../../engine/nodes/shared/algorithms/materials/material-layers.js";
 import { terrainPbrTextures, view } from "../state.js";
 import * as THREE from "../../../vendor/three-0.160.0/three.module.js";
@@ -70,6 +71,8 @@ export function bakeTerrainPbrMaps(heightmapData) {
           const alpha = sourceImage.data[offset + 3] / 255;
           c = [0, 1, 2].map(channel => sourceImage.data[offset + channel] * alpha / 255);
         } else c = sampleMaterialImage(stops[k], u, 1 - v) ?? colors[k];
+        const macro = macroColorFactor(stops[k],u,1-v);
+        if(macro!==1)c=c.map(channel=>Math.max(0,Math.min(1,channel*macro)));
         const ao = sampleMaterialImage(stops[k],u,1-v,"aoMap");
         if(ao)c=c.map(channel=>channel*ao[0]);
         r += w * c[0];

@@ -119,8 +119,8 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   zoom: var(--hannes-window-content-scale, 1);
   min-width: 0;
   min-height: 0;
-  overflow: auto;
 }
+:is(#hannes-academy,#hannes-node-handbook,.material-studio-dialog,#hannes-library-modal > .hannes-library-dialog) > :is(.academy-content,.hannes-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.hannes-library-results):not(.script-editor-layout) { overflow:auto; }
 .material-studio-dialog:has(.hannes-window-scale) { display:flex; flex-direction:column; overflow:hidden; }
 .material-studio-dialog:has(.hannes-window-scale) > :is(.material-studio-layout,.world-studio-body,.terrain-layout-body) { flex:1 1 auto; overflow:auto; }
 .hannes-window-scale {
@@ -226,15 +226,18 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 .library-toolbar-row [hidden] { display: none; }
 
 /* Script Studio uses the existing modal, header, resize and zoom system. */
+.script-editor-dialog { container:script-editor / inline-size; }
 .script-editor-dialog .script-editor-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items:stretch;
   gap: 16px;
   padding: 16px;
   min-height: 0;
   flex: 1 1 auto;
 }
-.script-editor-code { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.script-editor-code { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width:0; overflow:auto; overscroll-behavior:contain; }
 .script-editor-code textarea {
   flex: 1 1 300px;
   min-height: 180px;
@@ -249,10 +252,14 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   border: 1px solid #45596a;
   border-radius: 5px;
 }
-.script-editor-settings { min-width: 0; overflow: auto; padding-right: 10px; }
+.script-editor-settings { min-width:0; min-height:0; overflow:auto; padding-right:8px; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.material-studio-dialog.script-editor-dialog:has(.hannes-window-scale) > .script-editor-layout { overflow:hidden; }
 .script-editor-dialog footer [role=status] { margin-right: auto; font-size: var(--hannes-font-small); }
-@media (max-width: 760px) {
-  .script-editor-dialog .script-editor-layout { grid-template-columns: minmax(0, 1fr); }
+@container script-editor (max-width:760px) {
+  .material-studio-dialog.script-editor-dialog:has(.hannes-window-scale) > .script-editor-layout {
+    grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; overflow:auto;
+  }
+  .script-editor-code,.script-editor-settings { overflow:visible; }
 }
 
 /* Keep each Script Editor add action directly below its explanatory text. */

@@ -1,3 +1,4 @@
+import { surfacePercent } from "../../shared/algorithms/materials/material-uv.js";
 import { biomeSurfaceMaps, readBackgroundSurface } from "../../../materials/biome-surface.js";
 import { materialWeights } from "../../shared/algorithms/materials/material-layers.js";
 /** Pure, instance-local biome classification; reuses the existing material metadata pipeline. */
@@ -16,7 +17,7 @@ export function biomeConfig(p = {}) {
     if (source.length < 1 || source.length > MAX_BIOMES)
         throw new RangeError("Biome count must be 1–8");
     return source.map((b, i) => {
-        const result = { name: String(b.name ?? `Biome ${i + 1}`).slice(0, 64), color: b.color ?? "#809080", ...biomeSurfaceMaps(b, `biome ${i + 1}`), textureScale: Number(b.textureScale ?? 1) };
+        const result = { name: String(b.name ?? `Biome ${i + 1}`).slice(0, 64), color: b.color ?? "#809080", ...biomeSurfaceMaps(b, `biome ${i + 1}`), textureScale: Number(b.textureScale ?? 1), textureVariation: surfacePercent(b.textureVariation), macroVariation: surfacePercent(b.macroVariation) };
         if (!/^#[0-9a-f]{6}$/i.test(result.color))
             throw new TypeError(`Invalid biome color ${i + 1}`);
         for (const key of ["height", "temp", "moist"]) {
@@ -115,7 +116,7 @@ export function execute(inputs, p = {}) {
     // Height Material Layers can use implicit elevation weights, whereas other
     // material nodes provide explicit byte-scale weight maps.
     const baseLayers = hasSourceLayers ? structuredClone(sourceLayers) : [
-        { name: "Base Surface", color: background.color, ...backgroundMaps, textureScale: background.textureScale }
+        { name: "Base Surface", color: background.color, ...backgroundMaps, textureScale: background.textureScale, textureVariation: background.textureVariation ?? 0, macroVariation: background.macroVariation ?? 0 }
     ];
     const baseMaps = baseLayers.map(() => new Float32Array(n));
     const biomeMaps = biomes.map(() => new Float32Array(n));
@@ -143,7 +144,7 @@ export function execute(inputs, p = {}) {
         for (let j = 0; j < biomes.length; j++)
             biomeMaps[j][i] = Math.round(255 * masks[j][i]);
     }
-    const layers = [...baseLayers, ...biomes.map((b, i) => ({ name: b.name, color: b.color, height: b.height, index: i + 1, ...biomeSurfaceMaps(b, `biome ${i + 1}`), textureScale: b.textureScale }))];
+    const layers = [...baseLayers, ...biomes.map((b, i) => ({ name: b.name, color: b.color, height: b.height, index: i + 1, ...biomeSurfaceMaps(b, `biome ${i + 1}`), textureScale: b.textureScale, textureVariation: b.textureVariation, macroVariation: b.macroVariation }))];
     const terrain = { ...h, metadata: { ...h.metadata, materialLayers: layers, materialWeightMaps: [...baseMaps, ...biomeMaps], operation: "biome-colored-terrain" } };
     const result = { terrain };
     for (let i = 0; i < MAX_BIOMES; i++)

@@ -1,4 +1,5 @@
 /** Height-driven material colors. Heights are normalized and may be edited freely. */
+import { surfacePercent } from "./material-uv.js";
 import { materialLayerParameters } from '../../../../materials/layer-parameters.js';
 export { DEFAULT_MATERIAL_LAYERS as MATERIAL_DEFAULTS } from '../../../../materials/layer-parameters.js';
 export function materialStops(parameters = {}) {
@@ -30,7 +31,8 @@ export function materialStops(parameters = {}) {
           Number.isFinite(Number(layer.textureScale)) && Number(layer.textureScale) > 0
             ? Math.min(128, Math.max(0.05, Number(layer.textureScale)))
             : 1,
-        textureVariation: Math.max(0, Math.min(100, Number(layer.textureVariation) || 0)),
+        textureVariation: surfacePercent(layer.textureVariation),
+        macroVariation: surfacePercent(layer.macroVariation),
         textureRotation: Number.isFinite(Number(layer.textureRotation))
           ? Number(layer.textureRotation)
           : 0,

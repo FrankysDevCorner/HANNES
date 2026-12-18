@@ -7,7 +7,6 @@ export function renderScriptExamples(pane, node, input, commit) {
     const heading = document.createElement('h4');
     heading.textContent = 'Script Workshop';
     const saveForm = createNamedSaveForm({name:node.title || 'My Script', accessibleLabel:'Script name', maxLength:80, description:'',
-      saveLabel:'Save to Library', loadLabel:'Browse Scripts',
       onSave:values=>saveScript(node,input.value,values),
       onLoad:()=>openScriptLibrary(node,input,commit,entry=>saveForm.setValues({name:entry.title,description:entry.description}))
     });

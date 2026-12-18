@@ -12,6 +12,127 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_game_worlds_library_and_textured_glb(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.click('#toggle-node-palette')
+        category=p.locator('#hannes-library-category')
+        level=p.locator('#hannes-library-level')
+        entries=p.locator('#hannes-library-results .library-entry')
+        expect(category).to_have_value('Game Worlds')
+        expect(entries).to_have_count(6)
+        for label in ('Beginner','Intermediate','Advanced'):
+            level.select_option(label)
+            expect(entries).to_have_count(2)
+        level.select_option('')
+        category.select_option('')
+        expect(entries).to_have_count(93)
+        category.select_option('Game Worlds')
+        expect(entries.first).to_contain_text('Green Highlands')
+        entries.first.get_by_role('button',name='Insert nodes',exact=True).click()
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
+        expect(p.locator('#preview-guidance')).to_be_hidden(timeout=60000)
+        shader_errors=[]
+        p.on('console', lambda msg: shader_errors.append(msg.text) if msg.type=='error' and ('WebGLProgram' in msg.text or 'shader error' in msg.text.lower()) else None)
+        p.wait_for_function("""async()=>{
+          const {view,materialImageCache}=await import('/src/viewer/state.js');
+          return !!view.heightmap?.metadata?.materialLayers?.every(l=>!l.texture||materialImageCache.get(l.texture)?.pixels);
+        }""",timeout=60000)
+        self.assertTrue(p.evaluate("""async()=>{
+          const {view}=await import('/src/viewer/state.js');
+          const {applyTerrainMaterial}=await import('/src/viewer/materials/terrain-material.js');
+          const canvas=view.renderer.domElement, width=canvas.width,height=canvas.height;
+          // Software WebGL in CI does not need a full-size image to verify shader compilation.
+          view.renderer.setSize(128,128,false);
+          let ok=true;
+          for(const mode of ['splat-planar','splat']){
+            document.querySelector('#terrain-material').value=mode;
+            applyTerrainMaterial(view.heightmap);view.renderer.render(view.scene,view.camera);
+            if(!view.material.customProgramCacheKey().startsWith('hannes-splat-')||view.renderer.getContext().getError()!==0)ok=false;
+          }
+          document.querySelector('#terrain-material').value='terrain';
+          applyTerrainMaterial(view.heightmap);view.renderer.setSize(width,height,false);
+          return ok;
+        }"""))
+        self.assertEqual(shader_errors,[])
+        results=p.evaluate("""async()=>{
+          const {starterTemplates,materializeTemplateResolution}=await import('/src/editor/library/starter-templates.js');
+          const {templateTerminal}=await import('/src/editor/library/template-terminal.js');
+          const {evaluateGraph}=await import('/src/engine/core/graph.js');
+          const {godotImages}=await import('/src/editor/export/godot/export.js');
+          const {terrainGlb}=await import('/src/editor/export/godot/glb.js');
+          const checks=[];
+          for(const e of starterTemplates.filter(t=>t.category==='Game Worlds')){
+            const t=materializeTemplateResolution(e,256),root=t.groups.find(g=>g.id===t.rootGroupId);
+            const out=templateTerminal(t,root,'out',b=>b.from);
+            const {result}=evaluateGraph({nodes:[...root.nodes,out.node],connections:[...root.connections,...out.connections]},{outputNodeId:'out'});
+            const images=await godotImages(result);
+            const data=terrainGlb(result,{size:500,chunkGrid:4,images});
+            const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+            const gltf=JSON.parse(new TextDecoder().decode(data.subarray(20,20+view.getUint32(12,true))));
+            checks.push({meshes:gltf.meshes.length,images:gltf.images.length,normal:!!gltf.materials[0].normalTexture,albedo:!!gltf.materials[0].pbrMetallicRoughness.baseColorTexture,roughness:!!gltf.materials[0].pbrMetallicRoughness.metallicRoughnessTexture});
+          }
+          return checks;
+        }""")
+        self.assertEqual(len(results),6)
+        self.assertTrue(all(r=={'meshes':16,'images':3,'normal':True,'albedo':True,'roughness':True} for r in results))
+ 
+    def test_studio_layer_actions_stay_visible(self):
+        p = self.page
+        p.set_viewport_size({'width':1280,'height':600})
+        p.click('#quick-blank')
+        for node_type, launcher, title, item, count in [
+            ('height-material-layers','Open Material Studio','Material Studio','layer',20),
+            ('biome-designer','Open Biome Editor','Biome Studio','biome',8),
+        ]:
+            p.evaluate("""async type=>{
+              const {createNode}=await import('/src/editor/graph/model.js');
+              const {select}=await import('/src/editor/graph/selection.js');
+              select(createNode(type,300,60));
+            }""",node_type)
+            p.get_by_role('button',name=launcher).click()
+            dialog=p.get_by_role('dialog',name=title)
+            listing=dialog.locator('.biome-choice-list')
+            add=dialog.get_by_role('button',name='Add '+item,exact=True)
+            remove=dialog.get_by_role('button',name='Remove '+item,exact=True)
+            def layout():
+                return dialog.evaluate("""d=>{
+                  const list=d.querySelector('.biome-choice-list'), actions=d.querySelector('.biome-list-actions'),
+                    sidebar=actions.parentElement, a=actions.getBoundingClientRect(), l=list.getBoundingClientRect(),
+                    s=sidebar.getBoundingClientRect(), workspace=d.querySelector('.material-studio-layout').getBoundingClientRect();
+                  return {y:a.y,bottom:a.bottom,valid:l.bottom<=a.top+1 && a.bottom<=s.bottom+1 &&
+                    a.bottom<=workspace.bottom+1 && a.bottom<=innerHeight+1 && l.height>0,
+                    overflow:list.scrollHeight>list.clientHeight+1, scroll:list.scrollTop};
+                }""")
+            initial=layout()
+            self.assertTrue(initial['valid'],(title,initial))
+            for n in range(4,count):
+                add.click()
+                expect(listing.locator('button')).to_have_count(n+1)
+                state=layout()
+                self.assertTrue(state['valid'],(title,n+1,state))
+                self.assertAlmostEqual(state['y'],initial['y'],delta=1)
+            final=layout()
+            self.assertTrue(final['overflow'],(title,final))
+            self.assertGreater(final['scroll'],0,(title,final))
+            expect(add).to_be_in_viewport()
+            expect(remove).to_be_in_viewport()
+            expect(listing.locator('button[aria-pressed=true]')).to_be_in_viewport()
+            listing.evaluate('el=>el.scrollTop=0')
+            self.assertAlmostEqual(layout()['y'],initial['y'],delta=1)
+            listing.locator('button').first.click()
+            remove.click()
+            expect(listing.locator('button')).to_have_count(count-1)
+            self.assertTrue(layout()['valid'])
+            # At narrower widths the studios stack; the list remains bounded.
+            p.set_viewport_size({'width':800,'height':600})
+            self.assertTrue(listing.evaluate("""list=>list.scrollHeight>list.clientHeight &&
+                list.getBoundingClientRect().bottom<=list.parentElement.querySelector('.biome-list-actions').getBoundingClientRect().top+1"""))
+            add.click()
+            expect(listing.locator('button')).to_have_count(count)
+            dialog.get_by_role('button',name='Cancel',exact=True).click()
+            p.set_viewport_size({'width':1280,'height':600})
+
     def test_material_studio_layer_workflow(self):
         p = self.page
         p.set_viewport_size({'width':1280,'height':720})
@@ -52,7 +173,13 @@ class BrowserSmoke(unittest.TestCase):
         d=p.get_by_role('dialog',name='Material Studio')
         setup_name=d.get_by_label('Material setup name')
         expect(setup_name).to_be_visible()
-        expect(d.get_by_role('button',name='Save setup',exact=True)).to_be_enabled()
+        expect(d.get_by_role('button',name='Save',exact=True)).to_be_enabled()
+        self.assertTrue(d.evaluate("""el=>{
+          const [load,save]=el.querySelectorAll('.named-save-actions button');
+          const a=load.getBoundingClientRect(),b=save.getBoundingClientRect();
+          return Math.abs(a.top-b.top)<1 && Math.abs(a.width-b.width)<1 &&
+            parseFloat(getComputedStyle(el.querySelector('.biome-list-actions')).borderTopWidth)>0;
+        }"""))
         expect(d.locator('.biome-choice-list strong')).to_have_text(['Sand','Grass','Rock','Snow'])
         setup_name.fill('Sand and Stone')
         for _ in range(3):
@@ -70,6 +197,10 @@ class BrowserSmoke(unittest.TestCase):
         value.press('Tab')
         expect(value).to_have_value('12.5')
         expect(d.get_by_label('Texture scale',exact=True)).to_have_value('12.5')
+        d.get_by_label('Variation (%) value',exact=True).fill('60')
+        d.get_by_label('Variation (%) value',exact=True).press('Tab')
+        d.get_by_label('Macro variation (%) value',exact=True).fill('50')
+        d.get_by_label('Macro variation (%) value',exact=True).press('Tab')
         d.get_by_role('button',name='Texture',exact=True).click()
         expect(d.get_by_label('Live material texture preview')).to_be_visible()
         expect(d.get_by_label('Interactive illuminated material sphere')).to_be_hidden()
@@ -91,8 +222,8 @@ class BrowserSmoke(unittest.TestCase):
         library.get_by_role('button',name='All assets',exact=True).click()
         expect(d.locator('.layer-material-sample')).to_contain_text('PBR Set · Test Sand')
         expect(library.get_by_label('Texture set',exact=True)).to_have_count(0)
-        expect(d.locator('header').get_by_role('button',name='Save setup')).to_have_count(0)
-        expect(d.locator('.layer-studio-layers').get_by_role('button',name='Save setup')).to_be_visible()
+        expect(d.locator('header').get_by_role('button',name='Save')).to_have_count(0)
+        expect(d.locator('.layer-studio-layers').get_by_role('button',name='Save')).to_be_visible()
         expect(d.get_by_role('button',name='Choose PBR Set',exact=True)).to_have_count(0)
         expect(library.locator('.asset-card.assigned')).to_have_count(1)
         self.assertTrue(library.locator('.asset-grid').evaluate("""el=>{
@@ -147,25 +278,25 @@ class BrowserSmoke(unittest.TestCase):
         d.get_by_role('button',name='Apply',exact=True).click()
         expect(d).to_be_hidden()
         actual=p.evaluate("""()=>{const l=materialTarget().parameters.layers;
-          return {names:l.map(x=>x.name),scale:l[0].textureScale,
+          return {names:l.map(x=>x.name),scale:l[0].textureScale,variation:l[0].textureVariation,macro:l[0].macroVariation,
             set:l[0].pbrSetId===materialPbrId,normal:!!l[0].normalMapAssetId,rough:!!l[0].roughnessMap};}""")
-        self.assertEqual(actual,{'names':['Sand','Stone'],'scale':12.5,'set':True,'normal':True,'rough':True})
+        self.assertEqual(actual,{'names':['Sand','Stone'],'scale':12.5,'variation':60,'macro':50,'set':True,'normal':True,'rough':True})
         launch.click()
         expect(setup_name).to_be_visible()
         setup_name.fill('Sand and Stone')
-        d.get_by_role('button',name='Save setup',exact=True).click()
+        d.get_by_role('button',name='Save',exact=True).click()
         expect(d.locator('.named-save-status')).to_contain_text('Saved')
         expect(p.locator('dialog[open]')).to_have_count(0)
         expect(setup_name).to_have_value('Sand and Stone')
         d.get_by_role('button',name='Remove layer',exact=True).click()
         setup_name.fill('SAND AND STONE')
-        d.get_by_role('button',name='Save setup',exact=True).click()
+        d.get_by_role('button',name='Save',exact=True).click()
         confirmation=p.get_by_role('dialog',name='Overwrite asset')
         expect(confirmation).to_be_visible()
         confirmation.get_by_role('button',name='Cancel',exact=True).click()
         expect(d.locator('.named-save-status')).to_contain_text('Overwrite cancelled')
         setup_name.fill('Temporary draft')
-        d.get_by_role('button',name='Load setup',exact=True).click()
+        d.get_by_role('button',name='Load',exact=True).click()
         full_library=p.locator('#hannes-library-modal')
         preset=full_library.locator('.asset-card-selectable').filter(has_text='Sand and Stone')
         expect(preset).to_have_count(1)
@@ -178,7 +309,7 @@ class BrowserSmoke(unittest.TestCase):
         before=p.evaluate("""async()=>{const {openAssetStore}=await import('/src/editor/assets/asset-store.js');const db=await openAssetStore();try{return (await db.list()).find(a=>a.kind==='preset')}finally{db.close()}}""")
         d.get_by_label('Name',exact=True).fill('Updated Sand')
         d.get_by_label('Name',exact=True).press('Tab')
-        d.get_by_role('button',name='Save setup',exact=True).click()
+        d.get_by_role('button',name='Save',exact=True).click()
         confirmation=p.get_by_role('dialog',name='Overwrite asset')
         confirmation.get_by_role('button',name='Overwrite',exact=True).click()
         expect(d.locator('.named-save-status')).to_contain_text('Overwritten')
@@ -221,15 +352,27 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('dialog[open]')).to_have_count(1)
         self.assertTrue(editor.evaluate("""d=>Math.abs(d.querySelector('.pbr-layout label input').getBoundingClientRect().bottom-
           d.querySelector('input[type=search]').getBoundingClientRect().bottom)<=2"""))
+        save=editor.get_by_role('button',name='Save PBR Set',exact=True)
+        expect(save).to_be_disabled()
+        expect(editor.locator('.pbr-channel > button:first-child')).to_have_text([
+          'Albedo — Not assigned','Normal — Not assigned','Height — Not assigned',
+          'Roughness — Not assigned','Metallic — Not assigned','Ambient occlusion — Not assigned'])
+        self.assertTrue(editor.locator('.pbr-channel > button:last-child').evaluate_all('xs=>xs.every(x=>x.disabled)'))
         editor.get_by_label('Material name').fill('Test material')
+        expect(save).to_be_disabled()
         editor.get_by_label('Assign hannes-starter-abyss.png').click()
-        editor.get_by_role('button',name='Save PBR Asset').click()
+        expect(save).to_be_enabled()
+        editor.locator('.pbr-channel > button:last-child').first.click()
+        expect(save).to_be_disabled()
+        editor.get_by_label('Assign hannes-starter-abyss.png').click()
+        expect(save).to_be_enabled()
+        editor.get_by_role('button',name='Save PBR Set').click()
         expect(editor).to_be_hidden()
         row=library.locator('.asset-library-row').filter(has_text='Test material')
         expect(row).to_have_count(1)
         row.get_by_role('button',name='Edit',exact=True).click()
         editor.get_by_label('Material name').fill('Edited material')
-        editor.get_by_role('button',name='Save PBR Asset').click()
+        editor.get_by_role('button',name='Save PBR Set').click()
         row=library.locator('.asset-library-row').filter(has_text='Edited material')
         expect(row).to_have_count(1)
         expect(row.get_by_role('button',name='Delete',exact=True)).to_have_count(1)
@@ -394,7 +537,7 @@ class BrowserSmoke(unittest.TestCase):
     def test_settlement_layout_templates(self):
         for template,name,count in [
             ('village-layout-basics','Village Layout Basics',7),
-            ('coastal-village-layout','Coastal Village Layout',9),
+            ('coastal-village-layout','Coastal Village Layout',10),
             ('protected-village-layout','Village with Protected Grove',10),
         ]:
             with self.subTest(template=template):
@@ -694,6 +837,18 @@ class BrowserSmoke(unittest.TestCase):
         assert_fits()
         p.set_viewport_size({'width':1280,'height':720})
         assert_fits()
+        blend_value=dialog.get_by_label('Blend Width (%) value',exact=True)
+        blend_value.fill('35')
+        blend_value.press('Tab')
+        expect(dialog.get_by_label('Blend Width',exact=True)).to_have_value('35')
+        dialog.get_by_role('button',name='Reset Blend Width (%)',exact=True).click()
+        expect(blend_value).to_have_value('20')
+        radius=dialog.get_by_label('Brush Radius value',exact=True)
+        radius.fill('3')
+        radius.press('Tab')
+        expect(dialog.get_by_label('Brush radius',exact=True)).to_have_value('3')
+        dialog.get_by_role('button',name='Reset Brush Radius',exact=True).click()
+        expect(radius).to_have_value('0')
         sources.nth(1).click()
         expect(sources.nth(1)).to_have_attribute('aria-pressed','true')
         dialog.get_by_role('button',name='Random World',exact=True).click()
@@ -775,27 +930,35 @@ class BrowserSmoke(unittest.TestCase):
         library.get_by_role('button',name='All assets',exact=True).click()
         expect(dialog.get_by_role('button',name='Biome PBR Set · Generated Rock')).to_be_visible()
         expect(library.locator('.asset-card.assigned')).to_have_count(1)
+        dialog.get_by_label('Variation (%) value',exact=True).fill('60')
+        dialog.get_by_label('Variation (%) value',exact=True).press('Tab')
+        dialog.get_by_label('Macro variation (%) value',exact=True).fill('50')
+        dialog.get_by_label('Macro variation (%) value',exact=True).press('Tab')
         if os.environ.get('HANNES_BIOME_PBR_SCREENSHOT'):
             p.screenshot(path=os.environ['HANNES_BIOME_PBR_SCREENSHOT'])
         dialog.get_by_role('button',name='Base surface',exact=True).click()
         library.get_by_label('Assign Generated Rock').click()
         expect(dialog.get_by_role('button',name='Base PBR Set · Generated Rock')).to_be_visible()
+        dialog.get_by_label('Base variation (%) value',exact=True).fill('35')
+        dialog.get_by_label('Base variation (%) value',exact=True).press('Tab')
+        dialog.get_by_label('Base macro variation (%) value',exact=True).fill('45')
+        dialog.get_by_label('Base macro variation (%) value',exact=True).press('Tab')
         setup_name=dialog.get_by_label('Biome setup name')
         expect(setup_name).to_be_visible()
         setup_name.fill('Rock region')
-        dialog.get_by_role('button',name='Save setup',exact=True).click()
+        dialog.get_by_role('button',name='Save',exact=True).click()
         expect(dialog.locator('.named-save-status')).to_contain_text('Saved')
         expect(p.locator('dialog[open]')).to_have_count(0)
         expect(setup_name).to_have_value('Rock region')
         dialog.get_by_role('button',name='Remove base texture',exact=True).click()
         expect(dialog.get_by_role('button',name='Base texture · Not assigned')).to_be_visible()
-        dialog.get_by_role('button',name='Save setup',exact=True).click()
+        dialog.get_by_role('button',name='Save',exact=True).click()
         confirmation=p.get_by_role('dialog',name='Overwrite asset')
         expect(confirmation).to_be_visible()
         confirmation.get_by_role('button',name='Cancel',exact=True).click()
         expect(dialog.locator('.named-save-status')).to_contain_text('Overwrite cancelled')
         setup_name.fill('Uncommitted name')
-        dialog.get_by_role('button',name='Load setup',exact=True).click()
+        dialog.get_by_role('button',name='Load',exact=True).click()
         picker=p.locator('#hannes-library-modal')
         expect(picker.locator('.asset-card-selectable').filter(has_text='Rock region')).to_have_count(1)
         picker.locator('.asset-card-selectable').filter(has_text='Rock region').click()
@@ -817,9 +980,9 @@ class BrowserSmoke(unittest.TestCase):
           return {maps:out.terrain.metadata.materialLayers.slice(0,2).every(layer=>keys.every(k=>layer[k]?.startsWith('data:image/png;base64,'))),
             baseId:params.backgroundNormalMapPbrAssetId===window.biomePbrId,
             biomeId:params.biomes[0].normalMapPbrAssetId===window.biomePbrId,
-            assets:projectAssetIds({graph:{nodes:[node]}}).size};
+            assets:projectAssetIds({graph:{nodes:[node]}}).size, variation:out.terrain.metadata.materialLayers.slice(0,2).map(l=>[l.textureVariation,l.macroVariation])};
         }""")
-        self.assertEqual(actual,{'maps':True,'baseId':True,'biomeId':True,'assets':7})
+        self.assertEqual(actual,{'maps':True,'baseId':True,'biomeId':True,'assets':7,'variation':[[35,45],[60,50]]})
         launch.click()
         dialog.get_by_role('button',name='Material',exact=True).click()
         expect(dialog.get_by_role('button',name='Biome PBR Set · Generated Rock')).to_be_visible()
@@ -869,6 +1032,17 @@ class BrowserSmoke(unittest.TestCase):
         base = dialog.get_by_role('button',name='Base surface',exact=True)
         library = dialog.locator('.studio-asset-browser')
         expect(distribution_tab).to_have_attribute('aria-pressed','true')
+        expect(dialog.locator('.biome-inspector-scope').get_by_role('button',name='Base surface',exact=True)).to_be_visible()
+        expect(dialog.locator('.biome-studio-biomes').get_by_role('button',name='Base surface',exact=True)).to_have_count(0)
+        expect(dialog.get_by_text('Lower biomes take priority where regions overlap.',exact=True)).to_have_count(0)
+        self.assertTrue(dialog.evaluate("""el=>{
+          const [load,save]=el.querySelectorAll('.named-save-actions button');
+          const a=load.getBoundingClientRect(),b=save.getBoundingClientRect();
+          const actions=el.querySelector('.biome-list-actions'), sidebar=el.querySelector('.biome-studio-biomes');
+          return Math.abs(a.top-b.top)<1 && Math.abs(a.width-b.width)<1 &&
+            parseFloat(getComputedStyle(actions).borderTopWidth)>0 &&
+            Math.abs(actions.getBoundingClientRect().bottom-sidebar.getBoundingClientRect().bottom)<2;
+        }"""))
         expect(library).to_be_hidden()
         expect(dialog.get_by_text('Connected terrain',exact=True)).to_be_visible()
         expect(dialog.get_by_text('Connect a heightmap to the Biome Designer’s Height input.')).to_be_visible()
@@ -1740,19 +1914,36 @@ class BrowserSmoke(unittest.TestCase):
         source=d.get_by_label('JavaScript source')
         expect(name).to_be_visible()
         expect(description).to_be_visible()
+        # The right-hand inspector scrolls independently; the code and footer stay fixed.
+        for label in ('Add parameter','Add input','Add output'):
+            d.get_by_role('button',name=label,exact=True).click()
+        settings=d.locator('.script-editor-settings')
+        settings.evaluate('el=>el.scrollTop=0')
+        before=source.bounding_box()
+        settings.evaluate('el=>el.scrollTop=el.scrollHeight')
+        self.assertGreater(settings.evaluate('el=>el.scrollTop'),0)
+        self.assertEqual(source.bounding_box(),before)
+        expect(source).to_be_in_viewport()
+        expect(d.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
+        self.assertEqual(d.locator('.script-editor-layout').evaluate('el=>el.scrollTop'),0)
+        settings.evaluate('el=>el.scrollTop=0')
+        # Remove the temporary cards so the existing source-save workflow remains unchanged.
+        d.get_by_role('button',name='Remove output and its connections').click()
+        d.get_by_role('button',name='Remove input and its connections').click()
+        d.get_by_role('button',name='Remove parameter').click()
         name.fill('Saved Gradient')
         description.fill('Original description')
         source.fill('return x;')
-        d.get_by_role('button',name='Save to Library',exact=True).click()
+        d.get_by_role('button',name='Save',exact=True).click()
         expect(d.locator('.named-save-status')).to_contain_text('Saved')
         expect(p.locator('dialog[open]')).to_have_count(0)
         source.fill('return y;')
         name.fill('SAVED GRADIENT')
-        d.get_by_role('button',name='Save to Library',exact=True).click()
+        d.get_by_role('button',name='Save',exact=True).click()
         expect(d.locator('.named-save-status')).to_contain_text('Name already exists')
         name.fill('Temporary name')
         description.fill('Changed description')
-        d.get_by_role('button',name='Browse Scripts',exact=True).click()
+        d.get_by_role('button',name='Load',exact=True).click()
         library=p.locator('#hannes-library-modal')
         library.locator('#hannes-library-search').fill('Saved Gradient')
         entry=library.locator('.library-entry').filter(has_text='Saved Gradient')
@@ -1764,7 +1955,7 @@ class BrowserSmoke(unittest.TestCase):
         expect(description).to_have_value('Original description')
         expect(source).to_have_value('return x;')
         name.fill('Second Gradient')
-        d.get_by_role('button',name='Save to Library',exact=True).click()
+        d.get_by_role('button',name='Save',exact=True).click()
         expect(d.locator('.named-save-status')).to_contain_text('Saved')
         self.assertEqual(p.evaluate("""async()=>{const {readScripts}=await import('/src/editor/library/script-library.js');return readScripts(localStorage).map(s=>[s.title,s.source]);}"""),[['Saved Gradient','return x;'],['Second Gradient','return x;']])
         d.get_by_role('button',name='Close',exact=True).click()
@@ -2125,13 +2316,19 @@ class BrowserSmoke(unittest.TestCase):
             self.assertEqual(choice.locator('option').evaluate_all("items=>items.map(i=>i.value)"), modes)
             expect(choice).to_have_value(modes[0])
             if key == 'simple':
+                initial=dialog.bounding_box()
+                footer=dialog.locator('.hannes-export-buttons').bounding_box()
                 # Switch away before the async preview can touch the next mode.
                 choice.select_option('godot')
                 expect(dialog.get_by_label('Mesh layout')).to_be_visible()
                 expect(dialog.get_by_role('button',name='Export',exact=True)).to_be_enabled()
+                self.assertEqual(dialog.bounding_box(),initial)
+                self.assertEqual(dialog.locator('.hannes-export-buttons').bounding_box(),footer)
                 choice.select_option('simple')
                 expect(dialog.get_by_label('Heightmap Format')).to_be_visible()
                 expect(dialog.get_by_role('button',name='Export',exact=True)).to_be_enabled(timeout=30000)
+                self.assertEqual(dialog.bounding_box(),initial)
+                self.assertEqual(dialog.locator('.hannes-export-buttons').bounding_box(),footer)
                 with p.expect_download(timeout=60000) as download:
                     dialog.get_by_role('button',name='Export',exact=True).click()
                 with ZipFile(download.value.path()) as archive:
@@ -2172,7 +2369,7 @@ class BrowserSmoke(unittest.TestCase):
         self.assertEqual(p.evaluate("""async()=>{
           const {editorState:s}=await import('/src/editor/app/state.js');
           return s.graph.nodes.map(n=>n.type);
-        }"""), ['noise','road-path','building-pad','terrain-output-simple'])
+        }"""), ['noise','road-path','building-pad','remap','terrain-output-simple'])
 
     def test_game_design_r2_academy(self):
         p = self.page
@@ -2199,9 +2396,9 @@ class BrowserSmoke(unittest.TestCase):
 
     def test_game_design_r2_templates(self):
         for template, name, types in [
-            ('protected-area','Protected Area',['noise','exclusion-zone','heightmap-to-layer-map','output']),
-            ('river-crossing','River Crossing',['noise','transform','river-path','bridge-anchors','terrain-output-simple']),
-            ('meadow-settlement','Meadow Settlement',['noise','transform','settlement','terrain-output-simple']),
+            ('protected-area','Protected Area',['noise','exclusion-zone','heightmap-to-layer-map','remap','output']),
+            ('river-crossing','River Crossing',['noise','transform','river-path','bridge-anchors','remap','terrain-output-simple']),
+            ('meadow-settlement','Meadow Settlement',['noise','transform','settlement','remap','terrain-output-simple']),
         ]:
             with self.subTest(template=template):
                 # Each recipe starts with a genuinely empty editor, not the previous graph.
@@ -2594,9 +2791,33 @@ class BrowserSmoke(unittest.TestCase):
         expect(p.locator('.asset-detail')).to_have_count(0)
 
     def test_library(self):
-        self.page.locator('#toggle-node-palette').click()
-        expect(self.page.locator('#hannes-library-modal')).to_be_visible()
-        self.page.locator('#hannes-library-close').click()
+        p=self.page
+        p.set_viewport_size({'width':1366,'height':768})
+        p.locator('#toggle-node-palette').click()
+        library=p.locator('#hannes-library-modal')
+        expect(library).to_be_visible()
+        dialog=library.locator('.hannes-library-dialog')
+        def settled_bounds():
+            p.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
+            return dialog.bounding_box()
+        before=settled_bounds()
+        p.click('#hannes-library-assets')
+        expect(p.locator('#assets-library-actions')).to_be_visible()
+        self.assertEqual(settled_bounds(),before)
+        # Manually narrow the dialog; both tabs retain the user-chosen dimensions.
+        grip=dialog.locator('.hannes-window-resize-e').bounding_box()
+        p.mouse.move(grip['x']+grip['width']/2,grip['y']+grip['height']/2)
+        p.mouse.down()
+        p.mouse.move(grip['x']+grip['width']/2-125,grip['y']+grip['height']/2,steps=6)
+        p.mouse.up()
+        resized=settled_bounds()
+        self.assertLess(resized['width'],before['width'])
+        p.locator('.hannes-library-tabs button').filter(has_text='Templates').click()
+        self.assertEqual(settled_bounds(),resized)
+        p.click('#hannes-library-assets')
+        self.assertEqual(settled_bounds(),resized)
+        expect(p.locator('#assets-add-generate')).to_be_visible()
+        p.locator('#hannes-library-close').click()
         expect(self.page.locator('#hannes-library-modal')).to_be_hidden()
 
     def test_learning_windows(self):

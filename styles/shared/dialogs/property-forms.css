@@ -196,8 +196,8 @@
 .named-save-field { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; min-width:0; color:var(--hannes-form-caption); font-size:var(--hannes-font-control); }
 .named-save-field > :is(input,textarea) { width:100%; min-width:0; box-sizing:border-box; }
 .named-save-field textarea { resize:vertical; min-height:48px; }
-.named-save-actions { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
-.named-save-actions > button { min-width:0; margin:0; width:100%; }
+.named-save-actions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; }
+.named-save-actions > button { min-width:0; margin:0; width:100%; text-align:center; justify-content:center; }
 .named-save-status { min-height:1.35em; font-size:var(--hannes-font-small); line-height:1.35; color:#b6dfc3; overflow-wrap:anywhere; }
 .named-save-status.is-error { color:#f1a9a9; }
 .material-studio-empty .layer-setup-actions { width:min(240px,100%); text-align:left; }
@@ -353,8 +353,6 @@ body :is(#node-properties,dialog[open],[role="dialog"]) input[type=range] { acce
 .material-studio-dialog.layer-studio-dialog.with-assets .material-studio-layout > :is(.layer-studio-layers,.layer-studio-inspector) {
   max-height: none;
 }
-.layer-studio-dialog .layer-studio-layers > :not(.biome-choice-list) { flex-shrink: 0; }
-.layer-studio-dialog .biome-choice-list { flex: 1 1 auto; padding-right: 5px; }
 .layer-studio-dialog .layer-map-settings { display: flex; flex-direction: column; min-height: 0; }
 .layer-studio-dialog .layer-map-settings > :not(.studio-asset-browser) { flex-shrink: 0; }
 .material-studio-dialog.layer-studio-dialog.with-assets .layer-map-settings .studio-asset-browser {
@@ -381,5 +379,57 @@ body :is(#node-properties,dialog[open],[role="dialog"]) input[type=range] { acce
     flex: none;
     height: clamp(210px, 55cqh, 560px);
   }
-  .layer-studio-dialog .biome-choice-list { flex: 0 1 auto; max-height: clamp(120px, 48cqh, 450px); }
+}
+
+/* Shared fixed list actions and aligned Script Editor forms. */
+.biome-list-actions { border-top:1px solid var(--hannes-dialog-divider); padding-top:8px; flex:none; }
+.biome-inspector-scope { padding-bottom:8px; border-bottom:1px solid var(--hannes-dialog-divider); }
+.biome-inspector-scope .biome-base-choice { text-align:center; }
+.script-editor-dialog .named-save-field:not(.named-save-multiline) {
+  grid-template-columns:var(--hannes-form-field-label) minmax(0,1fr); align-items:center;
+}
+.script-editor-settings .script-property-card .script-property-pair { grid-template-columns:minmax(0,1fr); }
+.script-editor-dialog .script-editor-settings .script-property-field {
+  display:grid; grid-template-columns:var(--hannes-form-field-label) minmax(0,1fr); align-items:center; gap:6px;
+}
+.script-editor-dialog .script-editor-settings .script-resolution-controls { min-width:0; gap:4px; }
+.script-editor-dialog .script-editor-settings .script-resolution-controls input[type=number] { width:52px; padding-inline:4px; }
+.world-range-field {
+  display:grid; grid-template-columns:var(--hannes-form-field-label) minmax(24px,1fr) 40px var(--hannes-control-height);
+  min-width:0; align-items:center; gap:4px; font-size:var(--hannes-font-control);
+}
+.world-paint-tools .world-range-field { grid-template-columns:auto minmax(42px,76px) 40px var(--hannes-control-height); }
+.world-range-field > input[type=number] { padding-inline:3px; text-align:right; }
+.world-range-field > input[type=number]::-webkit-inner-spin-button,
+.world-range-field > input[type=number]::-webkit-outer-spin-button { appearance:none; margin:0; }
+.world-range-field > input[type=number] { appearance:textfield; }
+.world-range-field > .property-reset { min-width:0; width:var(--hannes-control-height); }
+/* Match the framed studio headers without making these native dialogs resizable. */
+.pbr-editor.asset-detail { padding:16px; }
+:is(.pbr-editor,.texture-generator).asset-detail > h2.hannes-window-heading {
+  background:#263747;
+  min-height:53px; box-sizing:border-box;
+  padding:10px 14px; margin:-16px -16px 12px;
+  border-radius:var(--hannes-dialog-radius) var(--hannes-dialog-radius) 0 0;
+}
+
+/* Pin the sidebar controls: the list alone is allowed to shrink and scroll.
+   Match the specificity of the legacy studio child flex-shrink rule. */
+.material-studio-dialog.with-assets .material-studio-layout > :is(.layer-studio-layers,.biome-studio-biomes) > :not(.biome-choice-list) {
+  flex:0 0 auto;
+}
+.material-studio-dialog.with-assets .material-studio-layout > :is(.layer-studio-layers,.biome-studio-biomes) > .biome-choice-list {
+  position:relative;
+  flex:1 1 0;
+  min-height:0;
+  overflow:auto;
+  padding-right:5px;
+  scrollbar-gutter:stable;
+  overscroll-behavior:contain;
+}
+@container material-studio (max-width:940px) {
+  .material-studio-dialog.with-assets .material-studio-layout > :is(.layer-studio-layers,.biome-studio-biomes) > .biome-choice-list {
+    flex:0 1 auto;
+    max-height:clamp(100px, 40cqh, 280px);
+  }
 }

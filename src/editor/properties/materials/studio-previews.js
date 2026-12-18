@@ -1,4 +1,4 @@
-import { texturePixelOffset, sampleVariedPixels, textureVariation } from "../../../engine/nodes/shared/algorithms/materials/material-uv.js";
+import { texturePixelOffset, sampleVariedPixels, textureVariation, macroColorFactor } from "../../../engine/nodes/shared/algorithms/materials/material-uv.js";
 import { spherePixels } from "./material-sphere.js";
 
 export function renderMaterialPreviews(previews, layer) {
@@ -16,6 +16,14 @@ export function renderMaterialPreviews(previews, layer) {
   const ctx = preview.getContext("2d");
   ctx.fillStyle = layer.color;
   ctx.fillRect(0, 0, 256, 256);
+  if (!layer.texture && layer.macroVariation) {
+    const output=ctx.getImageData(0,0,256,256);
+    for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+      const factor=macroColorFactor(layer,x/255,y/255),o=(y*256+x)*4;
+      for(let c=0;c<3;c++)output.data[o+c]*=factor;
+    }
+    ctx.putImageData(output,0,0);
+  }
   if (layer.texture) {
     const img = new Image();
     begin();
@@ -35,6 +43,8 @@ export function renderMaterialPreviews(previews, layer) {
           const offset = texturePixelOffset(layer, x / 255, y / 255, 512, 512),
             dest = (y * 256 + x) * 4;
           output.data.set(textureVariation(layer) ? sampleVariedPixels(layer,x/255,y/255,pixels,512,512) : pixels.subarray(offset, offset + 4), dest);
+          const factor=macroColorFactor(layer,x/255,y/255);
+          if(factor!==1)for(let c=0;c<3;c++)output.data[dest+c]*=factor;
         }
       ctx.putImageData(output, 0, 0);
       } finally { end(); }

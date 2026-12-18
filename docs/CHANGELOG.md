@@ -2,6 +2,18 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.9.0] — Stable · Build 42.1.0.51
+
+**Game Worlds**
+
+- Six textured, editable Game Worlds templates, with two examples per learning level. The new category comes first in the Library; existing templates and categories remain available (93 templates in total).
+- Balanced normalized height ranges for supplied templates (0–0.5 at the tested defaults). Editable Remap stages preserve the overall terrain shape instead of clipping peaks; existing projects are unchanged. Actual terrain dimensions and walkable slopes still depend on export and engine settings.
+- Improved Game Worlds texture scales; Texture Variation in Biome Studio and optional terrain-space Macro Variation in both studios reduce visible repetitions. Both settings default to zero in existing projects. The new templates use both effects, including in baked GLB materials. More varied texture sampling can make high-resolution bakes slower; GLB exports do not include a live variation shader.
+- More consistent studio and dialog layouts: fixed Load/Save and Add/Remove controls, independently scrollable layer lists, aligned Script Editor controls, clearer PBR channel names, consistent Library and Export geometry, exact World Studio brush values and removal of the redundant biome priority hint.
+- Updated Academy wiring, template previews, documentation and regression coverage.
+
+Project format 3, 126 node types, export formats and the standalone Godot Toolkit are unchanged. Existing 1.8.0 projects remain compatible; use 1.9.0 or a later compatible version to retain the new variation settings. No new runtime dependencies.
+
 ## [1.8.0] — Stable · Build 42.1.0.50
 
 **Texture & Material Studio**

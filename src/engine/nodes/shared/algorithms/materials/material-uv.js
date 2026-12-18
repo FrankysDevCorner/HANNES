@@ -28,7 +28,29 @@ export function texturePixelOffset(stop, u, v, width = 128, height = 128) {
 
 const fract = x => x - Math.floor(x);
 export function materialUv(stop,u,v) { return materialUvRaw(stop,u,v).map(fract); }
-export function textureVariation(stop) { return Math.max(0,Math.min(100,Number(stop?.textureVariation)||0))/100; }
+export function surfacePercent(value) { return Math.max(0,Math.min(100,Number(value)||0)); }
+export function textureVariation(stop) { return surfacePercent(stop?.textureVariation)/100; }
+export function macroVariation(stop) { return surfacePercent(stop?.macroVariation)/100; }
+
+// Smooth terrain-space brightness variation, independent of the detail tile
+// frequency. Periodic at the terrain boundary so it does not add a visible seam.
+export function macroField(u,v) {
+  const smooth=t=>t*t*(3-2*t);
+  const noise=(n,seed)=>{
+    const x=fract(u)*n,y=fract(v)*n,ix=Math.floor(x),iy=Math.floor(y);
+    const fx=smooth(fract(x)),fy=smooth(fract(y));
+    const hash=(i,j)=>((i%n)*37+(j%n)*57+seed*101)%251;
+    const value=(i,j)=>hash(i,j)**2%251/251;
+    const a=value(ix,iy)*(1-fx)+value(ix+1,iy)*fx;
+    const b=value(ix,iy+1)*(1-fx)+value(ix+1,iy+1)*fx;
+    return a*(1-fy)+b*fy;
+  };
+  return .72*noise(4,3)+.28*noise(9,7);
+}
+export function macroColorFactor(stop,u,v) {
+  const amount=macroVariation(stop);
+  return amount ? 1+.34*amount*(2*macroField(u,v)-1) : 1;
+}
 // Smooth interpolation of deterministic offsets at lattice vertices. No rotation
 // of tangent normals is required because all samples retain the same orientation.
 export function variationSamples(stop,u,v) {

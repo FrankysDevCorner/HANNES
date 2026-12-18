@@ -42,6 +42,8 @@ export function openNodeExportDialog(nodeId, initialMode) {
   overlay.className = 'hannes-export-overlay';
   const panel = document.createElement('section');
   panel.className = 'hannes-export-dialog';
+  if (modes.length > 1) panel.classList.add('hannes-export-multimode');
+  if (modes.includes('maps')) panel.classList.add('hannes-export-with-maps');
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-label', 'Export');

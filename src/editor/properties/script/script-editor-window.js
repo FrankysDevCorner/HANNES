@@ -65,7 +65,6 @@ export function openScriptEditor(node) {
     }
   }
   const saveForm = createNamedSaveForm({name:node.title || 'My Script', accessibleLabel:'Script name', maxLength:80, description:'',
-    saveLabel:'Save to Library', loadLabel:'Browse Scripts',
     onSave:values=>{ if (!valid()) throw Error('Script target changed. Reopen the editor.'); return saveScript(node, source.value, values); },
     onLoad:()=>{ if (valid()) openScriptLibrary(node, source, () => { status.textContent = 'Source loaded. Apply to update terrain.'; },
       entry=>{saveForm.setValues({name:entry.title,description:entry.description});saveForm.setStatus(`Loaded “${entry.title}”.`);}); }
@@ -91,12 +90,14 @@ export function openScriptEditor(node) {
   const controls = document.createElement('div');
   controls.className = 'script-editor-settings';
   function refresh() {
+    const scrollTop = controls.scrollTop;
     controls.replaceChildren();
     if (!valid()) { controls.textContent = 'Script target changed.'; return; }
     controls.append(saveForm.form);
     renderScriptControls(controls, node, refresh);
     renderScriptInputs(controls, node, refresh);
     renderScriptOutputs(controls, node, refresh);
+    controls.scrollTop = scrollTop;
   }
   refresh();
   layout.append(code, controls);

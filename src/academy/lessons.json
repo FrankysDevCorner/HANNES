@@ -603,7 +603,7 @@
     "steps": [
       "Insert Emerald Valley as nodes. Select Height Material Layers and click Open Material Studio in Properties. Enlarge Properties if needed.",
       "Inspect the existing layers. Select one layer and change its color and elevation settings. Watch the draft preview; Cancel should discard the unapplied draft. Reopen, make the change again and click Apply.",
-      "Enter a Setup name and use Save setup above the layers in Material Studio to store the complete layer stack as a Material Setup. Biome Studio saves its own setups. Collections organize shared textures and PBR Sets without copying the images.",
+      "Enter a Setup name and use Save above the layers in Material Studio to store the complete layer stack as a Material Setup. Biome Studio saves its own setups. Collections organize shared textures and PBR Sets without copying the images.",
       "Optional: use Library → Assets → Import Textures and Assemble PBR Set to import your own licensed images and create a PBR Set. Return to the active material layer and choose a texture or PBR Set. Use the existing colors if you have no external files. Apply to commit the layer changes.",
       "In a separate graph insert PBR Elevation Layer Workshop. Follow PBR Material Layers → Material Extract → Material Apply. The original heightmap also feeds Material Apply. This demonstrates that material data and elevation can travel separately.",
       "Try Rock & Grass Material Transition next. Slope Mask controls the Material Blend between Grass and Rock; Material Apply combines the result with the original terrain. Change Slope start from 0.24 to 0.45 and compare the rock coverage."

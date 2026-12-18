@@ -1,6 +1,6 @@
 # HANNES
 
-> **Project compatibility** — HANNES 1.8.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.8.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+> **Project compatibility** — HANNES 1.9.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.9.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
 
 **Heightmap Advanced Node Network Editing System**
 
@@ -14,7 +14,7 @@
 
 **Create. Learn. Explore.**
 
-HANNES is a free, open-source, browser-based node editor for procedural terrain creation. Build landscapes and terrain assets for real projects, compose materials and export your results through a visual graph. Explore the algorithms behind your terrain at your own pace.
+HANNES is a free, open-source procedural terrain studio designed with game development in mind. Create landscapes, shape heightmaps, compose materials and export terrain assets for your next project. Build visually in your browser and explore the algorithms behind your terrain at your own pace.
 
 You don't need to understand the mathematics to get started. But if you're curious, HANNES helps you discover it.
 
@@ -27,9 +27,13 @@ Local-first, with no required account, cloud service or integrated telemetry. Op
 
 ### Node Editor & 3D View
 
-Build procedural landscapes by connecting nodes in a visual graph. Explore terrain generators, combine heightmaps and inspect the resulting surface in an interactive 3D view. Hex Grid Generator creates regular hexagonal terrain and cell masks. Settlement Layout generates editable plans with building footprints, roads and a plaza, using optional placement masks. Five new starter templates illustrate these workflows.
+Build procedural landscapes by connecting nodes in a visual graph. Explore terrain generators, combine heightmaps and inspect the resulting surface in an interactive 3D view. Hex Grid Generator creates regular hexagonal terrain and cell masks. Settlement Layout generates editable plans with building footprints, roads and a plaza, using optional placement masks. Five starter templates illustrate these workflows.
 
 ![HANNES node editor showing a terrain composition graph and 3D view](docs/screenshots/node-editor.webp)
+
+### Game Worlds
+
+Start with six editable, textured landscapes for game development, from beginner-friendly hills to more advanced terrain compositions. Explore them in the **Game Worlds** category of the Library, alongside 87 other examples and workshops. The supplied templates use balanced default relief and remain fully editable.
 
 ### Material Studio
 
@@ -95,7 +99,7 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: **1.8.0 Stable** (Texture & Material Studio). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.9.0 Stable** (Game Worlds). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## Getting started locally
 

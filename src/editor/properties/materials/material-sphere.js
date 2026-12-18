@@ -1,4 +1,4 @@
-import { texturePixelOffset, sampleVariedPixels, textureVariation } from "../../../engine/nodes/shared/algorithms/materials/material-uv.js";
+import { texturePixelOffset, sampleVariedPixels, textureVariation, macroColorFactor } from "../../../engine/nodes/shared/algorithms/materials/material-uv.js";
 
 /** CPU-rendered, interactive lit sphere; preview only, not a full PBR shader. */
 export function spherePixels(
@@ -36,6 +36,8 @@ export function spherePixels(
         const i = texturePixelOffset(layer, u, v, texture.width, texture.height);
         base = textureVariation(layer) ? sampleVariedPixels(layer,u,v,texture.data,texture.width,texture.height) : [texture.data[i], texture.data[i + 1], texture.data[i + 2]];
       }
+      const macro = macroColorFactor(layer,u,v);
+      if(macro!==1)base=base.map((value,i)=>i<3?Math.max(0,Math.min(255,value*macro)):value);
       let nx = dx,
         ny = dy,
         nz = dz;
