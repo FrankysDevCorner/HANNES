@@ -1,4 +1,4 @@
-# Node output export — HANNES 1.9.0
+# Node output export — HANNES 1.9.1
 
 Right-click a node and choose **Export**. The common dialog offers an **Export type** selector with only the modes supported by the node. **All outputs (ZIP)** evaluates all available declared ports in one ZIP. A node with no produced data cannot be exported; optional missing ports are recorded as `no-data`. Terrain Output offers **Terrain maps (ZIP)**, Terrain Output (Simple) offers **Heightmap / color texture**, and Seamless Terrain Output defaults to **All outputs (ZIP)** for its mosaic and tiles. All terrain outputs also offer **Godot (GLB)**. Height Material Layers and PBR Material Layers additionally offer **Material preset (ZIP)** for the Library-compatible preset workflow.
 

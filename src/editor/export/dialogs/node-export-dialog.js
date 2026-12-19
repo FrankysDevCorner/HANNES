@@ -1,3 +1,4 @@
+import { registerWindow } from '../../shared/dialogs/window-stack.js';
 import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { nodeDefinition } from '../../graph/node-metadata.js';
 import { visibleGraph } from '../../groups/group-navigation.js';
@@ -72,20 +73,18 @@ export function openNodeExportDialog(nodeId, initialMode) {
   let content = document.createElement('div');
   content.className = 'hannes-export-body';
   const close = () => {
-    document.removeEventListener('keydown', onKey);
+    releaseWindow();
     overlay.remove();
     if (previous?.isConnected) previous.focus();
   };
-  const onKey = event => {
-    if (event.key === 'Escape') close();
-  };
+  let releaseWindow;
   cancel.onclick = close;
   addWindowClose(title, cancel);
-  overlay.onclick = event => { if (event.target === overlay) close(); };
-  document.addEventListener('keydown', onKey);
+  // Export settings remain open on backdrop interaction.
   panel.append(title, modeBar, content, buttons);
   overlay.append(panel);
   document.body.append(overlay);
+  releaseWindow = registerWindow(overlay, close, {launcher:previous});
 
   const render = () => {
     // Replace the body, not the dialog. Async previews from old modes can

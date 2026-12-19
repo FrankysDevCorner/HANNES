@@ -1,3 +1,4 @@
+import { registerWindow, hasBlockingWindow } from '../../shared/dialogs/window-stack.js';
 import { clientToLayout } from "../../../shared/ui-scale.js";
 import { $, editorState, selection, stage } from "../../app/state.js";
 import { nodeAt } from "../model.js";
@@ -13,10 +14,12 @@ export function bindGraphContextMenu() {
   const actions = $("node-context-actions");
   const choices = $("node-context-categories");
   let anchor = null;
-  let focusBeforeOpening = null;
+  let releaseWindow = null;
   let portPicker = null;
 
-  function close() {
+  function close(restore = true) {
+    releaseWindow?.(restore);
+    releaseWindow = null;
     menu.hidden = true;
     for (const submenu of menu.querySelectorAll(".context-submenu[open]")) submenu.open = false;
     portPicker = null;
@@ -32,7 +35,11 @@ export function bindGraphContextMenu() {
   }
 
   function openAt({ clientX, clientY }) {
-    if (menu.hidden) focusBeforeOpening = document.activeElement;
+    if (hasBlockingWindow()) return;
+    if (menu.hidden) {
+      // The context menu belongs to the graph, including keyboard actions.
+      releaseWindow = registerWindow(menu, close, {launcher:stage, blocking:false, closeOnModal:true});
+    }
     anchor = { x: clientX, y: clientY };
     menu.hidden = false;
     refit();
@@ -101,14 +108,9 @@ export function bindGraphContextMenu() {
   });
 
   document.addEventListener("pointerdown", event => {
-    if (!menu.hidden && !menu.contains(event.target)) close();
+    if (!menu.hidden && !menu.contains(event.target)) close(false);
   }, true);
-  document.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || menu.hidden) return;
-    const restoreFocus = menu.contains(document.activeElement);
-    close();
-    if (restoreFocus && focusBeforeOpening?.isConnected) focusBeforeOpening.focus();
-  });
+
 
   return close;
 }

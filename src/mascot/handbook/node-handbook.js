@@ -1,3 +1,4 @@
+import { registerWindow } from '../../editor/shared/dialogs/window-stack.js';
 import { readSetting } from "../../shared/storage-migration.js";
 import { authoringParameterDefault } from "../../editor/project/terrain-resolution.js";
 import { clientToLayout } from "../../shared/ui-scale.js";
@@ -86,7 +87,8 @@ export function initializeNodeHandbook() {
         option.value = option.textContent = name;
         category.append(option);
     }
-    let current = '', rendered = null;
+    let current = '', rendered = null, releaseWindow = null;
+    const launcher = document.getElementById('node-handbook-open');
     function populate() {
         const q = search.value.trim().toLowerCase();
         const nodes = getNodes().filter(d => (!category.value || d.category === category.value) && `${d.label || ''} ${d.type} ${d.category || ''} ${d.description || ''} ${DETAILS[d.type]?.overview || ''} ${DETAILS[d.type]?.example || ''}`.toLowerCase().includes(q));
@@ -128,8 +130,17 @@ export function initializeNodeHandbook() {
     document.addEventListener("hannes:terrain-resolution-changed", () => { if (!root.hidden)
         render(); });
     function selectedType() { const n = editorState.selected ? nodeAt(editorState.selected) : null; return n?.type; }
+    function close(restore = true) {
+        releaseWindow?.(restore);
+        releaseWindow = null;
+        root.hidden = true;
+        launcher?.setAttribute('aria-expanded','false');
+    }
     function open(type) {
+        const opening = root.hidden;
+        if (opening) releaseWindow = registerWindow(root, close, {blocking:false});
         root.hidden = false;
+        launcher?.setAttribute('aria-expanded','true');
         const desired = type || selectedType();
         if (desired && defs.has(desired)) {
             current = desired;
@@ -139,17 +150,18 @@ export function initializeNodeHandbook() {
         if (!current)
             current = getNodes()[0]?.type || '';
         populate();
+        if (opening) search.focus({preventScroll:true});
     }
     content.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button)
             return;
         if (button.hasAttribute('data-browse')) {
-            root.hidden = true;
+            close();
             document.dispatchEvent(new CustomEvent('hannes:browse-node-templates', { detail: { type: current } }));
         }
         else if (button.dataset.lesson) {
-            root.hidden = true;
+            close();
             document.dispatchEvent(new CustomEvent('hannes:open-academy', { detail: { lesson: button.dataset.lesson } }));
         }
         else if (button.dataset.related && defs.has(button.dataset.related)) {
@@ -159,23 +171,18 @@ export function initializeNodeHandbook() {
             populate();
         }
     });
-    document.addEventListener('hannes:academy-opened', () => { root.hidden = true; });
+    document.addEventListener('hannes:academy-opened', () => close(false));
     document.addEventListener('hannes:open-node-handbook', e => open(e.detail?.type));
-    document.getElementById('node-handbook-open')?.addEventListener('click', () => {
-        open();
-        search.focus({ preventScroll: true });
-    });
+    launcher?.addEventListener('click', () => root.hidden ? open() : close());
     document.addEventListener('hannes:node-selection-changed', () => { if (!root.hidden && follow.checked) {
         const type = selectedType();
         if (type && defs.has(type))
             open(type);
     } });
-    root.querySelector('[data-close]').addEventListener('click', () => { root.hidden = true; });
+    root.querySelector('[data-close]').addEventListener('click', () => close());
     search.addEventListener('input', populate);
     category.addEventListener('change', populate);
     select.addEventListener('change', () => { current = select.value; render(); });
-    root.addEventListener('keydown', e => { if (e.key === 'Escape')
-        root.hidden = true; });
     try {
         const saved = JSON.parse(readSetting(localStorage, KEY) || 'null');
         if (saved)

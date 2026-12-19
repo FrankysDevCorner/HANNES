@@ -1,4 +1,4 @@
-# HANNES 1.9.0 — User Guide
+# HANNES 1.9.1 — User Guide
 
 **Development · English interface**
 
@@ -153,7 +153,7 @@ Terrain shape and surface appearance are separate concerns. Start with **Rock & 
 
 **Studio setups:** The Setup name, Load and Save controls remain above the layer list. Loading restores the saved setup name. Save under a new name for a separate copy, or confirm Overwrite to replace a uniquely named existing setup. Existing graph assignments remain unchanged until Apply. Material and Biome setups are separate because their distribution rules differ. Biome Setup saves biomes, distribution, base surface and transition softness locally; it does not save graph connections. Material Studio can feed material layers into the Biome Designer via the terrain connection; uncovered areas retain incoming materials. Both use the same Library textures/PBR Sets and collections.
 
-**Script Editor:** Enter the name and optional description in the visible Library form, then choose **Save**. Choose **Load** to restore the selected source and its name/description; ports and controls are retained. On desktop, scroll the settings independently of the JavaScript editor. Apply remains separate from Library saving. Choose a new name for a new copy.
+**Script Editor:** Enter the name and optional description in the visible Library form, then choose **Save**. Choose **Load** to restore the selected source and its name/description; ports and controls are retained. On desktop, scroll the settings independently of the JavaScript editor. Update Source remains separate from Library saving. Choose a new name for a new copy.
 
 **Texture Generator:** Choose **Generate Texture** in Library → Assets, select Sand, Rock, Grass or Snow, then adjust the seed, base color, detail scale, variation and material-specific control. Metallic defaults to zero for these natural materials. AO strength adjusts an approximate local cavity-occlusion map from the generated height field. Choose 256, 512, 1024 or 2048 pixels per tile. The interactive 256-pixel preview can show one tile or a 3 × 3 repeat and switch between Albedo, Normal, Height, Roughness, Metallic and Ambient Occlusion. Save Texture stores the color PNG; Save PBR Set stores all six maps with an OpenGL tangent-space normal map. Both are saved locally in the Library and can be assigned to existing material layers or exported using the existing asset export actions. The generator stays open after saving so you can change settings and generate another asset. Reset buttons restore that field’s default; Undo restores the previous settings edit without deleting saved assets. Generation is procedural and requires no internet connection. Large maps may take longer to encode and save. Seamless means the edges connect; repeated visual motifs may still be noticeable.
 
@@ -186,7 +186,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.9.0 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5, 1.5.6, 1.6.0, 1.7.0, 1.7.1 and 1.8.0. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.9.1 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5, 1.5.6, 1.6.0, 1.7.0, 1.7.1, 1.8.0 and 1.9.0. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 
@@ -208,7 +208,7 @@ Open **Project → HANNES Settings → Project → Recovery** to inspect or rest
 
 **Project → Save Project** downloads editable JSON or a portable ZIP when referenced Library assets are needed; **Open Project** loads either format. **Snapshots** lets you name and describe graph states for later comparison or recovery; snapshots are stored when you save the project. They are not a replacement for independent backups.
 
-For an explicit portable export or import, use **Export Portable Project** and **Import Portable Project**. The portable ZIP includes referenced original assets and definitions; it does not automatically back up the entire Library. Keep original files and separate backups of custom nodes, presets and scripts. The portable importer supports stored ZIP packages up to 512 MiB. Legacy PBR assignments may need reassignment to record asset provenance.
+For an explicit portable export or import, use **Export Portable Project** and **Open Portable Project**. The portable ZIP includes referenced original assets and definitions; it does not automatically back up the entire Library. Keep original files and separate backups of custom nodes, presets and scripts. The portable importer supports stored ZIP packages up to 512 MiB. Legacy PBR assignments may need reassignment to record asset provenance.
 
 Preferences and browser-local assets depend on the browser profile and URL (scheme, hostname and port). Changing from `localhost` to another hostname, switching ports or clearing site data can make saved settings and assets unavailable. Export important work before changing installation or browser profile.
 

@@ -1,3 +1,4 @@
+import { registerWindow } from '../editor/shared/dialogs/window-stack.js';
 import { createLessonPicker } from "./lesson-picker.js";
 import { readSetting } from "../shared/storage-migration.js";
 import { fitWindow } from '../shared/window-resize.js';
@@ -65,8 +66,14 @@ export function initializeAcademy() {
         save();
         updateProgress();
     }
-    function close(focus = false) { picker.close(); root.hidden = true; launcher.setAttribute('aria-expanded', 'false'); if (focus)
-        launcher.focus({ preventScroll: true }); }
+    let releaseWindow = null;
+    function close(focus = true) {
+        picker.close();
+        releaseWindow?.(focus);
+        releaseWindow = null;
+        root.hidden = true;
+        launcher.setAttribute('aria-expanded', 'false');
+    }
     const expand = root.querySelector("[data-expand]");
     let restore = null;
     const clampPosition = () => fitWindow(root);
@@ -83,7 +90,10 @@ export function initializeAcademy() {
         clampPosition();
     });
     function open() {
+        const opening = root.hidden;
+        const origin = document.activeElement;
         document.dispatchEvent(new Event('hannes:academy-opened'));
+        if (opening) releaseWindow = registerWindow(root, close, {blocking:false, launcher:origin});
         root.hidden = false;
         launcher.setAttribute('aria-expanded', 'true');
         clampPosition();
@@ -102,11 +112,6 @@ export function initializeAcademy() {
         completed.delete(id);
     else
         completed.add(id); save(); updateProgress(); });
-    root.addEventListener('keydown', e => { if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        close(true);
-    } });
     article.addEventListener('click', e => {
         const button = e.target.closest('button');
         if (!button)
@@ -128,9 +133,9 @@ export function initializeAcademy() {
         }
     });
     // Avoid overlapping the Library or Handbook when launched from the toolbar.
-    document.getElementById('node-handbook-open')?.addEventListener('click', () => close());
-    document.getElementById('toggle-node-palette')?.addEventListener('click', () => close());
-    document.addEventListener('hannes:open-node-handbook', () => close());
+    document.getElementById('node-handbook-open')?.addEventListener('click', () => close(false));
+    document.getElementById('toggle-node-palette')?.addEventListener('click', () => close(false));
+    document.addEventListener('hannes:open-node-handbook', () => close(false));
     // The reader is movable, but does not participate in the workspace docking tree.
     const header = root.querySelector('.academy-header');
     let drag = null;

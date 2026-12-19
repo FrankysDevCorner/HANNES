@@ -201,7 +201,18 @@
     "browser_smoke.BrowserSmoke.test_biome_studio_pbr_surfaces",
     "browser_smoke.BrowserSmoke.test_library_direct_asset_actions",
     "browser_smoke.BrowserSmoke.test_material_studio_layer_workflow",
-    "browser_smoke.BrowserSmoke.test_script_named_save_workflow"
+    "browser_smoke.BrowserSmoke.test_script_named_save_workflow",
+    "browser_smoke.BrowserSmoke.test_polish_modal_escape_focus_and_project_guard",
+    "browser_smoke.BrowserSmoke.test_polish_save_focused_parameter",
+    "browser_smoke.BrowserSmoke.test_polish_escape_focused_studio_draft",
+    "browser_smoke.BrowserSmoke.test_polish_library_search_and_error_feedback",
+    "browser_smoke.BrowserSmoke.test_polish_nonmodal_escape_and_focus",
+    "browser_smoke.BrowserSmoke.test_polish_native_asset_drafts",
+    "browser_smoke.BrowserSmoke.test_polish_appearance_and_wizard_focus",
+    "browser_smoke.BrowserSmoke.test_polish_visible_window_order",
+    "browser_smoke.BrowserSmoke.test_polish_group_default_name",
+    "browser_smoke.BrowserSmoke.test_polish_context_menu_window_order",
+    "browser_smoke.BrowserSmoke.test_polish_native_escape_keydown_fallback"
   ],
   "building-pad.test.mjs": [
     "Pad preserves the input and starts with an empty mask",

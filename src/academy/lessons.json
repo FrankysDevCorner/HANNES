@@ -731,7 +731,7 @@
       "Right-click the group → Open Node Editor. Inspect its boundary ports and internal wiring. Change a Noise parameter and return via the graph breadcrumb. The group is a reusable subgraph, not a new engine operation.",
       "Right-click the group → Save as Custom Node. Name it Soft Terrain and save it in the Library. Open Library → Custom Nodes and insert a second group. Linked library updates are explicit (Publish to Library / Update from Library); they do not silently replace all instances.",
       "In a separate clean graph open Library → Scripts, find the built-in Gradient example and click Insert node. Connect its Heightmap to Terrain Output (Simple). Approve execution only for trusted scripts. Scripts run locally in QuickJS without browser APIs.",
-      "Double-click Script Node to open the Script Editor. Its JavaScript returns a finite height value per sample. The Gradient example returns x. Try replacing the source with return 0.5 + 0.2 * Math.sin(x * Math.PI * 12); then choose Apply and compare the parallel waves. x and y are normalized coordinates.",
+      "Double-click Script Node to open the Script Editor. Its JavaScript returns a finite height value per sample. The Gradient example returns x. Try replacing the source with return 0.5 + 0.2 * Math.sin(x * Math.PI * 12); then choose Update Source and compare the parallel waves. x and y are normalized coordinates.",
       "Explore the Script Node controls, inputs and outputs in the Script Editor and Node Handbook. For a multi-output example insert Ridges & Valleys as a new script node from the Library rather than replacing only its source. Clockwork Moon demonstrates a script in a larger graph."
     ],
     "check": "You have a reusable custom group and a script-generated terrain. You know why trusted code and explicit library updates matter.",
@@ -828,7 +828,7 @@
     "steps": [
       "Insert Biome Mask Workshop as nodes. Ridged Mountains feeds two Height Band Mask nodes and Slope Mask. The masks feed the three biome inputs of Biome Designer.",
       "Select the lowland Height Band Mask and compare Band end 0.4 and 0.55. Soft edge controls the transition. Inspect the mask separately from the heightmap.",
-      "Select Biome Designer → Open Biome Editor. Inspect the existing biome definitions and their masks. Change a color or transition setting and apply the edit. The Colored terrain output and individual biome masks serve different purposes.",
+      "Select Biome Designer → Open Biome Studio. Inspect the existing biome definitions and their masks. Change a color or transition setting and apply the edit. The Colored terrain output and individual biome masks serve different purposes.",
       "In a clean graph insert Advanced Biome Distribution. Meadow is the base material; Cliffs and Snow have independent material and mask connections. Inspect the Material data output.",
       "Select Advanced Biome Designer and compare the available Overlap mode and Transition options. Change Biome 1 weight, then restore it and change the snow band start from 0.62 to 0.75.",
       "Inspect the resulting surface and mask previews. Save the project. Right-click the biome node → Export to obtain each available mask as PNG16 and its original samples."
@@ -890,7 +890,7 @@
       "Insert a practice template. Use Project → Save Project and keep the downloaded file. Change a seed or layer, save another copy and reopen the first file with Open Project.",
       "Click Snapshots in the Graph toolbar. Create a named snapshot of a graph state, change a parameter and create a second snapshot. Choose Compare previews to inspect the two states or Restore to return to one. Save the project file to preserve snapshots. For automatic local copies, open Project → HANNES Settings → Project → Recovery.",
       "If you use external images, import them through Library → Assets and assign them to a material layer. Apply the Material Studio changes. Keep the original image files and any reusable Material Preset.",
-      "Use Project → Export Portable Project to package the graph and referenced original assets. In a separate browser profile or test origin use Import Portable Project and inspect the material and graph. Do not clear the original profile to test portability.",
+      "Use Project → Export Portable Project to package the graph and referenced original assets. In a separate browser profile or test origin use Open Portable Project and inspect the material and graph. Do not clear the original profile to test portability.",
       "Export custom nodes, script presets and material presets separately when needed. A portable project contains referenced assets, not every unrelated Library item.",
       "Keep the same browser profile and URL (scheme, hostname and port) for browser-local preferences and assets. When using the optional launcher, use localhost consistently. Back up work before switching server or clearing site data."
     ],

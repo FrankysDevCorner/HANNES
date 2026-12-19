@@ -1,3 +1,4 @@
+import { registerWindow } from '../../shared/dialogs/window-stack.js';
 import { fitGraph } from "../../graph/view-transform.js";
 import { openTemplateDialog } from "./custom-node-dialog.js";
 import { libraryConfirm } from "../../shared/dialogs/form-dialog.js";
@@ -276,8 +277,11 @@ function renderScripts(pane) {
     pane.append(empty);
   }
 }
+let releaseLibraryWindow = null;
 export function openLibrary() {
-  $("hannes-library-modal").hidden = false;
+  const modal = $("hannes-library-modal");
+  if (modal.hidden) releaseLibraryWindow = registerWindow(modal, closeLibrary);
+  modal.hidden = false;
   renderLibrary();
   $("hannes-library-search").focus();
 }
@@ -286,6 +290,8 @@ export function closeLibrary() {
   scriptTarget = null;
   assetTarget = null;
   $("hannes-library-modal").style.zIndex = "";
+  releaseLibraryWindow?.();
+  releaseLibraryWindow = null;
   $("hannes-library-modal").hidden = true;
   $("toggle-node-palette").setAttribute("aria-expanded", "false");
 }
@@ -426,6 +432,9 @@ export function renderPresets() {
 }
 
 export function renderLibrary() {
+  // Sync programmatic changes too (asset/script pickers and template links).
+  const search = $("hannes-library-search");
+  search.dataset.searchActive = String(Boolean(search.value.trim()));
   const pane = $("hannes-library-results");
   pane.replaceChildren();
   $("assets-import-json-control")?.remove();
@@ -457,7 +466,7 @@ inUse: id => referencesAsset([editorState.graph, editorState.groups], id), selec
         if (assetTarget !== target) throw Error("Asset selection expired.");
         await target.commit(record, () => assetTarget === target);
         if (assetTarget === target) closeLibrary();
-      } : null, includePbr: target?.includePbr ?? true, includePresets: target?.includePresets ?? true, includeBiomeSetups: target?.includeBiomeSetups ?? true, onlyKind: target?.onlyKind || '', initialKind: target?.initialKind || '', allowManage: false, allowJsonImport: true, listLayout: true, filterHost: $("assets-filter-host"), actionHost: $("assets-library-actions"), onCollectionNavigate: () => { $("hannes-library-search").value = ""; }    
+      } : null, includePbr: target?.includePbr ?? true, includePresets: target?.includePresets ?? true, includeBiomeSetups: target?.includeBiomeSetups ?? true, onlyKind: target?.onlyKind || '', initialKind: target?.initialKind || '', allowManage: false, allowJsonImport: true, listLayout: true, filterHost: $("assets-filter-host"), actionHost: $("assets-library-actions"), onCollectionNavigate: () => { search.value = ""; search.dataset.searchActive = "false"; }    
 });
     return;
   }

@@ -1,3 +1,4 @@
+import { protectNativeDraft } from '../../shared/dialogs/window-stack.js';
 import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { NODE_COLORS, NODE_ICONS, normalizeAppearance, setNodeAppearance, applyNodeAppearance } from '../node-appearance.js';
 import { nodesLayer } from '../../app/state.js';
@@ -5,6 +6,7 @@ import { nodeAt } from '../model.js';
 import { captureHistory, commitHistory } from '../../project/history-controller.js';
 import { drawWires } from '../wires.js';
 export function openNodeAppearance(node) {
+    const launcher = document.activeElement;
     const initial = normalizeAppearance(node.appearance);
     const dialog = document.createElement('dialog');
     dialog.className = 'node-appearance-dialog';
@@ -32,7 +34,8 @@ export function openNodeAppearance(node) {
     color.oninput = () => { custom.checked = true; };
     dialog.querySelector('.appearance-reset').onclick = () => { custom.checked = false; icon.value = ''; };
     dialog.setAttribute('aria-label', 'Node Appearance');
-    dialog.querySelector('.appearance-cancel').onclick = () => dialog.close('cancel');
+    const currentAppearance = () => normalizeAppearance({color:custom.checked ? color.value : undefined, icon:icon.value});
+    dialog.querySelector('.appearance-cancel').onclick = protectNativeDraft(dialog, () => JSON.stringify(initial) !== JSON.stringify(currentAppearance()), {launcher});
     addWindowClose(dialog.querySelector('h3'), dialog.querySelector('.appearance-cancel'));
     dialog.addEventListener('keydown', event => event.stopPropagation());
     dialog.addEventListener('close', () => {

@@ -1,3 +1,4 @@
+import { hasOpenWindow } from '../../shared/dialogs/window-stack.js';
 import { $ } from '../../../shared/dom.js';
 import { setExpandControl } from '../../../shared/expand-control.js';
 import { createDockUI } from './dock-ui.js';
@@ -57,7 +58,7 @@ export function initializeWorkspace(panels, { onResize = () => {} } = {}) {
   for (const [id, button] of Object.entries(expands)) button.onclick = () => update({ expanded: layout.expanded === id ? null : id });
   for (const id of ANALYSIS_PANELS) main.querySelector(`[data-hide="${id}"]`).onclick = () => toggle(id);
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !layout.expanded) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || hasOpenWindow() || !layout.expanded) return;
     event.preventDefault(); const button = expands[layout.expanded]; update({ expanded: null }); button?.focus();
   });
   $('reset-workspace').onclick = () => { update(workspaceLayout()); document.dispatchEvent(new Event('hannes:reset-workspace')); };

@@ -1,3 +1,4 @@
+import { bindBackdrop } from '../../shared/dialogs/window-stack.js';
 import { TEMPLATE_CATEGORIES } from "../starter-templates.js";
 import { bindCustomNodeDialog } from "./custom-node-dialog.js";
 import { newLibraryIdentity } from "../identity.js";
@@ -56,9 +57,7 @@ export function bindLibrary() {
   });
   renderPresets();
   $("hannes-library-close").onclick = closeLibrary;
-  $("hannes-library-modal").addEventListener("click", (event) => {
-    if (event.target === $("hannes-library-modal")) closeLibrary();
-  });
+  bindBackdrop($("hannes-library-modal"), closeLibrary);
   $("hannes-library-templates").onclick = () => {
     editorState.libraryTab = "templates";
     renderLibrary();
@@ -70,17 +69,24 @@ export function bindLibrary() {
   $("hannes-library-scripts").onclick = () => { editorState.libraryTab = "scripts"; renderLibrary(); };
   if ($("hannes-library-assets")) $("hannes-library-assets").onclick = () => { editorState.libraryTab = "assets"; renderLibrary(); };
   $("hannes-library-script-category").onchange = renderLibrary;
-  $("hannes-library-search").oninput = renderLibrary;
+  const search = $("hannes-library-search");
+  search.oninput = () => {
+    // Start broad once. A filter chosen during a search belongs to the user.
+    if (search.value.trim() && search.dataset.searchActive !== "true") {
+      const current = editorState.libraryTab;
+      const categoryId = current === "templates" ? "hannes-library-category" :
+        current === "custom" ? "hannes-library-custom-category" :
+        current === "scripts" ? "hannes-library-script-category" : null;
+      if (categoryId) $(categoryId).value = "";
+      if (current === "templates") $("hannes-library-level").value = "";
+    }
+    renderLibrary();
+  };
   $("hannes-library-level").onchange = renderLibrary;
   $("hannes-library-category").onchange = renderLibrary;
   $("hannes-library-custom-category").onchange = renderLibrary;
   $("hannes-library-show-hidden").onchange = renderLibrary;
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !$("hannes-library-modal").hidden && !document.querySelector("dialog[open]")) {
-      closeLibrary();
-      event.stopPropagation();
-    }
-  });
+
   bindCustomNodeDialog(openLibrary);
   $("library-import").onclick = () => $("library-file").click();
   $("library-file").addEventListener("change", async (event) => {

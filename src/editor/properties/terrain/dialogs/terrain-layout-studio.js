@@ -1,3 +1,4 @@
+import { registerWindow, draftDismiss } from '../../../shared/dialogs/window-stack.js';
 import { addWindowClose } from '../../../shared/dialogs/window-close.js';
 import { authoringParameterDefault } from "../../../project/terrain-resolution.js";
 import { $, editorState } from '../../../app/state.js';
@@ -42,18 +43,12 @@ export function openTerrainLayoutStudio(node) {
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-label', 'Terrain Layout Studio');
     const header = make('header', 'material-studio-header');
-    const close = () => { closed = true; clearTimeout(previewTimer); document.removeEventListener('keydown', onKey, true); overlay.remove(); launcher?.focus(); };
-    const onKey = e => { if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        close();
-    }
-    else if (e.ctrlKey || e.metaKey || !dialog.contains(e.target)) {
-        e.stopImmediatePropagation();
-    } };
+    let releaseWindow;
+    const close = () => { closed = true; clearTimeout(previewTimer); releaseWindow(); overlay.remove(); };
+    const dismissWindow = draftDismiss(() => changed(), close);
     const launcher = document.activeElement;
     const cancel = make('button', '', 'Cancel');
-    cancel.onclick = close;
+    cancel.onclick = dismissWindow;
     const summary = make('span');
     header.append(make('strong', '', 'Terrain Layout Studio'), summary);
     addWindowClose(header, cancel);
@@ -279,9 +274,7 @@ export function openTerrainLayoutStudio(node) {
     dialog.append(header, body, footer);
     overlay.append(dialog);
     document.body.append(overlay);
-    document.addEventListener('keydown', onKey, true);
-    overlay.addEventListener('pointerdown', e => { if (e.target === overlay)
-        close(); });
+    releaseWindow = registerWindow(overlay, dismissWindow, {launcher, dirty:()=>changed()});
     draw();
     queuePreview();
     cancel.focus();

@@ -14,11 +14,11 @@ export async function openTerrainWizard() {
         return;
     busy = true;
     try {
-        const result = await terrainWizardDialog(legacyResolution());
+        const result = await terrainWizardDialog(legacyResolution(), async () =>
+            !(editorState.graph.nodes.length || editorState.groups.length || editorState.graph.frames?.length || editorState.snapshots.length) ||
+            await libraryConfirm('Replace graph', 'Start a new project with an empty snapshot list? Save your project first if needed. You can undo this action.', 'Replace'));
         if (!result) return;
         const entry = result.entry;
-        if ((editorState.graph.nodes.length || editorState.groups.length || editorState.graph.frames?.length || editorState.snapshots.length) && !await libraryConfirm('Replace graph', 'Start a new project with an empty snapshot list? Save your project first if needed. You can undo this action.', 'Replace'))
-            return;
         beginHistoryBatch(true);
         try {
             document.dispatchEvent(new Event("hannes:project-switch"));

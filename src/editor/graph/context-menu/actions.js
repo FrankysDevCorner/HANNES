@@ -52,7 +52,7 @@ function createGroupAction() {
 }
 
 function saveGroupAction() {
-  return editorState.activeGroupId && action("group.save", "Save Group", "save", () => {
+  return editorState.activeGroupId && action("group.save", "Save Project", "save", () => {
     saveWorkspace();
     $("save-project").click();
   });

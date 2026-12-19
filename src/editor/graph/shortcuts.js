@@ -10,11 +10,11 @@ export function graphShortcutBlocked(event) {
   const target = event.target;
   if (
     target instanceof Element &&
-    target.closest('input,textarea,select,[contenteditable], [role="dialog"], .modal, #hannes-academy')
+    target.closest('input,textarea,select,[contenteditable], [role="dialog"], .modal, #hannes-academy, #node-context-menu')
   )
     return true;
   return [...document.querySelectorAll('.hannes-modal, .modal, [role="dialog"]')].some(
-    (dialog) => !dialog.closest("[hidden]") && dialog.getClientRects().length > 0,
+    (dialog) => dialog.id !== "hannes-node-handbook" && !dialog.closest("[hidden]") && dialog.getClientRects().length > 0,
   );
 }
 

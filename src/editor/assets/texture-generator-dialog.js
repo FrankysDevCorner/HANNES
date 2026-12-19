@@ -1,3 +1,4 @@
+import { protectNativeDraft } from '../shared/dialogs/window-stack.js';
 import { confirmAssetOverwrite } from './dialogs/confirm-asset-overwrite.js';
 import { texturePresets, textureResolutions, generatedChannels, normalizeTextureSettings } from '../../engine/textures/texture-generator.js';
 import { openAssetStore, prepareTexture } from './asset-store.js';
@@ -34,6 +35,7 @@ const encode = async (result, key, name, category, tags) => {
   return asset;
 };
 export function showTextureGenerator() {
+  const launcher = document.activeElement;
   const dialog = el('dialog', '', 'asset-detail texture-generator');
   dialog.setAttribute('aria-label', 'Texture Generator');
   const title = el('h2', 'Texture Generator');
@@ -143,7 +145,7 @@ export function showTextureGenerator() {
   const undo = button('Undo', () => undoEdit());
   undo.className = 'texture-generator-undo';
   undo.title = 'Undo the last settings edit (saved Library assets are not removed)';
-  const close = button('Close', () => dialog.close());
+  const close = button('Close', () => dismiss());
   const saveTexture = button('Save Texture', () => void save(false));
   const savePbr = button('Save PBR Set', () => void save(true));
   savePbr.classList.add('hannes-action-primary');
@@ -163,6 +165,7 @@ export function showTextureGenerator() {
     color:color.value, scale:scale.number.value, variation:variation.number.value, detail:detail.number.value, metallic:metallic.number.value, aoStrength:aoStrength.number.value
   });
   let committed = snapshot();
+  let baseline = JSON.stringify(committed);
   const signature = (pbr, values = settings(), label = name.value.trim()) =>
     JSON.stringify([pbr, label, values]);
   function updateName() {
@@ -275,10 +278,12 @@ export function showTextureGenerator() {
         if (saved.error) throw Error(saved.error);
       } else if (!await db.add(assets[0])) {
         savedSignatures.add(key);
+        baseline = JSON.stringify(snapshot());
         status.textContent = 'This texture is already in your Library.';
         return;
       }
       savedSignatures.add(key);
+      baseline = JSON.stringify(snapshot());
       document.dispatchEvent(new CustomEvent('hannes-assets-changed', { detail:{ kind:pbr ? 'pbr' : 'texture', generated:true } }));
       status.textContent = (previous ? 'Overwritten “' : 'Saved “') + label + '” in Library. Change settings to generate another.';
     } catch (error) { fail(error); }
@@ -307,7 +312,12 @@ export function showTextureGenerator() {
   resolution.onchange = outputChanged;
   channel.onchange = tiling.onchange = draw;
   dialog.addEventListener('keydown', e => e.stopPropagation());
-  dialog.addEventListener('cancel', e => { if (saving) e.preventDefault(); });
+  const dirty = () => {
+    if (JSON.stringify(snapshot()) === baseline) return false;
+    try { return !savedSignatures.has(signature(false)) && !savedSignatures.has(signature(true)); }
+    catch { return true; }
+  };
+  const dismiss = protectNativeDraft(dialog, dirty, {busy:()=>saving, launcher});
   dialog.addEventListener('close', () => { disposed = true; stop(); dialog.remove(); }, { once:true });
   document.body.append(dialog);
   ready();

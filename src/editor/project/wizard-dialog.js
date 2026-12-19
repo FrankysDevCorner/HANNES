@@ -1,3 +1,4 @@
+import { protectNativeDraft } from '../shared/dialogs/window-stack.js';
 /** Three-step native modal. Preview evaluation is bounded to 128² and debounced. */
 import { addWindowClose } from '../shared/dialogs/window-close.js';
 import { TERRAIN_RESOLUTIONS } from './terrain-resolution.js';
@@ -31,17 +32,29 @@ function selectControl(options,value){
 }
 const currentProfile=settings=>WIZARD_PROFILES.find(p=>p.id===settings.profile);
 
-export function terrainWizardDialog(resolution){
+export function terrainWizardDialog(resolution, confirmReplace = async () => true){
   return new Promise(resolve=>{
     let settings=wizardDefaults('hills',resolution),step=0,result=null,timer=null,preview=null,previewKey=null;
     const dialog=el('dialog','hannes-library-dialog terrain-wizard');
     dialog.id='terrain-wizard';dialog.setAttribute('aria-label','Terrain Wizard');
     const header=el('header');header.append(el('strong','','Terrain Wizard'));
-    const cancel=button('Cancel');cancel.onclick=()=>dialog.close();addWindowClose(header,cancel);
+    const baseline = JSON.stringify(settings);
+    let deciding = false;
+    const origin = document.activeElement;
+    const launcher = origin?.closest('#project-actions-menu') ? document.querySelector('#project-actions-menu summary') : origin;
+    const dismiss = protectNativeDraft(dialog, () => JSON.stringify(settings) !== baseline, {busy:()=>deciding, launcher});
+    const cancel=button('Cancel');cancel.onclick=dismiss;addWindowClose(header,cancel);
+    async function finish(candidate) {
+      if (deciding) return;
+      deciding = true;
+      try {
+        if (await confirmReplace()) { result=candidate;dialog.close(); }
+      } finally { deciding=false; }
+    }
     const progress=el('ol','wizard-progress');progress.setAttribute('aria-label','Progress');
     const body=el('section','wizard-body');
     const actions=el('footer','hannes-dialog-actions wizard-actions');
-    const empty=button('Empty project','wizard-empty');empty.onclick=()=>{result={empty:true,resolution:settings.resolution};dialog.close();};
+    const empty=button('Empty project','wizard-empty');empty.onclick=()=>finish({empty:true,resolution:settings.resolution});
     const back=button('Back');back.onclick=()=>{clearTimeout(timer);step--;render();};
     const next=button('Next','hannes-action-primary');
     actions.append(empty,back,cancel,next);dialog.append(header,progress,body,actions);
@@ -137,7 +150,7 @@ export function terrainWizardDialog(resolution){
         if(step===1&&!paintPreview(body.querySelector('.wizard-preview canvas')))return;
         step++;render();
       }else{
-        try{result={empty:false,resolution:settings.resolution,entry:wizardRecipe(settings).entry};dialog.close();}
+        try{void finish({empty:false,resolution:settings.resolution,entry:wizardRecipe(settings).entry});}
         catch(error){status(error.message,true);}
       }
     };

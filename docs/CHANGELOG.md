@@ -2,6 +2,17 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.9.1] — Stable · Build 42.1.0.52
+
+**UX & Reliability**
+
+- Protect unsaved project changes and unapplied drafts when replacing projects or closing editors. Cancel leaves the workspace, draft and undo history intact. Browser unload warnings are subject to browser support.
+- More predictable keyboard shortcuts and window focus: Ctrl/Cmd+S commits the focused parameter before saving; Escape closes the visually topmost window. Native dialog and rapid Cancel/Escape handling preserve drafts and avoid duplicate or missed confirmations.
+- The Library starts a new search across categories and retains filters deliberately selected during the search. Feedback appears in the active dialog; transient context menus no longer cover blocking windows.
+- Consistent dialog actions, group naming, graph focus and layout reset behavior. Updated Academy and user-guide terminology, and expanded regression coverage.
+
+Maintenance release only. Project format 3, 126 node types, 93 templates, terrain algorithms, export formats, runtime dependencies and the separate Godot Toolkit are unchanged. Existing 1.9.0 projects remain compatible.
+
 ## [1.9.0] — Stable · Build 42.1.0.51
 
 **Game Worlds**

@@ -1,3 +1,5 @@
+import { libraryConfirm } from '../shared/dialogs/form-dialog.js';
+import { hasWindowDraft, hasPendingField } from '../shared/dialogs/window-stack.js';
 import { setProjectResolution } from "./terrain-resolution.js";
 import { bindRecovery } from "./recovery.js";
 import { downloadBlob } from "../export/shared/download.js";
@@ -85,13 +87,31 @@ export function bindProject() {
   bindSnapshotsDialog(currentProject, applyLoadedProject, getProjectSettings, downloadProject);
   bindRecovery(currentProject, applyLoadedProject);
 
-  let portableBusy = false;
+  let portableBusy = false, revision = 0, savedRevision = 0;
+  const edited = () => { revision++; };
+  document.addEventListener("hannes:edited", edited);
+  document.addEventListener("hannes:project-switch", edited);
+  $("project-settings-preview")?.addEventListener("change", edited);
+  $("terrain-material").addEventListener("change", event => { if (event.isTrusted) edited(); });
+  const dirty = () => revision !== savedRevision;
+  window.addEventListener("beforeunload", event => {
+    if (!dirty() && !hasWindowDraft() && !hasPendingField($("node-properties"))) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+  const confirmOpen = () => {
+    if (!dirty() && !editorState.graph.nodes.length && !editorState.groups.length &&
+        !editorState.graph.frames?.length && !editorState.snapshots.length) return Promise.resolve(true);
+    return libraryConfirm("Replace project", "Opening this file replaces the current project and its undo history. Save first to keep your work.", "Replace");
+  };
   $("save-project").onclick = async () => {
     if (portableBusy) return;
     portableBusy = true;
     try {
+      const savingRevision = revision;
       const content = encodeSnapshotProject(currentProject(), editorState.snapshots);
       await downloadProject(content,"hannes-project");
+      savedRevision = savingRevision;
       setMessage("Project saved.");
       document.dispatchEvent(new CustomEvent("hannes:mascot-action", { detail: { action: "save" } }));
     } catch (error) {
@@ -105,10 +125,12 @@ export function bindProject() {
     portableBusy = true;
     let db;
     try {
+      const savingRevision = revision;
       const text = encodeSnapshotProject(currentProject(), editorState.snapshots);
       db = await openAssetStore();
       const blob = await exportPortableProject(text, db);
       downloadBlob(blob, "hannes-portable.zip");
+      savedRevision = savingRevision;
       setMessage('Portable project exported.');
     } catch (e) {
       setMessage(`Export failed: ${e.message}`, true);
@@ -128,12 +150,14 @@ export function bindProject() {
     let db;
     try {
       if (file.size > 512 * 1024 * 1024) throw Error('Portable project exceeds 512 MiB.');
+      if (!await confirmOpen()) return;
       db = await openAssetStore();
       const { loaded, added, reused } = await importPortableProject(new Uint8Array(await file.arrayBuffer()), db);
       document.dispatchEvent(new Event("hannes:project-switch"));
       applyLoadedProject(loaded);
       setProjectSnapshots(loaded.snapshots);
       history.reset();
+      savedRevision = revision;
       updateHistoryButtons();
       setMessage(`Portable project loaded: ${added} assets imported, ${reused} reused.`);
     } catch (e) {
@@ -154,22 +178,26 @@ export function bindProject() {
       const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer());
       if (signature[0] === 80 && signature[1] === 75 && signature[2] === 3 && signature[3] === 4) {
         if (file.size > 512 * 1024 * 1024) throw Error('Portable project exceeds 512 MiB.');
+        if (!await confirmOpen()) return;
         db = await openAssetStore();
         const { loaded, added, reused } = await importPortableProject(new Uint8Array(await file.arrayBuffer()), db);
         document.dispatchEvent(new Event("hannes:project-switch"));
         applyLoadedProject(loaded);
         setProjectSnapshots(loaded.snapshots);
         history.reset();
+        savedRevision = revision;
         updateHistoryButtons();
         setMessage(`Project loaded: ${added} assets imported, ${reused} reused.`);
         return;
       }
       if (file.size > MAX_PROJECT_BYTES) throw new Error("Project file exceeds 32 MB.");
       const loaded = decodeSnapshotProject(await file.text());
+      if (!await confirmOpen()) return;
       document.dispatchEvent(new Event("hannes:project-switch"));
       applyLoadedProject(loaded);
       setProjectSnapshots(loaded.snapshots);
       history.reset();
+      savedRevision = revision;
       updateHistoryButtons();
       setMessage(`Project loaded: ${file.name} · ${editorState.graph.nodes.length} nodes.`);
     } catch (error) {

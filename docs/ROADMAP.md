@@ -1,8 +1,16 @@
 # HANNES — Roadmap
 
-Planning snapshot: 2026-12-18. This is a living planning document, not a delivery schedule. Releases require maintainer approval.
+Planning snapshot: 2026-12-19. This is a living planning document, not a delivery schedule. Releases require maintainer approval.
 
 **Easy to learn. Powerful by design.** HANNES is a free, local-first procedural terrain studio, with an emphasis on understandable workflows and productive game-development exports.
+
+## 1.9.1 — UX & Reliability
+
+- [x] Consistent window ordering, keyboard and focus behavior.
+- [x] Project replacement and unsaved draft safeguards.
+- [x] Library search and dialog terminology fixes.
+- [x] Independent follow-up review and targeted regression checks.
+- Full hosted quality gate required before publication.
 
 ## 1.9.0 — Game Worlds
 
