@@ -130,5 +130,5 @@ export function bindSettingsDialog(readSettings, updateSettings) {
   };
   $("project-settings-close").onclick = () => { if (dialog.open) dialog.close(); };
   $("project-settings-cancel").onclick = () => { if (dialog.open) dialog.close(); };
-  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  // Settings contain editable controls; backdrop clicks never dismiss them.
 }

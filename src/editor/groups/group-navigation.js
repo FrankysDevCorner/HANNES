@@ -39,7 +39,7 @@ export async function makeGroup() {
     let suffix = 1;
     while (editorState.groups.some((group) => group.id === `group-${suffix}`)) suffix++;
     const groupId = `group-${suffix}`;
-    const result = await libraryDialog("Custom node name", [{key: "name", label: "Name", value: `Custom Node ${suffix}`, required: true, maxLength: 60}], "Create");
+    const result = await libraryDialog("Create Group", [{key: "name", label: "Name", value: `Group ${suffix}`, required: true, maxLength: 60}], "Create");
     if (!result || visibleGraph() !== graphAtOpen || selectedAtOpen.length !== selection.size || selectedAtOpen.some(id => !selection.has(id)) || editorState.groups.some(g => g.id === groupId)) return;
     const name = result.name;
     const before = captureHistory();

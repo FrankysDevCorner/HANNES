@@ -1,3 +1,4 @@
+import { registerWindow, draftDismiss } from '../../shared/dialogs/window-stack.js';
 import { createNamedSaveForm } from "../../shared/dialogs/named-save-form.js";
 import { editorState } from '../../app/state.js';
 import { nodeAt } from '../../graph/model.js';
@@ -54,22 +55,19 @@ export function openScriptEditor(node) {
     return true;
   }
   function close() {
-    document.removeEventListener('keydown', onKey, true);
+    releaseWindow();
     overlay.remove();
     launcher?.focus?.();
   }
-  function onKey(event) {
-    if (event.key === 'Escape' && !document.querySelector('dialog[open]') && document.getElementById('hannes-library-modal')?.hidden) {
-      event.stopPropagation();
-      close();
-    }
-  }
+  const dirty = () => source.value !== (node.parameters.source ?? 'return height;');
+  const dismissWindow = draftDismiss(dirty, close);
+  let releaseWindow;
   const saveForm = createNamedSaveForm({name:node.title || 'My Script', accessibleLabel:'Script name', maxLength:80, description:'',
     onSave:values=>{ if (!valid()) throw Error('Script target changed. Reopen the editor.'); return saveScript(node, source.value, values); },
-    onLoad:()=>{ if (valid()) openScriptLibrary(node, source, () => { status.textContent = 'Source loaded. Apply to update terrain.'; },
+    onLoad:()=>{ if (valid()) openScriptLibrary(node, source, () => { status.textContent = 'Source loaded. Update Source to update terrain.'; },
       entry=>{saveForm.setValues({name:entry.title,description:entry.description});saveForm.setStatus(`Loaded “${entry.title}”.`);}); }
   });
-  const dismiss = button('×', close);
+  const dismiss = button('×', dismissWindow);
   dismiss.className = 'material-studio-close';
   dismiss.setAttribute('aria-label', 'Close Script Editor');
   header.append(title, subtitle, dismiss);
@@ -103,13 +101,13 @@ export function openScriptEditor(node) {
   layout.append(code, controls);
   const footer = document.createElement('footer');
   footer.className = 'hannes-dialog-actions studio-dialog-actions';
-  status.textContent = 'Source changes require Apply. Port and parameter edits apply immediately.';
-  const apply = button('Apply', applySource);
+  status.textContent = 'Use Update Source to apply code changes. Port and parameter edits apply immediately.';
+  const apply = button('Update Source', applySource);
   apply.className = 'hannes-action-primary';
-  footer.append(status, button('Close', close), apply);
+  footer.append(status, button('Close', dismissWindow), apply);
   dialog.append(header, layout, footer);
   overlay.append(dialog);
   document.body.append(overlay);
-  document.addEventListener('keydown', onKey, true);
+  releaseWindow = registerWindow(overlay, dismissWindow, {launcher, dirty});
   source.focus();
 }

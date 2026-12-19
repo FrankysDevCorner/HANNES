@@ -1,3 +1,4 @@
+import { registerWindow, draftDismiss } from '../../../shared/dialogs/window-stack.js';
 import { restoreChoiceListScroll } from '../../../shared/dialogs/choice-list-scroll.js';
 import { confirmAssetOverwrite } from '../../../assets/dialogs/confirm-asset-overwrite.js';
 import { createNamedSaveForm } from "../../../shared/dialogs/named-save-form.js";
@@ -25,6 +26,8 @@ export function openMaterialStudio(node) {
   const initialLayers = structuredClone(materialLayers(node));
   let draftLayers = structuredClone(initialLayers.length ? initialLayers : DEFAULT_MATERIAL_LAYERS);
   const current = () => draftLayers;
+  const baseline = JSON.stringify(draftLayers);
+  const dirty = () => JSON.stringify(draftLayers) !== baseline;
   let selected = 0;
   let inspectorTab = "surface", previewMode = "sphere";
   let assetPanel = null, assetPanelMode = null;
@@ -88,17 +91,12 @@ export function openMaterialStudio(node) {
     try {
       localStorage.setItem(sizeKey, JSON.stringify({ width: dialog.offsetWidth, height: dialog.offsetHeight }));
     } catch { }
-    document.removeEventListener("keydown", onKey, true);
+    releaseWindow();
     overlay.remove();
     launcher?.focus?.();
   };
-  const onKey = (e) => {
-    if (e.key === "Escape" && !document.querySelector("dialog[open]") && $("hannes-library-modal")?.hidden) close();
-  };
-  document.addEventListener("keydown", onKey, true);
-  overlay.addEventListener("pointerdown", (e) => {
-    if (e.target === overlay) close();
-  });
+  const dismissWindow = draftDismiss(dirty, close);
+  const releaseWindow = registerWindow(overlay, dismissWindow, {launcher, dirty});
   const saveLayers = (layers) => {
     draftLayers = layers;
     render();
@@ -188,7 +186,7 @@ export function openMaterialStudio(node) {
     dismiss.textContent = "×";
     dismiss.setAttribute("aria-label", "Close Material Studio");
     dismiss.title = "Close";
-    dismiss.onclick = close;
+    dismiss.onclick = dismissWindow;
     header.append(title, dismiss);
     dialog.append(header);
     const layout = document.createElement("div");
@@ -199,7 +197,7 @@ export function openMaterialStudio(node) {
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.textContent = "Cancel";
-    cancel.onclick = close;
+    cancel.onclick = dismissWindow;
     const applyButton = document.createElement("button");
     applyButton.type = "button";
     applyButton.className = "hannes-action-primary";

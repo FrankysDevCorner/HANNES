@@ -273,3 +273,11 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 #assets-library-actions { flex-wrap:wrap; min-width:0; }
 #assets-library-actions > button { white-space:nowrap; }
 #assets-add-status { margin:0; min-width:0; overflow-wrap:anywhere; color:#b6dfc3; }
+
+/* Window-local feedback remains visible even when the graph status is covered. */
+.hannes-window-feedback {
+  flex: 0 0 auto; margin: 4px 12px 6px; padding: 8px 10px;
+  border: 1px solid #526b7e; border-radius: 4px; background: #223443;
+  color: #e4edf4; overflow-wrap: anywhere;
+}
+.hannes-window-feedback.error { background: #472b33; border-color: #9c545a; color: #ffd0d0; }

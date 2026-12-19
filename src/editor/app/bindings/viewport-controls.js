@@ -16,6 +16,18 @@ import { updateGroupButton } from "../../groups/group-navigation.js";
 import { $, minimap, nodesLayer, positions, selection, stage, editorState } from "../state.js";
 
 export function bindViewportControls() {
+  stage.tabIndex = -1;
+  stage.addEventListener('pointerdown', event => {
+    if (event.button !== 0 && event.button !== 1) return;
+    if (event.target.closest('input,textarea,select,button,[contenteditable],a')) return;
+    stage.focus({preventScroll:true});
+  }, true);
+  document.addEventListener('hannes:reset-workspace', () => {
+    for (const id of ['toggle-frames','toggle-minimap']) {
+      $(id).checked = true;
+      $(id).dispatchEvent(new Event('change', {bubbles:true}));
+    }
+  });
   window.addEventListener("resize", drawWires);
   document.addEventListener("hannes:ui-scale-changed", () => requestAnimationFrame(() => drawWires()));
   $("toggle-frames").onchange = (e) => {

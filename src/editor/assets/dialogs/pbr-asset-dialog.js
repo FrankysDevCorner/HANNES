@@ -1,3 +1,4 @@
+import { protectNativeDraft } from '../../shared/dialogs/window-stack.js';
 import { confirmAssetOverwrite } from './confirm-asset-overwrite.js';
 import { addWindowClose } from '../../shared/dialogs/window-close.js';
 import { pbrDisplayChannels, pbrChannelLabel } from '../pbr-channel-labels.js';
@@ -8,6 +9,7 @@ const el = (tag, text) => {
   return e;
 };
 export async function editPbr(db, previous = null, draft = null) {
+  const launcher = document.activeElement;
   const images = (await db.list()).filter(a => a.kind === 'texture');
   const dialog = el('dialog');
   dialog.className = 'asset-detail pbr-editor';
@@ -72,7 +74,9 @@ export async function editPbr(db, previous = null, draft = null) {
   const cancel = el('button', 'Cancel'), save = el('button', 'Save PBR Set');
   cancel.type = 'button';
   save.type = 'submit';
-  cancel.onclick = () => dialog.close();
+  const snapshot = () => JSON.stringify([name.value, category.value, tags.value, channels, convention.value]);
+  const baseline = snapshot();
+  cancel.onclick = protectNativeDraft(dialog, () => snapshot() !== baseline || (!previous && !!draft), {busy:()=>busy, launcher});
   const actions = el('footer');
   actions.className = 'hannes-dialog-actions';
   save.className = 'hannes-action-primary';
@@ -90,9 +94,6 @@ export async function editPbr(db, previous = null, draft = null) {
       dialog.remove();
       resolve(result);
     }, { once: true });
-    dialog.addEventListener('cancel', e => {
-      if (busy) e.preventDefault();
-    });
     dialog.addEventListener('keydown', e => e.stopPropagation());
     form.onsubmit = async e => {
       e.preventDefault();

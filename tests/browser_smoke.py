@@ -12,6 +12,386 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(os.environ.get("HANNES_DISTRIBUTION_ROOT", Path(__file__).resolve().parents[1])).resolve()
 
 class BrowserSmoke(unittest.TestCase):
+    def test_polish_modal_escape_focus_and_project_guard(self):
+        p=self.page
+        search=p.locator('#node-palette-search')
+        search.fill('noise')
+        search.press('Enter')
+        node=p.locator('#nodes-layer > .graph-node').first
+        expect(node).to_be_visible()
+        search.fill('terrain')
+        node.locator('.node-head').click()
+        expect(p.locator('#graph-stage')).to_be_focused()
+        p.keyboard.press('Backspace')
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(0)
+        expect(search).to_have_value('terrain')
+        p.click('#undo-action')
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(1)
+        p.click('#maximize-editor')
+        p.click('#toggle-node-palette')
+        library=p.locator('#hannes-library-modal')
+        expect(library).to_be_visible()
+        # A text-selection drag that ends outside the library is not a backdrop click.
+        field=library.locator('#hannes-library-search')
+        field.fill('test')
+        bounds=field.bounding_box()
+        p.mouse.move(bounds['x']+8,bounds['y']+bounds['height']/2)
+        p.mouse.down()
+        p.mouse.move(2,2,steps=5)
+        p.mouse.up()
+        expect(library).to_be_visible()
+        p.evaluate("async()=>{const {openTemplateDialog}=await import('/src/editor/library/dialogs/custom-node-dialog.js');openTemplateDialog()}")
+        custom=p.locator('#hannes-template-modal')
+        expect(custom).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(custom).to_be_hidden()
+        expect(library).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(library).to_be_hidden()
+        expect(p.locator('main')).to_have_class(__import__('re').compile('editor-maximized'))
+        expect(p.locator('#toggle-node-palette')).to_be_focused()
+        p.keyboard.press('Escape')
+        expect(p.locator('main')).not_to_have_class(__import__('re').compile('editor-maximized'))
+        self.assertTrue(p.evaluate("()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"))
+        source=ROOT/'projects/prototypes/settlement-layout/HANNES-Settlement-Layout-Example.json'
+        p.set_input_files('#project-file',str(source))
+        confirm=p.get_by_role('dialog',name='Replace project')
+        confirm.get_by_role('button',name='Cancel',exact=True).click()
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(1)
+        expect(p.locator('#undo-action')).to_be_enabled()
+        p.set_input_files('#project-file',str(source))
+        confirm.get_by_role('button',name='Replace',exact=True).click()
+        expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
+        expect(p.locator('#undo-action')).to_be_disabled()
+        self.assertTrue(p.evaluate("()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"))
+
+    def test_polish_save_focused_parameter(self):
+        p=self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{const {createNode}=await import('/src/editor/graph/model.js');
+            const {select}=await import('/src/editor/graph/selection.js'); select(createNode('noise',100,100));}""")
+        seed=p.locator('#inspector-field-seed')
+        seed.fill('204')
+        seed.press('Tab')
+        # Dispatch the shortcut within the very same input event, before any
+        # idle/debounce commit can run. This reproduces the R1 race reliably.
+        seed.evaluate("""el=>el.addEventListener('input',()=>el.dispatchEvent(
+            new KeyboardEvent('keydown',{key:'s',ctrlKey:true,bubbles:true,cancelable:true})),{once:true})""")
+        with p.expect_download(timeout=60000) as downloaded:
+            seed.fill('777')
+        project=json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+        self.assertEqual(project['graph']['nodes'][0]['parameters']['seed'],777)
+        expect(seed).to_be_focused()
+        seed.fill('778')
+        with p.expect_download(timeout=60000) as downloaded:
+            p.keyboard.press('Control+s')
+        project=json.loads(downloaded.value.path().read_text(encoding='utf-8'))
+        self.assertEqual(project['graph']['nodes'][0]['parameters']['seed'],778)
+
+    def test_polish_escape_focused_studio_draft(self):
+        p=self.page
+        p.click('#quick-blank')
+        for node_type, launcher, title, label in [
+            ('height-material-layers','Open Material Studio','Material Studio','Name'),
+            ('biome-designer','Open Biome Studio','Biome Studio','Biome name'),
+        ]:
+            p.evaluate("""async type=>{const {createNode}=await import('/src/editor/graph/model.js');
+                const {select}=await import('/src/editor/graph/selection.js'); select(createNode(type,300,100));}""",node_type)
+            p.get_by_role('button',name=launcher,exact=True).click()
+            dialog=p.get_by_role('dialog',name=title,exact=True)
+            name=dialog.get_by_label(label,exact=True)
+            name.fill('Uncommitted terrain layer')
+            expect(name).to_be_focused()
+            p.keyboard.press('Escape')
+            warning=p.get_by_role('dialog',name='Discard changes?')
+            expect(warning).to_be_visible()
+            warning.get_by_role('button',name='Cancel',exact=True).click()
+            expect(dialog).to_be_visible()
+            expect(name).to_have_value('Uncommitted terrain layer')
+            expect(dialog.locator('.biome-choice-list')).to_contain_text('Uncommitted terrain layer')
+            p.keyboard.press('Control+s')
+            expect(dialog.locator('.hannes-window-feedback')).to_contain_text('Finish or close')
+            p.keyboard.press('Escape')
+            warning.get_by_role('button',name='Discard',exact=True).click()
+            expect(dialog).to_be_hidden()
+            p.get_by_role('button',name=launcher,exact=True).click()
+            expect(dialog.get_by_label(label,exact=True)).not_to_have_value('Uncommitted terrain layer')
+            p.keyboard.press('Escape')
+            expect(dialog).to_be_hidden()
+
+    def test_polish_library_search_and_error_feedback(self):
+        p=self.page
+        p.click('#toggle-node-palette')
+        library=p.locator('#hannes-library-modal')
+        category=library.locator('#hannes-library-category')
+        expect(category).to_have_value('Game Worlds')
+        search=library.locator('#hannes-library-search')
+        level=library.locator('#hannes-library-level')
+        level.select_option('Beginner')
+        search.fill('Emerald')
+        expect(category).to_have_value('')
+        expect(level).to_have_value('')
+        expect(library.locator('.library-entry').filter(has_text='Emerald')).not_to_have_count(0)
+        category.select_option('Mountains')
+        level.select_option('Intermediate')
+        search.fill('Emerald V')
+        expect(category).to_have_value('Mountains')
+        expect(level).to_have_value('Intermediate')
+        search.fill('')
+        expect(category).to_have_value('Mountains')
+        expect(level).to_have_value('Intermediate')
+        search.fill('Emerald')
+        expect(category).to_have_value('')
+        expect(level).to_have_value('')
+        p.click('#hannes-library-custom')
+        p.set_input_files('#library-file',{'name':'invalid.json','mimeType':'application/json','buffer':b'not JSON'})
+        expect(library.locator('.hannes-window-feedback')).to_contain_text('Library import failed')
+        expect(library.locator('.hannes-window-feedback')).to_be_visible()
+
+    def test_polish_visible_window_order(self):
+        p=self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{const {createNode}=await import('/src/editor/graph/model.js');
+            const {select}=await import('/src/editor/graph/selection.js'); select(createNode('height-material-layers',300,100));}""")
+        p.click('#node-handbook-open')
+        handbook=p.locator('#hannes-node-handbook')
+        expect(handbook).to_be_visible()
+        p.get_by_role('button',name='Open Material Studio',exact=True).click()
+        studio=p.get_by_role('dialog',name='Material Studio',exact=True)
+        expect(studio).to_be_visible()
+        # Verify the actual painted order, including an overlapping point.
+        self.assertTrue(handbook.evaluate("""el=>{
+          const a=el.getBoundingClientRect(), b=document.querySelector('.material-studio-dialog').getBoundingClientRect();
+          const left=Math.max(a.left,b.left),right=Math.min(a.right,b.right);
+          const top=Math.max(a.top,b.top),bottom=Math.min(a.bottom,b.bottom);
+          return right>left && bottom>top && el.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2));
+        }"""))
+        name=studio.get_by_label('Name',exact=True)
+        name.fill('Keep this draft')
+        p.keyboard.press('Escape')
+        expect(handbook).to_be_hidden()
+        expect(studio).to_be_visible()
+        expect(name).to_have_value('Keep this draft')
+        expect(name).to_be_focused()
+        p.keyboard.press('Escape')
+        confirm=p.get_by_role('dialog',name='Discard changes?')
+        expect(confirm).to_be_visible()
+        confirm.get_by_role('button',name='Cancel',exact=True).click()
+        expect(name).to_have_value('Keep this draft')
+        p.keyboard.press('Escape')
+        confirm.get_by_role('button',name='Discard',exact=True).click()
+        expect(studio).to_be_hidden()
+
+    def test_polish_group_default_name(self):
+        p=self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{const {createNode}=await import('/src/editor/graph/model.js');
+            const {select,toggleSelection}=await import('/src/editor/graph/selection.js');
+            const a=createNode('noise',100,100),b=createNode('noise',350,100); select(a); toggleSelection(b);}""")
+        node=p.locator('.graph-node.selected').first
+        node.dispatch_event('contextmenu',{'button':2,'clientX':430,'clientY':250})
+        p.locator('#node-context-menu [data-action-id="group.create"]').click()
+        dialog=p.get_by_role('dialog',name='Create Group')
+        expect(dialog.get_by_label('Name',exact=True)).to_have_value('Group 1')
+        dialog.get_by_role('button',name='Create',exact=True).click()
+        expect(dialog).to_be_hidden()
+        expect(p.locator('.graph-node')).to_have_count(1)
+        expect(p.locator('.graph-node')).to_contain_text('Group 1')
+
+    def test_polish_nonmodal_escape_and_focus(self):
+        p=self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{const {createNode}=await import('/src/editor/graph/model.js');
+            const {select}=await import('/src/editor/graph/selection.js'); select(createNode('noise',100,100));}""")
+        p.click('#maximize-editor')
+        main=p.locator('main')
+        node=p.locator('.graph-node[data-id]').first
+        node.dispatch_event('contextmenu',{'button':2,'clientX':400,'clientY':250})
+        menu=p.locator('#node-context-menu')
+        expect(menu).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(menu).to_be_hidden()
+        expect(main).to_have_class(__import__('re').compile('editor-maximized'))
+        node.dispatch_event('contextmenu',{'button':2,'clientX':400,'clientY':250})
+        menu.locator('[data-action-id="node.handbook"]').click()
+        handbook=p.locator('#hannes-node-handbook')
+        expect(handbook).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(handbook).to_be_hidden()
+        expect(main).to_have_class(__import__('re').compile('editor-maximized'))
+        expect(p.locator('#graph-stage')).to_be_focused()
+        p.keyboard.press('Escape')
+        expect(main).not_to_have_class(__import__('re').compile('editor-maximized'))
+        toolbar=p.locator('#node-handbook-open')
+        toolbar.click()
+        expect(handbook).to_be_visible()
+        toolbar.click()
+        expect(handbook).to_be_hidden()
+        expect(toolbar).to_be_focused()
+        toolbar.click()
+        # The reader is movable; slide it away from the node instead of
+        # bypassing hit testing with a forced click through the reader.
+        header=handbook.locator('header').bounding_box()
+        p.mouse.move(header['x']+30,header['y']+12)
+        p.mouse.down()
+        p.mouse.move(header['x']+650,header['y']+12,steps=8)
+        p.mouse.up()
+        node.locator('.node-head').click()
+        expect(handbook).to_be_visible()
+        p.keyboard.press('Delete')
+        expect(p.locator('.graph-node[data-id]')).to_have_count(0)
+        expect(handbook).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(handbook).to_be_hidden()
+
+    def test_polish_context_menu_window_order(self):
+        p=self.page
+        p.click('#quick-blank')
+        p.click('#maximize-editor')
+        p.click('#node-handbook-open')
+        handbook=p.locator('#hannes-node-handbook')
+        expect(handbook).to_be_visible()
+        menu=p.locator('#node-context-menu')
+        # Right-click an exposed part of the graph immediately left of the
+        # reader, so the resulting context menu overlaps the reader.
+        point=handbook.evaluate("""el=>{
+          const a=el.getBoundingClientRect(), stage=document.querySelector('#graph-stage');
+          for(let x=a.left-12;x>=a.left-100;x-=12) {
+            for(let y=a.top+60;y<a.bottom-60;y+=24) {
+              const hit=document.elementFromPoint(x,y);
+              if(stage.contains(hit) && !hit.closest('button,input,select')) return {x,y};
+            }
+          }
+          return null;
+        }""")
+        self.assertIsNotNone(point,'Expected an exposed area of the graph')
+        p.mouse.click(point['x'],point['y'],button='right')
+        expect(menu).to_be_visible()
+        self.assertTrue(menu.evaluate("""el=>{
+          const a=el.getBoundingClientRect(), b=document.querySelector('#hannes-node-handbook').getBoundingClientRect();
+          const left=Math.max(a.left,b.left),right=Math.min(a.right,b.right);
+          const top=Math.max(a.top,b.top),bottom=Math.min(a.bottom,b.bottom);
+          return right>left && bottom>top && el.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2));
+        }"""),'Context menu must be painted above the reader')
+        p.keyboard.press('Escape')
+        expect(menu).to_be_hidden()
+        expect(handbook).to_be_visible()
+        p.keyboard.press('Escape')
+        expect(handbook).to_be_hidden()
+        expect(p.locator('main')).to_have_class(__import__('re').compile('editor-maximized'))
+        # Keyboard activation does not produce the usual outside pointerdown.
+        p.mouse.click(point['x'],point['y'],button='right')
+        expect(menu).to_be_visible()
+        p.locator('#toggle-node-palette').press('Enter')
+        library=p.locator('#hannes-library-modal')
+        expect(library).to_be_visible()
+        expect(menu).to_be_hidden()
+        p.keyboard.press('Escape')
+        expect(library).to_be_hidden()
+        expect(menu).to_be_hidden()
+
+    def test_polish_native_escape_keydown_fallback(self):
+        p=self.page
+        p.click('#quick-blank')
+        p.click('#toggle-node-palette')
+        p.click('#hannes-library-assets')
+        p.get_by_role('button',name='Assemble PBR Set',exact=True).click()
+        dialog=p.get_by_role('dialog',name='PBR Asset Editor')
+        name=dialog.get_by_label('Material name',exact=True)
+        name.fill('Keep draft')
+        warning=p.get_by_role('dialog',name='Discard changes?')
+        # A composing or repeating key must not start a discard confirmation.
+        name.dispatch_event('keydown',{'key':'Escape','isComposing':True,'bubbles':True,'cancelable':True})
+        expect(warning).to_be_hidden()
+        name.dispatch_event('keydown',{'key':'Escape','repeat':True,'bubbles':True,'cancelable':True})
+        expect(warning).to_be_hidden()
+        # Synthetic keydown deliberately does not trigger native dialog cancel:
+        # this directly exercises the new fallback.
+        name.dispatch_event('keydown',{'key':'Escape','bubbles':True,'cancelable':True})
+        expect(warning).to_be_visible()
+        expect(warning).to_have_count(1)
+        p.keyboard.press('Escape')
+        expect(warning).to_be_hidden()
+        expect(dialog).to_be_visible()
+        expect(name).to_have_value('Keep draft')
+        expect(name).to_be_focused()
+        p.keyboard.press('Escape')
+        expect(warning).to_be_visible()
+        # A browser may deliver the next key before the asynchronous native
+        # close event. Exercise that ordering without depending on timing.
+        name.evaluate("""async field=>{
+          const warning=document.querySelector('dialog[open][aria-label="Discard changes?"]');
+          [...warning.querySelectorAll('button')].find(button=>button.textContent==='Cancel').click();
+          for(let i=0;i<8;i++) await Promise.resolve();
+          field.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+        }""")
+        expect(warning).to_be_visible()
+        warning.get_by_role('button',name='Discard',exact=True).click()
+        expect(dialog).to_be_hidden()
+        expect(p.locator('#hannes-library-modal')).to_be_visible()
+
+    def test_polish_native_asset_drafts(self):
+        p=self.page
+        p.click('#toggle-node-palette')
+        p.click('#hannes-library-assets')
+        for action,title,label in [('Assemble PBR Set','PBR Asset Editor','Material name'),
+                                   ('Generate Texture','Texture Generator','Name')]:
+            p.get_by_role('button',name=action,exact=True).click()
+            dialog=p.get_by_role('dialog',name=title,exact=True)
+            expect(dialog).to_be_visible()
+            dialog.get_by_label(label,exact=True).fill('Unsaved asset')
+            p.keyboard.press('Escape')
+            confirmation=p.get_by_role('dialog',name='Discard changes?')
+            expect(confirmation).to_be_visible()
+            confirmation.get_by_role('button',name='Cancel',exact=True).click()
+            expect(dialog.get_by_label(label,exact=True)).to_have_value('Unsaved asset')
+            p.keyboard.press('Escape')
+            confirmation.get_by_role('button',name='Discard',exact=True).click()
+            expect(dialog).to_be_hidden()
+            expect(p.locator('#hannes-library-modal')).to_be_visible()
+
+    def test_polish_appearance_and_wizard_focus(self):
+        p=self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{const {createNode}=await import('/src/editor/graph/model.js');
+            const {select}=await import('/src/editor/graph/selection.js'); select(createNode('noise',100,100));}""")
+        node=p.locator('.graph-node[data-id]').first
+        node.dispatch_event('contextmenu',{'button':2,'clientX':430,'clientY':250})
+        p.locator('#node-context-menu [data-action-id="node.appearance"]').click()
+        appearance=p.get_by_role('dialog',name='Node Appearance')
+        appearance.locator('.appearance-swatches button').last.click()
+        p.keyboard.press('Escape')
+        warning=p.get_by_role('dialog',name='Discard changes?')
+        expect(warning).to_be_visible()
+        warning.get_by_role('button',name='Cancel',exact=True).click()
+        expect(appearance.locator('input[name=custom]')).to_be_checked()
+        p.keyboard.press('Escape')
+        warning.get_by_role('button',name='Discard',exact=True).click()
+        expect(appearance).to_be_hidden()
+        project=p.locator('#project-actions-menu summary')
+        project.click()
+        expect(p.locator('#import-portable-project')).to_have_text('Open Portable Project')
+        p.click('#new-project')
+        wizard=p.get_by_role('dialog',name='Terrain Wizard')
+        expect(wizard).to_be_visible()
+        wizard.get_by_role('button',name='Empty project',exact=True).click()
+        replace=p.get_by_role('dialog',name='Replace graph')
+        expect(replace).to_be_visible()
+        replace.get_by_role('button',name='Cancel',exact=True).click()
+        expect(wizard).to_be_visible()
+        expect(p.locator('.graph-node[data-id]')).to_have_count(1)
+        wizard.get_by_role('button',name='Next',exact=True).click()
+        p.locator('#wizard-seed').fill('12345')
+        p.keyboard.press('Escape')
+        expect(warning).to_be_visible()
+        warning.get_by_role('button',name='Cancel',exact=True).click()
+        expect(p.locator('#wizard-seed')).to_have_value('12345')
+        p.keyboard.press('Escape')
+        warning.get_by_role('button',name='Discard',exact=True).click()
+        expect(wizard).to_be_hidden()
+        expect(project).to_be_focused()
+        expect(p.locator('.graph-node[data-id]')).to_have_count(1)
+
     def test_game_worlds_library_and_textured_glb(self):
         p = self.page
         p.click('#quick-blank')
@@ -83,7 +463,7 @@ class BrowserSmoke(unittest.TestCase):
         p.click('#quick-blank')
         for node_type, launcher, title, item, count in [
             ('height-material-layers','Open Material Studio','Material Studio','layer',20),
-            ('biome-designer','Open Biome Editor','Biome Studio','biome',8),
+            ('biome-designer','Open Biome Studio','Biome Studio','biome',8),
         ]:
             p.evaluate("""async type=>{
               const {createNode}=await import('/src/editor/graph/model.js');
@@ -131,6 +511,8 @@ class BrowserSmoke(unittest.TestCase):
             add.click()
             expect(listing.locator('button')).to_have_count(count)
             dialog.get_by_role('button',name='Cancel',exact=True).click()
+            p.get_by_role('dialog',name='Discard changes?').get_by_role('button',name='Discard',exact=True).click()
+            expect(dialog).to_be_hidden()
             p.set_viewport_size({'width':1280,'height':600})
 
     def test_material_studio_layer_workflow(self):
@@ -319,6 +701,11 @@ class BrowserSmoke(unittest.TestCase):
         self.assertEqual(after[0]['layers'][0]['name'],'Updated Sand')
         d.get_by_label('Name',exact=True).fill('Uncommitted')
         d.get_by_role('button',name='Cancel',exact=True).click()
+        warning=p.get_by_role('dialog',name='Discard changes?')
+        warning.get_by_role('button',name='Cancel',exact=True).click()
+        expect(d.get_by_label('Name',exact=True)).to_have_value('Uncommitted')
+        d.get_by_role('button',name='Cancel',exact=True).click()
+        warning.get_by_role('button',name='Discard',exact=True).click()
         self.assertEqual(p.evaluate("()=>materialTarget().parameters.layers[0].name"),'Sand')
         launch.click()
         # At a narrow viewport the workspace stacks without horizontal overflow
@@ -916,7 +1303,7 @@ class BrowserSmoke(unittest.TestCase):
             await db.saveCollection({id:'collection:rock',name:'Rock collection',assetIds:[result.asset.id]});
           }finally{db.close();}
         }""")
-        launch=p.get_by_role('button',name='Open Biome Editor')
+        launch=p.get_by_role('button',name='Open Biome Studio')
         launch.click()
         dialog=p.get_by_role('dialog',name='Biome Studio')
         dialog.get_by_label('Distribution mode').select_option('everywhere')
@@ -1021,7 +1408,7 @@ class BrowserSmoke(unittest.TestCase):
             select(id);
           };
         }""")
-        launch = p.get_by_role('button',name='Open Biome Editor')
+        launch = p.get_by_role('button',name='Open Biome Studio')
         launch.click()
         dialog = p.get_by_role('dialog',name='Biome Studio')
         preview = dialog.get_by_role('img',name='Connected terrain preview')
@@ -1706,7 +2093,7 @@ class BrowserSmoke(unittest.TestCase):
 
     def test_snapshot_retention_and_export(self):
         p = self.page
-        confirm = 'dialog[open] button[type=submit]'
+        confirm = 'dialog.library-form-dialog[open] button[type=submit]'
         def create(name):
             p.fill('#snapshot-name', name)
             p.click('#snapshot-create')
@@ -1762,6 +2149,7 @@ class BrowserSmoke(unittest.TestCase):
         p.click('#redo-action')
         expect(badge).to_have_text('0')
         p.set_input_files('#project-file',str(path))
+        p.get_by_role('dialog',name='Replace project').get_by_role('button',name='Replace',exact=True).click()
         expect(badge).to_have_text('1')
         settings()
         expect(p.locator('#project-terrain-resolution')).to_have_value('512')
@@ -1932,7 +2320,7 @@ class BrowserSmoke(unittest.TestCase):
         self.assertGreater(settings.evaluate('el=>el.scrollTop'),0)
         self.assertEqual(source.bounding_box(),before)
         expect(source).to_be_in_viewport()
-        expect(d.get_by_role('button',name='Apply',exact=True)).to_be_in_viewport()
+        expect(d.get_by_role('button',name='Update Source',exact=True)).to_be_in_viewport()
         self.assertEqual(d.locator('.script-editor-layout').evaluate('el=>el.scrollTop'),0)
         settings.evaluate('el=>el.scrollTop=0')
         # Remove the temporary cards so the existing source-save workflow remains unchanged.
@@ -1966,7 +2354,12 @@ class BrowserSmoke(unittest.TestCase):
         d.get_by_role('button',name='Save',exact=True).click()
         expect(d.locator('.named-save-status')).to_contain_text('Saved')
         self.assertEqual(p.evaluate("""async()=>{const {readScripts}=await import('/src/editor/library/script-library.js');return readScripts(localStorage).map(s=>[s.title,s.source]);}"""),[['Saved Gradient','return x;'],['Second Gradient','return x;']])
+        p.keyboard.press('Escape')
+        warning=p.get_by_role('dialog',name='Discard changes?')
+        warning.get_by_role('button',name='Cancel',exact=True).click()
+        expect(source).to_have_value('return x;')
         d.get_by_role('button',name='Close',exact=True).click()
+        warning.get_by_role('button',name='Discard',exact=True).click()
         expect(d).to_be_hidden()
 
     def test_preset_and_learning(self):
@@ -2135,10 +2528,9 @@ class BrowserSmoke(unittest.TestCase):
         p.click('#project-actions-menu summary')
         p.click('#new-project')
         wizard.get_by_role('button',name='Empty project',exact=True).click()
-        p.locator('dialog[open]').get_by_role('button',name='Cancel',exact=True).click()
+        p.get_by_role('dialog',name='Replace graph').get_by_role('button',name='Cancel',exact=True).click()
+        expect(wizard).to_be_visible()
         expect(p.locator('#nodes-layer > .graph-node')).to_have_count(5)
-        p.click('#project-actions-menu summary')
-        p.click('#new-project')
         wizard.get_by_role('button',name='Next',exact=True).click()
         p.keyboard.press('Escape')
         expect(wizard).to_be_hidden()

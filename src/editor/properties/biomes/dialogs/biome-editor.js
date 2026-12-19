@@ -1,3 +1,4 @@
+import { registerWindow, draftDismiss } from '../../../shared/dialogs/window-stack.js';
 import { restoreChoiceListScroll } from '../../../shared/dialogs/choice-list-scroll.js';
 import { confirmAssetOverwrite } from '../../../assets/dialogs/confirm-asset-overwrite.js';
 import { createNamedSaveForm } from "../../../shared/dialogs/named-save-form.js";
@@ -24,6 +25,7 @@ import { visibleGraph } from "../../../groups/group-navigation.js";
 import { execute as calculateBiomes, biomeConfig, MAX_BIOMES } from "../../../../engine/nodes/masks/biome-designer/implementation.js";
 
 export function openBiomeEditor(node) {
+  const launcher = document.activeElement;
   let biomes = biomeConfig(node.parameters).map((b, i) => ({ ...node.parameters.biomes?.[i], ...b }));
   let selected = 0, biomeTab = "distribution", editingBase = false;
   const connectedPorts = new Set(visibleGraph().connections.filter(c => c.to.node === node.id).map(c => c.to.input));
@@ -269,17 +271,14 @@ export function openBiomeEditor(node) {
   dialog.setAttribute("aria-modal", "true");
   dialog.setAttribute("aria-label", "Biome Studio");
   overlay.append(dialog);
+  const baseline = JSON.stringify([biomes, softness, background]);
+  const dirty = () => JSON.stringify([biomes, softness, background]) !== baseline;
+  let releaseWindow;
   const close = () => {
-    document.removeEventListener("keydown", onKey);
+    releaseWindow();
     overlay.remove();
   };
-  const onKey = e => {
-    if (e.key === "Escape" && !document.querySelector("dialog[open]") && document.getElementById("hannes-library-modal")?.hidden) close();
-  };
-  document.addEventListener("keydown", onKey);
-  overlay.addEventListener("pointerdown", e => {
-    if (e.target === overlay) close();
-  });
+  const dismissWindow = draftDismiss(dirty, close);
   const save = async () => {
     try {
       biomeConfig({ biomes });
@@ -570,7 +569,7 @@ export function openBiomeEditor(node) {
     fields.append(assetPanel);
     layout.append(sidebar, preview, fields);
     const footer = element("div", "hannes-dialog-actions studio-dialog-actions");
-    const cancel = action("Cancel", close);
+    const cancel = action("Cancel", dismissWindow);
     const apply = action("Apply", save, "hannes-action-primary");
     addWindowClose(header, cancel);
     footer.append(cancel, apply);
@@ -584,6 +583,8 @@ export function openBiomeEditor(node) {
     updatePreview();
   }
   document.body.append(overlay);
+  releaseWindow = registerWindow(overlay, dismissWindow, {launcher, dirty});
   draw();
+  dialog.querySelector(".hannes-window-close")?.focus();
   void renderAssets(assetPanel, "", { compact: true, selectionOnly: true, includePbr: true, captureSelection: () => captureTarget(), selectedId });
 }

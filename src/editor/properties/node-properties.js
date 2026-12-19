@@ -85,7 +85,7 @@ export function renderNodeProperties(id, pane) {
         renderBiomeControls(node, pane);
         const button = document.createElement("button");
         button.className = "material-studio-launch";
-        button.textContent = "Open Biome Editor";
+        button.textContent = "Open Biome Studio";
         button.onclick = () => openBiomeEditor(node);
         pane.append(button);
     }

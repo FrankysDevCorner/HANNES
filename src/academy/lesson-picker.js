@@ -1,3 +1,4 @@
+import { registerWindow } from '../editor/shared/dialogs/window-stack.js';
 /** Compact, keyboard-accessible lesson selection with an in-app scrollbar. */
 import { clientToLayout } from '../shared/ui-scale.js';
 
@@ -51,14 +52,18 @@ export function createLessonPicker(root, lessons, selectLesson) {
     options[i]?.focus({ preventScroll: true });
     options[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
+  let releaseWindow = null;
   function close(focus = false) {
     if (menu.hidden) return;
+    releaseWindow?.(focus);
+    releaseWindow = null;
     menu.hidden = true;
     button.setAttribute('aria-expanded', 'false');
     if (focus) button.focus({ preventScroll: true });
   }
   function open() {
     sizeMenu();
+    if (menu.hidden) releaseWindow = registerWindow(menu, () => close(true), {blocking:false, launcher:button});
     menu.hidden = false;
     button.setAttribute('aria-expanded', 'true');
     focusOption(selected);

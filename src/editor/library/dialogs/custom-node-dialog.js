@@ -1,3 +1,4 @@
+import { registerWindow, draftDismiss } from '../../shared/dialogs/window-stack.js';
 import { $, editorState, positions, groupLayouts } from "../../app/state.js";
 import { nodeAt, setMessage } from "../../graph/model.js";
 import { render } from "../../graph/node-view.js";
@@ -8,7 +9,13 @@ import { reviseLibraryEntry } from "../identity.js";
 import { persistLibrary } from "../library-store.js";
 import { customNodeCategory, customNodeVisible, makeLibraryEntry, validateLibraryEntry } from "../library.js";
 
-let pendingGroupId = null;
+let pendingGroupId = null, releaseTemplateWindow, baseline;
+const draftValues = () => JSON.stringify(["name","description","mode","category","visible"].map(key => {
+  const field = $("hannes-template-" + key);
+  return field.type === "checkbox" ? field.checked : field.value;
+}));
+const dirty = () => baseline !== draftValues();
+const dismiss = draftDismiss(dirty, closeTemplateDialog);
 
 export function openTemplateDialog(index = null, groupId = null) {
   pendingGroupId = groupId;
@@ -26,11 +33,15 @@ export function openTemplateDialog(index = null, groupId = null) {
   $("hannes-template-mode").closest("label").hidden = Boolean(groupId);
   $("hannes-template-category").value = customNodeCategory(entry);
   $("hannes-template-visible").checked = customNodeVisible(entry);
+  baseline = draftValues();
+  releaseTemplateWindow = registerWindow($("hannes-template-modal"), dismiss, {dirty});
   $("hannes-template-modal").hidden = false;
   $("hannes-template-name").focus();
 }
 
 export function closeTemplateDialog() {
+  releaseTemplateWindow?.();
+  releaseTemplateWindow = null;
   $("hannes-template-modal").hidden = true;
   editorState.editingTemplateIndex = null;
   pendingGroupId = null;
@@ -43,11 +54,8 @@ export function saveSelectedGroupToLibrary() {
 }
 
 export function bindCustomNodeDialog(openLibrary) {
-  $("hannes-template-close").onclick = closeTemplateDialog;
-  $("hannes-template-cancel").onclick = closeTemplateDialog;
-  $("hannes-template-modal").addEventListener("click", (event) => {
-    if (event.target === $("hannes-template-modal")) closeTemplateDialog();
-  });
+  $("hannes-template-close").onclick = dismiss;
+  $("hannes-template-cancel").onclick = dismiss;
   $("hannes-template-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const name = $("hannes-template-name").value.trim();
@@ -111,10 +119,5 @@ export function bindCustomNodeDialog(openLibrary) {
       setMessage(`Custom node save failed: ${error.message}`, true);
     }
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !$("hannes-template-modal").hidden) {
-      closeTemplateDialog();
-      event.stopPropagation();
-    }
-  });
+
 }

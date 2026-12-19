@@ -58,19 +58,32 @@ export function libraryDialog(title, fields = [], action = 'Save', message = '')
         const cancel = document.createElement('button');
         cancel.type = 'button';
         cancel.textContent = 'Cancel';
-        if (!fields.length) cancel.autofocus = true;
-        cancel.onclick = () => dialog.close();
+        if (!fields.length && action !== "OK") cancel.autofocus = true;
+        cancel.onclick = () => close();
         addWindowClose(header, cancel);
         const save = document.createElement('button');
         save.type = 'submit';
         save.textContent = action;
-        save.className = /^(delete|remove)$/i.test(action) ? 'hannes-action-danger' : 'hannes-action-primary';
-        actions.append(cancel, save);
+        if (!fields.length && action === "OK") save.autofocus = true;
+        save.className = /^(delete|remove|discard|reset|replace|restore|replace source)$/i.test(action) ? 'hannes-action-danger' : 'hannes-action-primary';
+        if (!(fields.length === 0 && action === "OK")) actions.append(cancel);
+        actions.append(save);
         form.append(actions);
         dialog.append(header, form);
-        let result = null;
-        form.onsubmit = e => { e.preventDefault(); result = Object.fromEntries(Object.entries(controls).map(([k, v]) => [k, v.value.trim()])); dialog.close(); };
-        dialog.addEventListener('close', () => { dialog.remove(); resolve(result); }, { once: true });
+        let result = null, settled = false;
+        const settle = () => {
+            if (settled) return;
+            settled = true;
+            dialog.remove();
+            resolve(result);
+        };
+        // Explicit actions have completed as soon as the modal closes. Do
+        // not wait for the queued native close event: the next Escape may
+        // reach the underlying draft before that event clears its guard.
+        const close = () => { dialog.close(); settle(); };
+        form.onsubmit = e => { e.preventDefault(); result = Object.fromEntries(Object.entries(controls).map(([k, v]) => [k, v.value.trim()])); close(); };
+        dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
+        dialog.addEventListener('close', settle, { once: true });
         dialog.addEventListener('keydown', e => e.stopPropagation());
         document.body.append(dialog);
         try { dialog.showModal(); } catch (error) { dialog.remove(); throw error; }

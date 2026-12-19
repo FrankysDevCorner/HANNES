@@ -1,3 +1,4 @@
+import { registerWindow, draftDismiss } from '../../../shared/dialogs/window-stack.js';
 import { libraryConfirm, libraryDialog } from '../../../shared/dialogs/form-dialog.js';
 import { addWindowClose } from '../../../shared/dialogs/window-close.js';
 import { planWorldInputMigration, disconnectedWorldTiles } from "../../../../engine/core/dynamic-inputs.js";
@@ -30,15 +31,13 @@ export function openWorldStudio(initialNode) {
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-label', 'World Studio');
     const header = make('header', 'material-studio-header'), closeButton = make('button', '', 'Cancel');
-    const close = () => { document.removeEventListener('keydown', onKey, true); overlay.remove(); launcher?.focus(); };
-    const onKey = e => { if (document.querySelector("dialog[open]")) return; if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        close();
-    }
-    else if (e.ctrlKey || e.metaKey || !dialog.contains(e.target))
-        e.stopImmediatePropagation(); };
-    closeButton.onclick = close;
+    let releaseWindow;
+    const close = () => { releaseWindow(); overlay.remove(); };
+    let initialDraft;
+    const draftSnapshot = () => JSON.stringify([resolution.value, tileSize.value, blend.value, layout, settingsSnapshot()]);
+    const dirty = () => initialDraft !== undefined && draftSnapshot() !== initialDraft;
+    const dismissWindow = draftDismiss(dirty, close);
+    closeButton.onclick = dismissWindow;
     const worldSummary = make('span', 'world-studio-summary');
     header.append(make('strong', '', 'World Studio'), worldSummary);
     if (!editorState.activeGroupId && !Array.isArray(initialNode.parameters.worldInputs)) {
@@ -357,7 +356,7 @@ export function openWorldStudio(initialNode) {
     let initialSettings;
     const settingsSnapshot = () => serializeStudioSettings(regionCount.value, randomEntries, savedRules);
     regionCount.oninput = update;
-    function load(id) { node = graph.nodes.find(n => n.type === 'world' && n.id === id) || null; resolution.value = node?.parameters.worldResolution ?? '4096'; tileSize.value = String(Number(resolution.value) / Number(node?.parameters.worldGrid ?? '8')); blend.value = node?.parameters.worldBlend ?? 20; blendRange.sync(); layout = readWorldLayout(node?.parameters.worldLayout); undo = []; erasing = false; regionCount.value = readStudioSettings(node?.parameters.worldStudioSettings).regionCount; refreshLibrary(); initialSettings = settingsSnapshot(); update(); }
+    function load(id) { node = graph.nodes.find(n => n.type === 'world' && n.id === id) || null; resolution.value = node?.parameters.worldResolution ?? '4096'; tileSize.value = String(Number(resolution.value) / Number(node?.parameters.worldGrid ?? '8')); blend.value = node?.parameters.worldBlend ?? 20; blendRange.sync(); layout = readWorldLayout(node?.parameters.worldLayout); undo = []; erasing = false; regionCount.value = readStudioSettings(node?.parameters.worldStudioSettings).regionCount; refreshLibrary(); initialSettings = settingsSnapshot(); update(); initialDraft = draftSnapshot(); }
     resolution.onchange = tileSize.onchange = update;
     apply.onclick = async () => { if (!node || !graph.nodes.includes(node))
         return; worldDimensions(resolution.value, grid.value); if (!regionCount.reportValidity())
@@ -396,7 +395,7 @@ export function openWorldStudio(initialNode) {
     dialog.append(header, body, footer);
     overlay.append(dialog);
     document.body.append(overlay);
-    document.addEventListener('keydown', onKey, true);
+    releaseWindow = registerWindow(overlay, dismissWindow, {launcher, dirty});
     load(initialNode.id);
     closeButton.focus();
 }

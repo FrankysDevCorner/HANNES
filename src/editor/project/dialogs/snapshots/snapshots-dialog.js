@@ -1,3 +1,4 @@
+import { registerWindow } from '../../../shared/dialogs/window-stack.js';
 import { libraryConfirm } from "../../../shared/dialogs/form-dialog.js";
 import { compareSnapshots, comparisons, thumbnailFor } from "./compare.js";
 import { setMessage } from "../../../graph/model.js";
@@ -23,12 +24,13 @@ function button(label, click, className = "") {
 export function bindSnapshotsDialog(currentProject, applyLoadedProject, settings, downloadProject) {
   const modal = $("snapshot-modal"), form = $("snapshot-form"), list = $("snapshot-list");
   const selected = new Set();
-  let cleaning = false;
+  let cleaning = false, releaseWindow;
   const status = text => { $("snapshot-status").textContent = text; };
   const clean = $("snapshot-clean"), del = $("snapshot-delete"), compare = $("compare-snapshots");
   compare.onclick = compareSnapshots;
   setProjectSnapshots(editorState.snapshots);
   $("snapshots-action").onclick = () => {
+    releaseWindow = registerWindow(modal, () => { if (cleaning) clean.click(); else $("snapshot-close").click(); });
     modal.hidden = false;
     cleaning = false;
     selected.clear();
@@ -38,6 +40,8 @@ export function bindSnapshotsDialog(currentProject, applyLoadedProject, settings
     $("snapshot-name").focus();
   };
   $("snapshot-close").onclick = () => {
+    releaseWindow?.();
+    releaseWindow = null;
     modal.hidden = true;
     selected.clear();
     $("snapshots-action").focus();
@@ -46,14 +50,11 @@ export function bindSnapshotsDialog(currentProject, applyLoadedProject, settings
     form.reset();
     selected.clear();
     list.replaceChildren();
+    releaseWindow?.();
+    releaseWindow = null;
     modal.hidden = true;
   });
-  document.addEventListener("keydown", e => {
-    if (!document.querySelector("dialog[open]") && e.key === "Escape" && !modal.hidden) {
-      if (cleaning) clean.click();
-      else $("snapshot-close").click();
-    }
-  });
+
   function commit(items, message) {
     setProjectSnapshots(items);
     document.dispatchEvent(new Event("hannes:edited"));
@@ -198,7 +199,9 @@ export function bindSnapshotsDialog(currentProject, applyLoadedProject, settings
         const before = captureHistory();
         applyLoadedProject(loaded);
         commitHistory(before);
-        modal.hidden = true;
+        releaseWindow?.();
+    releaseWindow = null;
+    modal.hidden = true;
         setMessage("Snapshot restored: "+entry.name);
       } catch (error) { status(error.message); }
     });
