@@ -1,4 +1,4 @@
-# HANNES 1.9.2 — User Guide
+# HANNES 1.9.3 — User Guide
 
 **Development · English interface**
 
@@ -186,7 +186,7 @@ ZIP exports contain a `manifest.json` describing the category, asset type and ex
 
 ## 6. Save and transfer
 
-HANNES 1.9.2 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5, 1.5.6, 1.6.0, 1.7.0, 1.7.1, 1.8.0, 1.9.0 and 1.9.1. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
+HANNES 1.9.3 Stable opens format 3 projects, including files from previews R7 through R9 as well as HANNES 1.5.0, its release candidates, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.5, 1.5.6, 1.6.0, 1.7.0, 1.7.1, 1.8.0, 1.9.0, 1.9.1 and 1.9.2. Older files and earlier recovery sessions remain separate. Use the original build to open an older file.
 
 ### Snapshots and comparison
 
@@ -223,6 +223,10 @@ Each script has a time budget of two seconds through 1024 × 1024 pixels. For la
 The initial workspace is deliberately small: Graph left, 3D View above Properties on the right, and analysis panels hidden. Drag dividers to change the split. The **Float** icon (↗) detaches a panel; drag its title to move it and its edges to resize it. The **Dock** icon (↙) restores its docked position, or drag the Dock control to a highlighted dock zone. The **Expand** icon enlarges a panel; the **Restore** icon or Escape restores it. Hover over the icon for its action. **Workspace → Reset layout** restores the factory arrangement without resetting the project.
 
 Open **Project → HANNES Settings** to adjust the UI scale (80%, 90%, 100%), performance cache budget and Hannes. Browser zoom should normally stay at 100%. Hannes starts visible and quiet, with walking and voice off. The Handbook is independent of these preferences.
+
+**Performance and navigation.** The current terrain stays available when entering or leaving a node group, opening or closing a node preview, or switching comparison views. Only missing visible previews need additional work; recently visited groups retain their preview images within a bounded cache. Parameter edits still evaluate the affected graph using valid cached results where possible. The Graph header shows the current calculation activity.
+
+Under **Settings → App → Performance**, **Cancel outdated calculations (experimental)** is an optional preference, disabled by default. When enabled, obsolete worker calculations yield between completed nodes or jobs, and the newest committed edit takes priority. A single synchronous operation cannot be interrupted mid-node. Cache eviction, actual dependency or resolution changes, local editor drafts and exports can still require calculation. The cache budget starts at 256 MiB and is not a cap on total browser memory.
 
 | Symptom | Check |
 | --- | --- |

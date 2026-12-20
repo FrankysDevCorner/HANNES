@@ -7,7 +7,7 @@ import { loadWorkspaceLayout, saveWorkspaceLayout, workspaceLayout } from './lay
 
 export function initializeWorkspace(panels, { onResize = () => {} } = {}) {
   const main = document.querySelector('main');
-  let layout = loadWorkspaceLayout(), resizeFrame = 0;
+  let layout = loadWorkspaceLayout(), resizeFrame = 0, comparisonVisible = false;
   main.classList.add('hannes-dock-active', 'hannes-dock-v2');
   for (const [id, panel] of Object.entries(panels)) panel.element.dataset.dockPanel = id;
   const toggles = { props: $('toggle-props'), previews: $('toggle-previews'), ...Object.fromEntries(ANALYSIS_PANELS.map(id => [id, $(`toggle-${id}`)])) };
@@ -47,6 +47,10 @@ export function initializeWorkspace(panels, { onResize = () => {} } = {}) {
     }
     main.classList.toggle('hannes-single-dock', Boolean(expanded));
     dock.render(layout.dockTree, new Set(expanded ? [expanded] : Object.keys(panels).filter(isVisible)), expanded);
+    const comparisonShown = !panels.compare.element.hidden;
+    const newlyShown = comparisonShown && !comparisonVisible;
+    comparisonVisible = comparisonShown;
+    if (newlyShown) document.dispatchEvent(new Event('hannes:comparison-shown'));
     if (!resizeFrame) resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; onResize(); });
   }
   function update(changes) { layout = { ...layout, ...changes }; saveWorkspaceLayout(layout); apply(); }

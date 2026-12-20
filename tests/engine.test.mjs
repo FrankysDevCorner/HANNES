@@ -745,3 +745,256 @@ test('all 93 supplied templates keep finite terrain relief between zero and one 
     else globalThis.self=prior;
   }
 });
+
+test('experimental evaluation scheduler cancels once and dispatches only latest', async () => {
+  const { EvaluationScheduler } = await import('../src/editor/evaluation/evaluation-scheduler.js');
+  const sent = [], received = [];
+  const scheduler = new EvaluationScheduler(message => sent.push(message));
+  const run = name => scheduler.request({name, cancelSuperseded:true}, results => received.push([name, results]));
+  const first = run('first');
+  run('middle');
+  const last = run('last');
+  assert.deepEqual(sent, [{name:'first',cancelSuperseded:true,id:first}, {cancel:first}]);
+  assert.equal(scheduler.busy, true);
+  assert.equal(scheduler.receive({id:first,cancelled:true,results:[]}), true);
+  assert.equal(sent.at(-1).id,last);
+  assert.deepEqual(received,[]);
+  scheduler.receive({id:last,results:['latest']});
+  assert.deepEqual(received,[['last',['latest']]]);
+  assert.equal(scheduler.busy,false);
+});
+
+test('default evaluation scheduling finishes old work without cancellation', async () => {
+  const { EvaluationScheduler } = await import('../src/editor/evaluation/evaluation-scheduler.js');
+  const sent = [], received = [];
+  const scheduler = new EvaluationScheduler(message => sent.push(message));
+  const first = scheduler.request({name:'old'}, () => received.push('old'));
+  const last = scheduler.request({name:'new',cancelSuperseded:false}, () => received.push('new'));
+  assert.equal(sent.length,1);
+  scheduler.receive({id:first,results:[]});
+  assert.equal(sent.at(-1).id,last);
+  scheduler.receive({id:last,results:[]});
+  assert.deepEqual(received,['new']);
+  const stopped = scheduler.request({name:'abandon',cancelSuperseded:true}, () => received.push('abandon'));
+  scheduler.cancel();
+  assert.deepEqual(sent.at(-1),{cancel:stopped});
+  scheduler.receive({id:stopped,cancelled:true,results:[]});
+  assert.deepEqual(received,['new']);
+});
+
+test('cooperative cancellation retains completed upstream cache and skips unfinished nodes', async () => {
+  const { evaluateGraphCooperatively } = await import('../src/engine/core/graph.js');
+  const { DiagnosticCache } = await import('../src/editor/evaluation/diagnostic-cache.js');
+  const g = graph();
+  g.nodes[0].parameters.resolution=256;
+  const cache = new DiagnosticCache();
+  const controller = new AbortController();
+  let yields=0;
+  await assert.rejects(evaluateGraphCooperatively(g,{cache,profile:true},{
+    signal:controller.signal,sliceMs:0,yieldControl:async()=>{
+      if (++yields===1) controller.abort();
+    },
+  }),{name:'AbortError'});
+  assert.equal(cache.size,1,'only completed generator is cached');
+  g.nodes[1].parameters.outputEnd=.5;
+  const result=await evaluateGraphCooperatively(g,{cache,profile:true});
+  assert.deepEqual(result.profile.timings.map(t=>[t.id,t.cached]),[['n',true],['r',false],['o',false]]);
+  assert.deepEqual(result.result,evaluateGraph(g).result);
+  assert.equal(cache.stats().entries,3);
+  g.nodes[0].parameters.seed=43;
+  const upstreamChanged=await evaluateGraphCooperatively(g,{cache,profile:true});
+  assert.equal(upstreamChanged.profile.cacheHits,0);
+  assert.deepEqual(upstreamChanged.result,evaluateGraph(g).result);
+});
+
+test('cooperative graph output is identical and cached when only a downstream parameter changes', async () => {
+  const { evaluateGraphCooperatively } = await import('../src/engine/core/graph.js');
+  const { DiagnosticCache } = await import('../src/editor/evaluation/diagnostic-cache.js');
+  const g=graph(),cache=new DiagnosticCache();
+  g.nodes[0].parameters.resolution=512;
+  const first=await evaluateGraphCooperatively(g,{cache,profile:true});
+  assert.deepEqual(first.result,evaluateGraph(g).result);
+  g.nodes[1].parameters.outputEnd=.75;
+  const next=await evaluateGraphCooperatively(g,{cache,profile:true});
+  assert.deepEqual(next.profile.timings.map(t=>[t.id,t.cached]),[['n',true],['r',false],['o',false]]);
+  assert.deepEqual(next.result,evaluateGraph(g).result);
+  assert.notDeepEqual(next.result,first.result);
+  const controller=new AbortController();
+  controller.abort();
+  const entries=cache.size;
+  await assert.rejects(evaluateGraphCooperatively(g,{cache},{signal:controller.signal}),{name:'AbortError'});
+  assert.equal(cache.size,entries);
+});
+
+test('evaluation worker acknowledges cancellation and keeps its warm cache', async t => {
+  const { Worker } = await import('node:worker_threads');
+  const entry = new URL('../src/editor/evaluation/evaluation-worker.js',import.meta.url).href;
+  // Bridge only the browser Worker transport to a real isolated Node worker.
+  const source = `
+    const {parentPort,workerData}=require("node:worker_threads");
+    globalThis.self={postMessage:message=>parentPort.postMessage(message)};
+    import(workerData).then(()=>parentPort.on("message",data=>self.onmessage({data}))).catch(error=>{throw error;});
+  `;
+  const worker=new Worker(source,{eval:true,workerData:entry});
+  t.after(()=>worker.terminate());
+  const progress=[];
+  function reply(id) {
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{cleanup();reject(Error('worker timed out'));},15000);
+      function cleanup(){clearTimeout(timer);worker.off('message',onMessage);worker.off('error',onError);}
+      function onMessage(message){if(message.id===id){if(message.progress) progress.push(message.progress); else {cleanup();resolve(message);}}}
+      function onError(error){cleanup();reject(error);}
+      worker.on('message',onMessage);worker.on('error',onError);
+    });
+  }
+  const g=graph();g.nodes[0].parameters.resolution=256;
+  const job=graph=>({key:'main',phase:'Main graph',graph,outputNodeId:'o'});
+  let wait=reply(1);
+  worker.postMessage({id:1,jobs:[job(g)],cancelSuperseded:true,reportProgress:true});
+  const first=await wait;
+  assert.ok(first.results[0].result);
+  assert.equal(first.results[0].profile.cacheHits,0);
+  assert.deepEqual(progress.map(p=>p.node?.id??null),[null,'n','r','o']);
+  progress.length=0;
+  wait=reply(2);
+  worker.postMessage({id:2,jobs:[job(g),job(g)],cancelSuperseded:true});
+  worker.postMessage({cancel:2});
+  const cancelled=await wait;
+  assert.equal(cancelled.cancelled,true);
+  assert.deepEqual(cancelled.results,[]);
+  g.nodes[1].parameters.outputEnd=.5;
+  wait=reply(3);
+  worker.postMessage({id:3,jobs:[job(g)],cancelSuperseded:true,reportProgress:true});
+  const latest=await wait;
+  assert.deepEqual(latest.results[0].profile.timings.map(t=>[t.id,t.cached]),[['n',true],['r',false],['o',false]]);
+  assert.deepEqual(latest.results[0].result,evaluateGraph(g).result);
+  assert.deepEqual(progress.map(p=>p.node?.id??null),[null,'r','o']);
+});
+
+test('experimental evaluation preference defaults off and is device-local', async () => {
+  const original=globalThis.localStorage;
+  const values=new Map();
+  try {
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)}});
+    const { CANCEL_SUPERSEDED_KEY,cancelSupersededEvaluations,setCancelSupersededEvaluations }=await import('../src/editor/evaluation/evaluation-preferences.js');
+    assert.equal(cancelSupersededEvaluations(),false);
+    setCancelSupersededEvaluations(true);
+    assert.equal(values.get(CANCEL_SUPERSEDED_KEY),'true');
+    assert.equal(cancelSupersededEvaluations(),true);
+    setCancelSupersededEvaluations(false);
+    assert.equal(values.get(CANCEL_SUPERSEDED_KEY),'false');
+    assert.equal(cancelSupersededEvaluations(),false);
+  } finally {
+    if(original===undefined) delete globalThis.localStorage;
+    else Object.defineProperty(globalThis,'localStorage',{configurable:true,value:original});
+  }
+});
+
+test('view refresh retains only the selected settled main and reports actual work', async () => {
+  const {retainedMainRecord}=await import('../src/editor/evaluation/previews/view-cache.js');
+  const {evaluationProgressMessage}=await import('../src/editor/evaluation/previews/preview-refresh.js');
+  const result={width:256,height:256};
+  const record={outputId:'o',result,entry:{result}};
+  assert.equal(retainedMainRecord(record,'o',result),record);
+  assert.equal(retainedMainRecord(record,'different',result),null);
+  assert.equal(retainedMainRecord(record,'o',{...result}),null);
+  assert.equal(retainedMainRecord(null,'o',result),null);
+  const failed={outputId:'o',result:null,entry:{error:'Missing input'}};
+  assert.equal(retainedMainRecord(failed,'o',null),failed);
+  assert.equal(evaluationProgressMessage({phase:'Node preview'},0,1,{label:'Noise'}),'Calculating Node preview · Noise');
+  assert.equal(evaluationProgressMessage({phase:'Main graph (worker)'},1,2,null),'Calculating Main graph (2/2)');
+});
+
+test('preview branch reuses upstream cache and reports only uncached work', async () => {
+  const {nodePreviewGraph}=await import('../src/editor/graph/node-preview-graph.js');
+  const {DiagnosticCache}=await import('../src/editor/evaluation/diagnostic-cache.js');
+  const g=graph(),cache=new DiagnosticCache(),reported=[];
+  g.nodes[0].parameters.resolution=256;
+  const report=node=>reported.push(node.id);
+  const main=evaluateGraph(g,{cache,profile:true,onProgress:report});
+  assert.deepEqual(reported,['n','r','o']);
+  reported.length=0;
+  const preview=evaluateGraph(nodePreviewGraph(g,'n'),{outputNodeId:'__preview_output__',cache,profile:true,onProgress:report});
+  assert.deepEqual(preview.profile.timings.map(t=>[t.id,t.cached]),[['n',true],['__preview_output__',false]]);
+  assert.deepEqual(reported,['__preview_output__']);
+  reported.length=0;
+  assert.deepEqual(evaluateGraph(g,{cache,onProgress:report}).result,main.result);
+  assert.deepEqual(reported,[]);
+});
+
+test('evaluation scheduler forwards current progress without completing a task', async () => {
+  const {EvaluationScheduler}=await import('../src/editor/evaluation/evaluation-scheduler.js');
+  const sent=[],updates=[],results=[];
+  const scheduler=new EvaluationScheduler(message=>sent.push(message));
+  const run=name=>scheduler.request({name},result=>results.push(result),progress=>updates.push([name,progress]));
+  const first=run('first');
+  scheduler.receive({id:first,progress:{jobIndex:0,node:{label:'Noise'}}});
+  assert.equal(scheduler.busy,true);
+  assert.deepEqual(results,[]);
+  const latest=run('latest');
+  scheduler.receive({id:first,progress:{jobIndex:0,node:{label:'Obsolete'}}});
+  assert.equal(updates.length,1);
+  scheduler.receive({id:first,results:['old']});
+  assert.equal(sent.at(-1).id,latest);
+  scheduler.receive({id:latest,progress:{jobIndex:0,node:{label:'Remap'}}});
+  assert.equal(updates.length,2);
+  assert.equal(scheduler.busy,true);
+  scheduler.receive({id:latest,results:['new']});
+  assert.deepEqual(results,[['new']]);
+  assert.equal(scheduler.busy,false);
+});
+
+test('view cache isolates group occurrences and clears retained views on terrain edits', async () => {
+  const {ViewCache,compactComparison}=await import('../src/editor/evaluation/previews/view-cache.js');
+  const cache=new ViewCache(3),root={},group={};
+  const a=cache.get(['group-instance-a'],group), b=cache.get(['group-instance-b'],group);
+  assert.notEqual(a,b);
+  a.previews.set('noise',{signature:'stable'});
+  a.previews.set('world',{signature:null});
+  const result={width:2,height:2,data:new Float32Array([0,.2,.6,1])};
+  a.comparison={frames:{before:compactComparison({result})}};
+  assert.equal(a.comparison.frames.before.pixels.length,256*256*4);
+  assert.equal(a.comparison.frames.before.width,2);
+  assert.equal(a.comparison.frames.before.result,undefined);
+  assert.deepEqual(compactComparison({error:'missing'}),{error:'missing'});
+  assert.equal(cache.get(['group-instance-a'],group),a);
+  cache.get([],root);
+  cache.get(['third'],group);
+  assert.equal(cache.scopes.size,3);
+  assert.notEqual(cache.get(['group-instance-b'],group),b,'least recently used entry evicted');
+  const current=cache.get(['group-instance-a'],group);
+  current.previews.set('noise',{signature:'stable'});
+  current.previews.set('world',{signature:null});
+  current.comparison={frames:{}};
+  const fresh=cache.invalidate(['group-instance-a'],group);
+  assert.equal(fresh,current);
+  assert.equal(cache.scopes.size,1);
+  assert.equal(fresh.comparison,null);
+  assert.equal(fresh.previews.has('world'),false);
+  assert.equal(fresh.previews.has('noise'),true);
+  assert.notEqual(cache.get([],root),a);
+});
+
+test('view-only events coalesce during a pending main without invalidating the request', async () => {
+  const {deferViewRefresh}=await import('../src/editor/evaluation/previews/view-cache.js');
+  const pending={requestId:11,refresh:null};
+  assert.equal(deferViewRefresh(pending,11,'navigation'),true);
+  assert.equal(deferViewRefresh(pending,11,'preview'),true);
+  assert.equal(pending.refresh,'preview');
+  assert.equal(deferViewRefresh(pending,12,'comparison'),false);
+  assert.equal(pending.refresh,'preview');
+  assert.equal(deferViewRefresh(null,11,'navigation'),false);
+});
+
+test('unchanged views may retain context-sensitive preview canvases but actual edits may not', async () => {
+  const {partitionPreviews}=await import('../src/editor/evaluation/previews/preview-retention.js');
+  const jobs=[{key:'preview:world'}];
+  const old={signature:null,mode:'Arrows',holder:{}};
+  const retained=new Map([['world',old]]);
+  const reused=partitionPreviews(jobs,retained,()=>null,(id,preview)=>preview.mode==='Arrows');
+  assert.equal(reused.pending.length,0);
+  assert.equal(reused.reused[0][1],old);
+  const changed=partitionPreviews(jobs,retained,()=>null);
+  assert.deepEqual(changed.pending,jobs);
+  assert.equal(retained.size,0);
+});

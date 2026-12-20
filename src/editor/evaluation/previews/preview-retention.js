@@ -24,7 +24,7 @@ export function previewSignature(graph, target) {
   ]);
 }
 
-export function partitionPreviews(jobs, retained, signatureFor) {
+export function partitionPreviews(jobs, retained, signatureFor, reuseUnverifiable = () => false) {
   const bundles = new Map();
   for (const job of jobs) {
     const id = job.key.split(':')[1];
@@ -38,7 +38,7 @@ export function partitionPreviews(jobs, retained, signatureFor) {
     const signature = parts.includes(null) ? null : JSON.stringify(parts);
     signatures.set(id, signature);
     const old = retained.get(id);
-    if (signature !== null && old?.signature === signature) reused.push([id, old]);
+    if (old && (signature !== null ? old.signature === signature : old.signature === null && reuseUnverifiable(id,old))) reused.push([id, old]);
     else { retained.delete(id); pending.push(...bundle); }
   }
   return {pending,reused,signatures};

@@ -48,6 +48,49 @@ function bypassValues(definition, inputs, parameters) {
  * Graph connections use named ports, independent of UI node positions.
  */
 export function evaluateGraph(graph, options = {}) {
+  return completeEvaluation(evaluateGraphSteps(graph, options));
+}
+
+function completeEvaluation(steps) {
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * Evaluate the same graph as evaluateGraph, but give the worker an opportunity
+ * to process cancellation messages between complete, validated node results.
+ * The caller-owned cache survives cancellation; partial results never enter it.
+ * A synchronous node (including nested World/Seamless operations) is atomic.
+ */
+export async function evaluateGraphCooperatively(graph, options = {}, {
+  signal, sliceMs = 12, yieldControl = () => new Promise(resolve => setTimeout(resolve, 0)),
+} = {}) {
+  const steps = evaluateGraphSteps(graph, options);
+  const check = () => {
+    if (signal?.aborted) throw Object.assign(new Error("Graph evaluation cancelled."), { name: "AbortError" });
+  };
+  let nextYield = performance.now() + sliceMs;
+  try {
+    check();
+    let step = steps.next();
+    while (!step.done) {
+      if (performance.now() >= nextYield) {
+        await yieldControl();
+        check();
+        nextYield = performance.now() + sliceMs;
+      }
+      check();
+      step = steps.next();
+    }
+    check();
+    return step.value;
+  } finally {
+    steps.return();
+  }
+}
+
+function* evaluateGraphSteps(graph, options = {}) {
   graph = prepareNativeResampleGraph(graph);
   if (options.vectorResolutionBoundaries == null) {
     const inferred = autoVectorResolutionBoundaries(graph);
@@ -68,12 +111,16 @@ export function evaluateGraph(graph, options = {}) {
         while (options.cache.size > 160) options.cache.delete(options.cache.keys().next().value);
       return r;
     });
-  return evaluateSingleGraph(graph, options);
+  return yield* evaluateSingleGraphSteps(graph, options);
 }
 export function isPreviewTarget(node) {
   return ["output", "terrain-output-simple", "terrain-output-material", "seamless-terrain-output"].includes(node?.type);
 }
-function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false, cache = null, vectorResolutionBoundaries = null, precomputedOutputs = null } = {}) {
+function evaluateSingleGraph(graph, options) {
+  return completeEvaluation(evaluateSingleGraphSteps(graph, options));
+}
+
+function* evaluateSingleGraphSteps(graph, { outputNodeId, outputPort, profile = false, cache = null, vectorResolutionBoundaries = null, precomputedOutputs = null, onProgress } = {}) {
   if (vectorResolutionBoundaries !== null && (typeof vectorResolutionBoundaries !== "object" || Array.isArray(vectorResolutionBoundaries)))
     throw new TypeError("vectorResolutionBoundaries must be a keyed object");
   const clock = () => performance.now();
@@ -290,6 +337,10 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
       key = stable([id, signature]);
     }
     const hit = cacheable && cache.has(key);
+    // Publish only real work, not cache hits or skipped nodes. The worker
+    // reports the outer operation for nested synchronous evaluations.
+    if (!hit && !bypassed && !noData && !(precomputedOutputs instanceof Map && precomputedOutputs.has(id)))
+      onProgress?.({id, label:node.title?.trim() || definition.label || node.type});
     const started = profile ? clock() : 0;
     let result;
     try {
@@ -369,6 +420,7 @@ function evaluateSingleGraph(graph, { outputNodeId, outputPort, profile = false,
       }
     }
     nodeOutputs.set(id, new Map(values));
+    yield; // Only a fully validated node is allowed to be cached before yielding.
   }
 
   return {

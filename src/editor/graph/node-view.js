@@ -19,7 +19,7 @@ import {
   editorState,
   vectorPreviewModes,
 } from "../app/state.js";
-import { evaluate } from "../evaluation/evaluate.js";
+import { evaluate, refreshGraphView } from "../evaluation/evaluate.js";
 import { isVectorPreview } from "../evaluation/previews/preview-jobs.js";
 import { previewPixels } from "../evaluation/previews/preview.js";
 import { VECTOR_MODES, drawVectorPreview } from "../evaluation/previews/vector-visualization.js";
@@ -57,7 +57,7 @@ export function displayPreview(id, result, error, components = {}) {
     selector.addEventListener("change", (event) => {
       event.stopPropagation();
       vectorPreviewModes.set(id, selector.value);
-      evaluate();
+      refreshGraphView("preview");
     });
     selector.addEventListener("pointerdown", (event) => event.stopPropagation());
     holder.append(selector);
@@ -198,7 +198,7 @@ function renderGraphNode(render, node) {
       if (previews.has(node.id)) previews.delete(node.id);
       else previews.add(node.id);
       render();
-      evaluate();
+      refreshGraphView("preview");
     });
     head.append(toggle);
   }

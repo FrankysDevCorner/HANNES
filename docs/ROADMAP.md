@@ -4,6 +4,14 @@ Planning snapshot: 2026-12-20. This is a living planning document, not a deliver
 
 **Easy to learn. Powerful by design.** HANNES is a free, local-first procedural terrain studio, with an emphasis on understandable workflows and productive game-development exports.
 
+## 1.9.3 — Performance & Responsiveness
+
+- [x] Opt-in cooperative cancellation of obsolete evaluation requests.
+- [x] Retain terrain and preview results across view-only interactions and group navigation.
+- [x] Visible calculation and node-level progress.
+- [x] Maintainer acceptance and release approval.
+- Full hosted quality gate required before publication.
+
 ## 1.9.2 — UI Maintenance
 
 - [x] Visible Graph header status and aligned window controls.

@@ -6,7 +6,7 @@ import { Vector3 } from "../../vendor/three-0.160.0/three.module.js";
 import { padFrame } from "../engine/nodes/game-design/building-pad/implementation.js";
 import { sampleHeight } from "../engine/nodes/shared/terrain-sampling.js";
 import { editorState as state } from "../editor/app/state.js";
-import { evaluate, restoreMainPreview } from "../editor/evaluation/evaluate.js";
+import { evaluate, refreshGraphView, restoreMainPreview } from "../editor/evaluation/evaluate.js";
 import { commitGroupEdit } from "../editor/groups/boundary.js";
 import { localTerrainNode, instanceKey, terrainScope } from "../editor/app/terrain-scope.js";
 import { showProperties } from "../editor/graph/selection.js";
@@ -83,7 +83,7 @@ function toggle() {
     const pending = !state.snapshotPreview;
     finish();
     sync();
-    if (pending) evaluate();
+    if (pending) refreshGraphView("local");
     return;
   }
   if (!node || placementUnavailable(node)) return;
@@ -99,7 +99,7 @@ function toggle() {
   sync();
   if (state.activeGroupId || state.padSample?.node !== node || !state.snapshotPreview || view.heightmap !== state.snapshotPreview ||
       !state.graph.connections.some(c => c.from.node === node.id && c.from.output === "heightmap" &&
-        c.to.node === state.selectedMainOutputId && c.to.input === "heightmap")) evaluate();
+        c.to.node === state.selectedMainOutputId && c.to.input === "heightmap")) refreshGraphView("local");
 }
 
 // Project the normalized footprint onto the displayed surface. No helper is added to the mesh.
