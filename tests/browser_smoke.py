@@ -2435,12 +2435,19 @@ class BrowserSmoke(unittest.TestCase):
         p=self.page
         p.set_viewport_size({'width':1280,'height':720})
         p.click('#quick-blank')
-        p.evaluate("""async()=>{
+        node_id=p.evaluate("""async()=>{
           const {createNode}=await import('/src/editor/graph/model.js');
           const {select}=await import('/src/editor/graph/selection.js');
-          select(createNode('script-heightmap',100,100));
+          const id=createNode('script-heightmap',100,100);
+          select(id);
+          return id;
         }""")
         permission=p.get_by_role('dialog',name='Run Script Nodes?')
+        # A disconnected script with no visible preview must not execute just
+        # because Compare is hidden. Explicitly request its inline preview.
+        expect(p.locator('#graph-status')).to_contain_text('Add a Terrain Output')
+        expect(permission).to_be_hidden()
+        p.locator(f'#nodes-layer .graph-node[data-id="{node_id}"] .preview-toggle').click()
         expect(permission).to_be_visible()
         permission.get_by_role('button',name='Run listed scripts').click()
         expect(permission).to_be_hidden()
