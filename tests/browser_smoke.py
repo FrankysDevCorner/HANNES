@@ -2256,6 +2256,147 @@ class BrowserSmoke(unittest.TestCase):
             return m.right<=r.left || m.bottom<=r.top || m.left>=r.right || m.top>=r.bottom;
         }""",timeout=5000)
 
+    def test_group_navigation_retains_terrain_and_only_refreshes_visible_views(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createGroupFromSelection}=await import('/src/engine/groups/group-authoring.js');
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const {editorState:s,scheduler,positions}=await import('/src/editor/app/state.js');
+          const {render}=await import('/src/editor/graph/node-view.js');
+          const {evaluate}=await import('/src/editor/evaluation/evaluate.js');
+          const {enterGroup,navigateToDepth}=await import('/src/editor/groups/group-navigation.js');
+          const n=createNode('noise',10,60), r=createNode('remap',250,60), o=createNode('output',490,60);
+          s.graph.nodes.find(x=>x.id===n).parameters.resolution=256;
+          connect(n,'heightmap',r,'heightmap'); connect(r,'heightmap',o,'heightmap');
+          const grouped=createGroupFromSelection(s.graph,s.groups,[n,r],'terrain-group','terrain-instance');
+          s.graph={...s.graph,...grouped.graph}; s.groups=grouped.groups;
+          positions.set('terrain-instance',{x:10,y:60});
+          render(); evaluate();
+          window.__groupView={s,scheduler,n,enter:()=>enterGroup('terrain-group','terrain-instance'),
+            leave:()=>navigateToDepth(0), evaluate, batches:[]};
+        }""")
+        status=p.locator('#graph-status')
+        expect(status).to_contain_text('Ready',timeout=60000)
+        expect(p.locator('#compare-view')).to_be_hidden()
+        p.evaluate("""()=>{
+          const t=window.__groupView; t.main=t.s.snapshotPreview;
+          const send=t.scheduler.send;
+          t.scheduler.send=message=>{if(message.jobs)t.batches.push(message.jobs.map(j=>j.key));send(message);};
+          t.enter();t.leave();
+        }""")
+        expect(status).to_contain_text('Ready')
+        self.assertEqual(p.evaluate('__groupView.batches'),[])
+        self.assertTrue(p.evaluate('__groupView.s.snapshotPreview===__groupView.main'))
+        p.evaluate('__groupView.enter()')
+        expect(status).to_contain_text('Editing terrain-group')
+        nid=p.evaluate('__groupView.n')
+        node=p.locator(f'#nodes-layer .graph-node[data-id="{nid}"]')
+        node.locator('.preview-toggle').click()
+        expect(node.locator('.node-preview canvas')).to_be_visible(timeout=60000)
+        expect(status).to_contain_text('Editing terrain-group')
+        self.assertEqual(p.evaluate('__groupView.batches'),[[f'preview:{nid}']])
+        pixels=node.locator('.node-preview canvas').evaluate('c=>c.toDataURL()')
+        p.evaluate('()=>{const t=__groupView;t.batches.length=0;t.leave();t.enter();}')
+        expect(node.locator('.node-preview canvas')).to_be_visible()
+        self.assertEqual(node.locator('.node-preview canvas').evaluate('c=>c.toDataURL()'),pixels)
+        self.assertEqual(p.evaluate('__groupView.batches'),[])
+        self.assertTrue(p.evaluate('__groupView.s.snapshotPreview===__groupView.main'))
+        # A committed terrain edit must still recalculate. Rapid navigation
+        # while it is in flight must not send another main batch.
+        p.evaluate("""()=>{
+          const t=__groupView;
+          t.s.groups.find(g=>g.id==='terrain-group').nodes.find(n=>n.id===t.n).parameters.seed++;
+          t.evaluate();t.leave();t.enter();t.leave();
+        }""")
+        expect(status).to_contain_text('Ready',timeout=60000)
+        self.assertEqual(p.evaluate('__groupView.batches.flat().filter(k=>k==="main").length'),1)
+        self.assertFalse(p.evaluate('__groupView.s.snapshotPreview===__groupView.main'))
+        self.assertTrue(p.evaluate('__groupView.batches.flat().every(k=>!k.startsWith("compare:"))'))
+        # Showing the previously hidden comparison requests only its two
+        # outputs, not the already generated terrain.
+        p.evaluate("""()=>{const t=__groupView;t.batches.length=0;t.main=t.s.snapshotPreview;
+            document.getElementById('toggle-compare').click();}""")
+        expect(p.locator('#compare-view')).to_be_visible()
+        expect(p.locator('#compare-before-status')).to_have_text('256 × 256',timeout=60000)
+        expect(status).to_contain_text('Ready',timeout=60000)
+        self.assertEqual(p.evaluate('__groupView.batches'),[['compare:before','compare:after']])
+        self.assertTrue(p.evaluate('__groupView.s.snapshotPreview===__groupView.main'))
+        p.evaluate("""()=>{const t=__groupView;t.batches.length=0;
+            document.getElementById('toggle-compare').click();
+            document.getElementById('toggle-compare').click();}""")
+        expect(p.locator('#compare-before-status')).to_have_text('256 × 256')
+        self.assertEqual(p.evaluate('__groupView.batches'),[])
+
+    def test_node_preview_does_not_dispatch_main_or_comparison(self):
+        p = self.page
+        p.click('#quick-blank')
+        p.evaluate("""async()=>{
+          const {createNode,connect}=await import('/src/editor/graph/model.js');
+          const source=createNode('noise',10,60), output=createNode('output',300,60);
+          if (!connect(source,'heightmap',output,'heightmap')) throw Error("Could not connect terrain");
+        }""")
+        expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=60000)
+        node_id = p.evaluate("""async () => {
+            const {editorState,scheduler,previews}=await import('/src/editor/app/state.js');
+            if (!editorState.snapshotPreview || scheduler.busy) throw Error('Main not ready');
+            const node=editorState.graph.nodes.find(n=>n.type==='noise');
+            if (!node) throw Error('Expected noise generator');
+            window.__previewDispatches=[];
+            window.__previewMain=editorState.snapshotPreview;
+            const send=scheduler.send;
+            scheduler.send=message=>{
+                if (message.jobs) window.__previewDispatches.push(message.jobs.map(j=>j.key));
+                send(message);
+            };
+            return node.id;
+        }""")
+        node = p.locator(f'#nodes-layer .graph-node[data-id="{node_id}"]')
+        # The example may open a preview initially. Close it before measuring.
+        toggle = node.locator('.preview-toggle')
+        if 'Preview on' in toggle.inner_text():
+            toggle.click()
+            expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=60000)
+        p.evaluate('window.__previewDispatches.length=0')
+        toggle.click()
+        expect(node.locator('.node-preview canvas')).to_be_visible(timeout=60000)
+        expect(p.locator('#graph-status')).to_contain_text('Ready', timeout=60000)
+        self.assertEqual(p.evaluate('window.__previewDispatches'), [[f'preview:{node_id}']])
+        self.assertTrue(p.evaluate("""async()=>{
+            const {editorState}=await import('/src/editor/app/state.js');
+            return editorState.snapshotPreview===window.__previewMain;
+        }"""))
+        p.evaluate('window.__previewDispatches.length=0')
+        toggle.click()
+        expect(node.locator('.node-preview')).to_have_count(0)
+        expect(p.locator('#graph-status')).to_contain_text('Ready')
+        self.assertEqual(p.evaluate('window.__previewDispatches'), [])
+
+    def test_experimental_evaluation_setting(self):
+        p = self.page
+
+        def open_app_settings():
+            p.click('#project-actions-menu summary')
+            p.click('#project-settings-action')
+            p.click('#settings-tab-app')
+
+        open_app_settings()
+        toggle = p.locator('#settings-panel-app #cancel-outdated-calculations')
+        expect(toggle).not_to_be_checked()
+        expect(toggle).to_have_accessible_name('Cancel outdated calculations (experimental)')
+        toggle.check()
+        self.assertEqual(p.evaluate("localStorage.getItem('hannes-cancel-superseded-evaluations-v1')"), 'true')
+        expect(p.locator('#evaluation-cache-budget')).to_be_visible()
+        p.click('#project-settings-close')
+        p.reload()
+        p.click('#hannes-startup-enter')
+        p.wait_for_selector('#hannes-startup', state='hidden')
+        open_app_settings()
+        expect(toggle).to_be_checked()
+        toggle.uncheck()
+        self.assertEqual(p.evaluate("localStorage.getItem('hannes-cancel-superseded-evaluations-v1')"), 'false')
+        p.click('#project-settings-close')
+
     def test_toolbar_and_recovery_settings(self):
         p = self.page
         badge = p.locator('#snapshots-badge')

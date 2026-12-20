@@ -17,7 +17,7 @@ import {
   selection,
   editorState,
 } from "../app/state.js";
-import { evaluate } from "../evaluation/evaluate.js";
+import { evaluate, refreshGraphView } from "../evaluation/evaluate.js";
 import { defaultParameters, isBoundaryId, nodeAt, setMessage, uid } from "../graph/model.js";
 import { render } from "../graph/node-view.js";
 import { select } from "../graph/selection.js";
@@ -170,7 +170,7 @@ export function enterGroup(groupId, instanceId) {
   updateNavigation();
   render();
   select(null);
-  evaluate();
+  refreshGraphView("navigation");
   if (!groupViewports.has(groupId)) fitGraph();
 }
 
@@ -199,7 +199,7 @@ export function navigateToDepth(depth) {
   updateNavigation();
   render();
   select(null);
-  evaluate();
+  refreshGraphView("navigation");
 }
 
 export function updateNavigation() {

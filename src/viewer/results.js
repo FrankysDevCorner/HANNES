@@ -57,14 +57,14 @@ export function showComparison({ before, after }) {
       context = canvas.getContext("2d");
     const status = $(`compare-${side}-status`);
     context.clearRect(0, 0, canvas.width, canvas.height);
-    if (!value?.result) {
+    if (!value?.result && !value?.pixels) {
       status.textContent = value?.error ?? "Select a node";
       continue;
     }
-    const pixels = previewPixels(value.result, 256);
+    const pixels = value.pixels ?? previewPixels(value.result, 256);
     const image = context.createImageData(256, 256);
     image.data.set(pixels);
     context.putImageData(image, 0, 0);
-    status.textContent = `${value.result.width} × ${value.result.height}`;
+    status.textContent = `${value.result?.width ?? value.width} × ${value.result?.height ?? value.height}`;
   }
 }

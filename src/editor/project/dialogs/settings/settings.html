@@ -74,6 +74,8 @@
         </fieldset>
         <fieldset>
           <legend>Performance</legend>
+          <label><span>Cancel outdated calculations (experimental)</span><input id="cancel-outdated-calculations" type="checkbox" aria-describedby="cancel-outdated-note"></label>
+          <small id="cancel-outdated-note">On: stop obsolete graph jobs between nodes and reuse valid cached results. Off: finish the current job before starting the latest. A running node may still need to finish.</small>
           <label><span>Show Performance button</span><input id="task-monitor-enabled" type="checkbox" checked></label>
           <label><span>Evaluation cache memory budget</span><select id="evaluation-cache-budget">
             <option value="64">64 MiB</option>

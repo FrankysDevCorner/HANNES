@@ -5,14 +5,14 @@ import { isPreviewTarget } from "../../engine/core/graph.js";
 import { craterPlacementTarget, cancelCraterPlacement } from "../app/crater-placement.js";
 import { notify3DSculptAvailability } from "../app/sculpt-3d.js";
 import { $, nodesLayer, selection, editorState, positions } from "../app/state.js";
-import { evaluate, syncMainOutputSelector } from "../evaluation/evaluate.js";
+import { evaluate, refreshGraphView, syncMainOutputSelector } from "../evaluation/evaluate.js";
 import { updateGroupButton, visibleGraph } from "../groups/group-navigation.js";
 import { renderNodeProperties } from "../properties/node-properties.js";
 import { renderFrames } from "./frames-view.js";
 
 function refreshSettlementSelection() {
   const node=localTerrainNode();
-  if(node?.type==="settlement") evaluate({reuseMain:true});
+  if(node?.type==="settlement") refreshGraphView("selection");
 }
 
 function focusPreviewTarget(id) {

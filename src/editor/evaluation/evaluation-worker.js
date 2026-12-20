@@ -1,23 +1,29 @@
 import { evaluateScriptGraph } from "../../engine/script/script-graph-evaluation.js";
 import { DiagnosticCache } from "./diagnostic-cache.js";
-import { evaluateGraph } from "../../engine/core/graph.js";
+import { evaluateGraph, evaluateGraphCooperatively } from "../../engine/core/graph.js";
 import { runVectorPilot, unpackVectorPilot } from "../../engine/resolution/experimental-vector-pilot.js";
 
 // One worker-local cache shared by all evaluation phases, across refreshes.
 const cache = new DiagnosticCache();
 let active;
+const yieldToMessages = () => new Promise(resolve => setTimeout(resolve, 0));
 self.onmessage = async (event) => {
   if (event.data.cancel !== undefined) {
     if (active?.id === event.data.cancel) active.controller.abort();
     return;
   }
-  const { id, jobs, cacheBudget } = event.data;
+  const { id, jobs, cacheBudget, cancelSuperseded = false, reportProgress = false } = event.data;
   if (Number.isSafeInteger(cacheBudget) && cacheBudget > 0) cache.setBudget(cacheBudget);
   const controller = new AbortController();
   active = {id, controller};
   const results = [];
-  for (const job of jobs) {
+  for (const [jobIndex, job] of jobs.entries()) {
+    if (cancelSuperseded) await yieldToMessages();
     if (controller.signal.aborted) break;
+    const report = node => {
+      if (reportProgress && !controller.signal.aborted) self.postMessage({id, progress:{jobIndex, node}});
+    };
+    report(null);
     try {
       if (job.denied) throw Error('Script execution was not approved.');
       if (job.runApprovedScript) {
@@ -30,12 +36,20 @@ self.onmessage = async (event) => {
       }
       // Evaluate exactly once. The opt-in pilot validates and serializes the
       // already computed raster instead of recomputing the entire graph.
-      const { result, executionOrder, profile } = evaluateGraph(job.graph, {
+      const options = {
         outputNodeId: job.outputNodeId,
         profile: true,
+        onProgress: reportProgress ? report : undefined,
         cache,
         vectorResolutionBoundaries: job.vectorResolutionBoundaries ?? null,
-      });
+      };
+      const { result, executionOrder, profile } = cancelSuperseded
+        ? await evaluateGraphCooperatively(job.graph, options, { signal: controller.signal, yieldControl: yieldToMessages })
+        : evaluateGraph(job.graph, options);
+      if (cancelSuperseded) {
+        await yieldToMessages();
+        if (controller.signal.aborted) break;
+      }
       let pilot = null;
       if (job.key!=="settlement-status" && job.experimentalVectorPilot === true) {
         try {
@@ -46,6 +60,7 @@ self.onmessage = async (event) => {
         result: job.key==="settlement-status"?undefined:pilot ? unpackVectorPilot(pilot) : result,
         executionOrder, profile, experimentalVectorPilotUsed: !!pilot });
     } catch (error) {
+      if (controller.signal.aborted) break;
       results.push({
         key: job.key,
         phase: job.phase,
@@ -55,7 +70,13 @@ self.onmessage = async (event) => {
     }
     cache.trim();
   }
+  // Check again before cloning possibly very large heightfields to the UI.
+  if (cancelSuperseded) await yieldToMessages();
   active = null;
+  if (controller.signal.aborted) {
+    self.postMessage({ id, cancelled: true, results: [] });
+    return;
+  }
   try {
     self.postMessage({ id, results: results.map((result) => ({ ...result, cacheDiagnostics: cache.stats() })) });
   } catch {

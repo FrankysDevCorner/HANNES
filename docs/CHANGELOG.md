@@ -2,6 +2,18 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.9.3] — Stable · Build 42.1.0.54
+
+**Performance & Responsiveness**
+
+- Preserve the current terrain when navigating node groups or opening and closing inline previews. Reuse recently visited group previews and calculate only missing visible views.
+- Before/After comparison no longer schedules work while hidden; valid comparison images can be reused when reopening the panel.
+- Show the active calculation and uncached node in the Graph header. View changes during a main calculation no longer restart it.
+- Optional **Cancel outdated calculations (experimental)** under Settings → App → Performance, off by default. Reuse completed valid node results and skip remaining obsolete work between nodes or jobs; an individual synchronous operation remains atomic.
+- Extend fail-closed regression coverage for worker scheduling, cache reuse, progress and view navigation.
+
+Project format 3, 126 node types, 93 templates, terrain algorithms, export formats, runtime dependencies and the separate Godot Toolkit are unchanged. Existing 1.9.2 projects remain compatible. High-resolution or uncached operations may still take time.
+
 ## [1.9.2] — Stable · Build 42.1.0.53
 
 **UI Maintenance**

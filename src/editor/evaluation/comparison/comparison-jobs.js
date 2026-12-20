@@ -6,7 +6,7 @@ export function displayNodeTitle(node, fallback) {
   return node?.title?.trim() || fallback || node?.type || "Unknown node";
 }
 
-export function comparisonJobs() {
+export function comparisonJobs(enabled = true) {
   const nodes = visibleGraph().nodes.filter((node) => {
     if (isBoundaryId(node.id)) return false;
     const def = nodeDefinition(node);
@@ -33,6 +33,7 @@ export function comparisonJobs() {
   }
   const jobs = [],
     errors = {};
+  if (!enabled) return {jobs,errors};
   for (const side of ["before", "after"]) {
     const id = compareChoice[side];
     if (!id) {

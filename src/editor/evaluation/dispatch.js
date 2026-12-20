@@ -1,3 +1,4 @@
+import { cancelSupersededEvaluations } from "./evaluation-preferences.js";
 import { cacheBudgetBytes } from "./cache-budget.js";
 import { evaluateScriptGraph } from "../../engine/script/script-graph-evaluation.js";
 import { evaluateGraph } from "../../engine/core/graph.js";
@@ -31,7 +32,7 @@ function ensureWorker() {
 
 // Keep the script batch under the regular scheduler, including its non-script
 // siblings. A superseded task must resolve even when the scheduler drops it.
-function requestScriptBatch(jobs, signal) {
+function requestScriptBatch(jobs, signal, onProgress) {
   return new Promise((resolve, reject) => {
     ensureWorker();
     const worker = editorState.evaluationWorker;
@@ -51,7 +52,7 @@ function requestScriptBatch(jobs, signal) {
     const failed = () => finish(null, Error("Script graph worker failed."));
     editorState.activeFallback = failed;
     signal.addEventListener('abort', abort, {once:true});
-    taskId = scheduler.request({jobs, cacheBudget:cacheBudgetBytes()}, results => finish(results));
+    taskId = scheduler.request({jobs, cacheBudget:cacheBudgetBytes(), cancelSuperseded:cancelSupersededEvaluations(), reportProgress:!!onProgress}, results => finish(results), onProgress);
   });
 }
 
@@ -75,7 +76,7 @@ let activeScriptController = null;
 export function cancelScriptEvaluation() {
   activeScriptController?.abort();
 }
-export function dispatchEvaluation(jobs, callback) {
+export function dispatchEvaluation(jobs, callback, onProgress) {
   cancelScriptEvaluation();
   activeScriptController = null;
   const scriptJobs = jobs.filter(job => jobUsesScript(job));
@@ -109,7 +110,7 @@ export function dispatchEvaluation(jobs, callback) {
             vectorResolutionBoundaries:job.vectorResolutionBoundaries,
           };
         });
-        const results = await requestScriptBatch(batch, controller.signal);
+        const results = await requestScriptBatch(batch, controller.signal, progress => { if (current()) onProgress?.(progress); });
         if (current()) callback(results, true);
         return;
       }
@@ -177,13 +178,14 @@ export function dispatchEvaluation(jobs, callback) {
     ensureWorker();
     editorState.activeFallback = fallback;
     scheduler.request(
-      { cacheBudget: cacheBudgetBytes(), jobs: jobs.map((job) => ({ ...job, runApprovedScript:false, denied:false, experimentalVectorPilot: vectorPilotOptIn(), graph: (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups)) })) },
+      { reportProgress: !!onProgress, cacheBudget: cacheBudgetBytes(), cancelSuperseded: cancelSupersededEvaluations(), jobs: jobs.map((job) => ({ ...job, runApprovedScript:false, denied:false, experimentalVectorPilot: vectorPilotOptIn(), graph: (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups)) })) },
       (results) => {
         if (current()) {
           editorState.activeFallback = null;
           callback(results, true);
         }
       },
+      progress => { if (current()) onProgress?.(progress); },
     );
   } catch (error) {
     disableWorker();

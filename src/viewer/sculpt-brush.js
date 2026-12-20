@@ -3,7 +3,7 @@ import { hasTerrainInput, terrainTools } from "./tool-context.js";
 import { cancelCraterPlacement } from "../editor/app/crater-placement.js";
 /** 3D sculpt brush: pointer-to-terrain picking, brush cursor and the sculpt toolbar. */
 import { get3DSculptAvailability, craterPlacementRadius, craterPlacementTarget } from "../editor/editor.js";
-import { evaluate, restoreMainPreview } from "../editor/evaluation/evaluate.js";
+import { refreshGraphView, restoreMainPreview } from "../editor/evaluation/evaluate.js";
 import { $ } from "../shared/dom.js";
 import { editorState } from "../editor/app/state.js";
 import { sculptPointer, sculptRaycaster, view } from "./state.js";
@@ -191,17 +191,17 @@ export function bindSculptBrush() {
     if (!toggle.checked) {
       const editing = !!editorState.brushEdit;
       stopPainting();
-      if (editing) evaluate({reuseMain:true});
+      if (editing) refreshGraphView("local");
       return;
     }
     const { painter, mask, available } = get3DSculptAvailability();
     if (!painter || !available) return;
     editorState.brushEdit = painter;
     editorState.brushMask = mask;
-    evaluate();
+    refreshGraphView("local");
   });
   window.addEventListener("keydown", e => {
-    if (e.key === "Escape" && editorState.brushEdit) { stopPainting(); evaluate({reuseMain:true}); }
+    if (e.key === "Escape" && editorState.brushEdit) { stopPainting(); refreshGraphView("local"); }
   });
   window.addEventListener("hannes:sculpt-availability", (event) =>
     syncSculptToolbar(event.detail),

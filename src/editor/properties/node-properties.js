@@ -11,7 +11,7 @@ import { worldDimensions } from "../../engine/nodes/compositing/world/definition
 import { openTerrainLayoutStudio } from "./terrain/dialogs/terrain-layout-studio.js";
 import { refreshExposedLabels } from "../../engine/groups/group-parameters.js";
 import { editorState } from "../app/state.js";
-import { evaluate } from "../evaluation/evaluate.js";
+import { refreshGraphView } from "../evaluation/evaluate.js";
 import { nodeAt, nodeDefinition } from "../graph/model.js";
 import { render } from "../graph/node-view.js";
 import { enterGroup } from "../groups/group-navigation.js";
@@ -203,7 +203,7 @@ function renderTitleFields(pane, node, def) {
         refreshExposedLabels(editorState.groups);
         render();
         commitHistory(before);
-        evaluate();
+        refreshGraphView("labels");
     });
     titleLabel.append(titleInput);
     pane.append(titleLabel);

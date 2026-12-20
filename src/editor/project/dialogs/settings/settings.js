@@ -1,3 +1,4 @@
+import { cancelSupersededEvaluations, setCancelSupersededEvaluations } from "../../../evaluation/evaluation-preferences.js";
 import { readSetting } from "../../../../shared/storage-migration.js";
 import { MAX_SNAPSHOTS } from "../../project-settings.js";
 import { UPDATE_KEY, updatesEnabled } from "../../../../shared/update-check.js";
@@ -20,6 +21,11 @@ export function bindSettingsDialog(readSettings, updateSettings) {
   if (updateToggle) {
     updateToggle.checked = updatesEnabled();
     updateToggle.addEventListener("change", () => { try { localStorage.setItem(UPDATE_KEY, String(updateToggle.checked)); } catch {} document.dispatchEvent(new Event("hannes:update-preference-changed")); });
+  }
+  const cancelOutdated = $("cancel-outdated-calculations");
+  if (cancelOutdated) {
+    cancelOutdated.checked = cancelSupersededEvaluations();
+    cancelOutdated.addEventListener("change", () => setCancelSupersededEvaluations(cancelOutdated.checked));
   }
   bindVoiceSettings();
   bindPersonalitySettings();
