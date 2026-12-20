@@ -392,8 +392,46 @@ body :is(#node-properties,dialog[open],[role="dialog"]) input[type=range] { acce
 .script-editor-dialog .script-editor-settings .script-property-field {
   display:grid; grid-template-columns:var(--hannes-form-field-label) minmax(0,1fr); align-items:center; gap:6px;
 }
-.script-editor-dialog .script-editor-settings .script-resolution-controls { min-width:0; gap:4px; }
-.script-editor-dialog .script-editor-settings .script-resolution-controls input[type=number] { width:52px; padding-inline:4px; }
+/* Script resolution uses the same slider, editable value and reset geometry
+   in both Properties and the Script Editor. Compact only the value width
+   when sidebar space is limited; keep four-digit resolutions readable. */
+:is(#node-properties,.script-editor-dialog) .script-resolution-controls {
+  display:grid;
+  grid-template-columns:minmax(24px,1fr) minmax(44px,min(35%,var(--hannes-form-slider-value))) var(--hannes-control-height);
+  min-width:0;
+  align-items:center;
+  gap:4px;
+}
+:is(#node-properties,.script-editor-dialog) .script-resolution-controls > input[type=range] {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  padding:0;
+  accent-color:var(--hannes-form-slider-accent);
+}
+:is(#node-properties,.script-editor-dialog) .script-resolution-controls > input[type=number] {
+  width:100%;
+  min-width:0;
+  padding-inline:3px;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  background:transparent;
+  border-color:transparent;
+  appearance:textfield;
+}
+.script-resolution-controls > input[type=number]::-webkit-inner-spin-button,
+.script-resolution-controls > input[type=number]::-webkit-outer-spin-button { appearance:none; margin:0; }
+:is(#node-properties,.script-editor-dialog) .script-resolution-controls > input[type=number]:is(:focus,:hover) {
+  border-color:var(--hannes-control-edge);
+  background:var(--hannes-field-fill);
+}
+@container script-settings (max-width:215px) {
+  .script-editor-dialog .script-editor-settings .script-property-field,
+  .script-editor-dialog .named-save-field:not(.named-save-multiline) {
+    grid-template-columns:minmax(0,1fr);
+    gap:4px;
+  }
+}
 .world-range-field {
   display:grid; grid-template-columns:var(--hannes-form-field-label) minmax(24px,1fr) 40px var(--hannes-control-height);
   min-width:0; align-items:center; gap:4px; font-size:var(--hannes-font-control);

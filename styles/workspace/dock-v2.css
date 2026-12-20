@@ -76,6 +76,7 @@ main.hannes-dock-v2 :is(.graph-panel-header,.analysis-panel-header,.preview-pane
 main.hannes-dock-v2 :is(.graph-panel-header,.analysis-panel-header,.preview-panel-header) > .dock-handle {
   flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+main.hannes-dock-v2 .graph-panel-header > .dock-handle { flex: 0 0 auto; }
 .hannes-float-resize { position: absolute; z-index: 210; touch-action: none; }
 .hannes-float-resize[hidden] { display: none !important; }
 .hannes-float-n,.hannes-float-s { left: 10px; right: 10px; height: 7px; cursor: ns-resize; }

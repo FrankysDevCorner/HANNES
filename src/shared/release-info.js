@@ -1,6 +1,6 @@
 // Canonical release metadata. Static HTML and documentation are checked by regression tests.
 export const RELEASE = Object.freeze({
-  version: '1.9.1',
+  version: '1.9.2',
   channel: 'Stable',
-  build: '42.1.0.52',
+  build: '42.1.0.53',
 });

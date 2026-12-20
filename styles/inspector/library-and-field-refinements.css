@@ -79,9 +79,6 @@
 /* v30.8: script resolution matches the standard slider + reset pattern. */
 #node-properties .script-resolution-field > label, .script-editor-settings .script-resolution-field > label { display:flex; flex-direction:column; gap:6px; }
 #node-properties .script-resolution-field > label > input, .script-editor-settings .script-resolution-field > label > input { width:100%; box-sizing:border-box; }
-#node-properties .script-resolution-controls, .script-editor-settings .script-resolution-controls { display:flex; align-items:center; gap:8px; }
-#node-properties .script-resolution-controls input[type=range], .script-editor-settings .script-resolution-controls input[type=range] { flex:1; min-width:0; }
-#node-properties .script-resolution-controls .property-reset, .script-editor-settings .script-resolution-controls .property-reset { flex:none; }
 #node-properties section > small + button { display:block; margin:10px 0 14px; }
 
 /* v30.9: all inspector Add actions follow their editable items and span the panel. */

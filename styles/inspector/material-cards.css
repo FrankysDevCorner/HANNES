@@ -50,9 +50,6 @@
 #node-properties .material-layer-section + .material-layer-section {padding-top:10px;border-top:1px solid color-mix(in srgb,var(--line,#394653) 75%,transparent);}
 #node-properties .material-layer-section-title {font-size:var(--hannes-font-small);font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.62;}
 
-/* v30.12: Script resolution number field precedes slider, as in standard nodes. */
-#node-properties .script-resolution-controls input[type=number], .script-editor-settings .script-resolution-controls input[type=number] { width:76px; min-width:0; flex:none; box-sizing:border-box; }
-
 /* Material Mask: compact, left-aligned channel selection. */
 #node-properties [data-material-channels] .material-channel-option {
   display: flex;

@@ -226,7 +226,9 @@ export function createDockUI(main, panels, { getTree, setTree, getFloating, setF
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'hannes-float-toggle';
-        handle.after(button);
+        // The graph status occupies the space between the title and window actions.
+        const status = handle.parentElement.querySelector(':scope > #graph-status');
+        (status ?? handle).after(button);
         let dockGesture = null, suppressClick = false;
         button.addEventListener('click', event => {
             if (suppressClick && event.detail !== 0) {

@@ -2,6 +2,17 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.9.2] — Stable · Build 42.1.0.53
+
+**UI Maintenance**
+
+- Keep graph feedback in the Graph header, with visible calculation and export activity, ready and error states, and full messages available on hover.
+- Keep the Graph float/dock and expand controls together at the right edge of the header.
+- Reserve space for Script Editor scrollbars so controls remain accessible, and align its Resolution slider and editable number with the Properties panel.
+- Cover the status transitions, header control order and Script Editor layout in the existing browser regression tests.
+
+Maintenance release only. Project format 3, 126 node types, 93 templates, terrain algorithms, export formats, runtime dependencies and the separate Godot Toolkit are unchanged. Existing 1.9.1 projects remain compatible.
+
 ## [1.9.1] — Stable · Build 42.1.0.52
 
 **UX & Reliability**

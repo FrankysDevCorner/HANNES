@@ -199,13 +199,36 @@
   background: #ffcb6b;
   border-color: white;
 }
+/* Keep the current graph feedback visible beside the panel heading.
+   Long messages retain their complete text and native tooltip. */
 #graph-status {
-  padding: 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 8px;
+  border-left: 1px solid var(--line);
+  border-radius: 0 4px 4px 0;
+  color: #cbd6e0;
+  font-size: var(--hannes-font-control);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#graph-status:empty {
+  border-color: transparent;
+}
+#graph-status.ready {
   color: var(--accent);
-  font-size: 12px;
+}
+#graph-status.hannes-local-busy {
+  color: #c3e3fa;
+  background: #294354;
+  border-left-color: #87b9f1;
 }
 #graph-status.error {
   color: #ffad9f;
+  background: #432e32;
+  border-left-color: #ffad9f;
 }
 
 .preview-target-indicator[data-active="true"] {
