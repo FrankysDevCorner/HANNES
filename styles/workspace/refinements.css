@@ -136,10 +136,6 @@ body > header span {
   overflow: auto;
   max-height: 35%;
 }
-.editor-canvas-column > #graph-status {
-  padding: 4px 2px;
-  flex: 0 0 auto;
-}
 .editor-canvas-column > #graph-stage {
   min-height: 120px;
   flex: 1 1 0;

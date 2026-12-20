@@ -2315,6 +2315,26 @@ class BrowserSmoke(unittest.TestCase):
             d.get_by_role('button',name=label,exact=True).click()
         settings=d.locator('.script-editor-settings')
         settings.evaluate('el=>el.scrollTop=0')
+        # Overlay scrollbars must not cover the inspector controls.
+        self.assertEqual(settings.evaluate("el=>getComputedStyle(el).overflowX"), 'hidden')
+        self.assertTrue(settings.evaluate("el=>getComputedStyle(el).scrollbarGutter.includes('stable')"))
+        self.assertGreaterEqual(settings.evaluate("el=>parseFloat(getComputedStyle(el).paddingRight)"), 16)
+        self.assertTrue(settings.evaluate("el=>el.scrollWidth <= el.clientWidth + 1"))
+        resolution=d.get_by_label('Resolution',exact=True)
+        slider=d.get_by_label('Resolution slider',exact=True)
+        reset=d.get_by_label('Reset resolution',exact=True)
+        expect(resolution).to_have_css('text-align','right')
+        expect(resolution).to_have_css('appearance','textfield')
+        expect(slider).to_have_css('accent-color','rgb(135, 185, 241)')
+        self.assertTrue(d.locator('.script-resolution-controls').evaluate("""el=>{
+            const [slider,value,reset]=Array.from(el.children,c=>c.getBoundingClientRect());
+            const row=el.getBoundingClientRect();
+            const panel=el.closest('.script-editor-settings').getBoundingClientRect();
+            return slider.width>0 && slider.right<=value.left && value.right<=reset.left
+                && reset.right<=row.right+1 && panel.right-reset.right>=12;
+        }"""))
+        expect(reset).to_be_visible()
+        settings.evaluate('el=>el.scrollTop=0')
         before=source.bounding_box()
         settings.evaluate('el=>el.scrollTop=el.scrollHeight')
         self.assertGreater(settings.evaluate('el=>el.scrollTop'),0)
@@ -3180,6 +3200,59 @@ class BrowserSmoke(unittest.TestCase):
             return `v${RELEASE.version} · ${RELEASE.channel} · Build ${RELEASE.build}`;
         }""")
         expect(self.page.locator('.graph-brand')).to_contain_text(expected)
+        # Keep one live status in the header, even at compact desktop sizes.
+        p = self.page
+        status = p.locator('#graph-status')
+        expect(status).to_have_count(1)
+        expect(p.locator('.graph-panel-header > #graph-status[role=status]')).to_be_visible()
+        expect(p.locator('.editor-canvas-column > #graph-status')).to_have_count(0)
+        # Window controls stay together on the right, with no status between them.
+        expect(p.locator('.graph-panel-header > .dock-handle + #graph-status + .hannes-float-toggle + #maximize-editor')).to_have_count(1)
+        for width, height in [(1600, 1000), (1280, 720)]:
+            p.set_viewport_size({'width':width, 'height':height})
+            result = p.evaluate("""async () => {
+                const {setMessage} = await import('/src/editor/app/status-message.js');
+                const status = document.getElementById('graph-status');
+                const title = status.previousElementSibling;
+                const expand = document.getElementById('maximize-editor');
+                const floatToggle = status.nextElementSibling;
+                const longError = 'Terrain evaluation failed: ' + 'details '.repeat(60);
+                const states = [];
+                for (const [message,error] of [
+                    ['Calculating previews and main graph', false],
+                    ['Preparing Godot export', false],
+                    ['Exporting R16 from noise', false],
+                    ['Ready · 2 nodes evaluated · 256 × 256', false],
+                    [longError,true],
+                    ['Connect a Heightmap to Terrain Output.',false],
+                ]) {
+                    setMessage(message,error);
+                    states.push({
+                        text:status.textContent===message && status.title===message,
+                        busy:status.classList.contains('hannes-local-busy'),
+                        ready:status.classList.contains('ready'),
+                        error:status.classList.contains('error'),
+                    });
+                }
+                const s=status.getBoundingClientRect();
+                const t=title.getBoundingClientRect();
+                const e=expand.getBoundingClientRect();
+                const f=floatToggle.getBoundingClientRect();
+                return {states, fits:s.width>0 && s.height>0 && t.right<=s.left+1
+                    && f.width>0 && s.right<=f.left+1 && f.right<=e.left+1
+                    && s.top>=0 && s.bottom<=innerHeight,
+                    ellipsis:getComputedStyle(status).textOverflow==='ellipsis'};
+            }""")
+            self.assertTrue(result['fits'])
+            self.assertTrue(result['ellipsis'])
+            self.assertEqual(result['states'], [
+                dict(text=True,busy=True,ready=False,error=False),
+                dict(text=True,busy=True,ready=False,error=False),
+                dict(text=True,busy=True,ready=False,error=False),
+                dict(text=True,busy=False,ready=True,error=False),
+                dict(text=True,busy=False,ready=False,error=True),
+                dict(text=True,busy=False,ready=False,error=False),
+            ])
 
     def test_asset_preview_sizes(self):
         p = self.page

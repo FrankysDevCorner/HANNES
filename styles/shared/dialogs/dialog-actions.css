@@ -237,7 +237,22 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   min-height: 0;
   flex: 1 1 auto;
 }
-.script-editor-code { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width:0; overflow:auto; overscroll-behavior:contain; }
+/* Keep a physical inset even on platforms with overlay scrollbars. The
+   stable gutter handles classic scrollbars without shifting the controls. */
+.script-editor-code,
+.script-editor-settings {
+  min-width:0;
+  min-height:0;
+  box-sizing:border-box;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:4px 18px 4px 4px;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  overscroll-behavior:contain;
+}
+.script-editor-code { display:flex; flex-direction:column; gap:10px; }
+.script-editor-settings { container:script-settings / inline-size; }
 .script-editor-code textarea {
   flex: 1 1 300px;
   min-height: 180px;
@@ -252,14 +267,22 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   border: 1px solid #45596a;
   border-radius: 5px;
 }
-.script-editor-settings { min-width:0; min-height:0; overflow:auto; padding-right:8px; overscroll-behavior:contain; scrollbar-gutter:stable; }
 .material-studio-dialog.script-editor-dialog:has(.hannes-window-scale) > .script-editor-layout { overflow:hidden; }
 .script-editor-dialog footer [role=status] { margin-right: auto; font-size: var(--hannes-font-small); }
 @container script-editor (max-width:760px) {
   .material-studio-dialog.script-editor-dialog:has(.hannes-window-scale) > .script-editor-layout {
-    grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; overflow:auto;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto;
+    overflow-x:hidden;
+    overflow-y:auto;
+    padding-right:22px;
+    scrollbar-gutter:stable;
   }
-  .script-editor-code,.script-editor-settings { overflow:visible; }
+  .script-editor-code,.script-editor-settings {
+    overflow:visible;
+    padding:4px;
+    scrollbar-gutter:auto;
+  }
 }
 
 /* Keep each Script Editor add action directly below its explanatory text. */

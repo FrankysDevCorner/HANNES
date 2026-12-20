@@ -2,6 +2,7 @@
   <div class="panel">
     <div class="graph-panel-header">
       <h2 class="panel-heading dock-handle" draggable="true">⠿ Graph</h2>
+      <div id="graph-status" role="status" aria-atomic="true"></div>
       <button id="maximize-editor" type="button" aria-pressed="false" class="hannes-expand-control" aria-label="Expand Graph" title="Expand Graph"></button>
     </div>
     <div class="toolbar graph-tools" role="toolbar" aria-label="Graph tools">
@@ -54,9 +55,9 @@
         </nav>
         <div id="group-boundaries" hidden></div>
         <div id="graph-stage">
-          <div class="graph-brand" aria-label="HANNES version 1.9.1, Stable, Build 42.1.0.52">
+          <div class="graph-brand" aria-label="HANNES version 1.9.2, Stable, Build 42.1.0.53">
             <strong class="hannes-brand-lockup"><img src="assets/favicon.svg" alt=""> HANNES</strong>
-            <span>v1.9.1 · Stable · Build 42.1.0.52</span>
+            <span>v1.9.2 · Stable · Build 42.1.0.53</span>
           </div>
           <div id="graph-content">
             <div id="frames-layer"></div>
@@ -80,7 +81,6 @@
           <canvas id="graph-minimap" aria-label="Graph minimap: click or drag to navigate" title="Click or drag to navigate"></canvas>
         </div>
         <button id="recovery-hint" type="button" hidden>Recover project</button>
-        <div id="graph-status" role="status"></div>
       </div>
     </div>
   </div>
