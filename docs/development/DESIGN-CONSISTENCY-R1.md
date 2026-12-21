@@ -71,3 +71,12 @@ No GitHub branch, release or public demo changes are part of this acceptance pac
 - The new computed-style/focus smoke case is inventoried (68 smoke cases, 306 total required checks). The local Chromium executable was missing, and its installation download was blocked. Browser smoke and browser security/migration checks therefore remain pending, as does a fresh QuickJS rebuild (the shipped runtime and sources are unchanged). Visual acceptance and full CI are required before publishing.
 
 This is a private Developer ZIP, not the public release.
+
+## Stable candidate follow-up
+
+The initial hosted smoke run reached the Academy after passing the preceding focus,
+Library override and Material Studio assertions. Its Academy background expectation
+incorrectly used the base editorial surface instead of the effective shared window
+chrome (also used in 1.9.3). Correct the expectation and separately check the
+editorial card surface and sage accent. No application CSS, behavior, or test inventory
+changed in this follow-up. The complete CI must pass before publication.

@@ -2122,8 +2122,13 @@ class BrowserSmoke(unittest.TestCase):
         expect(studio).to_be_hidden()
 
         p.click('#academy-open')
-        expect(p.locator('#hannes-academy')).to_have_css('background-color', 'rgb(20, 30, 35)')
-        expect(p.locator('#hannes-academy')).to_have_css('z-index', '1100')
+        academy = p.locator('#hannes-academy')
+        # Shared window chrome overrides the Academy's base reader surface
+        # (also in 1.9.3). Editorial cards and sage accents remain distinct.
+        expect(academy).to_have_css('background-color', dialog_bg)
+        expect(academy.locator('.academy-path').first).to_have_css('background-color', 'rgb(32, 46, 50)')
+        expect(academy.locator('.academy-eyebrow').first).to_have_css('color', 'rgb(168, 199, 174)')
+        expect(academy).to_have_css('z-index', '1100')
         p.keyboard.press('Escape')
         expect(p.locator('#hannes-academy')).to_be_hidden()
         expect(p.locator('#hannes-mascot')).to_have_css('z-index', '2147483645')
