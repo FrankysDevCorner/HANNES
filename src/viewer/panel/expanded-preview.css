@@ -35,7 +35,7 @@ main.preview-maximized #preview-panel #cross-section-view {
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
-  background: #17232e;
+  background: var(--hannes-surface-reader);
 }
 #preview-panel #compare-view > summary,
 #preview-panel #terrain-timeline-view > summary,
@@ -63,8 +63,8 @@ main.preview-maximized #preview-panel #cross-section-view {
   overflow: visible;
 }
 .node-inline-properties {
-  border-top: 1px solid #4b6071;
-  background: #1b2733;
+  border-top: 1px solid var(--hannes-control-edge);
+  background: var(--hannes-dialog-bg);
   padding: 0 10px 10px;
 }
 .node-inline-properties > summary {
@@ -73,7 +73,7 @@ main.preview-maximized #preview-panel #cross-section-view {
   padding: 9px 0 2px;
   font-size: var(--hannes-font-small);
   font-weight: 650;
-  color: #cbdce8;
+  color: var(--hannes-text-emphasis);
   user-select: none;
 }
 .node-inline-properties > summary::before {
@@ -88,7 +88,7 @@ main.preview-maximized #preview-panel #cross-section-view {
 .node-inline-properties .property {
   margin-top: 8px;
   font-size: var(--hannes-font-small);
-  color: #c7d5df;
+  color: var(--hannes-text-emphasis);
 }
 .node-inline-properties .property input,
 .node-inline-properties .property select {

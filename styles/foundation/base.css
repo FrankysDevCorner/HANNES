@@ -6,11 +6,7 @@
   --hannes-font-body: 14px;
   --hannes-font-heading: 15px;
   color-scheme: dark;
-  --bg: #101318;
-  --panel: #191f27;
-  --line: #34404d;
-  --muted: #9aa8b7;
-  --accent: #8dc7a3;
+
 }
 html {
   zoom: var(--hannes-ui-scale);
@@ -23,7 +19,7 @@ body {
   width: 100%;
   min-height: calc(100vh / var(--hannes-ui-scale));
   background: var(--bg);
-  color: #e8edf2;
+  color: var(--text);
   font:
     var(--hannes-font-body)/1.45 system-ui,
     sans-serif;
@@ -83,9 +79,9 @@ h2 {
 select,
 button,
 input {
-  background: #222c36;
-  color: #e8edf2;
-  border: 1px solid #42505e;
+  background: var(--hannes-surface-control);
+  color: var(--text);
+  border: 1px solid var(--hannes-border-control);
   border-radius: 6px;
   padding: 8px;
 }

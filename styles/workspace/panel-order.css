@@ -124,7 +124,7 @@ main.dock-swapped.preview-hidden {
   image-rendering: auto;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: #0d1620;
+  background: var(--hannes-surface-graph);
 }
 .compare-grid span {
   display: block;

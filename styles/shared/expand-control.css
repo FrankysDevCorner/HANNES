@@ -32,7 +32,7 @@ button.hannes-float-toggle {
 .hannes-float-toggle[aria-pressed="true"]::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 7 7 17M7 7v10h10'/%3E%3C/svg%3E");
 }
-.hannes-expand-control:focus-visible, .hannes-float-toggle:focus-visible { outline: 2px solid var(--accent, #8dc4e7); outline-offset: 2px; }
+.hannes-expand-control:focus-visible, .hannes-float-toggle:focus-visible { outline: var(--hannes-focus-width) solid var(--hannes-focus-color); outline-offset: 2px; }
 @media (forced-colors: active) {
   .hannes-expand-control::before, .hannes-float-toggle::before { forced-color-adjust: none; background: ButtonText; }
 }
@@ -48,8 +48,8 @@ button.hannes-float-toggle {
   min-width:32px !important; min-height:32px !important;
   max-width:32px !important; max-height:32px !important;
   margin:0 !important; padding:0 !important;
-  border:1px solid #526273 !important; border-radius:var(--hannes-dialog-action-radius) !important;
-  background:var(--hannes-dialog-secondary) !important; color:#e8edf2 !important;
+  border:1px solid var(--hannes-border-strong) !important; border-radius:var(--hannes-dialog-action-radius) !important;
+  background:var(--hannes-dialog-secondary) !important; color:var(--text) !important;
 }
 :is(.hannes-window-header-actions,.academy-header-actions) > .hannes-expand-control:hover {
   border-color:var(--accent,#8dc4e7) !important;

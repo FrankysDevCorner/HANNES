@@ -2,22 +2,22 @@
 #hannes-library-level {
   min-width: 145px;
   padding: 7px 10px;
-  border: 1px solid #50657a;
+  border: 1px solid var(--hannes-dialog-border);
   border-radius: 6px;
-  background: #1b2a37;
-  color: #e0eaf3;
+  background: var(--hannes-surface-raised);
+  color: var(--hannes-control-text);
 }
 #hannes-library-level[hidden] { display: none; }
 .template-level {
   display: inline-block;
   vertical-align: middle;
   padding: 2px 7px;
-  border: 1px solid #587082;
+  border: 1px solid var(--hannes-dialog-border);
   border-radius: 10px;
   font-size: var(--hannes-font-small);
   font-weight: 650;
   letter-spacing: .02em;
-  color: #cddce8;
+  color: var(--hannes-text-emphasis);
 }
 .template-level-beginner { border-color: #648c7d; color: #a9d9c4; }
 .template-level-intermediate { border-color: #8d835f; color: #e2d39c; }
@@ -52,7 +52,7 @@
 #hannes-library-manage > button { align-self: center; }
 
 /* v30.5: script parameter cards keep number/boolean controls aligned. */
-#node-properties .script-property-card, .script-editor-settings .script-property-card { display:grid; gap:10px; min-width:0; padding:12px; margin:10px 0; border:1px solid var(--line, #394653); border-radius:8px; background:rgba(255,255,255,.025); }
+#node-properties .script-property-card, .script-editor-settings .script-property-card { display:grid; gap:10px; min-width:0; padding:12px; margin:10px 0; border:1px solid var(--line, var(--hannes-border-subtle)); border-radius:8px; background:rgba(255,255,255,.025); }
 #node-properties .script-property-header, .script-editor-settings .script-property-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
 #node-properties .script-property-header strong, .script-editor-settings .script-property-header strong { font-size:var(--hannes-font-control); font-weight:600; }
 #node-properties .script-property-header button, .script-editor-settings .script-property-header button { min-width:28px; height:28px; padding:2px 7px; }
@@ -61,7 +61,7 @@
 #node-properties .script-property-field > input:not([type=checkbox]), .script-editor-settings .script-property-field > input:not([type=checkbox]),
 #node-properties .script-property-field > select, .script-editor-settings .script-property-field > select { width:100%; min-width:0; box-sizing:border-box; }
 #node-properties .script-property-pair, .script-editor-settings .script-property-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:end; }
-#node-properties .script-property-checkline, .script-editor-settings .script-property-checkline { display:flex; align-items:center; gap:8px; min-height:32px; padding:0 8px; border:1px solid var(--line, #394653); border-radius:5px; }
+#node-properties .script-property-checkline, .script-editor-settings .script-property-checkline { display:flex; align-items:center; gap:8px; min-height:32px; padding:0 8px; border:1px solid var(--line, var(--hannes-border-subtle)); border-radius:5px; }
 #node-properties .script-property-checkline input, .script-editor-settings .script-property-checkline input { width:auto; margin:0; }
 #node-properties .script-property-exposure, .script-editor-settings .script-property-exposure { display:flex; align-items:center; min-height:24px; }
 

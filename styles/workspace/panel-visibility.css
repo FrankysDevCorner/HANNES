@@ -8,8 +8,8 @@ main {
   gap: 8px;
 }
 main > .splitter {
-  background: #263443;
-  border: 1px solid #415466;
+  background: var(--hannes-control-fill);
+  border: 1px solid var(--hannes-dialog-divider);
   border-radius: 6px;
   cursor: col-resize;
   min-height: 100%;

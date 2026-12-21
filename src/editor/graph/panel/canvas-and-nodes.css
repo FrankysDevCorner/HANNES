@@ -5,7 +5,7 @@
   overflow: hidden;
   touch-action: none;
   cursor: default;
-  background-color: #11171e;
+  background-color: var(--hannes-surface-graph);
   background-image: radial-gradient(#34414d 1px, transparent 1px);
   background-size: 22px 22px;
   border: 1px solid var(--line);
@@ -53,8 +53,8 @@
   position: absolute;
   width: 235px;
   min-height: 85px;
-  background: #222d38;
-  border: 1px solid #526273;
+  background: var(--hannes-surface-control);
+  border: 1px solid var(--hannes-border-strong);
   border-radius: 9px;
   box-shadow: 0 9px 20px #0007;
   pointer-events: auto;
@@ -83,10 +83,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #121921;
-  border: 1px solid #41505b;
+  background: var(--hannes-surface-graph);
+  border: 1px solid var(--hannes-border-control);
   border-radius: 6px;
-  color: #a8b9c7;
+  color: var(--hannes-text-secondary);
   font-size: 11px;
   text-align: center;
   overflow: hidden;
@@ -104,14 +104,14 @@
   width: 100%;
   font-size: 10px;
   color: #d4e8f6;
-  background: #263744;
-  border: 1px solid #526b7b;
+  background: var(--hannes-surface-header);
+  border: 1px solid var(--hannes-dialog-border);
   border-radius: 4px;
   padding: 3px;
   cursor: pointer;
 }
 .node-preview.preview-error {
-  color: #ffad9f;
+  color: var(--hannes-text-error-warm);
   border-color: #87534c;
 }
 .preview-target-indicator {
@@ -130,15 +130,15 @@
   padding: 3px 6px;
 }
 .graph-node:not(.group-node):not(.boundary-node) > .node-head {
-  border-top: 3px solid var(--node-category-accent, #526273);
+  border-top: 3px solid var(--node-category-accent, var(--hannes-border-strong));
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--node-category-accent, #526273) 25%, #31404e),
-    #31404e 78%
+    color-mix(in srgb, var(--node-category-accent, var(--hannes-border-strong)) 25%, var(--hannes-node-head-neutral)),
+    var(--hannes-node-head-neutral) 78%
   );
 }
 .node-head {
-  background: #31404e;
+  background: var(--hannes-surface-hover);
   padding: 10px 12px;
   font-weight: 650;
   cursor: grab;
@@ -159,7 +159,7 @@
   gap: 5px;
   width: 50%;
   font-size: 11px;
-  color: #cbd6e0;
+  color: var(--hannes-text-emphasis);
 }
 .port-cell.output {
   justify-content: flex-end;
@@ -207,7 +207,7 @@
   padding: 4px 8px;
   border-left: 1px solid var(--line);
   border-radius: 0 4px 4px 0;
-  color: #cbd6e0;
+  color: var(--hannes-text-emphasis);
   font-size: var(--hannes-font-control);
   line-height: 1.4;
   white-space: nowrap;
@@ -222,13 +222,13 @@
 }
 #graph-status.hannes-local-busy {
   color: #c3e3fa;
-  background: #294354;
-  border-left-color: #87b9f1;
+  background: var(--hannes-surface-hover);
+  border-left-color: var(--hannes-form-slider-accent);
 }
 #graph-status.error {
-  color: #ffad9f;
+  color: var(--hannes-text-error-warm);
   background: #432e32;
-  border-left-color: #ffad9f;
+  border-left-color: var(--hannes-text-error-warm);
 }
 
 .preview-target-indicator[data-active="true"] {

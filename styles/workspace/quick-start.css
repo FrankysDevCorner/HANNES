@@ -9,7 +9,7 @@
   overflow: auto;
   box-sizing: border-box;
   background: #16212cf7;
-  border: 1px solid #384c5d;
+  border: 1px solid var(--hannes-border-subtle);
   border-radius: 14px;
   padding: clamp(12px, 2vw, 24px);
   box-shadow: 0 16px 40px #060e1544;
@@ -19,7 +19,7 @@
   margin: 0;
   padding: 0;
   border: none;
-  color: #eef5fa;
+  color: var(--text);
   font: 600 21px/1.3 system-ui;
   text-transform: none;
   letter-spacing: -.4px;
@@ -36,25 +36,25 @@
   margin:16px 0 14px;
   padding:10px 12px;
   box-sizing:border-box;
-  background:var(--hannes-dialog-primary,#8dc7a3);
-  border:1px solid var(--hannes-dialog-primary,#8dc7a3);
+  background:var(--hannes-dialog-primary,var(--accent));
+  border:1px solid var(--hannes-dialog-primary,var(--accent));
   border-radius:8px;
-  color:#14271c;
+  color:var(--hannes-surface-inverse);
   white-space:normal;
 }
 #quick-wizard strong { font:600 16px/1.3 system-ui,sans-serif; }
 #quick-wizard span { font:400 12px/1.3 system-ui,sans-serif; }
 #quick-wizard:is(:hover,:focus-visible) { background:#a4d8b8;border-color:#c4e5d1; }
-#quick-start p { margin:0 0 10px; font-size:13px; color:#b2c3d2; }
+#quick-start p { margin:0 0 10px; font-size:13px; color:var(--hannes-text-soft); }
 #quick-examples { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 #quick-examples button {
   display: block; min-width: 0; height: auto; padding: 0 0 10px; white-space: normal;
-  overflow: hidden; border-radius: 8px; background: #202e3b; font-size: 13px;
+  overflow: hidden; border-radius: 8px; background: var(--hannes-surface-raised); font-size: 13px;
 }
 #quick-examples img { display: block; width: 100%; height: auto; object-fit: contain; margin-bottom: 10px; }
 #quick-examples button:is(:hover,:focus-visible) { background: #28443f; border-color: #84daba; }
 .quick-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap:8px; margin-top: 12px; }
-#quick-blank { border:none; background:transparent; padding:0 3px; color:#a7b8c7; }
+#quick-blank { border:none; background:transparent; padding:0 3px; color:var(--hannes-text-secondary); }
 .quick-actions button:hover { text-decoration: underline; }
 #terrain-view .terrain-controls label { min-width: 0; max-width: 100%; }
 #terrain-view .terrain-controls label select { min-width: 0; flex-shrink: 1; }
@@ -65,8 +65,8 @@
   height: auto; padding: 7px 8px; text-align: left; border-left: 3px solid var(--accent);
   display: block; line-height: 1.3;
 }
-.node-search-results small { display: block; color: #adc0d0; margin-top: 3px; font-size: 11px; }
+.node-search-results small { display: block; color: var(--hannes-text-soft); margin-top: 3px; font-size: 11px; }
 #node-palette .node-search-results .node-favorite-toggle { align-self: center; }
 #node-palette:has(input:focus) .node-search-results .node-palette-item:first-child button:first-child {
-  background: #243f42; border-color: #75c9ae;
+  background: var(--hannes-surface-header); border-color: #75c9ae;
 }

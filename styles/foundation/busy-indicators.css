@@ -5,7 +5,7 @@
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid #526473;
+  border: 2px solid var(--hannes-border-strong);
   border-top-color: #a6d6ef;
   border-radius: 50%;
   animation: hannes-busy-spin .8s linear infinite;
@@ -30,7 +30,7 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 2px solid #526473;
+  border: 2px solid var(--hannes-border-strong);
   border-top-color: #a6d6ef;
   border-radius: 50%;
   animation: hannes-busy-spin .8s linear infinite;

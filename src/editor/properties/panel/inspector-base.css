@@ -6,7 +6,7 @@
   color: var(--muted);
 }
 #node-properties h3 {
-  color: #e8edf2;
+  color: var(--text);
   margin: 0 0 6px;
 }
 .property {
@@ -71,8 +71,8 @@
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #192631;
-  color: #cbd5df;
+  background: var(--hannes-dialog-bg);
+  color: var(--hannes-text-emphasis);
 }
 #settlement-status[data-state="ready"] { color: #b6efcd; }
 #settlement-status[data-state="warning"] { color: #efcf97; }

@@ -8,8 +8,8 @@
   align-items: center;
   flex-wrap: wrap;
   padding: 8px 10px;
-  background: #17232e;
-  border-top: 1px solid #344453;
+  background: var(--hannes-surface-reader);
+  border-top: 1px solid var(--hannes-border-subtle);
   font-size: var(--hannes-font-control);
 }
 .terrain-controls #terrain-bump-source-control[hidden] { display: none; }
@@ -19,9 +19,9 @@
   gap: 6px;
 }
 .terrain-controls select {
-  background: #101b25;
-  color: #e4eaf0;
-  border: 1px solid #52677c;
+  background: var(--hannes-field-fill);
+  color: var(--hannes-control-text);
+  border: 1px solid var(--hannes-dialog-border);
   padding: 4px;
   border-radius: 4px;
 }
@@ -78,7 +78,7 @@ main.preview-maximized .preview-analysis {
   overflow-x:auto;
   overflow-y:hidden;
   scrollbar-width:thin;
-  scrollbar-color:#526b7e #192631;
+  scrollbar-color:var(--hannes-dialog-border) var(--hannes-dialog-bg);
   /* Overlay scrollbars paint over the padding rather than taking up layout
      space. Keep the buttons and their focus rings above that paint area.
      Reserve the same clearance before and after the strip overflows. */
@@ -86,10 +86,10 @@ main.preview-maximized .preview-analysis {
   margin:-5px 0 0;
 }
 #preview-panel > .view-actions::-webkit-scrollbar { height:7px; }
-#preview-panel > .view-actions::-webkit-scrollbar-track { background:#192631; }
+#preview-panel > .view-actions::-webkit-scrollbar-track { background:var(--hannes-dialog-bg); }
 #preview-panel > .view-actions::-webkit-scrollbar-thumb {
-  background:#526b7e;
-  border:1px solid #192631;
+  background:var(--hannes-dialog-border);
+  border:1px solid var(--hannes-dialog-bg);
   border-radius:6px;
 }
 #preview-panel .view-tool {
@@ -104,7 +104,7 @@ main.preview-maximized .preview-analysis {
   padding:0;
   margin:0;
   color:var(--text);
-  background:#202e3a;
+  background:var(--hannes-surface-raised);
   border:1px solid var(--line);
   border-radius:6px;
   cursor:pointer;
@@ -129,7 +129,7 @@ main.preview-maximized .preview-analysis {
   background:#183933;
 }
 #preview-panel .view-tool:is(:focus-visible,:has(:focus-visible)) {
-  outline:2px solid var(--accent);
+  outline: var(--hannes-focus-width) solid var(--hannes-focus-color);
   outline-offset:0;
 }
 #preview-panel .view-symbol { width:18px; height:18px; pointer-events:none; }

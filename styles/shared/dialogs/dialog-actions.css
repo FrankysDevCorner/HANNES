@@ -1,19 +1,15 @@
 /* Shared dialog design tokens. Keep graph controls and studio editing tools independent. */
 :root {
-  --hannes-dialog-bg:#192631;
-  --hannes-dialog-border:#526b7e;
-  --hannes-dialog-divider:#405565;
+
   --hannes-dialog-radius:10px;
   --hannes-dialog-title-size:var(--hannes-font-heading);
   --hannes-dialog-action-height:32px;
   --hannes-dialog-action-radius:5px;
   --hannes-dialog-action-gap:8px;
-  --hannes-dialog-primary:#8dc7a3;
-  --hannes-dialog-secondary:#303c48;
-  --hannes-dialog-danger:#963f45;
+
 }
 :is(.hannes-library-dialog,.material-studio-dialog,.hannes-export-dialog,.asset-detail,.node-appearance-dialog) {
-  background:var(--hannes-dialog-bg); color:#e8edf2; border:1px solid var(--hannes-dialog-border);
+  background:var(--hannes-dialog-bg); color:var(--text); border:1px solid var(--hannes-dialog-border);
   border-radius:var(--hannes-dialog-radius); box-shadow:0 24px 70px #000b;
   font:var(--hannes-font-control)/1.45 system-ui,sans-serif;
 }
@@ -29,7 +25,7 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 #hannes-node-handbook > header > strong,
 :is(.hannes-export-dialog,.asset-detail) > :is(h2,h3), .node-appearance-dialog h3 {
   font-size:var(--hannes-dialog-title-size); font-weight:600; letter-spacing:0;
-  text-transform:none; color:#e8edf2;
+  text-transform:none; color:var(--text);
 }
 :is(.hannes-export-dialog,.asset-detail) > :is(h2,h3), .node-appearance-dialog h3 {
   margin:0 0 12px; padding:0 0 12px; border-bottom:1px solid var(--hannes-dialog-divider);
@@ -41,10 +37,10 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 :is(.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.project-settings-form footer,.appearance-actions) > button {
   box-sizing:border-box; min-height:var(--hannes-dialog-action-height); height:auto; min-width:84px;
   padding:6px 14px; font:500 var(--hannes-font-control)/18px system-ui,sans-serif; border-radius:var(--hannes-dialog-action-radius);
-  background:var(--hannes-dialog-secondary); color:#e8edf2; border:1px solid #526273; margin:0;
+  background:var(--hannes-dialog-secondary); color:var(--text); border:1px solid var(--hannes-border-strong); margin:0;
 }
 :is(.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.appearance-actions) > button.hannes-action-primary {
-  background:var(--hannes-dialog-primary); color:#14271c; border-color:var(--hannes-dialog-primary);
+  background:var(--hannes-dialog-primary); color:var(--hannes-surface-inverse); border-color:var(--hannes-dialog-primary);
 }
 :is(.hannes-dialog-actions,.hannes-template-actions) > button.hannes-action-danger {background:var(--hannes-dialog-danger);color:white;border-color:#b85d63;}
 :is(.hannes-dialog-actions,.world-studio-footer,.terrain-layout-footer,.hannes-export-buttons,.hannes-template-actions,.project-settings-form footer,.appearance-actions) > button:hover:not(:disabled) {border-color:#c4e5d1;filter:brightness(1.1);}
@@ -54,7 +50,7 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 :is(.hannes-library-dialog,.asset-picker) > header > button, #hannes-node-handbook > header > button {
   box-sizing:border-box; width:32px; height:32px; min-height:32px; padding:0; flex:none;
   font:500 18px/1 system-ui,sans-serif; border-radius:var(--hannes-dialog-action-radius);
-  background:var(--hannes-dialog-secondary); color:#e8edf2; border:1px solid #526273;
+  background:var(--hannes-dialog-secondary); color:var(--text); border:1px solid var(--hannes-border-strong);
 }
 .asset-picker > header {padding:0 0 10px;}
 /* Text fields only: leave range, color, file and compact studio controls intact. */
@@ -62,7 +58,7 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   min-height:32px; border-radius:5px; font:var(--hannes-font-control)/1.45 system-ui,sans-serif;
 }
 :is(.hannes-template-form,.project-settings-form,.hannes-export-dialog,.snapshot-form,.hannes-handbook-tools) input[type=checkbox] {width:16px;height:16px;accent-color:var(--accent);flex:none;}
-:is(.hannes-library-dialog,.material-studio-dialog,.hannes-export-dialog,.asset-detail,.node-appearance-dialog,#hannes-node-handbook) :is(button,input,select,textarea):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+:is(.hannes-library-dialog,.material-studio-dialog,.hannes-export-dialog,.asset-detail,.node-appearance-dialog,#hannes-node-handbook) :is(button,input,select,textarea):focus-visible {outline: var(--hannes-focus-width) solid var(--hannes-focus-color);outline-offset:2px;}
 #hannes-node-handbook > header {letter-spacing:0;}
 .pbr-layout > * {min-width:0;}
 @media(max-width:680px){.pbr-layout{grid-template-columns:minmax(0,1fr);}}
@@ -70,10 +66,10 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 .library-form-dialog {padding:0;}
 
 /* PBR Asset Editor: same thin scrollbars as the Material Studio. */
-.pbr-editor, .pbr-editor * { scrollbar-width: thin; scrollbar-color: #526b7e #192631; }
+.pbr-editor, .pbr-editor * { scrollbar-width: thin; scrollbar-color: var(--hannes-dialog-border) var(--hannes-dialog-bg); }
 .pbr-editor::-webkit-scrollbar, .pbr-editor *::-webkit-scrollbar { width: 7px; height: 7px; }
-.pbr-editor::-webkit-scrollbar-track, .pbr-editor *::-webkit-scrollbar-track { background: #192631; }
-.pbr-editor::-webkit-scrollbar-thumb, .pbr-editor *::-webkit-scrollbar-thumb { background: #526b7e; border: 1px solid #192631; border-radius: 6px; }
+.pbr-editor::-webkit-scrollbar-track, .pbr-editor *::-webkit-scrollbar-track { background: var(--hannes-dialog-bg); }
+.pbr-editor::-webkit-scrollbar-thumb, .pbr-editor *::-webkit-scrollbar-thumb { background: var(--hannes-dialog-border); border: 1px solid var(--hannes-dialog-bg); border-radius: 6px; }
 .pbr-editor .asset-grid { scrollbar-gutter: stable; }
 
 /* R2: shared window chrome; preserve each window's existing layout and actions. */
@@ -81,7 +77,7 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   background:var(--hannes-dialog-bg);border:1px solid var(--hannes-dialog-border);border-radius:var(--hannes-dialog-radius);box-shadow:0 24px 70px #000b;
 }
 :is(#hannes-academy .academy-header,#hannes-node-handbook .hannes-handbook-header,.hannes-library-dialog > header,.material-studio-dialog > header,.asset-picker > header) {
-  background:#263747;box-sizing:border-box;min-height:53px;padding:10px 14px;gap:10px;border-bottom:1px solid var(--hannes-dialog-divider);font-size:var(--hannes-dialog-title-size);font-weight:600;letter-spacing:0;
+  background:var(--hannes-surface-header);box-sizing:border-box;min-height:53px;padding:10px 14px;gap:10px;border-bottom:1px solid var(--hannes-dialog-divider);font-size:var(--hannes-dialog-title-size);font-weight:600;letter-spacing:0;
 }
 .hannes-window-heading {display:flex;align-items:center;gap:10px;justify-content:space-between;}
 :is(.hannes-export-dialog,.asset-detail,.node-appearance-dialog) .hannes-window-heading {font-size:var(--hannes-dialog-title-size);font-weight:600;min-height:42px;}
@@ -90,13 +86,13 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   box-sizing:border-box !important; display:inline-grid !important; place-items:center !important; position:relative !important;
   width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;max-width:32px !important;max-height:32px !important;
   padding:0 !important;flex:0 0 32px !important;margin-left:auto !important;
-  border:1px solid #526273 !important;border-radius:var(--hannes-dialog-action-radius) !important;
-  background:var(--hannes-dialog-secondary) !important;color:#e8edf2 !important;font-size:0 !important;line-height:0 !important;cursor:pointer;
+  border:1px solid var(--hannes-border-strong) !important;border-radius:var(--hannes-dialog-action-radius) !important;
+  background:var(--hannes-dialog-secondary) !important;color:var(--text) !important;font-size:0 !important;line-height:0 !important;cursor:pointer;
 }
 :is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close)::before {content:"";position:absolute;inset:0;margin:auto;display:block;width:16px;height:16px;pointer-events:none;background:linear-gradient(45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%);}
-:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close):hover:not(:disabled) {background:#963f45 !important;border-color:#b85d63 !important;color:white !important;}
+:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close):hover:not(:disabled) {background:var(--hannes-dialog-danger) !important;border-color:#b85d63 !important;color:white !important;}
 :is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close):disabled {opacity:.45;cursor:not-allowed;}
-:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close):focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+:is(.hannes-window-close,.material-studio-close,.asset-collection-close,#hannes-academy [data-close],#hannes-node-handbook [data-close],#hannes-library-close,#hannes-template-close,#project-settings-close,#snapshot-close):focus-visible {outline: var(--hannes-focus-width) solid var(--hannes-focus-color);outline-offset:2px;}
 
 /* R3a: shared eight-direction resize handles. */
 .material-studio-dialog { position:relative; box-sizing:border-box; }
@@ -125,7 +121,7 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 .material-studio-dialog:has(.hannes-window-scale) > :is(.material-studio-layout,.world-studio-body,.terrain-layout-body) { flex:1 1 auto; overflow:auto; }
 .hannes-window-scale {
   display:flex; align-items:center; gap:4px; flex:0 0 auto;
-  padding-right:8px; border-right:1px solid #526273; cursor:default;
+  padding-right:8px; border-right:1px solid var(--hannes-border-strong); cursor:default;
 }
 .hannes-window-scale > button {
   box-sizing:border-box; flex:0 0 auto; width:32px !important; height:32px !important; min-width:32px !important; min-height:32px !important; max-width:32px !important; max-height:32px !important; padding:0 !important; margin:0 !important;
@@ -134,8 +130,8 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 }
 .hannes-window-scale > button:nth-child(2) { font-size:11px !important; }
 .hannes-window-scale > button:disabled { opacity:.45; cursor:default; }
-.hannes-window-scale > button:hover:not(:disabled) { border-color:#83b9a2; }
-.hannes-window-scale > button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.hannes-window-scale > button:hover:not(:disabled) { border-color:var(--hannes-border-accent-muted); }
+.hannes-window-scale > button:focus-visible { outline: var(--hannes-focus-width) solid var(--hannes-focus-color); outline-offset:2px; }
 
 .hannes-window-expanded > .hannes-window-resize { display:none; }
 .hannes-window-expand { flex:0 0 32px; width:32px; height:32px; margin-left:auto; }
@@ -187,10 +183,10 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 #hannes-library-script-tools > button { flex:0 0 auto; }
 
 /* Match the Library results scrollbar in the nested asset list. */
-#hannes-library-modal .asset-library-list { scrollbar-width:thin; scrollbar-color:#526b7e #192631; }
+#hannes-library-modal .asset-library-list { scrollbar-width:thin; scrollbar-color:var(--hannes-dialog-border) var(--hannes-dialog-bg); }
 #hannes-library-modal .asset-library-list::-webkit-scrollbar { width:5px; height:5px; }
-#hannes-library-modal .asset-library-list::-webkit-scrollbar-track { background:#192631; }
-#hannes-library-modal .asset-library-list::-webkit-scrollbar-thumb { background:#526b7e; border:1px solid #192631; border-radius:6px; }
+#hannes-library-modal .asset-library-list::-webkit-scrollbar-track { background:var(--hannes-dialog-bg); }
+#hannes-library-modal .asset-library-list::-webkit-scrollbar-thumb { background:var(--hannes-dialog-border); border:1px solid var(--hannes-dialog-bg); border-radius:6px; }
 
 /* Shared search-first toolbar for the Library and Node Handbook. */
 #hannes-library-modal .hannes-library-tools,
@@ -262,9 +258,9 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
   font: 14px/1.5 monospace;
   tab-size: 2;
   padding: 12px;
-  color: #e4edf5;
-  background: #111c26;
-  border: 1px solid #45596a;
+  color: var(--hannes-control-text);
+  background: var(--hannes-field-fill);
+  border: 1px solid var(--hannes-control-edge);
   border-radius: 5px;
 }
 .material-studio-dialog.script-editor-dialog:has(.hannes-window-scale) > .script-editor-layout { overflow:hidden; }
@@ -295,12 +291,12 @@ dialog.hannes-library-dialog:not([open]) { display:none; }
 /* Assets has direct actions. Wrap instead of hiding them in a menu. */
 #assets-library-actions { flex-wrap:wrap; min-width:0; }
 #assets-library-actions > button { white-space:nowrap; }
-#assets-add-status { margin:0; min-width:0; overflow-wrap:anywhere; color:#b6dfc3; }
+#assets-add-status { margin:0; min-width:0; overflow-wrap:anywhere; color:var(--hannes-text-accent); }
 
 /* Window-local feedback remains visible even when the graph status is covered. */
 .hannes-window-feedback {
   flex: 0 0 auto; margin: 4px 12px 6px; padding: 8px 10px;
-  border: 1px solid #526b7e; border-radius: 4px; background: #223443;
-  color: #e4edf4; overflow-wrap: anywhere;
+  border: 1px solid var(--hannes-dialog-border); border-radius: 4px; background: var(--hannes-control-fill);
+  color: var(--hannes-control-text); overflow-wrap: anywhere;
 }
 .hannes-window-feedback.error { background: #472b33; border-color: #9c545a; color: #ffd0d0; }

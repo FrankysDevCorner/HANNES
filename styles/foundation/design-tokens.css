@@ -1,0 +1,103 @@
+/* HANNES UI design tokens. Values are existing HANNES colors, not a new theme. */
+:root {
+  /* Surface */
+  --bg: #101318;
+  --panel: #191f27;
+  --hannes-dialog-bg: #192631;
+  --hannes-field-fill: #111d27;
+  --hannes-surface-recessed: #15202b;
+  --hannes-surface-raised: #202e3a;
+  --hannes-surface-header: #263747;
+  --hannes-control-fill: #243340;
+  --hannes-surface-control: #222c36;
+  --hannes-surface-card: #22303d;
+  --hannes-surface-hover: #314453;
+  --hannes-surface-secondary: #303c48;
+  --hannes-surface-graph: #11171e;
+  --hannes-surface-reader: #19232e;
+  --hannes-control-active: #29453c;
+  --hannes-surface-selected: #2d4b43;
+  --hannes-surface-success: #215744;
+  --hannes-surface-danger: #582a32;
+  --hannes-dialog-danger: #963f45;
+  --hannes-surface-warning: #30302b;
+  --hannes-surface-inverse: #14271c;
+  /* Border */
+  --line: #34404d;
+  --hannes-border-subtle: #354858;
+  --hannes-dialog-divider: #405565;
+  --hannes-control-edge: #465c6e;
+  --hannes-border-control: #42505e;
+  --hannes-border-strong: #526273;
+  --hannes-dialog-border: #526b7e;
+  --hannes-border-reader: #47647b;
+  --hannes-border-bright: #6b879e;
+  --hannes-border-success: #527b6b;
+  --hannes-border-selected: #74aa90;
+  --hannes-border-danger: #78434a;
+  --hannes-border-warning: #967b56;
+  /* Text */
+  --text: #e8edf2;
+  --hannes-control-text: #e5edf4;
+  --muted: #9aa8b7;
+  --hannes-text-secondary: #a8bacb;
+  --hannes-text-soft: #b3c2ca;
+  --hannes-text-emphasis: #cddce8;
+  --hannes-text-accent: #b6dfc3;
+  --hannes-text-on-accent: #11261b;
+  --hannes-text-selected: #d5f4e3;
+  --hannes-control-danger: #ffaba8;
+  --hannes-text-error: #ff9292;
+  --hannes-text-warning: #f1ce82;
+  --hannes-text-info: #a8d7ef;
+  /* Accent */
+  --accent: #8dc7a3;
+  --hannes-form-slider-accent: #87b9f1;
+  /* Companion identity — separate from the editor accent. */
+  --hannes-mascot-accent: #47b8ed;
+  --hannes-mascot-focus: #90d4f5;
+  --hannes-mascot-slider: #329bd3;
+  /* Graph semantics, companion chrome and Academy editorial accents. */
+  --hannes-parameter-link: #e58b8b;
+  --hannes-parameter-link-wire: #d47777;
+  --hannes-parameter-link-selected: #f2aaaa;
+  --hannes-node-head-neutral: #31404e;
+  --hannes-mascot-surface: #18232f;
+  --hannes-mascot-button-border: #37536a;
+  --hannes-mascot-text: #d8eaf5;
+  --hannes-mascot-border: #3d657f;
+  --hannes-resize-grip: #6a91a9;
+  --hannes-text-error-warm: #ffad9f;
+  --hannes-text-active: #dcece2;
+  --hannes-text-success: #c9f5da;
+  --hannes-border-accent-muted: #83b9a2;
+  --hannes-academy-surface: #141e23;
+  --hannes-academy-card: #202e32;
+  --hannes-academy-scroll-thumb: #587268;
+  --hannes-academy-caption: #a5bfcd;
+  /* Compatibility aliases and shared focus. */
+  --hannes-control-accent: var(--accent);
+  --hannes-dialog-primary: var(--accent);
+  --hannes-dialog-secondary: var(--hannes-control-fill);
+  --hannes-focus-color: var(--accent);
+  --hannes-focus-width: 2px;
+
+  /* Stacking bands — preserve 1.9.3 computed order. Native dialogs use the browser top layer. */
+  --hannes-z-expanded-preview: 1000;
+  --hannes-z-academy: 1100;
+  --hannes-z-toolbar-dropdown: 1200;
+  --hannes-z-graph-selected-hub: 2000;
+  --hannes-z-studio: 3000;
+  --hannes-z-library: 3500;
+  --hannes-z-parameter-help: 3900;
+  --hannes-z-companion-help: 8001;
+  --hannes-z-handbook: 11000;
+  --hannes-z-context-menu: 11500;
+  --hannes-z-context-submenu: 11501;
+  --hannes-z-blocking-overlay: 99999;
+  --hannes-z-export-zoom: 100001;
+  --hannes-z-update-notice: 2147483644;
+  --hannes-z-notice: 2147483645;
+  --hannes-z-mascot-excavation: 2147483646;
+  --hannes-z-graph-selection: 2147483647;
+}

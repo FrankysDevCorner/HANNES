@@ -2,16 +2,16 @@
 #group-boundaries:not([hidden]) {
   margin: 10px 0;
   padding: 12px;
-  border: 1px solid #465469;
+  border: 1px solid var(--hannes-dialog-divider);
   border-radius: 8px;
-  background: #171e29;
+  background: var(--panel);
 }
 #group-boundaries h4 {
   margin: 10px 0 5px;
 }
 #group-boundaries p {
   font-size: var(--hannes-font-control);
-  color: #aab5c3;
+  color: var(--hannes-text-secondary);
 }
 .boundary-row {
   display: flex;
@@ -29,7 +29,7 @@
 }
 .boundary-node {
   border: 2px solid #78b7cb;
-  background: #19323d;
+  background: var(--hannes-surface-raised);
   width: 215px;
 }
 .boundary-node .node-head {
@@ -47,14 +47,14 @@
   padding: 2px 6px;
   font-weight: 700;
   border: 1px solid #5e8196;
-  background: #253b4a;
+  background: var(--hannes-surface-header);
   color: #c5e5f5;
   border-radius: 5px;
   padding: 4px 8px;
   cursor: pointer;
 }
 #node-properties .parameter-expose.is-exposed {
-  background: #215744;
+  background: var(--hannes-surface-success);
   border-color: #68c69c;
   color: #bdf6d4;
 }
@@ -71,16 +71,16 @@
 }
 .interface-entry span {
   font-size: var(--hannes-font-small);
-  color: #aab5c3;
+  color: var(--hannes-text-secondary);
   min-width: 110px;
 }
 .expose-port {
   width: 21px;
   height: 21px;
   flex-shrink: 0;
-  border: 1px solid #71849b;
+  border: 1px solid var(--hannes-border-bright);
   border-radius: 5px;
-  background: #243b4b;
+  background: var(--hannes-surface-header);
   color: #b7e6f5;
   font-size: var(--hannes-font-body);
   line-height: 18px;
@@ -88,7 +88,7 @@
   cursor: pointer;
 }
 .expose-port.is-exposed {
-  background: #215744;
+  background: var(--hannes-surface-success);
   border-color: #68c69c;
   color: #bdf6d4;
 }
@@ -98,8 +98,8 @@
 .library-panel {
   margin: 10px 0;
   padding: 12px;
-  background: #192330;
-  border: 1px solid #42556c;
+  background: var(--hannes-surface-reader);
+  border: 1px solid var(--hannes-dialog-divider);
   border-radius: 9px;
 }
 .library-heading {
@@ -109,7 +109,7 @@
   gap: 12px;
 }
 .library-heading span {
-  color: #aab5c3;
+  color: var(--hannes-text-secondary);
   font-size: var(--hannes-font-small);
 }
 .library-actions {
@@ -123,18 +123,18 @@
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #384658;
+  border-top: 1px solid var(--hannes-border-subtle);
   padding: 8px 0;
   flex-wrap: wrap;
 }
 .library-entry small {
-  color: #aab5c3;
+  color: var(--hannes-text-secondary);
 }
 .library-entry .library-actions {
   margin: 0;
 }
 #node-library-items > p {
-  color: #aab5c3;
+  color: var(--hannes-text-secondary);
   font-size: var(--hannes-font-control);
 }
 

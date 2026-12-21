@@ -6,7 +6,7 @@
   min-width: 0;
   padding: 12px;
   margin: 12px 0;
-  border: 1px solid var(--line, #394653);
+  border: 1px solid var(--line, var(--hannes-border-subtle));
   border-radius: 8px;
   background: rgba(255,255,255,.025);
   box-sizing: border-box;

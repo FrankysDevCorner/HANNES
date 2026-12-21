@@ -110,7 +110,8 @@
     "evaluation scheduler forwards current progress without completing a task",
     "view cache isolates group occurrences and clears retained views on terrain edits",
     "view-only events coalesce during a pending main without invalidating the request",
-    "unchanged views may retain context-sensitive preview canvases but actual edits may not"
+    "unchanged views may retain context-sensitive preview canvases but actual edits may not",
+    "design tokens are the single source for shared colors and window layers"
   ],
   "naming.test.mjs": [
     "migrate all known preferences and dynamic tabs without rewriting values",
@@ -169,6 +170,7 @@
     "browser_smoke.BrowserSmoke.test_connected_terrain_tools",
     "browser_smoke.BrowserSmoke.test_context_export_modes",
     "browser_smoke.BrowserSmoke.test_control_geometry_and_quick_start_preference",
+    "browser_smoke.BrowserSmoke.test_design_tokens_and_focus",
     "browser_smoke.BrowserSmoke.test_field_surface",
     "browser_smoke.BrowserSmoke.test_game_worlds_library_and_textured_glb",
     "browser_smoke.BrowserSmoke.test_game_design_workshop",

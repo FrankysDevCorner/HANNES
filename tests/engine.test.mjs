@@ -998,3 +998,48 @@ test('unchanged views may retain context-sensitive preview canvases but actual e
   assert.deepEqual(changed.pending,jobs);
   assert.equal(retained.size,0);
 });
+
+// Shared chrome must continue to consume the common palette instead of
+// quietly reintroducing literal copies in component-specific stylesheets.
+test('design tokens are the single source for shared colors and window layers', async () => {
+  const {readdir, readFile} = await import('node:fs/promises');
+  const path = await import('node:path');
+  const {fileURLToPath} = await import('node:url');
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const relative = 'styles/foundation/design-tokens.css';
+  const read = name => readFile(path.join(root, name), 'utf8');
+  const tokens = await read(relative);
+  const defs = new Map([...tokens.matchAll(/(--[\w-]+):\s*([^;]+);/g)]
+    .map(([, name, value]) => [name, value.trim()]));
+  assert.equal(defs.get('--hannes-dialog-bg'), '#192631');
+  assert.equal(defs.get('--hannes-dialog-border'), '#526b7e');
+  assert.equal(defs.get('--accent'), '#8dc7a3');
+  assert.equal(defs.get('--hannes-focus-width'), '2px');
+  assert.equal(defs.get('--hannes-focus-color'), 'var(--accent)');
+  const editor = await read('index.html');
+  assert.ok(editor.indexOf(relative) >= 0);
+  assert.ok(editor.indexOf(relative) < editor.indexOf('styles/foundation/base.css'));
+  const monitor = await read('tools/task-monitor/index.html');
+  assert.ok(monitor.indexOf(relative) >= 0);
+  assert.ok(monitor.indexOf(relative) < monitor.indexOf('./task-monitor.css'));
+  async function checkDir(dir) {
+    for (const entry of await readdir(path.join(root, dir), {withFileTypes:true})) {
+      const file = path.posix.join(dir, entry.name);
+      if (entry.isDirectory()) await checkDir(file);
+      if (!entry.isFile() || !file.endsWith('.css') || file === relative) continue;
+      const css = (await read(file)).replace(/\/\*[\s\S]*?\*\//g, '');
+      assert.doesNotMatch(css, /#(?:192631|526b7e|8dc7a3)\b/i, file);
+      assert.doesNotMatch(css, /\bz-index\s*:\s*\d{4,}\b/, file);
+      for (const [, token] of css.matchAll(/var\((--hannes-z-[\w-]+)/g)) {
+        assert.match(defs.get(token) ?? '', /^\d+$/, `${file}: ${token}`);
+      }
+    }
+  }
+  for (const dir of ['src','styles','tools/task-monitor']) await checkDir(dir);
+  const ranks = ['--hannes-z-studio','--hannes-z-library','--hannes-z-handbook',
+    '--hannes-z-context-menu','--hannes-z-context-submenu','--hannes-z-blocking-overlay',
+    '--hannes-z-export-zoom','--hannes-z-notice','--hannes-z-mascot-excavation'];
+  for (let i = 1; i < ranks.length; i++) {
+    assert.ok(Number(defs.get(ranks[i])) > Number(defs.get(ranks[i - 1])), ranks[i]);
+  }
+});

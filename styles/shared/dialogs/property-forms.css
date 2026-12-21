@@ -4,7 +4,7 @@
   --hannes-form-caption: #d5e0e9;
   --hannes-form-field-label: minmax(0, min(34%, 110px));
   --hannes-form-slider-value: 65px;
-  --hannes-form-slider-accent: #87b9f1;
+
 }
 :is(dialog, [role="dialog"], #snapshot-modal, #hannes-library-modal, #hannes-academy, #hannes-node-handbook)
 :is(input:not([type]),input[type=text],input[type=search],input[type=number],input[type=url],select,textarea) {
@@ -79,11 +79,11 @@
 #project-settings-modal .settings-panel label > :is(select,input[type=range],input[type=number]) { width:100%; }
 :is(.material-studio-dialog,.hannes-library-dialog,.hannes-export-dialog,.asset-detail,.node-appearance-dialog,.review-dialog,.terrain-wizard) {
   scrollbar-width:thin;
-  scrollbar-color:#526b7e #192631;
+  scrollbar-color:var(--hannes-dialog-border) var(--hannes-dialog-bg);
 }
 :is(.material-studio-dialog,.hannes-library-dialog,.hannes-export-dialog,.asset-detail,.node-appearance-dialog,.review-dialog,.terrain-wizard) * {
   scrollbar-width:thin;
-  scrollbar-color:#526b7e #192631;
+  scrollbar-color:var(--hannes-dialog-border) var(--hannes-dialog-bg);
 }
 
 /* Sliders and exact editable values match Properties. Numeric values retain
@@ -198,7 +198,7 @@
 .named-save-field textarea { resize:vertical; min-height:48px; }
 .named-save-actions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; }
 .named-save-actions > button { min-width:0; margin:0; width:100%; text-align:center; justify-content:center; }
-.named-save-status { min-height:1.35em; font-size:var(--hannes-font-small); line-height:1.35; color:#b6dfc3; overflow-wrap:anywhere; }
+.named-save-status { min-height:1.35em; font-size:var(--hannes-font-small); line-height:1.35; color:var(--hannes-text-accent); overflow-wrap:anywhere; }
 .named-save-status.is-error { color:#f1a9a9; }
 .material-studio-empty .layer-setup-actions { width:min(240px,100%); text-align:left; }
 .script-editor-settings > .named-save-form { padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--hannes-dialog-divider); }
@@ -346,7 +346,7 @@ body :is(#node-properties,dialog[open],[role="dialog"]) input[type=range] { acce
 .layer-studio-dialog .biome-inspector-settings,
 .layer-studio-dialog .studio-asset-browser .asset-grid {
   scrollbar-width: thin;
-  scrollbar-color: #526b7e #192631;
+  scrollbar-color: var(--hannes-dialog-border) var(--hannes-dialog-bg);
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
@@ -445,7 +445,7 @@ body :is(#node-properties,dialog[open],[role="dialog"]) input[type=range] { acce
 /* Match the framed studio headers without making these native dialogs resizable. */
 .pbr-editor.asset-detail { padding:16px; }
 :is(.pbr-editor,.texture-generator).asset-detail > h2.hannes-window-heading {
-  background:#263747;
+  background:var(--hannes-surface-header);
   min-height:53px; box-sizing:border-box;
   padding:10px 14px; margin:-16px -16px 12px;
   border-radius:var(--hannes-dialog-radius) var(--hannes-dialog-radius) 0 0;

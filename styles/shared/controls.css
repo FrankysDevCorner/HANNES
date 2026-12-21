@@ -4,15 +4,8 @@
   --hannes-control-height:32px;
   --hannes-control-radius:6px;
   --hannes-dialog-action-radius:var(--hannes-control-radius);
-  --hannes-control-edge:#465c6e;
-  --hannes-control-fill:#243340;
-  --hannes-control-text:#e5edf4;
-  --hannes-field-fill:#111d27;
-  --hannes-control-active:#29453c;
-  --hannes-control-accent:#8dc7a3;
-  --hannes-control-danger:#ffaba8;
+
   --hannes-control-gap:8px;
-  --hannes-dialog-secondary:var(--hannes-control-fill);
 }
 #node-properties {
   --hannes-property-height:var(--hannes-control-height);
@@ -48,7 +41,7 @@
 :is(#node-properties,.script-editor-dialog) .script-editor-code textarea {
   min-height:180px; font:14px/1.5 monospace; padding:12px;
 }
-body input::placeholder,body textarea::placeholder {color:#96aabc;opacity:1}
+body input::placeholder,body textarea::placeholder {color:var(--muted);opacity:1}
 #project-settings-modal .settings-panel select {
   width: min(224px,100%); min-width:0; text-overflow:ellipsis;
 }
@@ -91,7 +84,7 @@ button:not(:where([hidden],.compact-help,.hannes-window-close,.hannes-window-exp
     #hannes-academy,#hannes-node-handbook,.asset-detail,.node-appearance-dialog,.review-dialog)
 :is(button.hannes-action-primary,.academy-hero-copy button) {
   background:var(--hannes-control-accent); border:1px solid var(--hannes-control-accent);
-  color:#11261b; border-radius:var(--hannes-control-radius); min-height:var(--hannes-control-height);
+  color:var(--hannes-text-on-accent); border-radius:var(--hannes-control-radius); min-height:var(--hannes-control-height);
   font:600 13px/18px system-ui,sans-serif; padding:5px 14px;
 }
 :is(#node-properties,.hannes-library-dialog,.material-studio-dialog) button.material-studio-launch {
@@ -111,7 +104,7 @@ button:not(:where([hidden],.compact-help,.hannes-window-close,.hannes-window-exp
   gap:var(--hannes-control-gap); align-items:center;
 }
 :is(#hannes-library-modal,.hannes-library-dialog,#project-settings-modal) :is(.settings-tabs,.hannes-library-tabs) {
-  gap:6px; padding:8px 16px; background:#141f29; border-bottom:1px solid var(--hannes-dialog-divider);
+  gap:6px; padding:8px 16px; background:var(--hannes-surface-recessed); border-bottom:1px solid var(--hannes-dialog-divider);
 }
 :is(#hannes-library-modal,.hannes-library-dialog,#project-settings-modal) :is(.settings-tabs,.hannes-library-tabs) button {
   min-height:var(--hannes-control-height); padding:5px 12px; border:1px solid transparent;
@@ -120,7 +113,7 @@ button:not(:where([hidden],.compact-help,.hannes-window-close,.hannes-window-exp
 }
 :is(#hannes-library-modal,.hannes-library-dialog,#project-settings-modal) :is(.settings-tabs,.hannes-library-tabs) button:is(.active,[aria-selected=true]),
 :is(#terrain-presentation,.material-studio-dialog,.task-monitor,#hannes-academy) button:is(.active,[aria-pressed=true]):not(.hannes-expand-control) {
-  background:var(--hannes-control-active); color:#d5f4e3; border-color:#74aa90;
+  background:var(--hannes-control-active); color:var(--hannes-text-selected); border-color:var(--hannes-border-selected);
 }
 #hannes-library-modal :is(.hannes-library-tabs,.hannes-library-tools) {padding-inline:16px}
 #hannes-library-modal .hannes-library-tools {align-items:center}
@@ -168,7 +161,7 @@ button:not(:where([hidden],.compact-help,.hannes-window-close,.hannes-window-exp
 
 /* Preserve the semantics of destructive actions and expose keyboard focus. */
 body :is(input,textarea,button,select,summary,a[href]):focus-visible {
-  outline:2px solid var(--hannes-control-accent); outline-offset:1px;
+  outline: var(--hannes-focus-width) solid var(--hannes-focus-color); outline-offset:1px;
 }
 body :is(button,input,select,textarea):disabled {opacity:.5; cursor:not-allowed}
 body :is(input,select,textarea):enabled:hover {border-color:#78998f}
@@ -185,7 +178,7 @@ body :is(input,select,textarea):enabled:hover {border-color:#78998f}
 }
 .review-dialog > header {
   margin:-18px -18px 16px; padding:10px 14px; gap:8px;
-  min-height:53px; background:#263747; border-bottom:1px solid var(--hannes-dialog-divider);
+  min-height:53px; background:var(--hannes-surface-header); border-bottom:1px solid var(--hannes-dialog-divider);
 }
 .review-dialog > header strong {font:600 15px/1.35 system-ui,sans-serif;letter-spacing:normal}
 .review-dialog {border-radius:var(--hannes-dialog-radius); background:var(--hannes-dialog-bg)}
@@ -224,7 +217,7 @@ body :is(.graph-tools .toolbar-dropdown > summary,button.hannes-expand-control,b
   min-height:53px;
   padding:10px 14px;
   margin:0;
-  background:#263747;
+  background:var(--hannes-surface-header);
   color:var(--hannes-control-text);
   font:600 var(--hannes-dialog-title-size)/1.35 system-ui,sans-serif;
   text-transform:none;
@@ -273,7 +266,7 @@ body.task-monitor nav button[aria-pressed] {
 }
 body :is(#snapshots-action,.graph-tools > .toolbar-actions > button, .graph-tools .toolbar-dropdown > summary,
          button.hannes-expand-control,button.hannes-float-toggle):hover:not(:disabled,[aria-pressed=true],[open] > summary) {
-  background-color:#222c36;
+  background-color:var(--hannes-surface-control);
   border-color:var(--hannes-control-accent);
 }
 
