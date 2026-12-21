@@ -11,7 +11,7 @@
   padding: 10px 100px 10px 14px;
   display: flex;
   align-items: center;
-  background: #192631;
+  background: var(--hannes-dialog-bg);
   border-bottom: 1px solid var(--line);
   border-radius: 8px 8px 0 0;
 }
@@ -44,7 +44,7 @@
   min-height: 42px;
   justify-content: flex-end;
   padding: 5px 10px;
-  background: #192631;
+  background: var(--hannes-dialog-bg);
   border-bottom: 1px solid var(--line);
 }
 
@@ -102,7 +102,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
-  background: #111b25;
+  background: var(--hannes-field-fill);
 }
 #preview-panel > #terrain-view > #three {
   min-height: 220px;
@@ -111,7 +111,7 @@
 #preview-panel.terrain-expanded {
   position: fixed !important;
   inset: 12px !important;
-  z-index: 1000 !important;
+  z-index: var(--hannes-z-expanded-preview) !important;
   display: flex !important;
   flex-direction: column !important;
   height: auto !important;
@@ -120,7 +120,7 @@
   margin: 0 !important;
   padding: 14px !important;
   background: var(--panel) !important;
-  border: 1px solid #6b879e !important;
+  border: 1px solid var(--hannes-border-bright) !important;
   border-radius: 10px !important;
   box-shadow:
     0 0 0 100vmax rgba(0, 0, 0, 0.78),

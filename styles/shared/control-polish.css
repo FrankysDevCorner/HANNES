@@ -15,17 +15,17 @@ button.hannes-single-control > svg { flex-shrink: 0; }
 /* Leave room between the scroll surface and the 5px resize grip. */
 :is(#hannes-academy,#hannes-node-handbook,.material-studio-dialog,.hannes-library-dialog) > :is(.academy-content,.hannes-handbook-content,.material-studio-layout,.world-studio-body,.terrain-layout-body,.hannes-library-results,.settings-panel,.snapshot-body) { margin-right: 10px; }
 #hannes-library-modal.assets-mode .hannes-library-results .asset-library-list { margin-right: 0; }
-:is(.workspace-tab-list,.settings-tabs) button[aria-selected="true"] { background: #294039; border-color: #78ad90; color: #dcece2; }
-body :is(input[type="checkbox"],input[type="radio"]) { accent-color: #8dc7a3; }
-body :is(input:not([type="range"]),select,textarea):focus-visible { outline: 1px solid #8dc7a3; outline-offset: 1px; }
+:is(.workspace-tab-list,.settings-tabs) button[aria-selected="true"] { background: #294039; border-color: #78ad90; color: var(--hannes-text-active); }
+body :is(input[type="checkbox"],input[type="radio"]) { accent-color: var(--accent); }
+body :is(input:not([type="range"]),select,textarea):focus-visible { outline: var(--hannes-focus-width) solid var(--hannes-focus-color); outline-offset: 1px; }
 #hannes-mascot .hannes-character:hover { filter: drop-shadow(0 0 8px #8dc7a355); }
-#hannes-mascot :is(.hannes-panel,.hannes-update) { border-color: #527b6b; }
-#hannes-mascot .hannes-title { color: #b6dfc3; }
-#hannes-mascot .hannes-actions button:hover { border-color: #8dc7a3; }
-.hannes-update-notification { position: fixed; right: 18px; bottom: 18px; z-index: 2147483644; width: min(290px,calc(100vw - 36px)); padding: 14px; border: 1px solid #527b6b; border-radius: 8px; background: #192631; color: #e8edf2; box-shadow: 0 5px 15px #0008; }
+#hannes-mascot :is(.hannes-panel,.hannes-update) { border-color: var(--hannes-border-success); }
+#hannes-mascot .hannes-title { color: var(--hannes-text-accent); }
+#hannes-mascot .hannes-actions button:hover { border-color: var(--accent); }
+.hannes-update-notification { position: fixed; right: 18px; bottom: 18px; z-index: var(--hannes-z-update-notice); width: min(290px,calc(100vw - 36px)); padding: 14px; border: 1px solid var(--hannes-border-success); border-radius: 8px; background: var(--hannes-dialog-bg); color: var(--text); box-shadow: 0 5px 15px #0008; }
 .hannes-update-notification[hidden] { display: none; }
 .hannes-update-notification p { margin: 0 0 10px; }
-.hannes-update-notification :is(button,a) { display: inline-block; padding: 6px 9px; margin-right: 6px; border: 1px solid #527b6b; border-radius: 6px; background: #24352f; color: #dcece2; text-decoration: none; }
+.hannes-update-notification :is(button,a) { display: inline-block; padding: 6px 9px; margin-right: 6px; border: 1px solid var(--hannes-border-success); border-radius: 6px; background: #24352f; color: var(--hannes-text-active); text-decoration: none; }
 .project-settings-form > .settings-panel,
 [data-dock-panel] :is(.analysis-scroll-body,.workspace-extension-panel) { margin-right: 10px; }
 /* SVGs share a visual grid without changing the existing control footprints. */
@@ -55,8 +55,8 @@ button.hannes-single-control:is(.expose-port,.node-favorite-toggle,.property-res
   width: 16px; height: 16px; min-width: 16px; min-height: 16px;
   display: inline-flex; align-items: center; justify-content: center;
 }
-#node-properties button.compact-help:hover { color: #dcece2; background: transparent; }
-#node-properties button.compact-help:focus-visible { outline: 1px solid #8dc7a3; outline-offset: 1px; }
+#node-properties button.compact-help:hover { color: var(--hannes-text-active); background: transparent; }
+#node-properties button.compact-help:focus-visible { outline: var(--hannes-focus-width) solid var(--hannes-focus-color); outline-offset: 1px; }
 
 /* Move the glyph only, retaining the original hit area. */
 button.compact-help > svg.hannes-control-icon { transform: translateY(-1.5px); }

@@ -21,7 +21,7 @@
 }
 
 .project-settings-form fieldset {
-  border: 1px solid #46515e;
+  border: 1px solid var(--hannes-border-control);
   border-radius: 8px;
   padding: 12px;
   display: grid;
@@ -35,7 +35,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 0 16px;
-  border-bottom: 1px solid #46515e;
+  border-bottom: 1px solid var(--hannes-border-control);
 }
 
 .settings-tabs button {
@@ -43,7 +43,7 @@
   border-bottom: 2px solid transparent;
   border-radius: 6px 6px 0 0;
   background: transparent;
-  color: #b9c6d1;
+  color: var(--hannes-text-soft);
   padding: 10px 8px;
   cursor: pointer;
 }
@@ -51,11 +51,11 @@
 .settings-tabs button[aria-selected="true"] {
   color: #eef7ff;
   border-bottom-color: #54b8ee;
-  background: #182735;
+  background: var(--hannes-dialog-bg);
 }
 
 .settings-tabs button:focus-visible {
-  outline: 2px solid #54b8ee;
+  outline: var(--hannes-focus-width) solid var(--hannes-focus-color);
   outline-offset: -2px;
 }
 
@@ -71,7 +71,7 @@
   overflow-x: hidden;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #526b7e #192631;
+  scrollbar-color: var(--hannes-dialog-border) var(--hannes-dialog-bg);
   overscroll-behavior: contain;
 }
 
@@ -81,7 +81,7 @@
 
 .settings-subfieldset {
   margin: 0;
-  border-color: #3b4855 !important;
+  border-color: var(--hannes-border-subtle) !important;
 }
 
 .project-settings-form legend {
@@ -122,7 +122,7 @@
 
 .project-settings-note {
   margin: 0;
-  color: #aeb9c4;
+  color: var(--hannes-text-secondary);
   font-size: var(--hannes-font-control);
   line-height: 1.5;
 }

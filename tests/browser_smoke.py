@@ -2063,6 +2063,80 @@ class BrowserSmoke(unittest.TestCase):
         p.click('#view-brush label')
         p.wait_for_function("()=>!!normal()")
 
+    def test_design_tokens_and_focus(self):
+        p = self.page
+        green = 'rgb(141, 199, 163)'
+        dialog_bg = 'rgb(25, 38, 49)'
+        dialog_border = 'rgb(82, 107, 126)'
+
+        def focus_ring(control):
+            # Keyboard modality is required: pointer focus intentionally
+            # does not always display an outline.
+            p.keyboard.press('Tab')
+            control.focus()
+            expect(control).to_be_focused()
+            expect(control).to_have_css('outline-width', '2px')
+            expect(control).to_have_css('outline-style', 'solid')
+            expect(control).to_have_css('outline-color', green)
+
+        p.reload()
+        enter = p.locator('#hannes-startup-enter')
+        expect(enter).to_be_enabled(timeout=30000)
+        focus_ring(enter)
+        expect(p.locator('#hannes-startup')).to_have_css('z-index', '99999')
+        enter.press('Enter')
+        expect(p.locator('#hannes-startup')).to_be_hidden(timeout=30000)
+        focus_ring(p.locator('#node-palette-search'))
+        p.click('#project-actions-menu summary')
+        focus_ring(p.locator('#project-settings-action'))
+        p.click('#project-settings-action')
+        focus_ring(p.locator('#settings-tab-app'))
+        p.click('#project-settings-close')
+
+        p.click('#toggle-node-palette')
+        library = p.locator('#hannes-library-modal')
+        dialog = library.locator('.hannes-library-dialog')
+        expect(dialog).to_be_visible()
+        expect(dialog).to_have_css('background-color', dialog_bg)
+        expect(dialog).to_have_css('border-top-color', dialog_border)
+        expect(library).to_have_css('z-index', '3500')
+        focus_ring(library.locator('#hannes-library-search'))
+        # A token override must reach the actual dialog, not just the root.
+        p.evaluate("document.documentElement.style.setProperty('--hannes-dialog-bg','#20303d')")
+        expect(dialog).to_have_css('background-color', 'rgb(32, 48, 61)')
+        p.evaluate("document.documentElement.style.removeProperty('--hannes-dialog-bg')")
+        expect(dialog).to_have_css('background-color', dialog_bg)
+        p.keyboard.press('Escape')
+        expect(library).to_be_hidden()
+
+        p.evaluate("""async()=>{const {createNode}=await import('/src/editor/graph/model.js');
+            const {select}=await import('/src/editor/graph/selection.js');
+            select(createNode('height-material-layers',300,100));}""")
+        p.get_by_role('button', name='Open Material Studio', exact=True).click()
+        studio = p.get_by_role('dialog', name='Material Studio', exact=True)
+        expect(studio).to_have_css('background-color', dialog_bg)
+        expect(studio).to_have_css('border-top-color', dialog_border)
+        expect(p.locator('.material-studio-overlay')).to_have_css('z-index', '3000')
+        focus_ring(studio.get_by_label('Name', exact=True))
+        p.keyboard.press('Escape')
+        expect(studio).to_be_hidden()
+
+        p.click('#academy-open')
+        academy = p.locator('#hannes-academy')
+        # Shared window chrome overrides the Academy's base reader surface
+        # (also in 1.9.3). Editorial cards and sage accents remain distinct.
+        expect(academy).to_have_css('background-color', dialog_bg)
+        expect(academy.locator('.academy-path').first).to_have_css('background-color', 'rgb(32, 46, 50)')
+        expect(academy.locator('.academy-eyebrow').first).to_have_css('color', 'rgb(168, 199, 174)')
+        expect(academy).to_have_css('z-index', '1100')
+        p.keyboard.press('Escape')
+        expect(p.locator('#hannes-academy')).to_be_hidden()
+        expect(p.locator('#hannes-mascot')).to_have_css('z-index', '2147483645')
+        # Warning surface belongs to an intentional separate status palette.
+        notice = p.locator('.hannes-error-notice')
+        expect(notice).to_have_css('border-top-color', 'rgb(150, 123, 86)')
+        expect(notice.locator('button')).to_have_css('background-color', 'rgb(48, 48, 43)')
+
     def test_control_geometry_and_quick_start_preference(self):
         p = self.page
         for width, height in [(1920,1080), (1366,768), (1280,720)]:

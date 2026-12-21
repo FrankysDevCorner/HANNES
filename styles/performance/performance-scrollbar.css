@@ -1,7 +1,7 @@
 /* Shared Library and Performance scrollbar appearance. */
 #hannes-library-results {
   scrollbar-width: thin;
-  scrollbar-color: #526b7e #192631;
+  scrollbar-color: var(--hannes-dialog-border) var(--hannes-dialog-bg);
 }
 #hannes-library-results::-webkit-scrollbar {
   width: 5px;
@@ -16,15 +16,15 @@
 :where(#editor-library-rail, #editor-library-rail #node-palette,
        #editor-library-rail #node-palette-categories,
        #hannes-library-results, .performance-details, #performance-results)::-webkit-scrollbar-track {
-  background: #192631;
+  background: var(--hannes-dialog-bg);
   border-radius: 6px;
 }
 :where(#editor-library-rail, #editor-library-rail #node-palette,
        #editor-library-rail #node-palette-categories,
        #hannes-library-results, .performance-details, #performance-results)::-webkit-scrollbar-thumb {
-  background: #526b7e;
+  background: var(--hannes-dialog-border);
   border-radius: 6px;
-  border: 1px solid #192631;
+  border: 1px solid var(--hannes-dialog-bg);
 }
 :where(#editor-library-rail, #editor-library-rail #node-palette,
        #editor-library-rail #node-palette-categories,
@@ -35,8 +35,8 @@
 .performance-viewer-stats {
   margin: 8px 0 10px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #394653;
-  color: #9aa8b7;
+  border-bottom: 1px solid var(--hannes-border-subtle);
+  color: var(--muted);
   font-size: var(--hannes-font-control);
   white-space: pre-line;
 }

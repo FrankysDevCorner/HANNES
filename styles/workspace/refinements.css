@@ -66,7 +66,7 @@ main > #preview-panel {
   border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
-  background: #111b25;
+  background: var(--hannes-field-fill);
 }
 #preview-panel .preview-scroll-body > #terrain-view > #three {
   min-height: 220px;
@@ -114,7 +114,7 @@ main > #preview-panel {
   margin-right: 0;
   padding-right: 6px;
   overflow-y: scroll;
-  scrollbar-color: #526b7e #192631;
+  scrollbar-color: var(--hannes-dialog-border) var(--hannes-dialog-bg);
   scrollbar-width: thin;
 }
 /* 0.71.0 compact workspace */
@@ -146,7 +146,7 @@ body > header span {
 }
 /* 0.75.2: consistent scrollbar colors and precise inspector / palette alignment. */
 :root {
-  scrollbar-color: #526b7e #192631;
+  scrollbar-color: var(--hannes-dialog-border) var(--hannes-dialog-bg);
 }
 /* Align full-width inspector controls to a common inset; compact row buttons stay compact. */
 #props-panel
@@ -174,7 +174,7 @@ body > header span {
   flex-direction: column;
   gap: 5px;
   padding-top: 8px;
-  border-top: 1px solid #40505e;
+  border-top: 1px solid var(--hannes-border-control);
 }
 .material-studio-layer-actions button:disabled {
   opacity: 0.45;
@@ -217,7 +217,7 @@ body > header span {
 }
 #editor-library-rail .node-palette-head {
   position: sticky; top: 0; z-index: 1;
-  background: #15202b; padding: 3px 0 5px; margin: 0;
+  background: var(--hannes-surface-recessed); padding: 3px 0 5px; margin: 0;
   overflow: visible;
 }
 #editor-library-rail #node-palette-categories {
@@ -228,7 +228,7 @@ body > header span {
   width: 100%; max-width: none; min-width: 0;
 }
 #editor-library-rail #node-palette-search:focus {
-  outline: 2px solid #a8bacb; outline-offset: -2px;
+  outline: var(--hannes-focus-width) solid var(--hannes-focus-color); outline-offset: -2px;
 }
 
 .editor-sticky-note {
@@ -242,7 +242,7 @@ body > header span {
   overflow: auto;
   overflow-wrap: anywhere;
   padding: 9px 12px 20px;
-  color: #e1e6eb;
+  color: var(--hannes-control-text);
 }
 #graph-minimap {
   position: absolute;
@@ -253,8 +253,8 @@ body > header span {
   max-width: 45%;
   max-height: 45%;
   z-index: 110;
-  background: #101820;
-  border: 1px solid #52677c;
+  background: var(--hannes-surface-graph);
+  border: 1px solid var(--hannes-dialog-border);
   border-radius: 6px;
   cursor: crosshair;
   touch-action: none;

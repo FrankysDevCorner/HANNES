@@ -1,14 +1,14 @@
 .node-context-menu {
   position: fixed;
-  z-index: 11500;
+  z-index: var(--hannes-z-context-menu);
   width: min(320px, calc(100vw - 16px));
   max-height: calc(100dvh - 16px);
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #526b7e #192631;
+  scrollbar-color: var(--hannes-dialog-border) var(--hannes-dialog-bg);
   padding: 10px;
-  background: #192631;
-  border: 1px solid #6a8798;
+  background: var(--hannes-dialog-bg);
+  border: 1px solid var(--hannes-border-bright);
   border-radius: 10px;
   box-shadow: 0 15px 50px #000b;
 }
@@ -75,7 +75,7 @@
   content: "▾";
 }
 #node-context-actions .context-submenu > summary:hover {
-  background: #263b49;
+  background: var(--hannes-surface-header);
 }
 #node-context-actions .context-submenu-items {
   display: flex;
@@ -86,7 +86,7 @@
   max-height: 260px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #526b7e #192631;
+  scrollbar-color: var(--hannes-dialog-border) var(--hannes-dialog-bg);
 }
 /* Expanded submenus use the context menu's scrollbar. */
 #node-context-menu:has(.context-submenu[open]) {
@@ -106,11 +106,11 @@
   margin: 5px 0 2px;
 }
 #node-context-actions button.node-delete-action {
-  color: #ff9292;
-  border-color: #78434a;
+  color: var(--hannes-text-error);
+  border-color: var(--hannes-border-danger);
 }
 #node-context-actions button.node-delete-action:hover {
-  background: #582a32;
+  background: var(--hannes-surface-danger);
   color: #fff;
 }
 #node-context-menu.node-target-menu {
@@ -128,7 +128,7 @@
 #node-context-menu .compatible-node-choice { display: block; width: 100%; text-align: left; margin: 3px 0; }
 
 /* v30.69: quiet, aligned context actions; icons do not intercept clicks. */
-#node-context-menu { padding: 6px; border-color: #526273; border-radius: 8px; background: #222d38; }
+#node-context-menu { padding: 6px; border-color: var(--hannes-border-strong); border-radius: 8px; background: var(--hannes-surface-control); }
 #node-context-actions:not([hidden]) { gap: 2px; padding: 0; margin: 0; border: 0; }
 #node-context-actions button,
 #node-context-actions .context-submenu > summary,
@@ -137,18 +137,18 @@
   min-height: 30px; padding: 6px 9px; text-align: left;
   border: 1px solid transparent; border-radius: 4px; background: transparent;
 }
-#node-context-menu .context-action-icon { width: 16px; height: 16px; flex: 0 0 16px; color: #a8bacb; pointer-events: none; }
+#node-context-menu .context-action-icon { width: 16px; height: 16px; flex: 0 0 16px; color: var(--hannes-text-secondary); pointer-events: none; }
 #node-context-actions button:hover,
 #node-context-actions .context-submenu > summary:hover,
-#node-context-menu .compatible-node-choice:hover { background: #314453; border-color: #43596a; }
-#node-context-menu button:focus-visible, #node-context-menu summary:focus-visible { outline: 2px solid #a8bacb; outline-offset: -2px; }
-#node-context-actions .node-menu-divider, #node-context-actions .node-delete-divider { margin: 4px 5px; border-color: #43515e; }
+#node-context-menu .compatible-node-choice:hover { background: var(--hannes-surface-hover); border-color: var(--hannes-control-edge); }
+#node-context-menu button:focus-visible, #node-context-menu summary:focus-visible { outline: var(--hannes-focus-width) solid var(--hannes-focus-color); outline-offset: -2px; }
+#node-context-actions .node-menu-divider, #node-context-actions .node-delete-divider { margin: 4px 5px; border-color: var(--hannes-border-control); }
 #node-context-actions .node-delete-action .context-action-icon { color: inherit; }
 #node-context-actions button.node-delete-action { border-color: transparent; }
-#node-context-actions button.node-delete-action:hover { background: #582a32; border-color: #78434a; }
+#node-context-actions button.node-delete-action:hover { background: var(--hannes-surface-danger); border-color: var(--hannes-border-danger); }
 #node-context-actions .context-submenu > summary::after { margin-left: auto; }
 
-#node-context-actions .context-shortcut { margin-left: auto; padding-left: 16px; color: #9aabba; font-size: var(--hannes-font-small); white-space: nowrap; }
+#node-context-actions .context-shortcut { margin-left: auto; padding-left: 16px; color: var(--muted); font-size: var(--hannes-font-small); white-space: nowrap; }
 #node-context-actions button:disabled { opacity: .45; cursor: default; background: transparent; border-color: transparent; }
 #node-context-actions .context-submenu-items button:disabled {opacity:.45;cursor:not-allowed;}
 
@@ -157,16 +157,16 @@
 }
 
 #node-context-actions .suggestion-label { display: flex; flex-direction: column; gap: 3px; }
-#node-context-actions .suggestion-label small { color: var(--muted, #a8bacb); font-size: var(--hannes-font-small); font-weight: normal; line-height: 1.35; }
+#node-context-actions .suggestion-label small { color: var(--muted, var(--hannes-text-secondary)); font-size: var(--hannes-font-small); font-weight: normal; line-height: 1.35; }
 
 /* R4: detached flyout, fixed to viewport so parent scrolling cannot clip it. */
 #node-context-actions .context-submenu { overflow: visible; border-color: transparent; }
-#node-context-actions .context-submenu[open] > summary { background: #314453; border-color: #526b7e; }
+#node-context-actions .context-submenu[open] > summary { background: var(--hannes-surface-hover); border-color: var(--hannes-dialog-border); }
 #node-context-actions .context-submenu[open] > summary::after { content: "▸"; }
 #node-context-actions .context-submenu[open].opens-left > summary::after { content: "◂"; }
 #node-context-actions .context-submenu > .context-submenu-items { display: none; }
 #node-context-actions .context-submenu[open] > .context-submenu-items {
-  display: flex; position: fixed; z-index: 11501; width: 280px; box-sizing: border-box;
-  overflow: auto; padding: 6px; background: #293845; border: 1px solid #6a8798;
+  display: flex; position: fixed; z-index: var(--hannes-z-context-submenu); width: 280px; box-sizing: border-box;
+  overflow: auto; padding: 6px; background: var(--hannes-surface-header); border: 1px solid var(--hannes-border-bright);
   border-radius: 8px; box-shadow: 0 10px 28px #0009;
 }

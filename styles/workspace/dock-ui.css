@@ -29,7 +29,7 @@ main.hannes-dock-active .dock-handle { cursor: grab; }
 }
 .hannes-dock-zone {
   position: absolute; display: flex; justify-content: center; align-items: center;
-  border: 1px dashed #8dc7a3; border-radius: 5px;
+  border: 1px dashed var(--accent); border-radius: 5px;
   background: rgba(64,129,112,.28); color: #e7fff2;
   font: 600 12px system-ui,sans-serif; pointer-events: auto;
 }
@@ -51,7 +51,7 @@ main.hannes-dock-active > .hannes-dock-resizer {
   user-select: none; box-sizing: border-box;
 }
 main.hannes-dock-active > .hannes-dock-resizer:hover,
-main.hannes-dock-active > .hannes-dock-resizer:focus-visible { background: rgba(141,199,163,.3); outline: 1px solid #8dc7a3; }
+main.hannes-dock-active > .hannes-dock-resizer:focus-visible { background: rgba(141,199,163,.3); outline: var(--hannes-focus-width) solid var(--hannes-focus-color); }
 main.hannes-dock-active > .hannes-dock-resizer-horizontal { width: 8px; transform: translateX(-50%); cursor: col-resize; }
 main.hannes-dock-active > .hannes-dock-resizer-vertical { height: 8px; transform: translateY(-50%); cursor: row-resize; }
 @media(max-width:800px) { main.hannes-dock-active > .hannes-dock-resizer { display: none !important; } }
@@ -73,7 +73,7 @@ main.hannes-dock-active > .hannes-dock-resizer.hannes-dock-resizer-dragging { ba
 main.hannes-dock-active > .hannes-dock-resizer:hover::after,
 main.hannes-dock-active > .hannes-dock-resizer:focus-visible::after,
 main.hannes-dock-active > .hannes-dock-resizer.hannes-dock-resizer-dragging::after {
-  background: #8dc7a3; box-shadow: 0 0 8px rgba(141,199,163,.35);
+  background: var(--accent); box-shadow: 0 0 8px rgba(141,199,163,.35);
 }
 body.hannes-dock-resizing, body.hannes-dock-resizing * { user-select: none !important; }
 

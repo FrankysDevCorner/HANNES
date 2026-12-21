@@ -1,32 +1,32 @@
 .review-dialog {
   box-sizing:border-box; width:min(510px,94vw); max-height:92vh; overflow:auto;
-  color:#e4edf5; background:#17232e; border:1px solid #465d70; border-radius:12px;
+  color:var(--hannes-control-text); background:var(--hannes-surface-reader); border:1px solid var(--hannes-control-edge); border-radius:12px;
   padding:18px; box-shadow:0 12px 60px #0008; font:14px/1.45 system-ui;
 }
 .review-dialog::backdrop {background:#080f17aa}
 .review-dialog header,.drafts > div,.parameter-presets div,.compare-picks {display:flex; align-items:center; gap:7px}
 .review-dialog header {justify-content:space-between;font-size:16px;margin-bottom:16px}
 .review-dialog p,.review-dialog small,.parameter-presets small {color:#b6c8d6}
-.drafts > div {border-top:1px solid #374957;padding:10px 0;flex-wrap:wrap}
+.drafts > div {border-top:1px solid var(--hannes-border-subtle);padding:10px 0;flex-wrap:wrap}
 .drafts span {flex:1}
 #recovery-hint:not([hidden]) {align-self:center; color:#a0e4c8; margin:4px; height:auto}
-.related-lessons,.parameter-presets {margin:6px 0; padding:6px 9px; background:#162330; border:1px solid #364857; border-radius:6px; font-size:13px}
+.related-lessons,.parameter-presets {margin:6px 0; padding:6px 9px; background:var(--hannes-surface-reader); border:1px solid var(--hannes-border-subtle); border-radius:6px; font-size:13px}
 .related-lessons summary,.parameter-presets summary {cursor:pointer;color:#aec9dd}
 .related-lessons summary {color:#94dbbf}
 .related-lessons button {display:block;text-align:left;width:100%;margin-top:5px;height:auto;white-space:normal}
 .parameter-presets div {flex-wrap:wrap; margin:7px 0}
-.parameter-presets select,.compare-picks select {width:100%; min-width:0; margin-top:6px; background:#101a24;color:#edf5fa;border:1px solid #496174;padding:6px;border-radius:5px}
+.parameter-presets select,.compare-picks select {width:100%; min-width:0; margin-top:6px; background:var(--hannes-field-fill);color:var(--text);border:1px solid var(--hannes-border-reader);padding:6px;border-radius:5px}
 .compare-picks label {flex:1; min-width:0}
-.snapshot-wipe {width:min(100%,48vh); aspect-ratio:1; position:relative; margin:14px auto;overflow:hidden;border-radius:7px;background:#0d141a}
+.snapshot-wipe {width:min(100%,48vh); aspect-ratio:1; position:relative; margin:14px auto;overflow:hidden;border-radius:7px;background:var(--bg)}
 .snapshot-wipe img {position:absolute;inset:0;width:100%;height:100%}
 .snapshot-wipe img:nth-child(2) {clip-path:inset(0 calc(100% - var(--split,50%)) 0 0)}
 .snapshot-wipe i {position:absolute;left:var(--split,50%);height:100%;width:2px;background:#86f0cd;box-shadow:0 0 5px #000}
 .review-dialog input[type=range] {display:block;width:min(100%,48vh);margin:auto;accent-color:#86debf}
 .comparison-note {text-align:center}
 #compare-snapshots {margin-bottom:10px}
-#terrain-presentation {inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#101820}
+#terrain-presentation {inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:var(--hannes-surface-graph)}
 #terrain-presentation #three,#terrain-presentation canvas {position:absolute;inset:0;width:100%;height:100%;max-height:none}
-#terrain-presentation > div:last-child {position:absolute;bottom:5%;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;background:#14202be8;border:1px solid #35495a;border-radius:10px;transition:opacity .25s;white-space:nowrap}
+#terrain-presentation > div:last-child {position:absolute;bottom:5%;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;background:#14202be8;border:1px solid var(--hannes-border-subtle);border-radius:10px;transition:opacity .25s;white-space:nowrap}
 #terrain-presentation.quiet > div:last-child:not(:hover):not(:has(:focus-visible)) {opacity:0}
 #terrain-presentation button[aria-pressed=true] {background:#295448;color:#b8ffdf}
 .snapshot-wipe {touch-action:none;cursor:ew-resize;user-select:none}
@@ -50,7 +50,7 @@ body:has(#terrain-presentation[open]) :is(#hannes-mascot,.hannes-excavation,.han
 #recovery-list > div {padding:8px 0 0;font-size:13px}
 #recovery-list > div > span {min-width:148px}
 #recovery-list button {min-width:68px}
-.node-compare-help {display:block;color:#aebfd1;margin:0 0 8px}
+.node-compare-help {display:block;color:var(--hannes-text-soft);margin:0 0 8px}
 @media (max-width:1450px) {
   .graph-tools > .toolbar-actions, .toolbar.graph-tools {gap:4px}
   .graph-tools .toolbar-actions > button, .graph-tools .toolbar-dropdown > summary {padding-inline:6px}

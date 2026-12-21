@@ -2,6 +2,17 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.9.4] — Stable · Build 42.1.0.56
+
+**Design Consistency**
+
+- Centralize shared editor colors and consolidate nearby neutral surface, border and text colors without redesigning the application.
+- Use a shared two-pixel keyboard focus ring in the editor and welcome screen; retain the Academy's editorial accent.
+- Name existing window stacking bands without changing their order. Native dialogs and dynamic graph-local ranks remain independent.
+- Preserve graph semantics, companion identity, warning and error colors, terrain assets and visualization palettes.
+
+Maintenance release only. Project format 3, 126 node types, 93 templates, terrain algorithms, material generation, export formats, runtime dependencies and the separate Godot Toolkit are unchanged. Existing 1.9.3 projects remain compatible.
+
 ## [1.9.3] — Stable · Build 42.1.0.54
 
 **Performance & Responsiveness**

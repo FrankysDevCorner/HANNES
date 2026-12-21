@@ -29,7 +29,7 @@ main.hannes-dock-v2 #preview-panel .terrain-controls, main.hannes-dock-v2 #previ
 .analysis-scroll-body .compare-controls label, .analysis-scroll-body .terrain-timeline-controls label { flex: 1 1 100px; min-width: 0; display: grid; gap: 4px; }
 .analysis-scroll-body select { width: 100%; min-width: 0; max-width: 100%; }
 .analysis-scroll-body .compare-grid, #terrain-timeline-view .terrain-timeline-compare { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 0; }
-.analysis-scroll-body .compare-grid canvas { display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain; background: #0b1015; border: 1px solid var(--line); border-radius: 6px; }
+.analysis-scroll-body .compare-grid canvas { display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
 .analysis-scroll-body .compare-grid span { display: block; font-size: var(--hannes-font-small); color: var(--muted); margin-top: 4px; }
 .analysis-scroll-body .cross-section-controls { flex-wrap: wrap; }
 main.hannes-dock-v2.hannes-dock-stacked { display: flex !important; flex-direction: column; overflow-y: auto; }
@@ -67,8 +67,8 @@ main.hannes-dock-v2 #editor-library-rail #node-palette-categories { padding-righ
 /* Docked and floating panels share the exact same mounted DOM and canvas. */
 main.hannes-dock-v2 > [data-dock-panel] { z-index: 0; }
 main.hannes-dock-v2 > [data-dock-panel].hannes-floating-panel {
-  z-index: var(--hannes-float-z); border: 1px solid #6b879e; border-radius: 10px;
-  box-shadow: 0 12px 36px #0009, 0 0 0 1px #101318; background: var(--panel);
+  z-index: var(--hannes-float-z); border: 1px solid var(--hannes-border-bright); border-radius: 10px;
+  box-shadow: 0 12px 36px #0009, 0 0 0 1px var(--bg); background: var(--panel);
 }
 main.hannes-dock-v2 > [data-dock-panel].hannes-dock-target { z-index: 800; }
 main.hannes-dock-v2 .hannes-floating-panel .dock-handle { cursor: move; touch-action: none; }
@@ -86,5 +86,5 @@ main.hannes-dock-v2 .graph-panel-header > .dock-handle { flex: 0 0 auto; }
 .hannes-float-ne,.hannes-float-nw,.hannes-float-se,.hannes-float-sw { width: 12px; height: 12px; }
 .hannes-float-ne { top: 0; right: 0; cursor: nesw-resize; }
 .hannes-float-nw { top: 0; left: 0; cursor: nwse-resize; }
-.hannes-float-se { bottom: 0; right: 0; cursor: nwse-resize; background: linear-gradient(135deg, transparent 55%, #6b879e 56%, #6b879e 65%, transparent 66%, transparent 75%, #6b879e 76%, #6b879e 85%, transparent 86%); }
+.hannes-float-se { bottom: 0; right: 0; cursor: nwse-resize; background: linear-gradient(135deg, transparent 55%, var(--hannes-border-bright) 56%, var(--hannes-border-bright) 65%, transparent 66%, transparent 75%, var(--hannes-border-bright) 76%, var(--hannes-border-bright) 85%, transparent 86%); }
 .hannes-float-sw { bottom: 0; left: 0; cursor: nesw-resize; }
