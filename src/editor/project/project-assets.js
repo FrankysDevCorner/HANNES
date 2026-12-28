@@ -48,6 +48,8 @@ export function validateProjectAssets(document) {
   const assets = document.assets;
   if (!assets || typeof assets !== "object" || Array.isArray(assets))
     throw new Error("Invalid project: missing assets");
+  if (Object.keys(assets).some(id=>id.startsWith("model-")))
+    throw Error("This R13–R15 project contains GLB models. Open it in R15 and retain your original file; R16 Studio does not manage game models.");
   for (const [id, data] of Object.entries(assets)) {
     if (!/^image-[1-9]\d*$/.test(id) || typeof data !== "string" || !IMAGE.test(data))
       throw new Error(`Invalid project: invalid image asset ${id}`);

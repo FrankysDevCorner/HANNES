@@ -44,6 +44,7 @@ export function init3D() {
   const observer = new IntersectionObserver(syncRenderLoop);
   observer.observe(preview);
   document.addEventListener("visibilitychange", () => { resize(); syncRenderLoop(); });
+  document.addEventListener("hannes:play-view-changed", syncRenderLoop);
   window.addEventListener("pageshow", resize);
   syncRenderLoop();
 }
@@ -97,7 +98,7 @@ function recoverRenderer(manual) {
 function panelVisible() {
   const panel = $("three");
   const r = panel.getBoundingClientRect();
-  return !document.hidden && r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  return !document.hidden && !document.getElementById("hannes-play-view") && r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
 }
 let contextLost = false;
 let lastError = "";

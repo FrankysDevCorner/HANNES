@@ -221,3 +221,37 @@ test('readout indexing maps nested group ports and prefers the actual instance o
   assert.deepEqual(measuredPort(index,instance,'heightmap','output',[group],'unmeasured'),{size:{width:128,height:128},context:'Local preview'});
   assert.equal(measuredPort(index,node('missing','noise'),'heightmap','output',[group],''),null);
 });
+
+test('Albedo and PBR outputs use the incoming layer distribution on the final terrain grid',async()=>{
+  const {validMaterial}=await import('../src/engine/core/contracts/material.js');
+  const {materialExportData}=await import('../src/editor/export/materials/material-export.js');
+  const layers=[{height:0,color:'#ff0000'},{height:1,color:'#0000ff'}];
+  const base=raster(16,8,.5,{materialLayers:[layers[0]],materialWeightMaps:[new Uint8Array(128).fill(255)]});
+  const mask=Uint8Array.from({length:12},(_,i)=>(i%4)*85);
+  const maps=[mask,Uint8Array.from(mask,v=>255-v)];
+  const normalMap={width:3,height:5,rgba:new Uint8Array(60)};
+  const normal=raster(3,5,.25,{normalMap});
+  for(const explicit of [true,false]){
+    const albedo=raster(4,3,.25,{materialLayers:layers,...(explicit?{materialWeightMaps:maps}:{})});
+    const material=executeOperation('pbr-material',{albedo,normal});
+    assert.ok(validMaterial(material));
+    const direct=executeOperation('output',{heightmap:base,albedo,normal},{outputResolution:'128'});
+    const bundled=executeOperation('terrain-output-material',{heightmap:base,material},{outputResolution:'128'});
+    for(const target of [direct,bundled]){
+      assert.deepEqual(dims(target),[128,64]);
+      assert.equal(target.metadata.terrainOutputPbr.normal,normalMap);
+      const weights=target.metadata.materialWeightMaps;
+      if(explicit){
+        assert.equal(weights.length,2);
+        assert.ok(weights.every(w=>w.length===128*64));
+        assert.deepEqual([weights[0][0],weights[0][127]],[0,255]);
+        assert.equal(validMaterial({...material,weightGrid:{...material.weightGrid,width:5}}),false);
+      }else assert.equal(weights,undefined);
+      const first=materialExportData(target).colors.slice(0,4);
+      assert.deepEqual([...first],explicit?[0,0,255,255]:[128,0,128,255]);
+    }
+    assert.deepEqual(direct.metadata.materialWeightMaps,bundled.metadata.materialWeightMaps);
+  }
+  assert.equal(base.metadata.materialWeightMaps.length,1);
+  assert.equal(maps[0].length,12);
+});

@@ -15,3 +15,10 @@ export function downloadJSON(value, name) {
   const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
   downloadBlob(blob, name, 1000);
 }
+
+// The same world can produce a Studio project, Game save, source ZIP and Godot project.
+export function downloadStem(name) {
+  let stem=(name||'').normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f\u007f]+/g,'_').trim().replace(/^[. ]+|[. ]+$/g,'');
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(stem))stem='_'+stem;
+  return stem;
+}

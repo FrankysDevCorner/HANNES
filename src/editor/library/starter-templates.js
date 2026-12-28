@@ -15,7 +15,6 @@ import stylizedTerrain from "./starter-templates/stylized-terrain.json" with { t
 import { gameWorldRecipes } from "./starter-templates/game-worlds.js";
 import { prepareTemplateRelief } from "./starter-templates/template-relief.js";
 
-export const TEMPLATE_LEVELS = Object.freeze(["Beginner", "Intermediate", "Advanced"]);
 export const TEMPLATE_CATEGORIES = Object.freeze([
   "Game Worlds",
   "Stylized Terrain",

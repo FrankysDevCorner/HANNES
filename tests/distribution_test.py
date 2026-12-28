@@ -1,8 +1,6 @@
 """Validate actual staged distributions, including engine behavior after relocation."""
 import importlib.util
-import json
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 import unittest
@@ -27,8 +25,10 @@ class Distribution(unittest.TestCase):
                 for name in ('index.html', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'docs/ACADEMY.html', 'tools/task-monitor/index.html', 'vendor/quickjs/runtime.js'):
                     self.assertTrue((target / name).is_file(), name)
                 self.assertFalse((target / 'tests').exists())
+                self.assertFalse((target / 'game').exists())
                 self.assertFalse((target / 'docs/development').exists())
                 self.assertEqual((target / 'start-hannes.bat').exists(), kind == 'user')
+                self.assertEqual((target / 'tools/serve_local.py').exists(), kind == 'user')
                 if kind == 'itch':
                     self.assertLessEqual(len(list(target.rglob('*'))), 1000)
                 for folder in ('assets', 'vendor'):

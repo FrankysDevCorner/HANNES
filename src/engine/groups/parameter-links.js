@@ -1,3 +1,4 @@
+// @ts-check
 // Preserve the legacy primary target; additional targets are optional.
 export const parameterTargets = p => [p.to, ...(p.links ?? [])];
 export const numericParameter = p => ['number','integer'].includes(p.type);

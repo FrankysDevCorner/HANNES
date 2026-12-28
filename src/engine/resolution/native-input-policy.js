@@ -1,3 +1,4 @@
+// @ts-check
 import { getNativeDefinition } from '../nodes/registry.js';
 // Required ports and connected optional ports come from the public declaration.
 export function nativeInputPorts(node, edges) {

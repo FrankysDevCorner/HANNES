@@ -1,3 +1,4 @@
+// @ts-check
 /** Editing a group interface without changing its internal graph topology. */
 import { definitionForNode } from "./group-authoring.js";
 
@@ -46,47 +47,3 @@ export function unexposePort(graph, groups, groupId, side, portId) {
   group[field].splice(index, 1);
 }
 
-export function renamePort(graph, groups, groupId, side, portId, newName) {
-  const group = groups.find((g) => g.id === groupId);
-  if (!group) throw new Error("Unknown group.");
-  const field = side === "input" ? "inputs" : side === "output" ? "outputs" : null;
-  if (!field) throw new Error("Unknown direction.");
-  const port = group[field].find((p) => p.id === portId);
-  if (!port) throw new Error("Unknown exposed port.");
-  const label = String(newName).trim();
-  if (!label || label.length > 60) throw new Error("Name must contain 1–60 characters.");
-  port.label = label;
-  return port;
-}
-
-/** Retarget a published socket without silently changing connected instances' types. */
-export function retargetPort(graph, groups, groupId, side, portId, nodeId, internalPortId) {
-  if (side !== "input" && side !== "output") throw new Error("Unknown direction.");
-  const group = groups.find((g) => g.id === groupId);
-  if (!group) throw new Error("Unknown group.");
-  const field = side === "input" ? "inputs" : "outputs";
-  const ref = side === "input" ? "to" : "from";
-  const port = group[field].find((p) => p.id === portId);
-  if (!port) throw new Error("Unknown exposed port.");
-  const node = group.nodes.find((n) => n.id === nodeId);
-  if (!node) throw new Error("Unknown internal node.");
-  const available = definitionForNode(node, groups)[field].find((p) => p.id === internalPortId);
-  if (!available) throw new Error("Unknown internal port.");
-  const current = definitionForNode({ type: "group", groupId }, groups)[field].find((p) => p.id === portId);
-  const used = [graph, ...groups].some((g) => {
-    const ids = new Set(g.nodes.filter((n) => n.type === "group" && n.groupId === groupId).map((n) => n.id));
-    return g.connections.some((c) => side === "input"
-      ? ids.has(c.to.node) && c.to.input === portId
-      : ids.has(c.from.node) && c.from.output === portId);
-  });
-  if (used && current.type !== available.type)
-    throw new Error("Disconnect external wires before changing this port's data type.");
-  if (side === "input") {
-    if (group.connections.some((c) => c.to.node === nodeId && c.to.input === internalPortId))
-      throw new Error("That internal input already has a connection.");
-    if (group.inputs.some((p) => p !== port && p.to.node === nodeId && p.to.input === internalPortId))
-      throw new Error("That internal input is already exposed.");
-  }
-  port[ref] = { node: nodeId, [side]: internalPortId };
-  return port;
-}

@@ -1,7 +1,6 @@
 import { validateTextureRecord } from './texture-policy.js';
 import { openAssetStore } from './asset-store.js';
 import { resolveAsset } from './asset-resolver.js';
-import { pbrChannels } from './pbr-asset.js';
 export function flipNormalGreen(pixels) { for (let i = 1; i < pixels.length; i += 4)
     pixels[i] = 255 - pixels[i]; return pixels; }
 async function directX(record) {
@@ -23,23 +22,6 @@ async function directX(record) {
         bitmap.close();
     }
 }
-export async function resolvePbrStudio(record, studio, { open = openAssetStore, resolve = resolveAsset, convertNormal = directX } = {}) {
-    const mapping = studio === 'material' ? { albedo: 'texture', normal: 'normalMap' } : { albedo: 'texture' };
-    const ignored = pbrChannels.filter(k => record.channels?.[k] && !mapping[k]);
-    const entries = Object.entries(mapping).filter(([k]) => record.channels?.[k]);
-    if (!entries.length)
-        throw Error('This PBR asset has no supported channels for this studio.');
-    const db = await open();
-    try {
-        const slots = await Promise.all(entries.map(async ([channel, key]) => { const image = await db.get(record.channels[channel]); if (!image?.blob)
-            throw Error(`Missing PBR image: ${channel}.`); const data = channel === 'normal' && record.normalConvention === 'directx' ? await convertNormal(image) : await resolve(image, 'data-url'); return { key, data, name: image.name, id: image.id }; }));
-        return { slots, ignored };
-    }
-    finally {
-        db.close();
-    }
-}
-export function pbrNotice(record, ignored) { return `Applied ${record.name}${ignored.length ? ' · Unsupported channels not applied: ' + ignored.join(', ') : ''}. Unspecified channels retained.`; }
 /** Resolve every PBR Set map into bounded, project-portable layer images. */
 export async function resolvePbrLayer(record, { open = openAssetStore } = {}) {
     const mapping = { albedo: 'texture', normal: 'normalMap', roughness: 'roughnessMap', height: 'bumpMap', ao: 'aoMap', metallic: 'metallicMap' };

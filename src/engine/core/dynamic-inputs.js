@@ -1,3 +1,4 @@
+// @ts-check
 import {readWorldLayout} from "../nodes/compositing/world/layout.js";
 // Stable, append-only slot IDs. A disconnected slot is retained so existing
 // project references and undo snapshots never acquire a different meaning.
@@ -32,6 +33,7 @@ export function planWorldInputMigration(world, sources, eligible) {
 }
 
 // Keep occupied or explicitly reserved slots; never renumber surviving IDs.
+/** @param {string[]} ids @param {Iterable<string>} occupied @param {Iterable<string>} [reserved] */
 export function pruneDynamicInputs(ids, occupied, reserved = []) {
   const keep = new Set([...occupied, ...reserved]);
   return ids.filter(id => keep.has(id));

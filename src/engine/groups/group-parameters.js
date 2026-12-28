@@ -1,3 +1,4 @@
+// @ts-check
 import { parameterTargets, removeParameterTargets, numericParameter } from "./parameter-links.js";
 import { normalizeScriptControls } from "../script/script-controls.js";
 import { definitionForNode } from "./group-authoring.js";

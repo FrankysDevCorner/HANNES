@@ -7,6 +7,7 @@ import { exportField } from './export-field.js';
 import { EXPORT_MODES, nodeExportModes } from './export-modes.js';
 import { renderProjectExport } from './project-export.js';
 import { renderSimpleTextureExport } from './simple-texture-export.js';
+import { renderWorldExport } from '../world/export.js';
 import { renderGodotExport } from '../godot/export.js';
 import { exportSingleNode, exportNodeMaterialPreset } from '../packages/single-node.js';
 
@@ -27,6 +28,7 @@ const renderers = {
   maps: renderProjectExport,
   simple: renderSimpleTextureExport,
   godot: renderGodotExport,
+  world: renderWorldExport,
   outputs: context => renderPackage(context, 'outputs'),
   preset: context => renderPackage(context, 'preset'),
 };

@@ -6,10 +6,12 @@ const withPorts = { outputs: [{ id: 'heightmap', type: 'heightmap' }] };
 const terminal = { outputs: [] };
 
 test('Export modes preserve the specialized terrain defaults and all outputs', () => {
+    assert.equal(EXPORT_MODES.godot,'Godot Terrain (.glb)');
+    assert.equal(EXPORT_MODES.world,'Game Source (.world.zip)');
     for (const type of ['output', 'terrain-output-material']) {
-        assert.deepEqual(nodeExportModes({ type }, terminal), ['maps', 'godot', 'outputs']);
+        assert.deepEqual(nodeExportModes({ type }, terminal), ['maps', 'godot', 'world', 'outputs']);
     }
-    assert.deepEqual(nodeExportModes({ type: 'terrain-output-simple' }, terminal), ['simple', 'godot', 'outputs']);
+    assert.deepEqual(nodeExportModes({ type: 'terrain-output-simple' }, terminal), ['simple', 'godot', 'world', 'outputs']);
 });
 test('Export modes retain seamless tile ZIP as the default and optional Godot export', () => {
     assert.deepEqual(nodeExportModes({ type: 'seamless-terrain-output' }, terminal), ['outputs', 'godot']);
@@ -29,5 +31,5 @@ test('Export modes expose only evaluated output ZIP for ordinary and grouped nod
     assert.deepEqual(nodeExportModes({ type:'group' }, terminal), []);
     assert.deepEqual(nodeExportModes({ type:'example' }), []);
     assert.deepEqual(nodeExportModes(null, withPorts), []);
-    assert.equal(new Set(Object.values(EXPORT_MODES)).size, 5);
+    assert.equal(new Set(Object.values(EXPORT_MODES)).size, 6);
 });

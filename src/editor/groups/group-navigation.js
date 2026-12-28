@@ -103,8 +103,9 @@ export function groupById(id) {
   return editorState.groups.find((g) => g.id === id);
 }
 
+/** @returns {import("../../engine/core/types.js").Graph} The open group, or the root graph. */
 export function visibleGraph() {
-  return editorState.activeGroupId ? groupById(editorState.activeGroupId) : editorState.graph;
+  return /** @type {any} */ (editorState.activeGroupId ? groupById(editorState.activeGroupId) : editorState.graph);
 }
 
 export function snapshotWorkspace() {

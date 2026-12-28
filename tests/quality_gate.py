@@ -11,10 +11,12 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = {
-    'engine': ('engine.test.mjs', 'naming.test.mjs', 'building-pad.test.mjs', 'road-path.test.mjs', 'godot-glb.test.mjs', 'export-modes.test.mjs', 'resolution-policy.test.mjs', 'game-design-r2.test.mjs', 'hex-grid.test.mjs', 'settlement-layout.test.mjs', 'texture-generator.test.mjs', 'biome-pbr.test.mjs'),
+    'engine': ('engine.test.mjs', 'naming.test.mjs', 'building-pad.test.mjs', 'road-path.test.mjs', 'godot-glb.test.mjs', 'export-modes.test.mjs', 'resolution-policy.test.mjs', 'game-design-r2.test.mjs', 'hex-grid.test.mjs', 'settlement-layout.test.mjs', 'texture-generator.test.mjs', 'biome-pbr.test.mjs', 'world-export.test.mjs', 'water-body.test.mjs', 'change-project.test.mjs'),
     'deployment': ('deployment_security',),
+    'local': ('local_game_mount',),
     'browser': ('script_isolation_browser', 'script_permissions_browser', 'naming_browser'),
     'smoke': ('browser_smoke',),
+    'integration': ('game_browser',),
 }
 
 

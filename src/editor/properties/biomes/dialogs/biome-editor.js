@@ -17,9 +17,8 @@ import { appendBiomeNumericField } from '../biome-numeric-field.js';
 import { evaluateGraph } from "../../../../engine/core/graph.js";
 import { expandGroups } from "../../../../engine/groups/groups.js";
 import { editorState } from "../../../app/state.js";
-import { captureHistory, commitHistory } from "../../../project/history-controller.js";
-import { evaluate } from "../../../evaluation/evaluate.js";
-import { render } from "../../../graph/node-view.js";
+import { biomeSlots, remapBiomeConnections } from "../../../../engine/nodes/masks/biome-designer/connections.js";
+import { changeProject } from "../../../project/change-project.js";
 import { showProperties } from "../../../graph/selection.js";
 import { visibleGraph } from "../../../groups/group-navigation.js";
 import { execute as calculateBiomes, biomeConfig, MAX_BIOMES } from "../../../../engine/nodes/masks/biome-designer/implementation.js";
@@ -27,9 +26,12 @@ import { execute as calculateBiomes, biomeConfig, MAX_BIOMES } from "../../../..
 export function openBiomeEditor(node) {
   const launcher = document.activeElement;
   let biomes = biomeConfig(node.parameters).map((b, i) => ({ ...node.parameters.biomes?.[i], ...b }));
+  const originalCount = biomes.length;
+  /** @type {(number|null)[]} */
+  let slots = biomeSlots(originalCount);
   let selected = 0, biomeTab = "distribution", editingBase = false;
   const connectedPorts = new Set(visibleGraph().connections.filter(c => c.to.node === node.id).map(c => c.to.input));
-  const maskConnected = i => connectedPorts.has(`mask${i + 1}`);
+  const maskConnected = i => slots[i] != null && connectedPorts.has(`mask${slots[i]}`);
   const distributionLabel = (b, i) => ({ height: "By height", slope: "By slope", everywhere: "Everywhere", mask: maskConnected(i) ? "Mask connected" : "No mask connected" })[b.distribution.mode];
   const assets = { key: "texture", revision: 0 };
   const assetPanel = document.createElement("aside");
@@ -121,6 +123,8 @@ export function openBiomeEditor(node) {
       if(!Number.isFinite(setup.softness)||setup.softness<=0||setup.softness>1) throw Error('Invalid setup transition softness.');
       if(!setup.background || !/^#[0-9a-f]{6}$/i.test(setup.background.color)) throw Error('Invalid setup base surface.');
       biomes=next.map((b,i)=>({...setup.biomes[i],...b}));
+      // Presets replace the complete list and carry no project wires.
+      slots=biomes.map((_,i)=>i<originalCount ? i+1 : null);
       softness=setup.softness; background=setup.background;
       setupForm.setValues({name:record.name}); setupForm.setStatus(`Loaded “${record.name}”.`);
       selectBiome(0); setMessage(`Loaded biome setup “${record.name}”.`);
@@ -194,8 +198,12 @@ export function openBiomeEditor(node) {
       swatch.style.backgroundImage = texture ? `url("${texture}")` : "none";
     }
     if (!previewCanvas) return;
-    const source = previewInputs;
-    if (!source) return;
+    if (!previewInputs) return;
+    const source = { ...previewInputs };
+    for (let i=1; i<=MAX_BIOMES; i++) delete source[`mask${i}`];
+    slots.forEach((slot, i) => {
+      if (slot != null) source[`mask${i+1}`] = previewInputs[`mask${slot}`];
+    });
     const size = 128, inputs = Object.fromEntries(Object.entries(source).filter(([k, v]) => v?.data && v.width && v.height).map(([k, v]) => [k, sampleField(v, size, k === "heightmap")]));
     let result;
     try {
@@ -271,8 +279,8 @@ export function openBiomeEditor(node) {
   dialog.setAttribute("aria-modal", "true");
   dialog.setAttribute("aria-label", "Biome Studio");
   overlay.append(dialog);
-  const baseline = JSON.stringify([biomes, softness, background]);
-  const dirty = () => JSON.stringify([biomes, softness, background]) !== baseline;
+  const baseline = JSON.stringify([biomes, slots, softness, background]);
+  const dirty = () => JSON.stringify([biomes, slots, softness, background]) !== baseline;
   let releaseWindow;
   const close = () => {
     releaseWindow();
@@ -291,19 +299,17 @@ export function openBiomeEditor(node) {
       await libraryDialog("Biome Studio", [], "OK", "Transition softness must be between 0 and 1.");
       return;
     }
-    const before = captureHistory();
-    node.parameters.biomes = biomes.map(b => ({ ...b }));
-    node.parameters.softness = softness;
-    writeBackgroundSurface(node.parameters, background);
-    // Connections to removed biome outputs must not survive invisibly.
-    const graph = visibleGraph();
-    graph.connections = graph.connections.filter(c =>
-      (c.from.node !== node.id || !/^biome[1-8]$/.test(c.from.output) || Number(c.from.output.slice(5)) <= biomes.length) &&
-      (c.to.node !== node.id || !/^mask[1-8]$/.test(c.to.input) || Number(c.to.input.slice(4)) <= biomes.length));
-    commitHistory(before);
-    render();
+    const saved = changeProject(() => {
+      node.parameters.biomes = biomes.map(b => ({ ...b }));
+      node.parameters.softness = softness;
+      writeBackgroundSurface(node.parameters, background);
+      remapBiomeConnections(visibleGraph(), node.id, slots);
+    }, { redraw: true });
+    if (!saved) {
+      await libraryDialog("Biome Studio", [], "OK", "These biomes could not be applied. See the Graph status for details.");
+      return;
+    }
     showProperties(node.id);
-    evaluate();
     close();
   };
   function element(tag, cls, text) {
@@ -362,12 +368,14 @@ export function openBiomeEditor(node) {
     sidebar.append(list);
     const actions = element("div", "biome-list-actions");
     const add = action("Add", () => {
+      slots.push(null);
       biomes.push({ name: `Biome ${biomes.length + 1}`, color: "#809080", height: .5, temp: .5, moist: .5, distribution: { mode: "height", min: .3, max: .7, transition: .1 }, region: { source: "mask", x: .5, y: .5, size: .3, softness: .2, shape: "natural", irregularity: .65 } });
       selectBiome(biomes.length - 1);
     });
     add.setAttribute("aria-label", "Add biome");
     add.disabled = biomes.length >= MAX_BIOMES;
     const remove = action("Remove", () => {
+      slots.splice(selected, 1);
       biomes.splice(selected, 1);
       selectBiome(Math.min(selected, biomes.length - 1));
     });

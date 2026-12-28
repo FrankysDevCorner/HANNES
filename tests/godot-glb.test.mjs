@@ -160,3 +160,121 @@ test('Godot 4096 terrain offers 256 chunks without changing the existing mesh ca
     compare(terrain, 16, single, fine);
     assert.equal(fine.json.meshes.reduce((sum,m)=>sum+fine.json.accessors[m.primitives[0].indices].count/3,0),2097152);
 });
+
+test('Per-chunk PBR bake samples original layer images and matches neighbouring core edges', async () => {
+    const {godotChunkTextures}=await import('../src/editor/export/godot/chunk-textures.js');
+    const {encodePNG,raster}=await import('./chunk-texture-fixture.mjs');
+    const source=raster(8,8,(x,y)=>[x*32,y*32,(x+y)%2*200,255]);
+    const normal=raster(8,8,(x,y)=>[110+x*4,120+y*3,245,255]);
+    const terrain=field(12,10,{materialLayers:[{height:0,color:'#ffffff',texture:'test',normalMap:'normal',textureScale:7}]});
+    const captured=[];
+    let decodes=0;
+    const bundle=await godotChunkTextures(terrain,{chunkGrid:2,textureResolution:256},{
+        decode:async(_,key)=>{decodes++;return key==='texture'?{...source,pixels:source.rgba}:key==='normalMap'?{...normal,pixels:normal.rgba}:null;},
+        encode:(w,h,rgba)=>{captured.push(rgba);return encodePNG(w,h,rgba);},yieldTile:async()=>{}
+    });
+    assert.equal(decodes,5);
+    assert.equal(bundle.tiles.length,4);
+    const g=8,n=256,s=272;
+    const pixel=(data,x,y)=>Array.from(data.subarray((y*s+x)*4,(y*s+x)*4+4));
+    for(let channel=0;channel<3;channel++){
+        for(let i=0;i<n;i++){
+            assert.deepEqual(pixel(captured[channel],g+n-1,g+i),pixel(captured[3+channel],g,g+i));
+            assert.deepEqual(pixel(captured[channel],g+i,g+n-1),pixel(captured[6+channel],g+i,g));
+        }
+    }
+    assert.ok(new Set(captured[0]).size>32,'material source is genuinely sampled at higher resolution');
+    const shared=parse(terrainGlb(terrain,{chunkGrid:2}));
+    const tiled=parse(terrainGlb(terrain,{chunkGrid:2,chunkTextures:bundle}));
+    assert.equal(tiled.json.images.length,12);
+    assert.equal(tiled.json.materials.length,4);
+    for(let i=0;i<4;i++){
+        const a=shared.json.meshes[i].primitives[0], b=tiled.json.meshes[i].primitives[0];
+        assert.equal(b.material,i);
+        for(const name of ['POSITION','NORMAL'])assert.deepEqual(shared.read(a.attributes[name]),tiled.read(b.attributes[name]));
+        assert.deepEqual(shared.read(a.indices),tiled.read(b.indices));
+        const uv=tiled.read(b.attributes.TEXCOORD_0);
+        assert.ok(Math.abs(uv[0]-(g+.5)/s)<1e-6);
+        assert.ok(Math.abs(uv[1]-(g+.5)/s)<1e-6);
+        assert.ok(Math.abs(Math.max(...uv)-(g+n-.5)/s)<1e-6);
+    }
+});
+
+test('Per-chunk texture budget is checked before work and explicit baked maps take precedence', async () => {
+    const {godotChunkTextures,inspectChunkTextures}=await import('../src/editor/export/godot/chunk-textures.js');
+    const {checkChunkTextureBudget,recommendedResolution,validateChunkTextureResolution}=await import('../src/editor/export/godot/chunk-texture-options.js');
+    const {encodePNG,raster}=await import('./chunk-texture-fixture.mjs');
+    const color=raster(2,2,()=>[21,43,65,255]);
+    const terrain=field(17,17,{sourceColorImage:color,materialLayers:[{height:0,color:'#ff0000'}]});
+    for(const [grid,expected] of [[1,2048],[2,2048],[4,1024],[8,512],[16,256]]) {
+        for(const count of [1,2,3]) {
+            assert.equal(recommendedResolution(grid,grid,count),expected);
+            assert.ok(checkChunkTextureBudget(grid,grid,expected,count)<=64*1024*1024);
+        }
+    }
+    assert.equal(recommendedResolution(16,16,0),0);
+    assert.throws(()=>validateChunkTextureResolution('auto')); // No symbolic choice in GLB.
+    assert.equal(await godotChunkTextures(field(17,17),{chunkGrid:16,textureResolution:'auto'}),null);
+    const low=field(64,64,{lowPolyCells:4,sourceColorImage:color,terrainOutputPbr:{metallic:color,roughness:color,normal:color}});
+    const profile=inspectChunkTextures(low,16);
+    assert.equal(profile.channels,3);
+    assert.equal(profile.layout.columns,4);
+    assert.equal(profile.layout.rows,4);
+    assert.equal(inspectChunkTextures(terrain,8).channels,2);
+    assert.equal(recommendedResolution(6,6,1),1024);
+    assert.equal(recommendedResolution(6,6,3),512);
+    // Stop at the first encoded image so the fast suite does not bake 48 large PNGs.
+    let encoded=0;
+    await assert.rejects(godotChunkTextures(low,{chunkGrid:16,textureResolution:'auto'},{
+        encode:(w,h)=>{assert.deepEqual([w,h],[1040,1040]);encoded++;throw Error('sampled first tile');}
+    }),/sampled first tile/);
+    assert.equal(encoded,1);
+    let calls=0;
+    for(const [chunkGrid,textureResolution,alternative] of [[16,512,256],[8,1024,512],[8,2048,512]]) {
+        await assert.rejects(godotChunkTextures(terrain,{chunkGrid,textureResolution},{decode:async()=>{calls++;return null;}}),
+            err=>err.message.includes('64 Mi pixels') && err.message.includes('Auto ('+alternative+' px)'));
+    }
+    assert.equal(calls,0);
+    assert.ok(checkChunkTextureBudget(8,8,512,3)<64*1024*1024);
+    let first;
+    const bundle=await godotChunkTextures(terrain,{chunkGrid:1,textureResolution:256},{decode:async()=>null,encode:(w,h,rgba)=>{first??=rgba;return encodePNG(w,h,rgba);},yieldTile:async()=>{}});
+    assert.deepEqual(Array.from(first.subarray(0,4)),[21,43,65,255]);
+    assert.throws(()=>terrainGlb(terrain,{chunkGrid:2,chunkTextures:bundle}),/chunk/i);
+});
+
+test('Height and PBR Material Layers replace upstream masks before shared and chunk texture export',async()=>{
+    const {executeOperation}=await import('../src/engine/nodes/registry.js');
+    const {materialExportData}=await import('../src/editor/export/materials/material-export.js');
+    const {godotChunkTextures}=await import('../src/editor/export/godot/chunk-textures.js');
+    const {encodePNG}=await import('./chunk-texture-fixture.mjs');
+    const base=field(17,9);
+    const uniform=executeOperation('material-definition',{heightmap:base}).heightmap;
+    const original=uniform.metadata.materialWeightMaps;
+    const layers=[{name:'Low',height:0,color:'#ff0000'},{name:'High',height:1,color:'#0000ff'}];
+    for(const type of ['height-material-layers','pbr-material-layers']){
+        const params=type==='height-material-layers'?{}:{layers};
+        const clean=executeOperation(type,{heightmap:base},params).heightmap;
+        const {heightmap,material}=executeOperation(type,{heightmap:uniform},params);
+        assert.equal(heightmap.metadata.materialWeightMaps,undefined);
+        assert.equal(material.metadata.materialWeightMaps.length,clean.metadata.materialLayers.length);
+        assert.deepEqual(materialExportData(heightmap).colors,materialExportData(clean).colors);
+        assert.deepEqual(heightmap.data,base.data);
+        // Texture pixels are independent of both source vertices and mesh cells.
+        const chunks=await godotChunkTextures(heightmap,{chunkGrid:2,textureResolution:256},{
+            encode:encodePNG,yieldTile:async()=>{}
+        });
+        assert.equal(chunks.tiles.length,4);
+        const {json}=parse(terrainGlb(heightmap,{chunkGrid:2,chunkTextures:chunks}));
+        assert.equal(json.images.length,8);
+        assert.equal(json.materials.length,4);
+    }
+    assert.equal(uniform.metadata.materialWeightMaps,original);
+    assert.ok(original[0].every(v=>v===255));
+    const sameCount={...base,metadata:{materialLayers:layers,materialWeightMaps:[original[0],new Uint8Array(base.data.length)]}};
+    const next=executeOperation('pbr-material-layers',{heightmap:sameCount},{layers}).heightmap;
+    assert.equal(next.metadata.materialWeightMaps,undefined);
+    assert.ok(materialExportData(next).colors[2]>0);
+    // Invalid explicit masks are still rejected, never silently dropped by the exporter.
+    assert.throws(()=>materialExportData({...base,metadata:{materialLayers:layers,materialWeightMaps:original}}),/one weight map/);
+    assert.throws(()=>materialExportData({...base,metadata:{materialLayers:layers,materialWeightMaps:[original[0],new Uint8Array(2)]}}),/layer 2.*17 × 9/);
+});

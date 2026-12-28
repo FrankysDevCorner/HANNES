@@ -1,4 +1,5 @@
 import { evaluateScriptGraph } from "../../engine/script/script-graph-evaluation.js";
+import { prepareWaterPreview } from "./previews/water-preview-data.js";
 import { DiagnosticCache } from "./diagnostic-cache.js";
 import { evaluateGraph, evaluateGraphCooperatively } from "../../engine/core/graph.js";
 import { runVectorPilot, unpackVectorPilot } from "../../engine/resolution/experimental-vector-pilot.js";
@@ -26,11 +27,13 @@ self.onmessage = async (event) => {
     report(null);
     try {
       if (job.denied) throw Error('Script execution was not approved.');
+      const water=prepareWaterPreview(job.graph,job);
       if (job.runApprovedScript) {
-        const { result, executionOrder, profile } = await evaluateScriptGraph(job.graph, {
-          outputNodeId:job.outputNodeId, signal:controller.signal, cache, profile:true,
+        const evaluation = await evaluateScriptGraph(job.graph, {
+          outputNodeId:job.outputNodeId, signal:controller.signal, cache, profile:true, worldTileCapture:water.worldTileCapture,
         });
-        results.push({key:job.key, phase:job.phase, result:job.key==="settlement-status"?undefined:result, executionOrder, resolutionProfile:profile});
+        const {executionOrder,profile}=evaluation;
+        results.push({key:job.key, phase:job.phase, result:job.key==="settlement-status"?undefined:water.finish(evaluation), executionOrder, resolutionProfile:profile});
         cache.trim();
         continue;
       }
@@ -41,11 +44,13 @@ self.onmessage = async (event) => {
         profile: true,
         onProgress: reportProgress ? report : undefined,
         cache,
+        worldTileCapture:water.worldTileCapture,
         vectorResolutionBoundaries: job.vectorResolutionBoundaries ?? null,
       };
-      const { result, executionOrder, profile } = cancelSuperseded
+      const evaluation = cancelSuperseded
         ? await evaluateGraphCooperatively(job.graph, options, { signal: controller.signal, yieldControl: yieldToMessages })
         : evaluateGraph(job.graph, options);
+      const {result,executionOrder,profile}=evaluation;
       if (cancelSuperseded) {
         await yieldToMessages();
         if (controller.signal.aborted) break;
@@ -57,7 +62,7 @@ self.onmessage = async (event) => {
         } catch (_) { /* Unsupported pilot: retain the normal evaluated result. */ }
       }
       results.push({ key: job.key, phase: job.phase,
-        result: job.key==="settlement-status"?undefined:pilot ? unpackVectorPilot(pilot) : result,
+        result: job.key==="settlement-status"?undefined:water.finish(evaluation,pilot ? unpackVectorPilot(pilot) : result),
         executionOrder, profile, experimentalVectorPilotUsed: !!pilot });
     } catch (error) {
       if (controller.signal.aborted) break;

@@ -1,11 +1,13 @@
+import { validAssetPoints } from "./asset-placement/catalog.js";
 import { validPoints, pointLimit } from "./road-path/definition.js";
 
 export const regionTypes = ["exclusion-zone","settlement"];
-export const pointPlacementTypes = ["road-path","river-path","bridge-anchors",...regionTypes];
-export const terrainPlacementTypes = ["building-pad",...pointPlacementTypes];
+export const pointPlacementTypes = ["road-path","river-path","bridge-anchors","water-body","asset-placement",...regionTypes];
+export const terrainPlacementTypes = ["building-pad","player-spawn",...pointPlacementTypes];
 export const maxPlacementPoints = type => type === "bridge-anchors" ? 2 : pointLimit;
 
 export function validPlacementPoints(type, points) {
+  if (type==="asset-placement") return validAssetPoints(points);
   if (!validPoints(points) || points.length > maxPlacementPoints(type)) return false;
   return !regionTypes.includes(type) ||
     new Set(points.map(p => p.x + "," + p.y)).size === points.length;

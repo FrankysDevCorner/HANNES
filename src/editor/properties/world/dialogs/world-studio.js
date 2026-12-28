@@ -62,8 +62,10 @@ export function openWorldStudio(initialNode) {
     const body = make('div', 'world-studio-body'), workspace = make('div', 'world-studio-workspace');
     const left = make('aside', 'world-studio-sources'), center = make('div', 'world-studio-center'), right = make('aside', 'world-studio-settings');
     const resolution = make('select'), tileSize = make('select'), grid = { get value() { return String(Number(resolution.value) / Number(tileSize.value)); } }, canvas = make('canvas'), apply = make('button', '', 'Apply');
-    resolution.setAttribute('aria-label', 'World Resolution');
-    tileSize.setAttribute('aria-label', 'Tile Size');
+    resolution.setAttribute('aria-label', 'Heightmap resolution (px)');
+    tileSize.setAttribute('aria-label', 'Tile resolution (px)');
+    resolution.title = 'Pixel dimensions of the complete heightmap. Set its size in metres in HANNES Settings → Game.';
+    tileSize.title = 'Pixel dimensions of one tile. Smaller tiles create more cells in the grid.';
     canvas.width = canvas.height = 512;
     canvas.setAttribute('aria-label', 'Paintable world grid');
     const option = (value, label) => { const o = make('option', '', label); o.value = value; return o; };
@@ -380,7 +382,7 @@ export function openWorldStudio(initialNode) {
     center.append(previewStatus);
     randomStatus.hidden = previewStatus.hidden = true;
     const settings = make('div', 'world-section');
-    settings.append(make('strong', '', 'World Settings'), field('Map Size', resolution), field('Tile Size', tileSize), blendRange.wrap);
+    settings.append(make('strong', '', 'World Settings'), field('Heightmap resolution (px)', resolution), field('Tile resolution (px)', tileSize), blendRange.wrap);
     const params = make('details', 'world-section world-variation');
     const summary = make('summary', '', 'Parameter Variation');
     summary.title = 'Optional per-tile parameter overrides; seeds vary automatically';

@@ -21,6 +21,7 @@ def stage(root, target, itch):
         shutil.copy2(root / 'docs' / name, target / 'docs' / name)
     if not itch:
         shutil.copy2(root / 'start-hannes.bat', target)
+        shutil.copy2(root / 'tools/serve_local.py', target / 'tools/serve_local.py')
     else:
         compact_nodes(target)
         bundle_styles(target)

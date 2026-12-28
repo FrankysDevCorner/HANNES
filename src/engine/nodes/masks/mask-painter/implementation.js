@@ -1,5 +1,5 @@
 /** Deterministic, non-destructive mask stamps in normalized image coordinates. */
-export function paintMask(heightmap, { strokes = [], background = 0, useInput = false, invert = false, tileSpace = null } = {}) {
+export function paintMask(heightmap, { strokes = [], background = 0, useInput = false, invert = false, tileSpace = null, hard = false } = {}) {
   if (!heightmap || !(heightmap.data instanceof Float32Array) ||
       !Number.isInteger(heightmap.width) || !Number.isInteger(heightmap.height) ||
       heightmap.data.length !== heightmap.width * heightmap.height)
@@ -23,7 +23,7 @@ export function paintMask(heightmap, { strokes = [], background = 0, useInput = 
       for (let px = Math.max(0, Math.floor(cx - rx)); px <= Math.min(width - 1, Math.ceil(cx + rx)); px++) {
         const dist = Math.hypot((px - cx) / rx, (py - cy) / ry);
         if (dist >= 1) continue;
-        const falloff = (1 - dist) ** 2 * (3 - 2 * (1 - dist));
+        const falloff = hard ? 1 : (1 - dist) ** 2 * (3 - 2 * (1 - dist));
         const alpha = Math.min(1, strength * falloff);
         const i = py * width + px;
         let target = mode === "erase" ? 0 : 1;

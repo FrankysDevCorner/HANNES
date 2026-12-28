@@ -1,9 +1,9 @@
 import { editorState } from "../../app/state.js";
-import { evaluate, runGraph } from "../../evaluation/evaluate.js";
+import { runGraph } from "../../evaluation/evaluate.js";
 import { nodeAt, nodeDefinition } from "../../graph/model.js";
 import { visibleGraph } from "../../groups/group-navigation.js";
 import { expandGroups } from "../../../engine/groups/groups.js";
-import { captureHistory, commitHistory } from "../../project/history-controller.js";
+import { changeProject } from "../../project/change-project.js";
 
 // Inspect the actual upstream material port, independently of downstream masks/output.
 export function renderMaterialChannels(pane, node, p) {
@@ -38,9 +38,10 @@ function refreshMaterialChannels(section, node, p) {
     const label = document.createElement("span"); label.textContent = `${i+1} – ${layer.name || `Layer ${i+1}`}`;
     check.addEventListener("change", () => {
       if (check.checked) selected.add(i+1); else selected.delete(i+1);
-      const before = captureHistory();
-      node.parameters.channels = [...selected].filter(n => n >= 1 && n <= layers.length).sort((a,b)=>a-b).join(",");
-      commitHistory(before); evaluate();
+      const changed = changeProject(() => {
+        node.parameters.channels = [...selected].filter(n => n >= 1 && n <= layers.length).sort((a,b)=>a-b).join(",");
+      });
+      if (!changed) refreshMaterialChannels(section, node, p);
     });
     row.append(check,label); section.append(row);
   });

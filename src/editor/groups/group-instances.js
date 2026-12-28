@@ -1,11 +1,3 @@
-/** Add another reference to an existing group definition (not a cloned template). */
-export function addSharedGroupInstance(graph, groups, groupId, id) {
-  if (!groups.some((group) => group.id === groupId)) throw new Error(`Unknown group ${groupId}`);
-  if (graph.nodes.some((node) => node.id === id)) throw new Error(`Duplicate node id ${id}`);
-  const node = { id, type: "group", groupId, parameters: {} };
-  return { graph: { ...graph, nodes: [...graph.nodes, node] }, node };
-}
-
 /** Clone every group occurrence independently, including nested definitions. */
 export function duplicateIndependentNodes(nodes, groups, allocateNodeId) {
   const reserved = new Set(groups.map(g => g.id));

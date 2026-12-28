@@ -1,3 +1,4 @@
+// @ts-check
 /** Structured-clone-safe experimental result envelope. No implicit conversions. */
 import { validateTypedResult } from '../core/typed-results.js';
 

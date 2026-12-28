@@ -100,7 +100,7 @@ export function bindConnectedTools() {
           button.type = "button";
           button.className = "view-tool";
           const source = input.closest(".view-tool");
-          button.append(source.querySelector(kind==="pad" || kind==="route" ? "."+kind : "svg").cloneNode(true));
+          button.append(source.querySelector(kind==="pad" || kind==="route" || kind==="spawn" || kind==="asset" ? "."+kind : "svg").cloneNode(true));
           button.onclick = ()=>activate(node.id);
           el.append(button);
           slots.set(node.id,{type:node.type,el});

@@ -135,7 +135,9 @@ main.preview-maximized .preview-analysis {
 #preview-panel .view-symbol { width:18px; height:18px; pointer-events:none; }
 #pad-edit .view-symbol, #pad-hint:empty { display:none; }
 #pad-edit[data-tool="route"] .route,
-#pad-edit[data-tool="pad"] .pad { display:block; }
+#pad-edit[data-tool="pad"] .pad,
+#pad-edit[data-tool="spawn"] .spawn,
+#pad-edit[data-tool="asset"] .asset { display:block; }
 #pad-hint:not(:empty) {
   padding:6px 10px;
   color:var(--muted);
@@ -148,7 +150,12 @@ main.preview-maximized .preview-analysis {
   padding:6px 8px;
   gap:6px;
 }
-#preview-panel #terrain-view .view-light label { min-width:0; }
+#preview-panel #terrain-view .view-light { grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); }
+#preview-panel #terrain-view .view-light label { min-width:0; white-space:nowrap; }
+#terrain-height-value { min-width:4ch; text-align:right; font-variant-numeric:tabular-nums; color:var(--hannes-control-text); }
+@container (max-width: 430px) {
+  #preview-panel #terrain-view .view-light { grid-template-columns:minmax(0,1fr); }
+}
 #preview-panel #terrain-view .view-light input { min-width:0; width:100%; max-width:160px; }
 #preview-panel #terrain-view .view-sources select { min-width:0; }
 #main-output-controls[hidden] + label, #terrain-channel-status { grid-column:1/-1; }
@@ -159,7 +166,7 @@ main.preview-maximized .preview-analysis {
 #preview-panel.preview:not(.terrain-expanded) .preview-scroll-body > #terrain-view > #three {
   min-height:120px;
 }
-#preview-panel #view-brush[hidden] { display:none; }
+#preview-panel :is(#view-brush,#terrain-water-tool)[hidden] { display:none; }
 #preview-panel #terrain-sculpt-controls:not([hidden]) {
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -210,4 +217,49 @@ main.preview-maximized .preview-analysis {
   border-radius:4px;
   font:700 10px/12px system-ui;
   pointer-events:none;
+}
+
+/* Keep the compact gamepad in narrow docks. The label is part of the same
+   action and appears only when the standard tool row has space for it. */
+#preview-panel > .view-actions { container: view-tools / inline-size; }
+#preview-panel #play-world > span { display:none; }
+#preview-panel #play-world:enabled { color:var(--accent); border-color:currentColor; }
+@container view-tools (min-width: 380px) {
+  #preview-panel #play-world {
+    display:flex;
+    flex:0 0 auto;
+    align-items:center;
+    width:auto;
+    padding:0 9px;
+    gap:6px;
+    white-space:nowrap;
+    font-size:var(--hannes-font-control);
+  }
+  #preview-panel #play-world > span { display:inline; }
+}
+/* Seven tools with their usual gaps need 248px. Close the gaps in narrower
+   docks so the last tool is not cut off when HANNES Game is installed. */
+@container view-tools (max-width: 247.98px) {
+  #preview-panel > .view-actions > :not(:first-child) { margin-left:-4px; }
+}
+#play-world-guide[hidden], #preview-panel:has(> .preview-scroll-body[hidden]) > #play-world-guide { display:none; }
+#play-world-guide:not([hidden]) {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 10px;
+  margin:0 0 8px;
+  color:var(--hannes-text-secondary);
+  font-size:var(--hannes-font-control);
+  line-height:1.4;
+}
+#play-world-message {flex:1 1 155px; min-width:0; overflow-wrap:anywhere;}
+#play-world-action {
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:inherit;
+  padding:5px 8px;
 }

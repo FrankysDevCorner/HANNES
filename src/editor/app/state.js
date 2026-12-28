@@ -22,7 +22,6 @@ export const GROUP_OUTPUT_ID = "__group_output__";
 export const boundaryPositions = new Map();
 export const history = createHistory(100);
 export const evaluationCache = new DiagnosticCache();
-export const CACHE_LIMIT = 160;
 export const scheduler = new EvaluationScheduler((message) =>
   editorState.evaluationWorker.postMessage(message),
   () => editorState.evaluationWorker?.onerror?.(),
@@ -47,10 +46,13 @@ export const editorState = {
   pending: null,
   resultCallback: () => {},
   comparisonCallback: () => {},
+  /** @type {import("../../engine/core/types.js").Graph} */
   graph: { nodes: [], connections: [] },
   snapshots: [],
   snapshotPreview: null,
   selectedMainOutputId: null,
+  mainOutputCheck: null,
+  /** @type {import("../../engine/core/types.js").Group[]} */
   groups: [],
   activeGroupId: null,
   rootState: null,

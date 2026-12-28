@@ -1,9 +1,9 @@
 import { terrainPlacementTypes } from "../engine/nodes/game-design/placement.js";
 // Controls are scoped to a single branch. Shared ancestors occur just once.
 export const toolKinds = new Map([
-  ...terrainPlacementTypes.map(type=>[type,type==="building-pad"?"pad":"route"]), ["spline","route"],
+  ...terrainPlacementTypes.map(type=>[type,type==="building-pad"?"pad":type==="player-spawn"?"spawn":type==="asset-placement"?"asset":"route"]), ["spline","route"],
   ["crater-stamp","crater"], ["field-painter","brush"],
-  ["mask-painter","brush"], ["sculpt-layer","brush"],
+  ["mask-painter","brush"], ["vegetation","brush"], ["sculpt-layer","brush"],
 ]);
 
 export function hasTerrainInput(graph, node) {
@@ -13,7 +13,7 @@ export function hasTerrainInput(graph, node) {
 // Mask tools can work against their own surface, independently of the project output.
 export function canEditWithoutOutput(graph, node) {
   return ["spline","field-painter"].includes(node.type) ||
-    ([...terrainPlacementTypes,"mask-painter"].includes(node.type) && hasTerrainInput(graph,node));
+    ([...terrainPlacementTypes,"mask-painter","vegetation"].includes(node.type) && hasTerrainInput(graph,node));
 }
 
 export function terrainTools(graph, focus, output) {

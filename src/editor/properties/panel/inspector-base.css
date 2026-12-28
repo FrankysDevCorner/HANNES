@@ -76,3 +76,15 @@
 }
 #settlement-status[data-state="ready"] { color: #b6efcd; }
 #settlement-status[data-state="warning"] { color: #efcf97; }
+
+#water-authoring { display: grid; gap: 6px; margin: 4px 0 8px; }
+#water-status { margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--hannes-dialog-bg); }
+#water-status[data-state="ready"] { color: #b6efcd; }
+#water-status[data-state="warning"] { color: #efcf97; }
+#water-candidates { display: grid; gap: 4px; max-height: 220px; overflow-y: auto; }
+.water-candidate-row { display: flex; align-items: center; gap: 6px; padding: 4px; cursor: pointer; }
+.water-candidate-row input { flex: 0 0 auto; width: auto; }
+
+#water-region-guide { line-height: 1.4; }
+#vegetation-controls { display:grid; gap:6px; }
+#vegetation-guide { line-height:1.4; }

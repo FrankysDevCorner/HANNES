@@ -7,6 +7,13 @@ function validImage(image, channel) {
 
 export function validMaterial(value) {
   if (value?.kind === 'pbr-material') {
+    if (value.weightGrid !== undefined) {
+      const count = rasterSize(value.weightGrid, 1);
+      const weights = value.weightGrid?.maps;
+      if (!count || !Array.isArray(value.materialLayers) || !value.materialLayers.length ||
+          !Array.isArray(weights) || weights.length !== value.materialLayers.length ||
+          !weights.every(channel => numericChannel(channel, count))) return false;
+    }
     const maps = value.maps;
     return !!maps && typeof maps === 'object' && !Array.isArray(maps) &&
       Object.values(maps).every(image => validImage(image, 'rgba')) &&

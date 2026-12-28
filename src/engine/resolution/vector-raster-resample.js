@@ -1,3 +1,4 @@
+// @ts-check
 /** Pure vector-field resampling. Both signed components use the same sampling grid.
  * Experimental utility; not a blanket native eligibility approval.
  */

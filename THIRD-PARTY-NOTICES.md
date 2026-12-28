@@ -27,3 +27,7 @@ The locally bundled vendor/quickjs/runtime.js uses quickjs-emscripten-core and @
 
 - https://github.com/justjake/quickjs-emscripten
 - https://github.com/bellard/quickjs
+
+## Optional external HANNES Game integration (R10 Developer)
+
+Studio does not distribute the Godot runtime. The independently installed HANNES Game Developer package contains the Godot Engine 4.8 stable single-threaded Web runtime (MIT), original Game code (MIT) and upstream license and copyright notices in its `web-runtime/licenses/` directory. Studio's local launcher serves only the separately installed runtime artifacts. No external asset or analytics services are used by the integration.

@@ -16,22 +16,16 @@ import { digestFingerprint } from "./graph-hash.js";
 // Bypass is available for every processing node. The first matching input
 // type is passed through for each output; generators have no input and emit
 // no data. Output nodes are deliberately excluded by the editor.
-export function bypassInput(definition) {
-  if (!definition?.outputs?.length) return null;
-  const output = definition.outputs[0];
-  return definition.inputs.find((input) => input.type === output.type)?.id ?? null;
-}
-
 function bypassValues(definition, inputs, parameters) {
   // A mask-only layout has no terrain output to pass through.
   if (definition.type === "settlement-layout" && inputs.heightmap) {
     const {width,height}=alignNodeInputs(definition.type,{heightmap:inputs.heightmap},parameters).heightmap;
     return definition.outputs.map(port=>[port.id,{width,height,data:new Float32Array(width*height),metadata:{kind:port.id==="buildings"?"building-mask":port.id==="roads"?"road-mask":port.id+"-mask"}}]);
   }
-  if (["building-pad","road-path","river-path","bridge-anchors","settlement","exclusion-zone"].includes(definition.type) && inputs.heightmap) {
+  if (["building-pad","road-path","river-path","bridge-anchors","settlement","exclusion-zone","water-body","vegetation"].includes(definition.type) && inputs.heightmap) {
     const source = inputs.heightmap;
     const mask = {width:source.width,height:source.height,data:new Float32Array(source.data.length),
-      metadata:{kind:({"river-path":"river-mask","road-path":"road-mask","bridge-anchors":"anchor-mask","settlement":"building-mask","exclusion-zone":"exclusion-mask"})[definition.type] ?? "pad-mask"}};
+      metadata:{kind:({"river-path":"river-mask","road-path":"road-mask","bridge-anchors":"anchor-mask","settlement":"building-mask","exclusion-zone":"exclusion-mask","water-body":"water-mask","vegetation":"vegetation-mask"})[definition.type] ?? "pad-mask"}};
     const values = definition.type === "exclusion-zone"
       ? {mask,allowed:{...mask,data:new Float32Array(source.data.length).fill(1),metadata:{kind:"allowed-mask"}}}
       : {heightmap:source,mask};
@@ -120,7 +114,7 @@ function evaluateSingleGraph(graph, options) {
   return completeEvaluation(evaluateSingleGraphSteps(graph, options));
 }
 
-function* evaluateSingleGraphSteps(graph, { outputNodeId, outputPort, profile = false, cache = null, vectorResolutionBoundaries = null, precomputedOutputs = null, onProgress } = {}) {
+function* evaluateSingleGraphSteps(graph, { outputNodeId, outputPort, profile = false, cache = null, vectorResolutionBoundaries = null, precomputedOutputs = null, onProgress, worldTileCapture } = {}) {
   if (vectorResolutionBoundaries !== null && (typeof vectorResolutionBoundaries !== "object" || Array.isArray(vectorResolutionBoundaries)))
     throw new TypeError("vectorResolutionBoundaries must be a keyed object");
   const clock = () => performance.now();
@@ -237,7 +231,7 @@ function* evaluateSingleGraphSteps(graph, { outputNodeId, outputPort, profile = 
 
   const nodeOutputs = new Map();
   const terminalResults = new Map();
-  const useCache = cache instanceof Map;
+  const useCache = cache instanceof Map && !worldTileCapture;
   const fingerprints = useCache ? new Map() : null;
   // A precomputed script may change despite identical parameters. Neither it
   // nor any consumer may reuse or populate persistent cache entries.
@@ -353,7 +347,7 @@ function* evaluateSingleGraphSteps(graph, { outputNodeId, outputPort, profile = 
             : node.type === "seamless-terrain"
             ? expandTerrain(id)
             : node.type === "world"
-            ? composeWorld(node.parameters, node.worldContext ?? {graph,groups:[],worldId:id}, worldTileStore(cache))
+            ? composeWorld(node.parameters, node.worldContext ?? {graph,groups:[],worldId:id}, worldTileStore(worldTileCapture ? null : cache), worldTileCapture?.(node))
             : executeOperation(node.type, inputs, node.parameters ?? {});
     } catch (error) {
       throw Object.assign(node.title?.trim() ? new Error(`${display(id)}: ${error.message}`, { cause: error }) : new Error(error?.message ?? String(error), { cause: error }), { nodeId: id });

@@ -420,3 +420,45 @@ if (DETAILS['mask-painter']) DETAILS['mask-painter'].parameterNotes = {
     ...DETAILS['mask-painter'].parameterNotes,
     maskResolution: 'From input uses the terrain grid. Choose a separate mask width to paint at a different resolution; the original terrain is not changed.'
 };
+
+DETAILS['water-body'] = {
+  overview: 'Detect closed depressions and independent spill elevations or draw a manual region. Terrain heights are preserved. Water Body records are exported with HANNES Game World ZIP; the mask can drive materials.',
+  example: 'Connect terrain to Water Body, then Terrain to Terrain Output. Choose Edit water in 3D View. In Automatic (selected), click a lake to select or deselect it. Use Show Water (wave icon) to toggle the actual water preview; selections remain visible after leaving Edit water. Leave the global water level off for independent inland lakes.',
+  parameterNotes: {
+    mode:'Automatic (all) includes detected basins; Automatic (selected) includes only basins containing a control point. Manual region automatically fills enclosed basins inside the drawn polygon. Its boundary is treated as an outlet, not a dam.',
+    minArea:'Minimum wet area as a percentage of the entire analysis grid. Larger values remove tiny puddles.',
+    minDepth:'Minimum water depth in terrain height units after applying the fill fraction.',
+    fill:'Percentage of the vertical range between the analysed basin floor and its lowest spill. Lower values can separate a basin into several ponds.',
+    points:'Click basins to toggle selection, or outline a manual region with at least three points. Right-click a region point to remove it; Clear region removes all points.',
+    maskResolution:'Controls the separate output mask only. The original terrain stays unchanged. Basin analysis is bounded to 256 cells per axis.'
+  }
+};
+
+DETAILS['vegetation'] = {
+  overview: 'Non-destructive planting coverage for HANNES Game. Terrain passes through unchanged. White areas allow trees, black areas exclude them; gray weights reduce density.',
+  example: 'Connect terrain to Vegetation, then Terrain to Terrain Output. Activate the brush icon in 3D View, choose Paint in its Brush menu and drag around your forest. Use Erase to clear fields or paths. Click the same brush icon again to finish. Top view is available in the 3D View toolbar. Export Game Source (.world.zip). No Generate trees checkbox is needed when a Vegetation node is on the supported terrain path.',
+  parameterNotes: {
+    startArea:'Empty starts with no vegetation. Entire terrain starts with full coverage. A connected Mask overrides this setting. Brush edits apply afterward.',
+    density:'Scales the final planting probability. 0% produces no trees; 100% permits all otherwise valid locations in white areas.',
+    seed:'Repeatable tree distribution. Change it for a different arrangement. The preview shows coverage, not final tree positions.'
+  }
+};
+
+DETAILS['player-spawn'] = {
+  overview: 'Set one optional player start for HANNES Game. The heightmap, materials and resolution pass through unchanged.',
+  example: 'Connect terrain to Player Spawn, then its Terrain to Terrain Output. Choose Place spawn in 3D View, click the terrain and drag the direction arrow. Click the same toolbar button (Done) when finished. Play World starts at the authored position if the ground is walkable. Game can move the start to nearby valid ground when necessary.',
+  parameterNotes: {
+    placed:'Uncheck to clear the authored start. Without a placed spawn, Game uses its automatic start.',
+    x:'Normalized position along the terrain X axis.',
+    y:'Normalized position along the terrain Z axis (map Y).',
+    yaw:'Godot Y-axis rotation in degrees. 0 faces the top of the map; 90 faces left, -90 faces right.'
+  }
+};
+
+DETAILS['asset-placement'] = {
+  overview: 'Place neutral asset anchors for HANNES Game without modifying terrain.',
+  example: 'Connect terrain to Asset Anchors, then Terrain to Terrain Output. Choose the cube icon (Edit anchors) in 3D View. Click to add, click a marker to select, drag it to move, drag its arrow to rotate, or right-click to remove. Set Rotation and Scale in Properties. Game selects the object itself. Choose the same toolbar button (Done) when finished. Play World requires Game R16.',
+  parameterNotes: {
+    points:'Up to 64 objects per node and 256 per world. Markers are placement guides; Game creates the final geometry on the actual terrain. Uniform scale is 0.25–4.'
+  }
+};

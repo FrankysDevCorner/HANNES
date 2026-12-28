@@ -4,12 +4,6 @@ const rank = pos => Number.isSafeInteger(pos.z) && pos.z >= 0 ? pos.z : 0;
 export function stackOrder(positions) {
   return [...positions.keys()].sort((a,b) => rank(positions.get(a)) - rank(positions.get(b)));
 }
-export function raiseNode(positions, id) {
-  if (!positions.has(id)) return;
-  const order = stackOrder(positions).filter(key => key !== id);
-  order.push(id);
-  order.forEach((key,i) => { positions.get(key).z = i + 1; });
-}
 // Raise only the selected nodes and their one-hop neighbors in this workspace.
 export function raiseConnectedNodes(positions, selected, connections, primary) {
   const chosen = new Set([...selected].filter(id => positions.has(id)));

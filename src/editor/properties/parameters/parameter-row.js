@@ -129,6 +129,8 @@ export function renderParameterRow(id, pane, node, p) {
         if (sample?.node === node && Number.isFinite(sample.height))
           node.parameters.height = Number(sample.height.toFixed(6));
       }
+      if(node.type==="water-body"&&p.id==="mode"&&(previous==="Manual region")!==(value==="Manual region"))
+        node.parameters.points=[];
       node.parameters[p.id] = value;
       if(node.type === "stylized-material" && p.id === "style") Object.assign(node.parameters, styles[value]);
     });
@@ -142,7 +144,7 @@ export function renderParameterRow(id, pane, node, p) {
         if (row) row.style.display = value === "blend" ? "" : "none";
       }
       if (p.id === "resolutionMode") showProperties(id);
-      if (node.type === "building-pad" && p.id === "target") showProperties(id);
+      if (node.type === "building-pad" && p.id === "target" || node.type === "water-body" && p.id === "mode") showProperties(id);
       if (node.type === "slope-mask" && p.id === "units") showProperties(id);
       if (node.type.startsWith("reroute-")) render();
       if (node.type === "terrain-composer" && ["gridSize","tileResolution"].includes(p.id)) { render(); showProperties(id); }

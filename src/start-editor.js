@@ -18,6 +18,7 @@ import { initializeCrossSection } from "./viewer/cross-section/cross-section.js"
 import { initializeWorkspace } from "./editor/app/workspace/workspace.js";
 import { initializeEditor } from "./editor/editor.js";
 import { bindViewerControls } from "./viewer/controls.js";
+import { bindPlayWorld } from "./editor/export/world/play-world.js";
 import { showComparison, showResult } from "./viewer/results.js";
 import { init3D, resize } from "./viewer/scene.js";
 import { bindSculptBrush, syncSculptToolbar } from "./viewer/sculpt-brush.js";
@@ -32,6 +33,7 @@ export async function startEditor(panels, startupStep) {
   initializeMaterialChannelEvents();
   bindSculptBrush();
   bindViewerControls();
+  bindPlayWorld();
   initializeCrossSection();
   initializeTerrainTimeline();
   init3D();
