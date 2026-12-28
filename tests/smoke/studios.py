@@ -778,8 +778,17 @@ class StudiosSmoke(SmokeCase):
         p.locator('#project-settings-action').evaluate('el=>el.click()')
         p.click('#settings-tab-game')
         pane.get_by_label('Terrain size (m)').fill('500')
-        p.click('#project-settings-close')
-        p.locator('#amplitude').evaluate("a=>{a.value='0.8';a.dispatchEvent(new Event('input',{bubbles:true}))}")
+        # A native dialog close event runs asynchronously. A new height edit
+        # must win even if it happens before that queued event is dispatched.
+        p.locator('#project-settings-close').evaluate("""async button=>{
+            const dialog=button.closest('dialog');
+            const closed=new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+            button.click();
+            const amplitude=document.querySelector('#amplitude');
+            amplitude.value='0.8';
+            amplitude.dispatchEvent(new Event('input',{bubbles:true}));
+            await closed;
+        }""")
         expect(p.locator('#terrain-height-value')).to_have_text('80%')
         p.set_input_files('#project-file',str(path))
         p.get_by_role('dialog',name='Replace project').get_by_role('button',name='Replace',exact=True).click()
