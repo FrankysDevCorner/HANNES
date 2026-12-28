@@ -61,7 +61,11 @@ export function bindSettingsDialog(readSettings, updateSettings) {
 
     }
   }
-  worldFields.addEventListener("change",commitWorldSettings);
+  // A deferred change event from a field losing focus must not restore stale
+  // dialog values after the dialog has closed and the 3D View was edited.
+  worldFields.addEventListener("change", () => {
+    if (dialog.open) commitWorldSettings();
+  });
   // Commit before closing. The native close event is queued and may run
   // after a subsequent 3D View height edit, overwriting the newer value.
   dialog.addEventListener("cancel",commitWorldSettings);
