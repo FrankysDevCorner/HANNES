@@ -28,3 +28,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'HANNES Studio 1.10.0 - Playable Worlds'
           git push origin HEAD:refs/heads/release/1.10.0
+
+# Regression workflow synchronized with the verified source archive.
