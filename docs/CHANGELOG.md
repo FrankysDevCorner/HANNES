@@ -2,6 +2,22 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.10.0] — Stable · Build 42.1.0.57
+
+### Playable Worlds
+
+Optional integration with [HANNES Game 0.60.0](https://github.com/FrankysDevCorner/HANNES-Game). The Studio-only editor remains independently usable. Game is installed locally and is an early public preview.
+
+| Preview | Main changes |
+| --- | --- |
+| R26 | Biome deletion preserves mask connections, outputs and surviving group ports. Biome Studio previews use the same mapping. |
+| R25 and maintenance | Play World explains missing outputs. Narrow docks keep the final tool visible. Inspector changes share an undo and rollback path. |
+| R22–R24 | Project height, automatic texture sizing and correct material masks for chunk textures. |
+| R18–R21 | Editable Game Worlds, safe return to Studio, world-specific file names and per-chunk textures. |
+| R1–R17 | Local terrain transfer, browser play, water, vegetation zones, spawn placement, neutral anchors and building pads. |
+
+For setup and file formats see [Starting Play World](USER-GUIDE.md#starting-play-world). Earlier development records are summarized in the releases below.
+
 ## [1.9.4] — Stable · Build 42.1.0.56
 
 **Design Consistency**

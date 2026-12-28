@@ -1,3 +1,4 @@
+// @ts-check
 /** Compact dimensions only; never retain or transfer raster buffers for readouts. */
 export function resolutionDescriptor(value) {
   const dimensions = image => Number.isSafeInteger(image?.width) && Number.isSafeInteger(image?.height)

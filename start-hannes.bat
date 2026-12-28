@@ -26,8 +26,12 @@ echo [INFO] Keep this window open while using HANNES.
 echo [INFO] Press Ctrl+C to stop the server.
 echo.
 
-start "" "http://localhost:8000"
-python -m http.server 8000 --bind 127.0.0.1
+if exist "tools\serve_local.py" (
+    python tools\serve_local.py --port 8000 --open
+) else (
+    start "" "http://localhost:8000"
+    python -m http.server 8000 --bind 127.0.0.1
+)
 
 echo.
 echo [INFO] HANNES server stopped.

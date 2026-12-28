@@ -42,7 +42,7 @@ export function get3DSculptAvailability(target = instanceKey(editorState.selecte
     )
       markUpstream(n.id);
   const painter = scope.graph.nodes.find(n => n.id === target &&
-    ["field-painter","mask-painter"].includes(n.type));
+    ["field-painter","mask-painter","vegetation"].includes(n.type));
   const mask = !!painter && !["height","scalar"].includes(painter.parameters.fieldMode ?? "mask");
   const ids = scope.graph.nodes
     .filter(
@@ -106,6 +106,7 @@ export function end3DSculpt() {
   if (!editorState.sculpt3DSession) return false;
   const session = editorState.sculpt3DSession;
   editorState.sculpt3DSession = null;
+  if(session.node.type==="vegetation" && (session.node.parameters.strokes?.length??0)+session.strokes.length>20000){setMessage("Vegetation brush limit reached. Reset brush edits or use a connected mask.",true);return false;}
   if (session.strokes.length && localTerrainNode()===session.node &&
       get3DSculptAvailability().selectedId===session.key) {
     if (commitGroupEdit(()=>{

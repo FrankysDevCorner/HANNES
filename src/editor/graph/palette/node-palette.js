@@ -1,4 +1,5 @@
 import { readSetting } from "../../../shared/storage-migration.js";
+import { GAME_NODES_CHANGED } from "./game-node-preferences.js";
 import { fillNodeCategories, FAVORITES_KEY } from "./node-catalog.js";
 import { openLibrary } from "../../library/dialogs/library-dialog.js";
 import { $, defs, stage, editorState } from "../../app/state.js";
@@ -59,6 +60,7 @@ export function bindNodePalette(closeContextMenu) {
     }
   });
   document.addEventListener("hannes:library-changed", refreshPalette);
+  document.addEventListener(GAME_NODES_CHANGED, refreshPalette);
 
   document.addEventListener("hannes:node-created", event => {
     const type = event.detail.type;

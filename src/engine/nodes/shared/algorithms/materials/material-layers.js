@@ -90,20 +90,18 @@ export function materialWeights(height, stops) {
 export function hexRgb(hex) {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 }
-export function materialRgb(height, stops, sampleTexture = () => null) {
-  const weights = materialWeights(height, stops),
-    rgb = [0, 0, 0];
-  stops.forEach((stop, i) => {
-    const c = sampleTexture(stop) ?? hexRgb(stop.color);
-    for (let k = 0; k < 3; k++) rgb[k] += weights[i] * c[k];
-  });
-  return rgb;
+// Weights belong to one ordered set of layers. A new elevation stack
+// derives its weights from height even when the previous layer count matches.
+export function mergeSurfaceMetadata(base, surface) {
+  const metadata = { ...base, ...surface };
+  if (surface.materialLayers && !surface.materialWeightMaps) delete metadata.materialWeightMaps;
+  return metadata;
 }
 export function applyHeightMaterials(heightmap, parameters = {}) {
   if (!heightmap || !heightmap.data || heightmap.data.length !== heightmap.width * heightmap.height)
     throw new TypeError("invalid terrain");
   const stops = materialStops(parameters);
-  return { ...heightmap, metadata: { ...heightmap.metadata, materialLayers: stops } };
+  return { ...heightmap, metadata: mergeSurfaceMetadata(heightmap.metadata, { materialLayers: stops }) };
 }
 
 /** Mix PBR roughness from the exact same normalized layer weights as the color map. */

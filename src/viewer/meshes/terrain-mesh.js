@@ -1,6 +1,7 @@
 /** Builds the terrain mesh from a heightmap. */
 import { $ } from "../../shared/dom.js";
 import { disposeTerrainCutaway, syncTerrainCutaway } from "./terrain-cutaway.js";
+import { disposeTerrainWater, syncTerrainWater } from "./terrain-water.js";
 import { view } from "../state.js";
 import { previewElevation } from "../field-preview.js";
 import { applyTerrainMaterial } from "../materials/terrain-material.js";
@@ -11,6 +12,7 @@ export function buildTerrain(heightmapData, amplitude) {
   if (view.brushCursor) view.brushCursor.visible = false;
   if (view.mesh) {
     disposeTerrainCutaway();
+    disposeTerrainWater();
     view.scene.remove(view.mesh);
     view.geometry.dispose();
     if (view.mesh.userData.planetMaterial) view.mesh.material.dispose();
@@ -43,4 +45,5 @@ export function buildTerrain(heightmapData, amplitude) {
   view.mesh = new THREE.Mesh(view.geometry, view.material);
   view.scene.add(view.mesh);
   syncTerrainCutaway($("terrain-cutaway"), heightmapData);
+  syncTerrainWater($("terrain-water"),heightmapData,view.mesh,amplitude);
 }

@@ -1,3 +1,4 @@
+// @ts-check
 /** Pure raster interpolation. Pixel centres retain the legacy explicit Resample convention. */
 const validSize = n => Number.isSafeInteger(n) && n >= 1;
 export function resampleScalarRaster(source, width, height, { method = 'bilinear', grid = 'pixels' } = {}) {

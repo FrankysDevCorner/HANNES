@@ -30,10 +30,3 @@ export function roughnessRgba(bundle) {
   return pixels;
 }
 
-export function metallicRgba(bundle) {
-  if(bundle.metallic)return bundle.metallic;
-  const {width,height,stops,masks}=bundle;
-  const out=new Uint8Array(width*height*4);
-  for(let i=0;i<width*height;i++){let sum=0,value=0;for(let k=0;k<stops.length;k++){const w=masks[k][i];sum+=w;value+=w*Math.max(0,Math.min(1,Number(stops[k].metallic)||0));}const b=Math.round(sum?255*value/sum:0);out.set([b,b,b,255],i*4);}
-  return out;
-}

@@ -100,18 +100,6 @@ export function vectorWarp(field, vectors, { strength = 20 } = {}) {
     metadata: { kind: "scalar-field", operation: "vector-warp" },
   };
 }
-export function vectorMagnitude(vectors, { scale = 1 } = {}) {
-  const [w, h] = vectorDimensions(vectors);
-  if (!Number.isFinite(scale)) throw new RangeError("invalid scale");
-  const data = new Float32Array(w * h);
-  for (let i = 0; i < data.length; i++) data[i] = Math.hypot(vectors.x[i], vectors.y[i]) * scale;
-  return {
-    width: w,
-    height: h,
-    data,
-    metadata: { kind: "scalar-field", operation: "vector-magnitude" },
-  };
-}
 
 /** Explicit vector-to-scalar conversion. Values are not clamped: downstream
  * normalization/remapping is the caller's choice. Angles are in degrees. */

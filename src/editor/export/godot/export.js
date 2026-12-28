@@ -1,3 +1,4 @@
+import { getProjectSettings } from '../../project/project-actions.js';
 import { TERRAIN_CHUNK_GRIDS, terrainGlb, terrainMeshLayout } from './glb.js';
 import { dispatchEvaluation } from '../../evaluation/evaluate.js';
 import { visibleGraph } from '../../groups/group-navigation.js';
@@ -7,6 +8,8 @@ import { downloadBytes } from '../shared/download.js';
 import { pbrExportImage, resizePbrExportImage } from '../materials/pbr-export-maps.js';
 import { materialExportData } from '../materials/material-export.js';
 import { sampleExportTexture } from '../materials/material-texture-sampling.js';
+import { godotChunkTextures } from './chunk-textures.js';
+import { chunkTextureControl } from './chunk-texture-control.js';
 import { rgbaPngBytes, decodeMaterialTexture } from '../materials/texture-encoding.js';
 
 export async function godotImages(terrain) {
@@ -42,10 +45,21 @@ export async function godotImages(terrain) {
   }
   return images;
 }
+export async function godotTextureOptions(terrain, options, onProgress=()=>{}) {
+  if(!options.textureResolution)return {images:await godotImages(terrain)};
+  const chunkTextures=await godotChunkTextures(terrain,options,{onProgress});
+  // No authored maps is a legitimate untextured export.
+  return chunkTextures?{chunkTextures}:{images:{}};
+}
+export function textureSummary(options,chunkTextures) {
+  if(!options.textureResolution)return '';
+  return chunkTextures ? `${chunkTextures.resolution} px per chunk.` : 'No surface maps. Texture resolution had no effect.';
+}
 export function renderGodotExport({ nodeId, content, submit, close }) {
   const graph = visibleGraph();
   const info = document.createElement('p');
-  info.textContent = 'Export a static terrain mesh with embedded materials as GLB. Copy the file into your Godot project and instantiate the imported scene. No plugin required.';
+  const settings = getProjectSettings();
+  info.textContent = `Export a terrain mesh with embedded materials. Terrain height follows 3D View (${settings.terrainHeightPercent}%). Size scales both width and height for this GLB only.`;
   const name = document.createElement('input');
   name.value = 'Terrain';
   name.maxLength = 80;
@@ -54,7 +68,7 @@ export function renderGodotExport({ nodeId, content, submit, close }) {
   size.min = '0.1';
   size.max = '100000';
   size.step = 'any';
-  size.value = '100';
+  size.value = String(settings.gameWorld.size);
   const meshLayout = document.createElement('select');
   for (const grid of TERRAIN_CHUNK_GRIDS) {
     const option = document.createElement('option');
@@ -66,16 +80,19 @@ export function renderGodotExport({ nodeId, content, submit, close }) {
   layoutHint.hidden = true;
   layoutHint.textContent = 'Chunks can use Godot LOD and culling independently. More chunks can increase draw calls. Very small meshes use fewer chunks. Mesh geometry remains capped at 1024 × 1024 cells.';
   meshLayout.addEventListener('change', () => { layoutHint.hidden = meshLayout.value === '1'; });
+  const texture=chunkTextureControl(meshLayout,nodeId);
+  texture.select.value="0";texture.refresh();
   const collision = document.createElement('input');
   collision.type = 'checkbox';
   collision.checked = true;
   const row = document.createElement('label');
   row.className = 'hannes-export-check';
   row.append(collision, document.createTextNode(' Generate static collision'));
-  content.append(info, exportField('File name', name), exportField('Terrain size (meters)', size), exportField('Mesh layout', meshLayout), layoutHint, row);
+  content.append(info, exportField('File name', name), exportField('Terrain size (m)', size), exportField('Mesh layout', meshLayout), layoutHint, exportField('Texture resolution', texture.select), texture.hint, row);
   submit.onclick = () => {
     if (!size.reportValidity() || !Number(size.value)) return;
-    const options = { size: Number(size.value), collision: collision.checked, chunkGrid: Number(meshLayout.value), amplitude: Number(document.getElementById('amplitude')?.value ?? 1) };
+    if(!texture.refresh()){texture.select.focus();return;}
+    const options = { size: Number(size.value), collision: collision.checked, chunkGrid: Number(meshLayout.value), textureResolution:texture.read(), amplitude: settings.terrainHeightPercent / 100 };
     const stem = name.value.trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Terrain';
     close();
     setMessage('Preparing Godot export');
@@ -84,11 +101,13 @@ export function renderGodotExport({ nodeId, content, submit, close }) {
         const result = results.find(r => r.key === 'godot-export');
         if (!result?.result) throw new Error(result?.error ?? 'No terrain produced');
         const terrain = result.result;
-        const bytes = terrainGlb(terrain, { ...options, images: await godotImages(terrain) });
+        const textures=await godotTextureOptions(terrain,options,step=>setMessage(step));
+        const bytes = terrainGlb(terrain, { ...options, ...textures });
         downloadBytes(bytes, `${stem}.glb`, 'model/gltf-binary');
         const { columns, rows } = terrainMeshLayout(terrain, options.chunkGrid);
-        setMessage(options.chunkGrid === 1 ? 'Godot GLB exported.' :
-          `Godot GLB exported (${columns} × ${rows}, ${columns * rows} terrain meshes).`);
+        const summary=options.chunkGrid === 1 ? 'Godot GLB exported.' :
+          `Godot GLB exported (${columns} × ${rows}, ${columns * rows} terrain meshes).`;
+        setMessage([summary,textureSummary(options,textures.chunkTextures)].filter(Boolean).join(" "));
       } catch (error) {
         setMessage(`Godot export failed: ${error.message}`, true);
       }

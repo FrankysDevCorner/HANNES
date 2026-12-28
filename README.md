@@ -1,6 +1,9 @@
 # HANNES
 
-> **Project compatibility** — HANNES 1.9.4 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.9.4. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+**HANNES Studio 1.10.0 · Playable Worlds**  
+Start with the [Quick Start](docs/QUICK-START.md). For local play, install [HANNES Game 0.60.0](https://github.com/FrankysDevCorner/HANNES-Game/releases) and follow [Starting Play World](docs/USER-GUIDE.md#starting-play-world). See the [change summary](docs/CHANGELOG.md).
+
+> **Project compatibility** — HANNES 1.10.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.10.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
 
 **Heightmap Advanced Node Network Editing System**
 
@@ -99,21 +102,45 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: **1.9.4 Stable** (Design Consistency). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.10.0 Stable** (Playable Worlds). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+
+## HANNES Game
+
+[HANNES Game](https://github.com/FrankysDevCorner/HANNES-Game) is our optional open-source Godot companion. Play your terrain in the browser, customize vegetation, assets, lighting, audio and game modes, and export an independent Godot project. Download Game separately for local use.
 
 ## Getting started locally
 
 Extract the application and keep its directory structure intact. Python 3 is required only if you use the included local-server instructions.
 
-**Windows:** Double-click `start-hannes.bat`, or run `python -m http.server 8000 --bind 127.0.0.1` from the project directory.
+With Game R45 or newer, the Play World header offers Save Game World and Project → Open Game World opens a saved `.hannesworld` without evaluating the Node Graph. Studio and Game remain independent source projects. Game is an optional Studio module, not a sibling installation.
 
-**Linux and macOS:** Open a terminal in the project directory (containing `index.html`) and run:
+1. Extract the Studio User ZIP (or Developer ZIP).
+2. Extract the Game ZIP **into the extracted HANNES-Studio directory**. It contains the top-level `game/` folder:
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+```text
+HANNES-Studio/
+  start-hannes.bat
+  src/
+  game/                    optional Game module
+    project.godot
+    web-runtime/
+      runtime.json
+      index.html
 ```
 
-On all platforms, open http://localhost:8000 in a modern desktop browser with WebGL enabled and choose **Enter Editor**. Keep the terminal open; press Ctrl+C to stop the server. An existing static web server works as well. No npm installation is required for normal use. Do not open the editor directly via `file://`. See the [Quick Start](docs/QUICK-START.md) for details.
+**Windows:** Double-click Studio's `start-hannes.bat`. Stop an old local server first.
+
+**Linux and macOS:** From the Studio directory run `python3 tools/serve_local.py --port 8000` (Python 3.9+).
+
+Open http://localhost:8000 and choose **Enter Editor**. Studio detects the compatible Game module at startup and when the window regains focus. Without it, Game-only nodes and Play World controls stay hidden. The launcher exposes only allowlisted Web runtime files at `/game/`, never the Game source project. No Game binary is shipped in Studio. An explicit developer override remains supported by `--game-root`.
+
+In **Project → HANNES Settings → Game**, use **Enable HANNES Game** to control the Game-only creation catalog and Play World for this project. World Settings (name, physical size, mesh layout, optional horizontal water and automatic trees) are in the same tab, and are included in project saves. The switch is disabled if the runtime is not installed; it is enabled by default when Game is installed. Existing nodes and authored data are never removed. Generic terrain tools (Building Pad, Bridge Anchors, etc.) remain available.
+
+Studio manages terrain and placement metadata. Game selects models, vegetation, atmosphere, audio and objectives. The standalone Godot export runs independently of both applications. Keep backups of project files created with older private preview formats.
+
+Use **Project → Save Project** and **Open Project** for all editable Studio projects. Save automatically includes referenced Library assets when needed; older portable ZIPs remain readable. Saved `.hannesworld` files are separate Game worlds, opened with **Open Game World…**.
+
+See the [integration contract](docs/WEB-RUNTIME.md).
 
 ## Create and explore
 

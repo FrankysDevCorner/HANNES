@@ -44,8 +44,8 @@ function buildScope() {
             visit(group,[...path,n],key+"/");
             // Resolve actual output bindings, including outputs routed through subgroups.
             exits.set(key,group.outputs.map(({from})=>resolve(key+"/",from)));
-          } else if (path.length && ["building-pad","crater-stamp"].includes(n.type)) {
-            const fields = n.type==="building-pad" ? ["x","y","width","length","rotation"] : ["x","y"];
+          } else if (path.length && ["building-pad","crater-stamp","player-spawn"].includes(n.type)) {
+            const fields = n.type==="building-pad" ? ["x","y","width","length","rotation"] : n.type==="player-spawn" ? ["x","y","yaw","placed"] : ["x","y"];
             if (local.parameters?.some(p=>parameterTargets(p).some(t=>t.node===n.id && fields.includes(t.parameter))))
               locked.add(key);
           }

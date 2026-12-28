@@ -32,7 +32,7 @@
 .settings-tabs {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: 0 16px;
   border-bottom: 1px solid var(--hannes-border-control);
@@ -126,3 +126,9 @@
   font-size: var(--hannes-font-control);
   line-height: 1.5;
 }
+
+#game-world-fields { display: grid; gap: 10px; min-width: 0; }
+#game-world-fields .game-world-field { min-width: 0; }
+#game-world-fields input:not([type="checkbox"]), #game-world-fields select { width: min(100%, 240px); min-width: 0; }
+#game-world-settings:disabled { opacity: .65; }
+#game-world-settings-status:empty { display: none; }

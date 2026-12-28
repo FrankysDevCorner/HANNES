@@ -2,7 +2,6 @@ import { getNativeDefinition } from '../nodes/registry.js';
 import { nativeInputPorts } from './native-input-policy.js';
 import { indexUpstreamGraph, analyzeUpstreamGraph } from './upstream-graph.js';
 export const nativeCategory = type => getNativeDefinition(type)?.native?.category ?? 'B';
-export const nativeStatus = type => { const n = getNativeDefinition(type)?.native; return n?.status ?? (n?.implemented ? 'native' : 'unsupported'); };
 export const nativeImplemented = type => getNativeDefinition(type)?.native?.implemented === true;
 export const isNativeGenerator = type => getNativeDefinition(type)?.native?.generator === true;
 export const validNativeOutput = (node, port) => getNativeDefinition(node?.type)?.outputs.some(p => p.id === port && ['heightmap','vector-field','material'].includes(p.type)) ?? false;

@@ -10,6 +10,9 @@ export function execute(inputs) {
   return {
     kind: "pbr-material",
     ...(albedo?.materialLayers ? { materialLayers: albedo.materialLayers } : {}),
+    ...(albedo?.materialLayers && albedo.materialWeightMaps ? {
+      weightGrid: { width: inputs.albedo.width, height: inputs.albedo.height, maps: albedo.materialWeightMaps },
+    } : {}),
     ...(albedo?.sourceColorImage ? { sourceColorImage: albedo.sourceColorImage } : {}),
     maps,
   };

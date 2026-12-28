@@ -27,6 +27,12 @@ jobs:
           python-version: '3.12'
       - name: Rebuild QuickJS, verify integrity and run Node suites
         run: python -B tests/quality_gate.py engine
+      - name: Check names and types
+        run: python -B tests/type_check.py
+      - name: Check release numbers
+        run: python -B tools/set_release.py --check
+      - name: Check independent local Game mount
+        run: python -B tests/quality_gate.py local
       - name: Check distribution packages
         run: python -B tests/distribution_test.py
       - name: Check deployment safeguards offline
@@ -48,6 +54,10 @@ jobs:
         run: python -B tests/quality_gate.py browser
       - name: Run full editor smoke suite
         run: python -B tests/quality_gate.py smoke
+      - name: Check the 3D View tools with a Game module present
+        env:
+          HANNES_SMOKE_GAME: stub
+        run: python -B tests/browser_smoke.py BrowserSmoke.test_view_action_positions BrowserSmoke.test_group_field_tools BrowserSmoke.test_group_terrain_tools BrowserSmoke.test_remaining_tool_availability
       - name: Smoke-test the actual itch.io distribution
         run: |
           python tools/package_distribution.py itch "$RUNNER_TEMP/hannes-html5.zip"

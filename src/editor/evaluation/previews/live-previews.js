@@ -1,3 +1,5 @@
+import { refreshVegetationControls } from "../../properties/terrain/vegetation-controls.js";
+import { refreshWaterControls } from "../../../viewer/road-path.js";
 import { planSettlementStatus, finishSettlementStatus } from "../../properties/terrain/settlement-status.js";
 import { terrainPlacementTypes } from "../../../engine/nodes/game-design/placement.js";
 import { clearResolutionReadouts, updateResolutionReadouts } from "../../graph/resolution-readouts.js";
@@ -15,8 +17,8 @@ import { visibleGraph } from "../../groups/group-navigation.js";
 import { previewSignature, partitionPreviews } from "./preview-retention.js";
 import { planNodePreviews } from "./preview-plan.js";
 import { isVectorPreview, previewJob, vectorComponentJob } from "./preview-jobs.js";
-import { syncMainOutputSelector } from "../main-output-selector.js";
-import { vectorPilotOptIn, cancelScriptEvaluation, dispatchEvaluation } from "../dispatch.js";
+import { resolveMainOutput, syncMainOutputSelector } from "../main-output-selector.js";
+import { vectorPilotOptIn, cancelScriptEvaluation, dispatchEvaluation, jobUsesScript } from "../dispatch.js";
 import { comparisonJobs } from "../comparison/comparison-jobs.js";
 import { evaluationProgressMessage } from "./preview-refresh.js";
 import { ViewCache, compactComparison, retainedMainRecord, deferViewRefresh } from "./view-cache.js";
@@ -41,6 +43,16 @@ let activeRequest = null;
 function rememberMain(entry) {
   const result = entry?.result && !entry.error ? entry.result : null;
   editorState.snapshotPreview = result;
+  const metadata = result?.metadata;
+  const hasScript = n=>n.type==='script-heightmap';
+  const inspectScripts = editorState.graph.nodes.some(hasScript) ||
+    editorState.groups.some(g=>g.nodes.some(hasScript));
+  editorState.mainOutputCheck = {
+    id:editorState.selectedMainOutputId, failed:!result,
+    nonPlanar:Boolean(metadata?.spherical || metadata?.seamlessTerrain?.gridSize>1),
+    script:!!entry && inspectScripts && jobUsesScript({graph:editorState.graph,outputNodeId:editorState.selectedMainOutputId})
+  };
+  document.dispatchEvent(new Event('hannes:main-output-changed'));
   lastMain = {result, outputId:editorState.selectedMainOutputId, entry};
   return result;
 }
@@ -98,6 +110,7 @@ export function evaluate({ reuseMain = false, viewRefresh = null, previewOnly = 
   // Support R2's internal preview-only option while routing all presentation
   // events through the same retained-main policy.
   viewRefresh ??= previewOnly ? "preview" : null;
+  const outputOptions = resolveMainOutput();
   const previous = reuseMain ? retainedMainRecord(lastMain,editorState.selectedMainOutputId,editorState.snapshotPreview) : null;
   const viewOnly = !!(viewRefresh && previous);
   const mainSettled = !!previous && (viewOnly || !!previous.result);
@@ -112,6 +125,7 @@ export function evaluate({ reuseMain = false, viewRefresh = null, previewOnly = 
   }
   if (!mainSettled) {
     editorState.snapshotPreview = null;
+    editorState.mainOutputCheck = null;
     lastMain = null;
   }
   if (visibleView !== scopeView) {
@@ -160,7 +174,7 @@ export function evaluate({ reuseMain = false, viewRefresh = null, previewOnly = 
     };
     editorState.comparisonCallback(frames);
   }
-  syncMainOutputSelector();
+  syncMainOutputSelector(outputOptions);
   notify3DSculptAvailability();
   if (editorState.selectedMainOutputId && !mainSettled)
     jobs.push({
@@ -174,20 +188,25 @@ export function evaluate({ reuseMain = false, viewRefresh = null, previewOnly = 
   const direct = editorState.graph.connections.find(c => c.to.node === editorState.selectedMainOutputId &&
     c.to.input === "heightmap" && c.from.output === "heightmap");
   const directPad = editorState.graph.nodes.find(n => n.id === direct?.from.node && terrainPlacementTypes.includes(n.type) && n.type !== "exclusion-zone");
-  if (!viewOnly || pad) editorState.padSample = null;
+  if (!viewOnly || pad) {
+    editorState.padSample=null;
+    const water=pad||directPad;
+    if(water?.type==="water-body")refreshWaterControls(water);
+  }
   const fieldNode = editorState.brushEdit || (pad?.type === "spline" ? pad : null);
   const expanded = !!editorState.activeGroupId && !!(fieldNode || pad);
   const surfaceGraph = expanded ? terrainScope().graph : editorState.graph;
   const overlay = fieldNode && (fieldNode.type === "spline" || editorState.brushMask);
   const reference = overlay && surfaceGraph.connections.find(c =>
     c.to.node === instanceKey(fieldNode.id) && c.to.input === "heightmap");
-  if (!viewOnly || fieldNode) editorState.fieldSample = null;
+  if ((!viewOnly || fieldNode) && !(fieldNode?.type==="vegetation" && editorState.fieldSample?.node===fieldNode))
+    editorState.fieldSample = null;
   if (fieldNode) {
     // Separate preview jobs preserve the actual output for snapshots and export.
     let syntheticId = "__field_surface__";
     const ids = new Set(surfaceGraph.nodes.map(n => n.id));
     while (ids.has(syntheticId) || ids.has(syntheticId + "_magnitude")) syntheticId += "_";
-    const graph = nodePreviewGraph(surfaceGraph, instanceKey(fieldNode.id), { syntheticId, groups: editorState.groups });
+    const graph = nodePreviewGraph(surfaceGraph, instanceKey(fieldNode.id), { syntheticId, groups: editorState.groups, outputPort: fieldNode.type==="vegetation"?"mask":null });
     jobs.push({ key:"field", expanded, phase:"Painted field", outputNodeId:syntheticId, graph });
     if (reference) {
       const connections = [...graph.connections.slice(0,-1), { from:reference.from, to:{node:syntheticId,input:"heightmap"} }];
@@ -202,7 +221,7 @@ export function evaluate({ reuseMain = false, viewRefresh = null, previewOnly = 
       const reference=surfaceGraph.connections.find(c=>c.to.node===instanceKey(pad.id) && c.to.input==="heightmap");
       if(reference) graph.connections[graph.connections.length-1]={from:reference.from,to:{node:syntheticId,input:"heightmap"}};
     }
-    jobs.push({ key:"pad",expanded,phase: pad.type === "river-path" ? "River Path" : pad.type === "road-path" ? "Road / Path" : pad.type === "building-pad" ? "Building Pad" : pad.type === "bridge-anchors" ? "Bridge Anchors" : pad.type === "settlement" ? "Settlement" : "Exclusion Zone",outputNodeId:syntheticId,graph });
+    jobs.push({ key:"pad",expanded,phase: pad.type === "river-path" ? "River Path" : pad.type === "road-path" ? "Road / Path" : pad.type === "building-pad" ? "Building Pad" : pad.type === "bridge-anchors" ? "Bridge Anchors" : pad.type === "settlement" ? "Settlement" : pad.type === "water-body" ? "Water Body" : pad.type === "player-spawn" ? "Player Spawn" : pad.type === "asset-placement" ? "Asset Anchors" : "Exclusion Zone",outputNodeId:syntheticId,graph });
   }
   const settlementStatus=onlyPreviews || viewOnly && ["comparison","labels"].includes(viewRefresh) && !pad && !fieldNode ? null : planSettlementStatus(pad,retained);
   if(settlementStatus?.job) jobs.push(settlementStatus.job);
@@ -318,10 +337,19 @@ export function evaluate({ reuseMain = false, viewRefresh = null, previewOnly = 
           {result:{width:2,height:2,data:new Float32Array(4).fill(.5),metadata:{}}};
       }
       if (surface?.result?.metadata?.spherical) surface = {error:"Use a planar reference terrain."};
-      if (surface?.result) editorState.fieldSample = {node:fieldNode, surface:surface.result, mask:overlay ? field.result : null};
+      if (surface?.result && (!overlay || field?.result)) editorState.fieldSample = {node:fieldNode, surface:surface.result, mask:overlay ? field.result : null};
+      else editorState.fieldSample=null;
+      if(fieldNode.type==="vegetation")refreshVegetationControls(fieldNode,!!reference);
     }
     if (activePad && surface?.result?.metadata?.spherical) surface = {error:"Use a planar reference terrain."};
-    if ((activePad || directPad) && surface?.result) editorState.padSample = { node: activePad || directPad, height: surface.result.metadata?.padHeight };
+    if ((activePad || directPad) && surface?.result) {
+      const node=activePad||directPad,metadata=surface.result.metadata;
+      editorState.padSample={node,height:metadata?.padHeight};
+      if(node.type==="water-body") {
+        editorState.padSample.water=metadata;
+        refreshWaterControls(node);
+      }
+    }
     if (!mainSettled || pad || fieldNode) editorState.resultCallback(surface?.result, "Cannot preview this terrain node. Check its terrain input.");
     if (!surface?.result) {
       setMessage(surface?.error || "Cannot preview this terrain node.", true);

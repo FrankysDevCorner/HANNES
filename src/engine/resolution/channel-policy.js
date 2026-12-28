@@ -1,3 +1,4 @@
+// @ts-check
 /** Pure planning contracts. No raster manipulation or production integration. */
 export const CHANNEL_METHODS = Object.freeze({
   heightmap: ['bilinear', 'nearest'],

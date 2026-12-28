@@ -225,6 +225,10 @@
   background: var(--hannes-surface-hover);
   border-left-color: var(--hannes-form-slider-accent);
 }
+#graph-status.warning {
+  color: #efcf97;
+  border-left-color: #efcf97;
+}
 #graph-status.error {
   color: var(--hannes-text-error-warm);
   background: #432e32;

@@ -1,8 +1,8 @@
-# HANNES 1.9.4 Stable — Quick Start
+# HANNES 1.10.0 Stable — Quick Start
 
-**Development · English interface**
+**English interface**
 
-Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.9.4 uses project format 3. Extract it into a separate folder.
+Upgrading from 1.4.1 or earlier? Keep your original installation and project files. Version 1.10.0 uses project format 3. Extract it into a separate folder.
 
 Create procedural landscapes with a visual graph. Start with a ready-made terrain, change a few parameters, and export a heightmap. You do not need to learn every node first.
 
@@ -17,10 +17,10 @@ Extract the entire ZIP into a folder you can write to. Keep the directory struct
 
 ### Windows
 
-Install Python 3 and ensure `python` is available on your PATH. Double-click `start-hannes.bat` to start the local server and open the browser. Alternatively, open a terminal in the extracted folder and run:
+Install Python 3.9 or newer and ensure `python` is available on your PATH. Double-click `start-hannes.bat` to start the local server and open the browser. Alternatively, open a terminal in the extracted folder and run:
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1
+python tools/serve_local.py --port 8000
 ```
 
 ### Linux and macOS
@@ -28,8 +28,10 @@ python -m http.server 8000 --bind 127.0.0.1
 Open a terminal in the extracted folder (the directory containing `index.html`). Check that Python 3 is installed with `python3 --version`. If it is missing, install Python 3 using your distribution's package manager or the Python website on macOS. Run:
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 tools/serve_local.py --port 8000
 ```
+
+For Play World, download [HANNES Game](https://github.com/FrankysDevCorner/HANNES-Game/releases) and extract its ZIP into the Studio directory so that `game/web-runtime/runtime.json` exists. Use the local launcher above. The hosted Studio-only edition remains usable without Game.
 
 ### All platforms
 
@@ -76,10 +78,10 @@ When you need more tools, enable **Terrain Cross-Section**, **Terrain Time Machi
 
 ## 5. Save and export
 
-- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.9.4 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
-- For a project that references imported textures or PBR assets, use **Export Portable Project** and **Open Portable Project** to transfer referenced assets with the graph. Keep backups of original assets and any custom library entries.
+- **Project → Save Project** or **Ctrl+S** (**Cmd+S** on macOS) downloads editable JSON, or a ZIP if the project references Library assets. **Open Project** accepts both. HANNES 1.10.0 uses project format 3. Open older files in their original build. Save a separate copy before experimenting.
+- For a project that references imported textures or PBR assets, use **Save Project** and **Open Project**; referenced assets are included automatically when needed. Keep backups of original assets and any custom library entries.
 - Right-click a connected **Terrain Output (Simple)** and choose **Export**. Select **Heightmap / color texture** as the export type, then select **Heightmap**, choose PNG or RAW, and click **Export** once evaluation finishes. The heightmap is 16-bit. A color texture is available when the appropriate material is connected. The ZIP includes a manifest.
-- For Godot, choose **Godot (GLB)** in the same Export dialog, then select **Single mesh** or a chunk grid and optional static collision. See [Node Export](NODE-EXPORT.md#export-for-godot).
+- For Godot, choose **Godot Terrain (.glb)** in the same Export dialog, then select **Single mesh** or a chunk grid and optional static collision. See [Node Export](NODE-EXPORT.md#export-for-godot).
 - Other output types have their own export options. A **Contour Lines** node exports color map PNGs and 16-bit masks.
 
 ## 6. Good to know

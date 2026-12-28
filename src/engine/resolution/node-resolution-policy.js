@@ -9,7 +9,7 @@ export const hybridGenerators = new Set([
   'math-expression', 'field-painter', 'spline', 'image-guided-terrain',
   'ridged-mountains', 'fault-lines',
 ]);
-const maskGenerators = new Set(['building-pad', 'road-path', 'river-path', 'exclusion-zone', 'bridge-anchors', 'settlement', 'settlement-layout']);
+const maskGenerators = new Set(['building-pad', 'road-path', 'river-path', 'exclusion-zone', 'bridge-anchors', 'settlement', 'settlement-layout', 'water-body']);
 const terrainOutputs = new Set(['output', 'terrain-output-simple', 'terrain-output-material']);
 const sizes = ['Input', '128', '256', '512', '1024', '2048', '4096'];
 const sizeParameter = (id, label) => ({id, label, type:'enum', default:'Input', options:[...sizes]});
@@ -20,7 +20,7 @@ const equalInputs = {
   'material-merge': ['a','b'], 'material-blend': ['a','b'],
 };
 const primaryInputs = {
-  'settlement-layout': 'heightmap', 'inverse-erosion': 'heightmap', 'vector-warp': 'heightmap',
+  'settlement-layout': 'heightmap', 'vegetation': 'heightmap', 'inverse-erosion': 'heightmap', 'vector-warp': 'heightmap',
   'procedural-material-distribution': 'heightmap', 'material-apply': 'heightmap',
   'biome-material-blend': 'base', 'material-mask': 'material',
   'biome-designer': 'heightmap', 'domain-warp': 'a', 'advanced-biome-designer': 'heightmap',
@@ -90,6 +90,7 @@ function resizeWidth(source,target) {
 }
 export function alignNodeInputs(type, inputs, parameters={}) {
   const aligned = {...inputs};
+  if(type==="vegetation")return aligned;
   if (hybridGenerators.has(type) && parameters.resolutionMode === 'Custom' && raster(inputs.heightmap)) {
     const n = size(parameters.resolution ?? 256);
     aligned.heightmap = resizeRaster(inputs.heightmap,n,n);

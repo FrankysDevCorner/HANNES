@@ -1,7 +1,6 @@
 import { renderVisualHelp } from '../parameters/visual-help.js';
 import { materialLayers } from "./layer-values.js";
-import { evaluate } from "../../evaluation/evaluate.js";
-import { captureHistory, commitHistory } from "../../project/history-controller.js";
+import { changeProject } from "../../project/change-project.js";
 import { editMaterialLayerList } from "./material-layer-edit.js";
 import { refreshInspector } from "../inspector-refresh.js";
 import { appendMaterialNumericControls } from "./field-controls.js";
@@ -10,12 +9,11 @@ import { openMaterialStudio } from "./dialogs/studio-dialog.js";
 export function renderMaterialLayerControls(node, pane) {
   const hasSetup = Array.isArray(node.parameters?.layers) && node.parameters.layers.length > 0;
   const update = (action) => {
-    const before = captureHistory();
-    const next = structuredClone(materialLayers(node));
-    action(next);
-    node.parameters.layers = next;
-    commitHistory(before);
-    evaluate();
+    changeProject(() => {
+      const next = structuredClone(materialLayers(node));
+      action(next);
+      node.parameters.layers = next;
+    });
     refreshInspector(node.id, pane);
   };
 

@@ -1,5 +1,6 @@
 /** Receives evaluation results and shows them in the 3D view and the comparison view. */
 import { disposeTerrainCutaway, syncTerrainCutaway } from "./meshes/terrain-cutaway.js";
+import { disposeTerrainWater, syncTerrainWater } from "./meshes/terrain-water.js";
 import { refreshCrossSection } from "./cross-section/cross-section.js";
 import { previewPixels } from "../editor/evaluation/previews/preview.js";
 import { $ } from "../shared/dom.js";
@@ -23,12 +24,14 @@ export function showResult(result, emptyMessage = "No terrain to preview.") {
     if (view.brushCursor) view.brushCursor.visible = false;
     if (view.mesh) {
       disposeTerrainCutaway();
+      disposeTerrainWater();
       view.scene.remove(view.mesh);
       view.geometry.dispose();
       if (view.mesh.userData.planetMaterial) view.mesh.material.dispose();
       view.mesh = null;
     }
     syncTerrainCutaway($("terrain-cutaway"));
+    syncTerrainWater($("terrain-water"));
     return;
   }
   // Switch automatically when a material workflow enters or leaves the active output path.

@@ -1,3 +1,5 @@
+import { renderWorldFields } from "../../../export/world/world-fields.js";
+import { gameNodePreferences, GAME_NODES_CHANGED } from "../../../graph/palette/game-node-preferences.js";
 import { cancelSupersededEvaluations, setCancelSupersededEvaluations } from "../../../evaluation/evaluation-preferences.js";
 import { readSetting } from "../../../../shared/storage-migration.js";
 import { MAX_SNAPSHOTS } from "../../project-settings.js";
@@ -26,6 +28,56 @@ export function bindSettingsDialog(readSettings, updateSettings) {
   if (cancelOutdated) {
     cancelOutdated.checked = cancelSupersededEvaluations();
     cancelOutdated.addEventListener("change", () => setCancelSupersededEvaluations(cancelOutdated.checked));
+  }
+  const gameNodesToggle = $("show-game-nodes");
+  const worldFields = $("game-world-fields");
+  const worldGroup = $("game-world-settings");
+  const worldStatus = $("game-world-settings-status");
+  const heightInput = document.createElement("input");
+  Object.assign(heightInput,{type:"number",min:"20",max:"200",step:"10",required:true,
+    id:"game-terrain-height",title:"20–200% in steps of 10%. Also updates the 3D View and Godot Terrain export."});
+  const worldEditor = renderWorldFields(worldFields,readSettings().gameWorld,{settings:true,heightInput});
+  function commitWorldSettings() {
+    if (worldGroup.disabled) return;
+    const {gameWorld:previous,terrainHeightPercent:previousHeight}=readSettings();
+    const next=worldEditor.read({report:false});
+    if (!heightInput.checkValidity()) {
+      heightInput.value=String(previousHeight);
+      worldStatus.textContent="Terrain height must be 20–200% in steps of 10%. Previous height restored.";
+      return;
+    }
+    const terrainHeightPercent=Number(heightInput.value);
+    if (!next) {
+      worldEditor.reset(previous);
+      heightInput.value=String(previousHeight);
+      worldStatus.textContent="Invalid value. Previous World Settings restored.";
+      return;
+    }
+    if(JSON.stringify(previous)!==JSON.stringify(next)||terrainHeightPercent!==previousHeight) {
+      updateSettings({gameWorld:next,terrainHeightPercent});
+      worldStatus.textContent=next.size!==previous.size || terrainHeightPercent!==previousHeight
+        ? "New dimensions applied. Game may use different local settings for this terrain."
+        : "World Settings applied.";
+
+    }
+  }
+  worldFields.addEventListener("change",commitWorldSettings);
+  // Commit before closing. The native close event is queued and may run
+  // after a subsequent 3D View height edit, overwriting the newer value.
+  dialog.addEventListener("cancel",commitWorldSettings);
+  function syncGameSettings() {
+    if (!gameNodesToggle) return;
+    gameNodesToggle.checked = readSettings().gameEnabled;
+    gameNodesToggle.disabled = !gameNodePreferences.installed();
+    worldGroup.disabled = !gameNodePreferences.visible();
+    $("game-nodes-note").textContent=gameNodePreferences.installed()
+      ? "Game module installed. Controls Play World and Game-only nodes; existing nodes stay in the graph."
+      : "Game module missing or incompatible. Download HANNES Game from GitHub and extract its ZIP into the Studio folder. Reload Studio.";
+  }
+  if (gameNodesToggle) {
+    syncGameSettings();
+    gameNodesToggle.addEventListener("change", () => updateSettings({gameEnabled:gameNodesToggle.checked}));
+    document.addEventListener(GAME_NODES_CHANGED,syncGameSettings);
   }
   bindVoiceSettings();
   bindPersonalitySettings();
@@ -116,6 +168,10 @@ export function bindSettingsDialog(readSettings, updateSettings) {
     });
   }
   $("project-settings-action").onclick = () => {
+    syncGameSettings();
+    worldEditor.reset(readSettings().gameWorld);
+    heightInput.value=String(readSettings().terrainHeightPercent);
+    worldStatus.textContent="";
     if (terrainResolution) terrainResolution.value = String(readTerrainResolution());
     if (mascotToggle) mascotToggle.checked = readMascotPreference();
     if (helpMode) helpMode.value = readHelpMode();
@@ -134,7 +190,12 @@ export function bindSettingsDialog(readSettings, updateSettings) {
       dialog.showModal();
     }
   };
-  $("project-settings-close").onclick = () => { if (dialog.open) dialog.close(); };
-  $("project-settings-cancel").onclick = () => { if (dialog.open) dialog.close(); };
+  function closeSettings() {
+    if (!dialog.open) return;
+    commitWorldSettings();
+    dialog.close();
+  }
+  $("project-settings-close").onclick = closeSettings;
+  $("project-settings-cancel").onclick = closeSettings;
   // Settings contain editable controls; backdrop clicks never dismiss them.
 }

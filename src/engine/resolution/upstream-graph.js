@@ -1,3 +1,4 @@
+// @ts-check
 /** Index once, then inspect only the dependencies of the requested target. */
 export function indexUpstreamGraph(graph) {
   const nodes = new Map();

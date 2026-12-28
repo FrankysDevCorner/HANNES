@@ -1,3 +1,4 @@
+// @ts-check
 import { validRaster, validVectorField } from './contracts/raster.js';
 import { validMaterial } from './contracts/material.js';
 

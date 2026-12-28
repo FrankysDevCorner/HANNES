@@ -738,6 +738,7 @@ test('all 93 supplied templates keep finite terrain relief between zero and one 
       const finalRemaps=graph.nodes.filter(n=>n.title==='Template Height');
       assert.ok(finalRemaps.length<=1,entry.name+' has duplicate height stages');
       if(finalRemaps.length)assert.equal(finalRemaps[0].parameters.clamp,false,entry.name+' clips peaks');
+      if(result.metadata?.materialWeightMaps)assert.equal(result.metadata.materialWeightMaps.length,result.metadata.materialLayers.length,entry.name+' stale material channels');
       assert.ok(!result.metadata?.materialWeightMaps||result.metadata.materialWeightMaps.every(m=>m.length===result.data.length),entry.name+' lost material weights');
     }
   }finally{

@@ -6,9 +6,6 @@ export function clampZoom(value) {
 export function screenToWorld(point, view) {
   return { x: (point.x - view.x) / view.zoom, y: (point.y - view.y) / view.zoom };
 }
-export function worldToScreen(point, view) {
-  return { x: point.x * view.zoom + view.x, y: point.y * view.zoom + view.y };
-}
 export function zoomAround(view, nextZoom, anchor) {
   const zoom = clampZoom(nextZoom);
   const world = screenToWorld(anchor, view);

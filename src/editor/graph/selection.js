@@ -1,3 +1,4 @@
+import { chooseMainOutput } from "../evaluation/main-output-selector.js";
 import { localTerrainNode } from "../app/terrain-scope.js";
 import { raiseConnectedNodes, applyNodeStack } from "./node-stack.js";
 /** Node selection and showing the properties panel. */
@@ -16,10 +17,12 @@ function refreshSettlementSelection() {
 }
 
 function focusPreviewTarget(id) {
-  if (editorState.activeGroupId || !id || editorState.selectedMainOutputId === id) return;
+  if (editorState.activeGroupId || !id) return;
   const node = editorState.graph.nodes.find((n) => n.id === id);
   if (!isPreviewTarget(node)) return;
-  editorState.selectedMainOutputId = id;
+  const changed = editorState.selectedMainOutputId !== id;
+  chooseMainOutput(id);
+  if (!changed) return;
   syncMainOutputSelector();
   evaluate();
 }

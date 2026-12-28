@@ -2,7 +2,8 @@ import { expandGroups } from '../../../engine/groups/groups.js';
 import { definitionForNode } from '../../../engine/groups/group-authoring.js';
 import { evaluateGraph, isPreviewTarget } from '../../../engine/core/graph.js';
 import { evaluateScriptGraph } from '../../../engine/script/script-graph-evaluation.js';
-export function planNodeExport(graph, groups, nodeId, instancePath = []) {
+import { nodeDisplayNames } from './node-display-names.js';
+export function planNodeExport(graph, groups, nodeId, instancePath = [], { includeDisplayNames = false } = {}) {
     let local = graph;
     for (const id of instancePath) {
         const instance = local.nodes.find(n => n.id === id);
@@ -40,7 +41,7 @@ export function planNodeExport(graph, groups, nodeId, instancePath = []) {
     }
     if (usesScript && expanded.nodes.some(n => visited.has(n.id) && ['seamless-terrain', 'seamless-terrain-output'].includes(n.type) && Number(n.parameters?.gridSize ?? 1) > 1))
         throw Error('Multi-tile seamless export with Script Nodes is not supported. Bake the script result to a heightmap first.');
-    return { node, definition: { ...definition, outputs: ports }, graph: expanded, refs, terminal, usesScript, source: { instancePath, inputs: local.connections.filter(e => e.to.node === nodeId) } };
+    return { ...(includeDisplayNames ? { displayNames: nodeDisplayNames(graph,groups) } : {}), node, definition: { ...definition, outputs: ports }, graph: expanded, refs, terminal, usesScript, source: { instancePath, inputs: local.connections.filter(e => e.to.node === nodeId) } };
 }
 export async function evaluateNodeExport(plan, { runScript, signal } = {}) {
     const results = new Map(), evaluations = new Map();

@@ -248,7 +248,7 @@
     "nodes": [],
     "steps": [
       "Choose Project → Save Project. HANNES downloads editable JSON or a ZIP when Library assets are referenced. Open Project accepts either file.",
-      "Use Export Portable Project when transferring referenced assets along with a graph. Keep independent backups.",
+      "Use Save Project to include referenced assets automatically when transferring a graph. Keep independent backups.",
       "Right-click a connected terrain output and choose Export for heightmaps or other available data. Select Godot (GLB) for a Godot terrain mesh.",
       "Keep your editable project separate from exported images and meshes."
     ],
@@ -609,7 +609,7 @@
       "Try Rock & Grass Material Transition next. Slope Mask controls the Material Blend between Grass and Rock; Material Apply combines the result with the original terrain. Change Slope start from 0.24 to 0.45 and compare the rock coverage."
     ],
     "check": "You can change surface appearance without rebuilding the terrain, cancel a draft and save a reusable material setup.",
-    "challenge": "Create a desert or alpine palette using the same terrain. If you imported images, save a portable project as described in the project-transfer lesson.",
+    "challenge": "Create a desert or alpine palette using the same terrain. If you imported images, use Save Project as described in the project-transfer lesson.",
     "troubleshooting": "If colors do not appear, check the active Output and Material mode in 3D View, the material wiring, and whether Apply was clicked.",
     "section": "Terrain Workshops",
     "intro": "The shape of a landscape is only half its story. Give its surface a character of its own.",
@@ -890,11 +890,11 @@
       "Insert a practice template. Use Project → Save Project and keep the downloaded file. Change a seed or layer, save another copy and reopen the first file with Open Project.",
       "Click Snapshots in the Graph toolbar. Create a named snapshot of a graph state, change a parameter and create a second snapshot. Choose Compare previews to inspect the two states or Restore to return to one. Save the project file to preserve snapshots. For automatic local copies, open Project → HANNES Settings → Project → Recovery.",
       "If you use external images, import them through Library → Assets and assign them to a material layer. Apply the Material Studio changes. Keep the original image files and any reusable Material Preset.",
-      "Use Project → Export Portable Project to package the graph and referenced original assets. In a separate browser profile or test origin use Open Portable Project and inspect the material and graph. Do not clear the original profile to test portability.",
+      "Use Project → Save Project to package the graph and referenced original assets automatically. In a separate browser profile or test origin use Open Project and inspect the material and graph. Do not clear the original profile to test portability.",
       "Export custom nodes, script presets and material presets separately when needed. A portable project contains referenced assets, not every unrelated Library item.",
       "Keep the same browser profile and URL (scheme, hostname and port) for browser-local preferences and assets. When using the optional launcher, use localhost consistently. Back up work before switching server or clearing site data."
     ],
-    "check": "You have a restorable editable graph and know when a portable ZIP is necessary. You can distinguish project, snapshot, asset library and raster export.",
+    "check": "You have a restorable editable graph and know that Save Project includes referenced assets automatically. You can distinguish project, snapshot, asset library and raster export.",
     "challenge": "Transfer a small project with one known texture to a test browser profile and verify it renders without the original library.",
     "troubleshooting": "If a texture is missing, check the original browser origin and asset provenance. Legacy PBR assignments may need reassignment before portable export. The portable importer supports stored ZIP packages up to 512 MiB.",
     "section": "Terrain Workshops",

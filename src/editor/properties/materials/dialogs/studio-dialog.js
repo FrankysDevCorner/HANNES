@@ -11,11 +11,10 @@ import { resolveAsset } from "../../../assets/asset-resolver.js";
 import { renderAssets } from "../../../assets/asset-ui.js";
 import { openAssetStore } from "../../../assets/asset-store.js";
 import { $ } from "../../../app/state.js";
-import { evaluate } from "../../../evaluation/evaluate.js";
 import { evaluateNormalGenerator, normalMapCanvas } from "../../../shared/normal-map-preview.js";
 import { setMessage } from "../../../graph/model.js";
 import { visibleGraph } from "../../../groups/group-navigation.js";
-import { captureHistory, commitHistory } from "../../../project/history-controller.js";
+import { changeProject } from "../../../project/change-project.js";
 import { setMaterialAsset, materialAssetLabel } from "../material-asset-name.js";
 import { editMaterialLayerList } from "../material-layer-edit.js";
 import { refreshInspector } from "../../inspector-refresh.js";
@@ -103,10 +102,7 @@ export function openMaterialStudio(node) {
   };
   const applyChanges = () => {
     if (draftLayers.length && JSON.stringify(draftLayers) !== JSON.stringify(initialLayers)) {
-      const before = captureHistory();
-      node.parameters.layers = structuredClone(draftLayers);
-      commitHistory(before);
-      evaluate();
+      if (!changeProject(() => { node.parameters.layers = structuredClone(draftLayers); })) return;
       refreshInspector(node.id, $("node-properties"));
     }
     close();

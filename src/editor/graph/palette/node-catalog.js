@@ -1,3 +1,4 @@
+import { gameNodePreferences, showInNodeCatalog } from "./game-node-preferences.js";
 import { isNodeAllowed } from "../node-scope.js";
 import { accentForCategory, categoryForOperation, preferredCategoryOrder } from "../node-categories.js";
 import { createNode } from "../model.js";
@@ -13,7 +14,11 @@ const categoryFor = categoryForOperation;
 // Keep the early PBR-only node executable for saved prototype graphs, but
 // direct new workflows through the unified Height Material Layers node.
 const retiredNodeTypes = new Set(["biome-material-blend", "pbr-material-layers", "material-blend"]);
-export const availableDefinitions = () => [...defs.values()].filter((def) => !retiredNodeTypes.has(def.type) && isNodeAllowed(def.type, editorState.activeGroupId));
+export const availableDefinitions = () => {
+  const showGameNodes = gameNodePreferences.visible();
+  return [...defs.values()].filter(def => !retiredNodeTypes.has(def.type) &&
+    isNodeAllowed(def.type, editorState.activeGroupId) && showInNodeCatalog(def, showGameNodes));
+};
 export const FAVORITES_KEY = "hannes-node-favorites-v1";
 // Custom favorites use the immutable saved group snapshot, not its display name/category.
 const customFavoriteKey = (entry) => {

@@ -14,7 +14,7 @@ import { scriptControlValues } from './script-controls.js';
 const outputTypes = new Set(['output', 'terrain-output-simple', 'terrain-output-material', 'seamless-terrain-output']);
 const cancelled = () => new DOMException('Script execution cancelled', 'AbortError');
 
-export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outputNodeId, outputPort, profile = false, runScript = executeScriptHeightmap} = {}) {
+export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outputNodeId, outputPort, profile = false, worldTileCapture, runScript = executeScriptHeightmap} = {}) {
   if (!graph || !Array.isArray(graph.nodes) || !Array.isArray(graph.connections))
     throw new TypeError('Invalid graph');
   const byId = new Map(graph.nodes.map(node => [node.id, node]));
@@ -93,6 +93,6 @@ export async function evaluateScriptGraph(graph, {signal, timeoutMs, cache, outp
     precomputedOutputs.set(id, result);
   }
   if (signal?.aborted) throw cancelled();
-  const final = evaluateGraph(graph, {outputNodeId:terminal.id,outputPort,precomputedOutputs,cache,profile});
+  const final = evaluateGraph(graph, {outputNodeId:terminal.id,outputPort,precomputedOutputs,cache,profile,worldTileCapture});
   return {...final, executionOrder:final.executionOrder};
 }

@@ -44,6 +44,18 @@ export function resetCamera() {
   syncCameraPanProjection();
 }
 
+// Optional plan-like view for drawing selection polygons on steep terrain.
+export function topTerrainView() {
+  if(!view.camera || !view.renderer)return;
+  orbit.azimuth=0;
+  orbit.elevation=Math.PI/2-.001;
+  orbit.radius=3.8*Math.max(1,1/view.camera.aspect);
+  orbit.target.set(0,0,0);
+  panPixels.x=0;
+  panPixels.y=0;
+  updateCamera();
+  syncCameraPanProjection();
+}
 let globalControlsBound = false;
 export function initCameraControls() {
   const canvas = view.renderer.domElement;

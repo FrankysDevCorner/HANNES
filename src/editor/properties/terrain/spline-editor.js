@@ -2,9 +2,8 @@ import { segments } from '../../../engine/nodes/masks/spline/implementation.js';
 import { editorState } from '../../app/state.js';
 import { visibleGraph } from "../../groups/group-navigation.js";
 import { expandGroups } from "../../../engine/groups/groups.js";
-import { evaluate, runGraph } from '../../evaluation/evaluate.js';
-import { commitGroupEdit } from '../../groups/boundary.js';
-import { captureHistory, commitHistory } from '../../project/history-controller.js';
+import { runGraph } from '../../evaluation/evaluate.js';
+import { changeProject } from '../../project/change-project.js';
 export const splineSelection = new WeakMap();
 export function renderSplineEditor(node, pane) {
     let curves = structuredClone(node.parameters.curves ?? []), active = 0, selected = -1, drag = null;
@@ -130,17 +129,11 @@ export function renderSplineEditor(node, pane) {
         picker.disabled = curves.length === 0;
         if (picker.disabled) picker.add(new Option('No curves','0'));
         curves.forEach((_, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `Curve ${i + 1}`; picker.append(o); }); picker.value = active; paint(); }
-    function save() { const before = captureHistory(); const change = () => { node.parameters.curves = structuredClone(curves); }; if (editorState.activeGroupId) {
-        if (commitGroupEdit(change) === false) {
+    function save() {
+        if (!changeProject(() => { node.parameters.curves = structuredClone(curves); }))
             curves = structuredClone(node.parameters.curves ?? []);
-            refresh();
-            return;
-        }
+        refresh();
     }
-    else {
-        change();
-        commitHistory(before);
-    } refresh(); evaluate(); }
     picker.onchange = () => { active = Number(picker.value); selected = -1; paint(); };
     function button(label, fn) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; controls.append(b); }
     button('Add curve', () => { if (curves.length >= 32)

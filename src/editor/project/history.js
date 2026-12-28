@@ -1,3 +1,4 @@
+// @ts-check
 /** Bounded immutable snapshot history. No browser dependencies. */
 function canonical(value) {
   if (value instanceof Map)

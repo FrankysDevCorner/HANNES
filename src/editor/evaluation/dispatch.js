@@ -1,3 +1,4 @@
+import { prepareWaterPreview } from "./previews/water-preview-data.js";
 import { cancelSupersededEvaluations } from "./evaluation-preferences.js";
 import { cacheBudgetBytes } from "./cache-budget.js";
 import { evaluateScriptGraph } from "../../engine/script/script-graph-evaluation.js";
@@ -120,9 +121,11 @@ export function dispatchEvaluation(jobs, callback, onProgress) {
           return {key:job.key, phase:job.phase, error:"Script execution was not approved."};
         try {
           const graph = snapshots.get(job)?.graph ?? (job.expanded ? job.graph : expandGroups(job.graph, editorState.groups));
+          const water=prepareWaterPreview(graph,job);
           const evaluation = requiresScript
-            ? await evaluateScriptGraph(graph, {signal:controller.signal, outputNodeId:snapshots.get(job).target, profile:true})
-            : evaluateGraph(graph, {outputNodeId:job.outputNodeId, profile:true});
+            ? await evaluateScriptGraph(graph, {signal:controller.signal, outputNodeId:snapshots.get(job).target, profile:true,worldTileCapture:water.worldTileCapture})
+            : evaluateGraph(graph, {outputNodeId:job.outputNodeId, profile:true,worldTileCapture:water.worldTileCapture});
+          evaluation.result=water.finish(evaluation);
           if (requiresScript) {
             // The final graph profile does not include execution time spent
             // inside precomputed scripts; expose it for readouts only.
@@ -152,16 +155,13 @@ export function dispatchEvaluation(jobs, callback, onProgress) {
     const results = [];
     for (const job of jobs) {
       try {
-        results.push({
-          key: job.key,
-          phase: job.phase,
-          ...evaluateGraph((job.expanded ? job.graph : expandGroups(job.graph, editorState.groups)), {
-            outputNodeId: job.outputNodeId,
-            profile: true,
-            cache: evaluationCache,
-            vectorResolutionBoundaries: job.vectorResolutionBoundaries ?? null,
-          }),
+        const graph=job.expanded?job.graph:expandGroups(job.graph,editorState.groups);
+        const water=prepareWaterPreview(graph,job);
+        const evaluation=evaluateGraph(graph,{
+          outputNodeId:job.outputNodeId,profile:true,cache:evaluationCache,
+          vectorResolutionBoundaries:job.vectorResolutionBoundaries??null,worldTileCapture:water.worldTileCapture
         });
+        results.push({key:job.key,phase:job.phase,...evaluation,result:water.finish(evaluation)});
       } catch (error) {
         results.push({ key: job.key, phase: job.phase, error: error.message, nodeId: error?.nodeId });
       }

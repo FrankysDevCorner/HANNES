@@ -1,22 +1,21 @@
+// @ts-check
 /** Inline Biome Designer controls, following the Heightmap Materials property cards. */
 import { biomeConfig, MAX_BIOMES } from '../../../engine/nodes/masks/biome-designer/implementation.js';
-import { captureHistory, commitHistory } from '../../project/history-controller.js';
-import { evaluate } from '../../evaluation/evaluate.js';
-import { render } from '../../graph/node-view.js';
+import { biomeSlots, remapBiomeConnections } from '../../../engine/nodes/masks/biome-designer/connections.js';
+import { changeProject } from '../../project/change-project.js';
 import { visibleGraph } from '../../groups/group-navigation.js';
 export function renderBiomeControls(node, pane) {
     const current = () => biomeConfig(node.parameters);
-    function update(mutator) {
+    function update(mutator, removed = -1) {
         const next = current().map((b, i) => ({ ...node.parameters.biomes?.[i], ...b }));
+        const slots = biomeSlots(next.length);
+        if (removed >= 0) slots.splice(removed, 1);
         mutator(next);
-        biomeConfig({ biomes: next }); // validate before committing
-        const before = captureHistory();
-        node.parameters.biomes = next;
-        const graph = visibleGraph();
-        graph.connections = graph.connections.filter(c => (c.from.node !== node.id || !/^biome[1-8]$/.test(c.from.output) || Number(c.from.output.slice(5)) <= next.length) && (c.to.node !== node.id || !/^mask[1-8]$/.test(c.to.input) || Number(c.to.input.slice(4)) <= next.length));
-        commitHistory(before);
-        render();
-        evaluate();
+        changeProject(() => {
+            biomeConfig({ biomes: next }); // throws on invalid values
+            node.parameters.biomes = next;
+            if (removed >= 0) remapBiomeConnections(visibleGraph(), node.id, slots);
+        }, { redraw: true });
         renderBiomeControlsContent();
     }
     const container = document.createElement('section');
@@ -41,14 +40,10 @@ export function renderBiomeControls(node, pane) {
             remove.textContent = '×';
             remove.title = 'Remove biome';
             remove.disabled = biomes.length <= 1;
-            remove.addEventListener('click', () => update(list => list.splice(index, 1)));
+            remove.addEventListener('click', () => update(list => list.splice(index, 1), index));
             header.append(heading, remove);
             card.append(header);
             for (const [key, labelText] of [['name', 'Name'], ['color', 'Color']]) {
-                if (['height', 'temp', 'moist'].includes(key)) {
-                    appendBiomeNumericField(card, { label: labelText, value: biome[key], defaultValue: BIOME_DEFAULTS[index]?.[key] ?? .5, onCommit: value => update(list => { list[index][key] = value; }) });
-                    continue;
-                }
                 const label = document.createElement('label');
                 label.className = 'material-layer-field';
                 const span = document.createElement('span');
@@ -69,7 +64,7 @@ export function renderBiomeControls(node, pane) {
                         input.value = biome[key];
                         return;
                     }
-                    if (input.type === 'number' && (!Number.isFinite(value) || value < 0 || value > 1)) {
+                    if (typeof value === 'number' && (!Number.isFinite(value) || value < 0 || value > 1)) {
                         input.value = biome[key];
                         return;
                     }

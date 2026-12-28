@@ -14,13 +14,21 @@ Windows users can launch tests/test-engine.bat instead of the last command. The 
 
 | Group argument | Required tests |
 | --- | ---: |
-| engine | QuickJS integrity and rebuild, then 112 engine, 7 naming, 8 Building Pad, 16 Road / Path and River Path, 6 Godot GLB, 4 export-mode, 15 resolution-policy, 8 Game Design R2, 10 Hex Grid and 8 Settlement Layout and 6 Texture Generator and 7 Biome PBR tests (207 total) |
+| engine | QuickJS integrity and rebuild, then 112 engine, 7 naming, 8 Building Pad, 22 Road / Path and River Path, 9 Godot GLB, 4 export-mode, 16 resolution-policy, 8 Game Design R2, 10 Hex Grid, 8 Settlement Layout, 6 Texture Generator, 7 Biome PBR, 48 World export, 21 Water Body and 2 project change tests (288 total) |
 | deployment | 8 offline workflow checks |
 | browser | 9 isolation, 12 permission and 2 migration checks |
-| smoke | 68 editor smoke checks including settlement layouts, road and pad interaction and recovery |
-| all | 306 tests plus the QuickJS checks |
+| local | 5 Game installation and mount checks |
+| smoke | 78 editor smoke checks including settlement layouts, road and pad interaction and recovery |
+| integration | 1 combined Studio and Game browser check |
+| all | 403 tests plus the QuickJS checks |
 
-The regression workflow runs all four groups on pushes, pull requests and manual dispatch. It also runs the distribution test and two smoke checks against the packaged itch.io build. Each group checks its exact required test names in required-tests.json. Missing, unexpected, failed, skipped or incomplete cases fail the run. Edit the reviewed manifest alongside intentional additions or renames. Use the individual commands below for diagnostics only.
+The regression workflow runs the engine, local, deployment, browser and smoke groups on pushes, pull requests and manual dispatch. It also runs the distribution test and two smoke checks against the packaged itch.io build. Each group checks its exact required test names in required-tests.json. Missing, unexpected, failed, skipped or incomplete cases fail the run. Edit the reviewed manifest alongside intentional additions or renames. Use the individual commands below for diagnostics only.
+
+## Names and types
+
+    python tests/type_check.py
+
+TypeScript checks the plain JavaScript sources; nothing is compiled. Every file under src is checked for undefined names and missing imports. Files starting with `// @ts-check` must have no type errors. The first run needs npm access. Set HANNES_TSC to use an installed compiler.
 
 ## Engine and project files
 
@@ -35,6 +43,8 @@ The suite covers deterministic terrain samples, graph operations, validation, ca
     python tests/browser_smoke.py
 
 Set HANNES_CHROMIUM_PATH to use an existing Chromium executable. The tests use temporary profiles and a loopback server. They exercise startup, the Library, search, node creation, Properties, presets, lessons, help, comparison, presentation, project files and recovery. Software WebGL may need longer timeouts on slower machines. Tests do not establish native GPU performance or Firefox compatibility.
+
+The cases live in tests/smoke, grouped by area: dialogs, library, studios, graph, game and placement. browser_smoke.py combines them. A locally installed Game module is ignored, so results do not depend on it. Set HANNES_SMOKE_GAME=stub to run with a compatible module reported as installed.
 
 To run one case, append its name, for example `BrowserSmoke.test_snapshot_retention_and_export`.
 
@@ -72,4 +82,8 @@ The graph test pairs identical seeds, alternates path order and checks all outpu
 
     python3 tests/deployment_security.py
 
-Run on Linux with Bash, Python 3.9+, GNU sha256sum and unzip. The test extracts the actual install and upload Bash blocks. It uses a temporary ZIP, local download and Butler stand-ins and a dummy credential. No real upload is attempted. Review the pin update instructions in docs/development/HARDENING-R4.md before changing the workflow.
+Run on Linux with Bash, Python 3.9+, GNU sha256sum and unzip. The test extracts the actual install and upload Bash blocks. It uses a temporary ZIP, local download and Butler stand-ins and a dummy credential. No real upload is attempted. 
+
+### Updating the deployment pin
+
+Review a specific official release and its platform asset. Compare its digest with release metadata and check the unpacked files against a second trusted distribution channel before execution. Update both constants and the test expectations together. Recheck the archive layout, version output and all negative cases. Do not fetch a replacement pin automatically after a mismatch. A missing release asset or digest mismatch must stop deployment. Review changes to the workflow and tests together, since the pin does not protect against modification of the workflow itself.

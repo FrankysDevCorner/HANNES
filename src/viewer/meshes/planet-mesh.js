@@ -2,6 +2,7 @@
 import * as THREE from "../../../vendor/three-0.160.0/three.module.js";
 import { $ } from "../../shared/dom.js";
 import { disposeTerrainCutaway, syncTerrainCutaway } from "./terrain-cutaway.js";
+import { disposeTerrainWater, syncTerrainWater } from "./terrain-water.js";
 import { view } from "../state.js";
 
 export function buildPlanet(heightmap, { relief = 0.16, seaLevel = 0.45, ocean = true } = {}) {
@@ -57,6 +58,7 @@ export function buildPlanet(heightmap, { relief = 0.16, seaLevel = 0.45, ocean =
 
   if (view.mesh) {
     disposeTerrainCutaway();
+    disposeTerrainWater();
     view.scene.remove(view.mesh);
     view.geometry?.dispose();
     if (view.mesh.userData.planetMaterial) view.mesh.material.dispose();
@@ -68,5 +70,6 @@ export function buildPlanet(heightmap, { relief = 0.16, seaLevel = 0.45, ocean =
   view.mesh.userData.planetSettings = { relief, seaLevel, ocean };
   view.scene.add(view.mesh);
   syncTerrainCutaway($("terrain-cutaway"), heightmap);
+  syncTerrainWater($("terrain-water"),heightmap);
   if (view.brushCursor) view.brushCursor.visible = false;
 }

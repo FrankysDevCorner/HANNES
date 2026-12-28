@@ -11,14 +11,13 @@ import { worldDimensions } from "../../engine/nodes/compositing/world/definition
 import { openTerrainLayoutStudio } from "./terrain/dialogs/terrain-layout-studio.js";
 import { refreshExposedLabels } from "../../engine/groups/group-parameters.js";
 import { editorState } from "../app/state.js";
-import { refreshGraphView } from "../evaluation/evaluate.js";
 import { nodeAt, nodeDefinition } from "../graph/model.js";
-import { render } from "../graph/node-view.js";
 import { enterGroup } from "../groups/group-navigation.js";
-import { captureHistory, commitHistory } from "../project/history-controller.js";
+import { changeProject } from "../project/change-project.js";
 import { openBiomeEditor } from "./biomes/dialogs/biome-editor.js";
 import { renderBiomeControls } from "./biomes/biome-controls.js";
 import { renderMaterialLayerControls } from "./materials/material-studio.js";
+import { renderVegetationControls } from "./terrain/vegetation-controls.js";
 import { renderSculptPainter } from "./terrain/sculpt-painter.js";
 import { renderSplineEditor } from "./terrain/spline-editor.js";
 import { renderGroupMaterialEditors } from "./groups/material-editors.js";
@@ -58,7 +57,7 @@ export function renderNodeProperties(id, pane) {
         info.className = 'hint';
         try {
             const d = worldDimensions(node.parameters.worldResolution, node.parameters.worldGrid);
-            info.textContent = `${d.size} × ${d.size} · ${d.grid} × ${d.grid} tiles · ${d.tile} px per tile`;
+            info.textContent = `${d.size} × ${d.size} px · ${d.grid} × ${d.grid} tiles · ${d.tile} px per tile`;
         }
         catch (e) {
             info.textContent = e.message;
@@ -89,6 +88,7 @@ export function renderNodeProperties(id, pane) {
         button.onclick = () => openBiomeEditor(node);
         pane.append(button);
     }
+    if (node.type==="vegetation")renderVegetationControls(node,pane);
     if (node.type === "sculpt-layer")
         renderSculptPainter(node, pane);
     if (node.type === "spline")
@@ -119,6 +119,7 @@ export function renderNodeProperties(id, pane) {
             if (p.id === "cells" && node.parameters.style !== "Low Poly")
                 continue;
         }
+        if (node.type==="water-body" && node.parameters.mode==="Manual region" && ["minArea","minDepth"].includes(p.id) && !editorState.activeGroupId) continue;
         if (pointPlacementTypes.includes(node.type) && p.id === "points") {
             renderRoadPoints(node, pane);
             continue;
@@ -195,15 +196,13 @@ function renderTitleFields(pane, node, def) {
         const next = titleInput.value.trim();
         if (next === (node.title ?? ""))
             return;
-        const before = captureHistory();
-        if (next)
-            node.title = next;
-        else
-            delete node.title;
-        refreshExposedLabels(editorState.groups);
-        render();
-        commitHistory(before);
-        refreshGraphView("labels");
+        changeProject(() => {
+            if (next)
+                node.title = next;
+            else
+                delete node.title;
+            refreshExposedLabels(editorState.groups);
+        }, { update: "labels", redraw: true });
     });
     titleLabel.append(titleInput);
     pane.append(titleLabel);

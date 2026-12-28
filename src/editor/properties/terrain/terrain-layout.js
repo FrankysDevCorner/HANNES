@@ -1,12 +1,3 @@
-/** A layout permutation maps destination positions to original input IDs. */
-export function remapTileTargets(graph, nodeId, ports, order) {
-  if (ports.length !== order.length || new Set(ports).size !== ports.length || new Set(order).size !== ports.length || order.some(id => !ports.includes(id))) throw new Error('Invalid tile layout');
-  const destinations = new Map(order.map((id,i) => [id,ports[i]]));
-  for (const edge of [...graph.connections, ...(graph.inputs ?? [])]) {
-    if (edge.to?.node === nodeId && destinations.has(edge.to.input)) edge.to.input = destinations.get(edge.to.input);
-  }
-}
-
 /** Resize a draft permutation without discarding occupied destinations. */
 export function resizeTileLayout(ports, order, nextPorts, occupied) {
   const mapping = new Map(ports.map((p,i)=>[p,order[i]]));
@@ -50,10 +41,3 @@ export function eligibleTileOutputs(graph, nodeId, getDefinition) {
   });
 }
 
-/** Clone one instance and its incoming data edges, sharing upstream sources. */
-export function draftTileInstance(graph, from, id) {
-  const source=graph.nodes.find(n=>n.id===from.node);
-  if(!source || graph.nodes.some(n=>n.id===id)) throw new Error('Invalid instance source or ID');
-  if(graph.inputs?.some(e=>e.to.node===source.id)) throw new Error('Source has exposed group inputs; duplicate it in the graph instead.');
-  return {node:{...structuredClone(source),id},connections:graph.connections.filter(e=>e.to.node===source.id).map(e=>({...structuredClone(e),to:{...e.to,node:id}})),from:{node:id,output:from.output}};
-}

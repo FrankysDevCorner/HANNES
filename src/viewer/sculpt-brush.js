@@ -1,3 +1,4 @@
+import { refreshVegetationControls } from "../editor/properties/terrain/vegetation-controls.js";
 import { instanceKey, terrainScope, localTerrainNode } from "../editor/app/terrain-scope.js";
 import { hasTerrainInput, terrainTools } from "./tool-context.js";
 import { cancelCraterPlacement } from "../editor/app/crater-placement.js";
@@ -63,13 +64,15 @@ export function syncSculptToolbar(state = get3DSculptAvailability()) {
   }
   if (target && editorState.brushEdit !== target) toggle.checked = false;
   const mask = !!target && state.mask;
-  if (mode.dataset.mask !== String(mask)) {
-    const options = mask ? ["paint","erase","smooth"] : ["raise","lower","flatten","smooth"];
+  const vegetation=target?.type==="vegetation";
+  const modeKey=vegetation?"vegetation":String(mask);
+  if (mode.dataset.mask !== modeKey) {
+    const options = vegetation ? ["paint","erase"] : mask ? ["paint","erase","smooth"] : ["raise","lower","flatten","smooth"];
     mode.replaceChildren(...options.map(v => new Option(v[0].toUpperCase()+v.slice(1),v)));
-    mode.dataset.mask = String(mask);
-    $("terrain-sculpt-strength").value = mask ? "0.5" : "0.045";
+    mode.dataset.mask = modeKey;
+    $("terrain-sculpt-strength").value = vegetation ? "1" : mask ? "0.5" : "0.045";
   }
-  const label = state.painter ? state.mask ? "Paint mask in 3D" : "Paint field in 3D" : "Sculpt in 3D";
+  const label = vegetation ? "Paint vegetation in 3D" : state.painter ? state.mask ? "Paint mask in 3D" : "Paint field in 3D" : "Sculpt in 3D";
   toggle.setAttribute("aria-label",label);
   toggle.closest("label").title = label;
   const selectedBrush = state.painter || localTerrainNode()?.type === "sculpt-layer";
@@ -84,6 +87,7 @@ export function syncSculptToolbar(state = get3DSculptAvailability()) {
     view.renderer.domElement.style.cursor =
       state.available && $("terrain-sculpt-enable").checked ? "crosshair" : "grab";
   }
+  if(state.painter?.type==="vegetation")refreshVegetationControls(state.painter,state.available);
   const checkbox = $("terrain-sculpt-enable");
   checkbox.title = state.painter ? label :
     state.count > 1 && !state.selectedId
@@ -182,6 +186,8 @@ function stopPainting() {
   if (!editorState.brushEdit) return;
   editorState.brushEdit = null;
   editorState.fieldSample = null;
+  const node=localTerrainNode();
+  if(node?.type==="vegetation")refreshVegetationControls(node,get3DSculptAvailability().available);
   restoreMainPreview();
 }
 
@@ -198,8 +204,10 @@ export function bindSculptBrush() {
     if (!painter || !available) return;
     editorState.brushEdit = painter;
     editorState.brushMask = mask;
+    if(painter.type==="vegetation")refreshVegetationControls(painter,true);
     refreshGraphView("local");
   });
+  $("terrain-sculpt-mode").addEventListener("change",()=>{const n=localTerrainNode();if(n?.type==="vegetation")refreshVegetationControls(n,get3DSculptAvailability().available);});
   window.addEventListener("keydown", e => {
     if (e.key === "Escape" && editorState.brushEdit) { stopPainting(); refreshGraphView("local"); }
   });

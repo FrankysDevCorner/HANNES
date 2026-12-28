@@ -24,14 +24,14 @@ function previewOutputs(node, groups, seen = new Set()) {
 export function nodePreviewGraph(
   graph,
   nodeId,
-  { syntheticId = "__preview_output__", component = "magnitude", groups = [] } = {},
+  { syntheticId = "__preview_output__", component = "magnitude", groups = [], outputPort = null } = {},
 ) {
   const node = graph.nodes.find((n) => n.id === nodeId);
   if (!node) throw new Error("Preview node not found");
   if (graph.nodes.some((n) => n.id === syntheticId || n.id === `${syntheticId}_magnitude`))
     throw new Error("Reserved preview node ID");
   const outputs = previewOutputs(node, groups);
-  const port = outputs.find((p) => p.type === "heightmap" || p.type === "vector-field");
+  const port = outputs.find((p) => (!outputPort || p.id===outputPort) && (p.type === "heightmap" || p.type === "vector-field"));
   if (!port) throw new Error("Node has no previewable output");
   const nodes = [...graph.nodes],
     connections = [...graph.connections];

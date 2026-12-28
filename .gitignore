@@ -8,3 +8,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Optional separate HANNES Game Developer module
+/game/

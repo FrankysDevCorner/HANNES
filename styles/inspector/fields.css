@@ -244,3 +244,5 @@
 @container inspector (max-width:185px) {
   #node-properties .material-layer-field { grid-template-columns:minmax(0,1fr); gap:4px; }
 }
+
+#play-world[hidden], #play-world-settings[hidden] {display:none!important;}

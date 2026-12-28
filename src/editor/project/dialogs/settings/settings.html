@@ -7,13 +7,14 @@
       <div class="settings-tabs" role="tablist" aria-label="Settings categories">
         <button type="button" id="settings-tab-project" role="tab" aria-controls="settings-panel-project" aria-selected="true">Project</button>
         <button type="button" id="settings-tab-app" role="tab" aria-controls="settings-panel-app" aria-selected="false" tabindex="-1">App</button>
+        <button type="button" id="settings-tab-game" role="tab" aria-controls="settings-panel-game" aria-selected="false" tabindex="-1">Game</button>
         <button type="button" id="settings-tab-hannes" role="tab" aria-controls="settings-panel-hannes" aria-selected="false" tabindex="-1">Hannes</button>
       </div>
 
       <section id="settings-panel-project" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-project">
         <fieldset>
           <legend>Terrain</legend>
-          <label><span>Default terrain resolution</span><select id="project-terrain-resolution"></select></label>
+          <label><span>Default terrain resolution (px)</span><select id="project-terrain-resolution"></select></label>
           <small>Saved with this project. Applies to new generators, templates and resets. Existing nodes keep their resolution.</small>
         </fieldset>
         <fieldset>
@@ -86,6 +87,20 @@
             <option value="2048">2048 MiB</option>
           </select></label>
           <small>Applies on the next evaluation. World tile cache has a separate 16 MiB limit. Saved on this device; does not change project files.</small>
+        </fieldset>
+      </section>
+
+      <section id="settings-panel-game" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-game" hidden>
+        <fieldset>
+          <legend>HANNES Game</legend>
+          <label><span>Enable HANNES Game</span><input id="show-game-nodes" type="checkbox" disabled aria-describedby="game-nodes-note"></label>
+          <small id="game-nodes-note" role="status">Checking optional Game module…</small>
+        </fieldset>
+        <fieldset id="game-world-settings" disabled>
+          <legend>World Settings</legend>
+          <div id="game-world-fields"></div>
+          <small>Play World and Game Source use these settings. Terrain size scales the entire model, including its height. Terrain height changes only the relief and follows the 3D View slider. Changing the terrain can give Game a separate set of local settings.</small>
+          <small id="game-world-settings-status" role="status" aria-live="polite"></small>
         </fieldset>
       </section>
 

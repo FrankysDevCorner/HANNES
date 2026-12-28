@@ -1,3 +1,4 @@
+// @ts-check
 import { parameterTargets, applyParameterTarget } from "./parameter-links.js";
 /** Replace one group instance with its editable internal nodes and wiring. */
 export function dissolveGroupInstance(parent, groups, instanceId) {

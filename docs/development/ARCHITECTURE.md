@@ -1,6 +1,6 @@
 # HANNES — Architecture
 
-Technical reference for HANNES 1.9.4 Stable.
+Technical reference for HANNES 1.10.0 Stable.
 
 ## Runtime and startup
 
@@ -64,6 +64,21 @@ The viewer consumes evaluated results separately from graph editing. `scene.js` 
 
 `project-assets.js` deduplicates recognized embedded image data into a project-local asset pool using `assetRef` references; runtime values remain data URLs. This is distinct from IndexedDB content-addressed asset IDs. `portable-project.js` collects referenced library assets and PBR children, verifies content and packages them with project JSON and a manifest. Its ZIP reader accepts the stored ZIP dialect, checks directory consistency, allowed paths and CRCs. The portable ZIP limit is 512 MiB; `snapshots.js` defines a project limit of 32,000,000 bytes and a maximum of 20 snapshots. Base64 expansion and decoded image memory remain important constraints. Do not silently relax these safeguards.
 
+## Changing the project
+
+Use `changeProject()` from `src/editor/project/change-project.js` for every new edit to the open graph. It records one undo step, redraws, and recalculates. A change that throws is rolled back and reported in the Graph status; node objects keep their identity, so open inspectors stay valid.
+
+```js
+changeProject(() => { node.parameters.layers = next; });                  // validate and recalculate
+changeProject(() => { node.title = title; }, { update: "labels", redraw: true }); // names only
+```
+
+It returns `false` when the change was rejected. Inside a group it also validates the group. The rollback covers the visible graph; changes to other groups need their own handling.
+
+Biome settings, material layers, material channels, spline curves and node titles use it. Older code calls `commitGroupEdit()` or the `captureHistory()` / `commitHistory()` pair directly and refreshes by hand. Move such a place over when you work on it. Interactive drags still use the pair because they commit once at the end.
+
+Shared JSDoc types for graphs, nodes, ports and groups live in `src/engine/core/types.js`. Start new modules with `// @ts-check`.
+
 ## Maintenance boundaries
 
 Preserve serialized identifiers, legacy format markers and storage keys unless an explicit migration is designed and tested. Keep engine, UI and persistence changes separate where practical. The asset dialog uses scale-aware resizing; reuse established UI behavior rather than introducing independent resize conventions.
@@ -96,3 +111,11 @@ Portable import and export collect Library asset IDs from the decoded graph, gro
 ## Distribution
 
 The Windows launcher, editor, bundled vendor files, offline guides, screenshots, licenses and performance monitor ship together. The developer package also includes tests, development documentation and repository configuration. Run the tests from the project root.
+
+## Maintenance notes
+
+- The engine resolves graph dependencies and typed outputs. Editor changes use the project history and group validation path described above. For biome lists, draft slots track the original mask and output numbers until Apply. Slots never enter a saved graph.
+- Terrain editing includes the wizard, connected 3D tools, paths, pads, settlements and the hex grid. Use the [user guide](../USER-GUIDE.md) for authoring and [resolution policy](RESOLUTION-POLICY.md) for field sizes.
+- Evaluation can cancel superseded work. View-only navigation reuses existing results. The reproducible terrain benchmark is `node docs/development/performance/game-design-r5.mjs`.
+- Script execution uses the isolated QuickJS worker and per-script approval. See [deployment guidance](SCRIPT-DEPLOYMENT.md), [QuickJS verification](quickjs/README.md) and the [regression guide](../../tests/README.md).
+- World export packages geometry and neutral placement data. Game owns model choices and mission logic. Keep Game outside the Studio distribution. The local launcher exposes its Web runtime when installed.

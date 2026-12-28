@@ -1,4 +1,4 @@
-# HANNES 1.9.4 — User Guide
+# HANNES 1.10.0 — User Guide
 
 **Development · English interface**
 
@@ -143,13 +143,15 @@ Terrain shape and surface appearance are separate concerns. Start with **Rock & 
 3. Switch between the illuminated **Sphere** and flat **Texture** previews in the center. Click **Apply** to update the terrain, or **Cancel** to discard unapplied edits.
 4. Enter a **Setup name** and use **Save** above the layer list to save the complete layer configuration as a reusable Material Preset. **Load** opens the preset chooser.
 
-**Library → Assets** offers three direct actions: **Import Textures**, **Assemble PBR Set** and **Generate Texture**. Only the selected editor or file picker opens separately. The asset catalog distinguishes individual textures, PBR Sets, Material Setups and Biome Setups. Use Edit or Rename to update an entry, and Delete to remove unused entries. PBR Sets and studio setups may be overwritten after confirmation; individual texture images remain content-addressed and unchanged. Selecting a texture or PBR Set assigns it to the active layer; loading a Material Preset replaces the draft layer stack. Library texture cards offer Export Image; PBR Sets and Material Presets offer Export ZIP with separate image files. Keep the original assets and use portable project exports for transfers.
+**Library → Assets** offers three direct actions: **Import Textures**, **Assemble PBR Set** and **Generate Texture**. Only the selected editor or file picker opens separately. The asset catalog distinguishes individual textures, PBR Sets, Material Setups and Biome Setups. Use Edit or Rename to update an entry, and Delete to remove unused entries. PBR Sets and studio setups may be overwritten after confirmation; individual texture images remain content-addressed and unchanged. Selecting a texture or PBR Set assigns it to the active layer; loading a Material Preset replaces the draft layer stack. Library texture cards offer Export Image; PBR Sets and Material Presets offer Export ZIP with separate image files. Keep the original assets and use Save Project for transfers.
 
 **Biome Studio:** In the Material tab, select a texture or PBR Set from the Material Library for a biome. Choose **Base surface** in the right-hand inspector to edit the uncovered terrain; choose **Biome settings** to return to the selected biome. All available PBR channels are assigned together, with the existing texture scale. The surface preview displays base color; the evaluated terrain uses the PBR maps through the existing material pipeline. Selecting an individual texture replaces the entire previous PBR assignment. Incoming terrain materials still take priority on uncovered terrain. New PBR biome projects require this updated editor to retain all channels.
 
 **Texture variation:** In both studios, Texture Variation blends deterministic texture offsets; Macro Variation adds broad, terrain-space brightness changes to albedo. Increase either to make repeats less obvious. They are optional and default to zero for existing projects. The Game Worlds templates use them by default. Variation is baked into exported material images, not installed as a runtime shader in GLB exports. High-resolution bakes may take longer. Use 1.9.0 or later to retain these settings.
 
 **Collections:** Open Collections in Library → Assets, create a named collection, then select existing textures and PBR Sets. Search collection names and open a collection in either studio. Collections reference assets without copying them; deleting a collection does not delete its assets.
+
+When removing a biome, the remaining biomes keep their mask inputs and output connections as they move up the list. This works in the properties panel and in Biome Studio. A newly added biome starts without wires. Apply commits the draft in one undo step. If the deleted biome has an exposed group port, hide that port first. Other exposed ports keep their external IDs.
 
 **Studio setups:** The Setup name, Load and Save controls remain above the layer list. Loading restores the saved setup name. Save under a new name for a separate copy, or confirm Overwrite to replace a uniquely named existing setup. Existing graph assignments remain unchanged until Apply. Material and Biome setups are separate because their distribution rules differ. Biome Setup saves biomes, distribution, base surface and transition softness locally; it does not save graph connections. Material Studio can feed material layers into the Biome Designer via the terrain connection; uncovered areas retain incoming materials. Both use the same Library textures/PBR Sets and collections.
 
@@ -175,7 +177,7 @@ Try **Terrain Diagnostics** for comparisons and **Watershed Channel Workshop** o
 
 ## 5. Maps and export
 
-The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export**. Select **All outputs (ZIP)** to package available output ports. Terrain Output nodes offer their specialized map settings and **Godot (GLB)** in the same dialog. For Godot, choose Single mesh or a 2 × 2, 4 × 4, 8 × 8 or 16 × 16 chunk grid in the same dialog. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
+The correct export depends on the selected node and its connected data. Right-click any processing node and choose **Export**. Select **All outputs (ZIP)** to package available output ports. Terrain Output nodes offer their specialized map settings and **Godot Terrain (.glb)** in the same dialog. For Godot, choose Single mesh or a 2 × 2, 4 × 4, 8 × 8 or 16 × 16 chunk grid in the same dialog. See [Node Export](NODE-EXPORT.md) for the full file layout and encodings.
 
 - **Heightmap:** connect a **Terrain Output (Simple)**, right-click it, select **Export**, choose Heightmap and PNG or RAW. The exported heightmap is 16-bit. Use the target application's import settings to interpret its dimensions and elevation range correctly.
 - **Contour maps:** insert **Topographic Atlas** and select **Contour Lines**. Inspect the contour-line and elevation-band previews. Export the node for color map PNGs and 16-bit masks. **Heightmap to Layer Map** and **Layer Map to Heightmap** are separate color-conversion tools; try **Hypsometric Round Trip** to learn them.
@@ -208,7 +210,7 @@ Open **Project → HANNES Settings → Project → Recovery** to inspect or rest
 
 **Project → Save Project** downloads editable JSON or a portable ZIP when referenced Library assets are needed; **Open Project** loads either format. **Snapshots** lets you name and describe graph states for later comparison or recovery; snapshots are stored when you save the project. They are not a replacement for independent backups.
 
-For an explicit portable export or import, use **Export Portable Project** and **Open Portable Project**. The portable ZIP includes referenced original assets and definitions; it does not automatically back up the entire Library. Keep original files and separate backups of custom nodes, presets and scripts. The portable importer supports stored ZIP packages up to 512 MiB. Legacy PBR assignments may need reassignment to record asset provenance.
+There is no separate portable-export action. The ZIP produced by Save Project includes referenced original assets and definitions; it does not automatically back up the entire Library. Earlier portable project ZIPs still open through Open Project. Keep original files and separate backups of custom nodes, presets and scripts. The portable importer supports stored ZIP packages up to 512 MiB. Legacy PBR assignments may need reassignment to record asset provenance.
 
 Preferences and browser-local assets depend on the browser profile and URL (scheme, hostname and port). Changing from `localhost` to another hostname, switching ports or clearing site data can make saved settings and assets unavailable. Export important work before changing installation or browser profile.
 
@@ -257,3 +259,69 @@ Connect a heightmap to Exclusion Zone, Bridge Anchors or Settlement, select the 
 - **Settlement** places up to the requested count of non-overlapping rectangular building sites in the region. Increase the area, reduce size/spacing or adjust the slope limit if fewer sites fit. Match Height / terrain span to final terrain proportions (40 m relief across 100 m is 40%). The seed is reproducible. Properties reports the number of sites placed, including when not editing in 3D. New Settlement nodes default to a 30° slope limit; saved parameter values are preserved. Buildings and roads are not generated.
 
 Use Mask resolution to size the masks independently. Terrain outputs retain the input resolution.
+
+### Optional HANNES Game node visibility
+
+Install the optional [HANNES Game module](https://github.com/FrankysDevCorner/HANNES-Game/releases) as `HANNES-Studio/game/` and start Studio with its local launcher. **Project → HANNES Settings → Game → Enable HANNES Game** controls Water Body, Vegetation, Player Spawn and Asset Anchors in creation menus and the Play World controls. With no module, these are hidden automatically. The per-project choice is saved with the project. General terrain-shaping nodes and existing graphs remain available and unchanged.
+
+### Starting Play World
+
+In **3D View**, choose **Play World** to start the active terrain. On a narrow panel, look for the gamepad. Hover over the button to see the output name. The game controls appear when HANNES Game is installed and enabled.
+
+- If the graph has no output, click **Add Terrain Output**. Connect the terrain to its **Heightmap** input. **Show node** selects the output and brings it into view. Inside a group, choose **Back to graph** first.
+- With several outputs, select the one you want in **Output** or click its node. Studio prefers a connected Terrain Output for the initial preview. Your explicit selection takes priority.
+- If the selected output cannot play, the message under the toolbar explains what to change. **Use** followed by an output name switches the preview. **Choose output** takes you to the existing list. Click **Play World** when the desired preview is ready.
+- Play World requires a single terrain. Use a regular Terrain Output instead of Seamless Terrain Output. Bake any connected Script Nodes first.
+
+Only **Add Terrain Output** inserts a node. Undo removes it. Selecting an output never edits your connections or starts a session automatically.
+
+### Terrain dimensions
+
+- **Heightmap resolution (px)** and **Tile resolution (px)** in World Studio control sampling detail.
+- **HANNES Settings → Game → Terrain size (m)** sets the physical scale for Play World and Game Source. Doubling the size also doubles the elevation range.
+- **Terrain height (%)** adjusts that elevation range alone. The 3D View slider and the Game settings field share one project value from 20% to 200% in steps of 10%. Older projects without this field open at 100%.
+
+Game R58 shows the applied dimensions and chunk count during Play World. Relief is the difference between the highest and lowest terrain points. In Free Play, choose **Esc → Map Size & Height** to enlarge the footprint and adjust relief independently. In Game, 100% refers to the terrain as imported.
+
+Changing the source can select different local settings in Game. Studio can flag a changed import when you replay the same named output in the open graph. Save Game World… before changing the source to keep an editable copy with your choices. Settings are never copied automatically between different world keys.
+
+### Terrain textures
+
+Open **Project → HANNES Settings → Game → Texture resolution**. The project choice applies to Play World and starts the Game Source dialog. The separate Godot Terrain (.glb) dialog offers the same choices for a single export.
+
+- **Shared texture** keeps one set of maps for the entire terrain. Start here for quick previews.
+- **Auto** bakes separate maps for each chunk. It chooses the largest supported resolution that fits the pixel and image limits. Changing the mesh layout updates the suggested resolution.
+- **Fixed sizes** keep your choice. When a saved value is too large, choose Auto or a smaller size. Studio will never reduce a fixed size silently.
+
+For example, an 8 × 8 grid with three surface maps uses 512 px per chunk in Auto. A 16 × 16 grid uses 256 px per chunk. More chunks do not automatically add texture detail. With no material or surface maps there is nothing to bake. A raster image cannot gain detail beyond its source.
+
+Auto uses the actual mesh at export, including smaller low-poly layouts. Without a matching preview, the dialog estimates the size for three maps. File size and available memory can still limit exports. If the file is too large, try a lower fixed size or Shared texture.
+
+Projects saved with Auto need Studio R23 or newer. To keep a copy for R22, choose Shared texture or a fixed size before saving that copy.
+
+### Keeping changes from Game
+
+Keep your Studio graph and editable Game World separately. **Apply** updates the running world. Use **Project → Open Game World…** to reopen a downloaded world. The selected mission starts fresh.
+
+| Goal | Action | Example for a world named Nebeltal |
+| --- | --- | --- |
+| Keep the graph | Save Project | Nebeltal-Studio.json or Nebeltal-Studio.zip |
+| Use the terrain mesh | Godot Terrain (.glb) | Terrain model |
+| Transfer terrain and placement data | Game Source (.world.zip) | Nebeltal.world.zip |
+| Update the current world | Apply | No download |
+| Edit this world again | Save Game World… | Nebeltal.hannesworld |
+| Develop a standalone game | Export Godot Project… | Nebeltal-Godot.zip |
+
+Before returning to Studio, apply or discard any editor draft. When the world has changed you can stay, leave without saving, or download a Game World. A download request leaves the game open. Check that the file arrived before closing the game.
+
+### Player start in HANNES Game
+
+Connect a terrain to **Player Spawn**, then its Terrain output to a Terrain Output. In the 3D View, choose **Place spawn** (arrow icon), click the terrain to set the start, then drag the marker to move it or the arrow to change facing. Clicking elsewhere also moves the marker; dragging empty space still orbits the view. Choose the same toolbar button (Done) when finished. Top view is useful for precise placement.
+
+Properties contain **Spawn placed**, Position X/Y and Facing (°). Uncheck Spawn placed to return to the automatic start. The node never changes the terrain or resolution. One authored start per Terrain Output is supported. Game checks the final walkable surface and can move a start that is obstructed or unsuitable; no automatic building/terrain adjustment is made. World ZIP and Play World use the same existing version-2 spawn fields. When Game nodes are hidden, this node is hidden from creation menus but existing nodes still work.
+
+### Asset Anchors (Game R16)
+
+Connect **Asset Anchors** between terrain and Terrain Output. Choose the cube icon **Edit anchors** in 3D View. Click to place, click a numbered anchor to select, drag it to move, drag its arrow to change heading, or right-click to remove. Properties allow position, rotation and uniform scale (0.25–4). Click the toolbar button again to finish. Studio neither stores model choices for new anchors nor imports GLB game assets. In Free Play, open Assets & Vegetation (F2), choose an anchor, select a model and choose Apply. Use Save Game World… to keep a portable copy of those choices.
+
+Older R12 built-in marker IDs do not affect R16 export. A project containing an R13–R15 embedded GLB pool is not automatically converted; retain the original in R15.

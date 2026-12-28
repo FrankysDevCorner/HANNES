@@ -7,8 +7,7 @@ const actionIcons = {
   "new-project": "custom",
   "load-project": "open",
   "save-project": "save",
-  "export-portable-project": "export",
-  "import-portable-project": "import",
+  "open-game-world": "open",
   "project-settings-action": "settings",
   "reset-graph": "reset",
 };

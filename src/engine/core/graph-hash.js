@@ -1,3 +1,4 @@
+// @ts-check
 // Deterministic SHA-256 of a stable JSON signature. Synchronous so the graph
 // evaluator and its caller-owned cache retain their existing public API.
 // A digest, rather than recursively embedded JSON, keeps graph cache keys bounded.

@@ -3,12 +3,12 @@ import {worldDimensions} from './definition.js';
 import {readWorldLayout} from './layout.js';
 import {createWorldTileEvaluator} from './tile-evaluation.js';
 
-export function composeWorld(parameters={},context,store) {
+export function composeWorld(parameters={},context,store,capture) {
   const {size,grid,tile}=worldDimensions(parameters.worldResolution,parameters.worldGrid);
   const layout=readWorldLayout(parameters.worldLayout), data=new Float32Array(size*size);
   const occupied=new Uint8Array(grid*grid);
   let count=0;
-  const evaluator=context?createWorldTileEvaluator(context.graph,context.groups??[],tile,{store}):null;
+  const evaluator=context?createWorldTileEvaluator(context.graph,context.groups??[],tile,{store,...capture}):null;
   for(const [key,source] of Object.entries(layout)) {
     const [x,y]=key.split(',').map(Number);
     if(x>=grid||y>=grid)continue;
