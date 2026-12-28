@@ -62,8 +62,9 @@ export function bindSettingsDialog(readSettings, updateSettings) {
     }
   }
   worldFields.addEventListener("change",commitWorldSettings);
-  // Closing Settings applies a valid last edit even if the input retained focus.
-  dialog.addEventListener("close",commitWorldSettings);
+  // Commit before closing. The native close event is queued and may run
+  // after a subsequent 3D View height edit, overwriting the newer value.
+  dialog.addEventListener("cancel",commitWorldSettings);
   function syncGameSettings() {
     if (!gameNodesToggle) return;
     gameNodesToggle.checked = readSettings().gameEnabled;
@@ -189,7 +190,12 @@ export function bindSettingsDialog(readSettings, updateSettings) {
       dialog.showModal();
     }
   };
-  $("project-settings-close").onclick = () => { if (dialog.open) dialog.close(); };
-  $("project-settings-cancel").onclick = () => { if (dialog.open) dialog.close(); };
+  function closeSettings() {
+    if (!dialog.open) return;
+    commitWorldSettings();
+    dialog.close();
+  }
+  $("project-settings-close").onclick = closeSettings;
+  $("project-settings-cancel").onclick = closeSettings;
   // Settings contain editable controls; backdrop clicks never dismiss them.
 }
