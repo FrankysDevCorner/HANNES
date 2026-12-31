@@ -52,7 +52,7 @@ function returnDialog(onStay,onLeave,onSave) {
 
 // One full-workspace view; removing the iframe releases Godot's canvas and
 // WASM memory without reloading the editor or mutating the authored project.
-export function openWebPlayView({launcher=document.activeElement,savedWorlds=false,sourceGraph=null,sourceNode=null}={}) {
+export function openWebPlayView({launcher=document.activeElement,savedWorlds=false,sourceGraph=null,sourceNode=null,onReturn=null}={}) {
   const root=document.createElement('section');
   root.className='hannes-play-view';root.id='hannes-play-view';
   root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','HANNES Game');
@@ -76,16 +76,23 @@ export function openWebPlayView({launcher=document.activeElement,savedWorlds=fal
   let frame=null, pending=null, closed=false, release, exportSerial=0;
   const progress=(message)=>{if(!closed){status.textContent=message;loading.textContent=message;}};
   let session=null, baseline='', checking=false, confirming=false, downloading=false;
-  let notice='', initialStatus='';
+  let notice='', initialStatus='', returnWarning='';
   const changed=()=>!!session&&session.revision!==baseline;
+  const focusGame=()=>{
+    if(!frame||closed)return;
+    const canvas=frame.contentDocument?.getElementById('canvas');
+    (canvas||frame).focus({preventScroll:true});
+  };
   const refresh=()=>{
     if(closed||root.dataset.phase!=='playing')return;
     const blocked=!!(session?.editor||session?.busy||checking||confirming||downloading);
     exportButton.disabled=blocked;saveButton.disabled=blocked||!savedWorlds;
-    back.disabled=!!(checking||confirming||downloading||session?.busy);
+    back.disabled=blocked;
     const reason=session?.busy?'Game is busy…':session?.editor?
-      (session.draft?'Apply or cancel your changes before leaving.':'Close the editor to save or export.'):'';
-    exportButton.title=saveButton.title=reason;
+      (session.draft?'Apply or cancel your changes to continue.':'Close the editor to save, export or return.'):'';
+    exportButton.title=reason||'Download an editable Godot project (.zip). Missions start from the beginning.';
+    saveButton.title=reason||'Download this world and its settings (.hannesworld). Mission progress is excluded.';
+    back.title=session?.editor?'Close the editor first to return to Studio.':'Return to the Studio graph.';
     name.textContent=session?.name?'HANNES Game · '+session.name:'HANNES Game';
     name.title=name.textContent;
     dimensions.textContent=typeof session?.dimensions==='string'?session.dimensions.slice(0,96):'';
@@ -100,6 +107,7 @@ export function openWebPlayView({launcher=document.activeElement,savedWorlds=fal
     window.removeEventListener('message',onMessage);detach();
     if(main)main.inert=previousInert;
     release?.();root.remove();document.dispatchEvent(new Event('hannes:play-view-changed'));
+    if(root.dataset.phase==='playing')onReturn?.(returnWarning);
   };
   const onMessage=event=>{
     if(closed||!frame||event.source!==frame.contentWindow||event.origin!==location.origin)return;
@@ -149,10 +157,10 @@ export function openWebPlayView({launcher=document.activeElement,savedWorlds=fal
       catch(error){rejectPending(error);}
       await result;
       if(closed||session.busy)return;
-      if(session.draft || (session.editor&&changed())){frame.focus();return;}
+      if(session.editor){focusGame();return;}
       if(!changed()||skipPrompt===true){close();return;}
       confirming=true;
-      const stay=()=>{confirming=false;refresh();frame.focus();};
+      const stay=()=>{confirming=false;refresh();focusGame();};
       returnDialog(stay,()=>{confirming=false;void requestReturn(true);},()=>{
         confirming=false;refresh();void download(true);
       });
@@ -209,6 +217,13 @@ export function openWebPlayView({launcher=document.activeElement,savedWorlds=fal
       catch(error){rejectPending(error);}
       const message=await result;
       root.dataset.phase='playing';root.dataset.chunks=String(message.chunks??0);root.dataset.trees=String(message.trees??0);
+      // Keep Game's complete message available for diagnostics. With a
+      // separate identity block, only its actionable warning belongs here.
+      const marker=' · Placement warnings: ';
+      const split=message.message.lastIndexOf(marker);
+      const warning=validSession(message.session) && message.session.dimensions && split>0
+        ? message.message.slice(split+marker.length) : message.message;
+      returnWarning=[...worldWarnings,...(message.warnings>0?[warning]:[])].join(' ');
       const warnings=[...worldWarnings,...(message.warnings>0?[message.message]:[])];
       // Studio warnings would otherwise only be visible after returning to
       // the editor. Show the first during play; retain the full details in
@@ -217,7 +232,7 @@ export function openWebPlayView({launcher=document.activeElement,savedWorlds=fal
         progress(`World ready with ${warnings.length===1?'a warning':warnings.length+' warnings'}: ${warnings[0]}${warnings.length>1?' (hover for details)':''}`);
         status.title=warnings.join('\n');
       }else{
-        progress(message.warnings>0 ? message.message : 'Click the game to capture the mouse.');
+        progress(message.warnings>0 ? warning : 'Click to play · Esc for menu');
         status.title=message.warnings>0 ? message.message : '';
       }
       initialStatus=status.textContent;
@@ -228,6 +243,9 @@ export function openWebPlayView({launcher=document.activeElement,savedWorlds=fal
         else initialStatus=note;
       }
       loading.hidden=true;refresh();
+      // The cancel button owns focus during loading only. Hand keyboard
+      // input to Godot without capturing the mouse or starting play.
+      if(document.activeElement===back || document.activeElement===document.body)focusGame();
       return message;
     }
   };

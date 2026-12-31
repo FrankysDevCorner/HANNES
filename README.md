@@ -1,9 +1,10 @@
 # HANNES
 
-**HANNES Studio 1.10.0 · Playable Worlds**  
-Start with the [Quick Start](docs/QUICK-START.md). For local play, install [HANNES Game 0.60.0](https://github.com/FrankysDevCorner/HANNES-Game/releases) and follow [Starting Play World](docs/USER-GUIDE.md#starting-play-world). See the [change summary](docs/CHANGELOG.md).
+**HANNES Studio 1.10.1 · Stable**
 
-> **Project compatibility** — HANNES 1.10.0 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.10.0. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
+Start with the [Quick Start](docs/QUICK-START.md). For local play, install [HANNES Game 0.88.0](https://github.com/FrankysDevCorner/HANNES-Game/releases) and follow [Starting Play World](docs/USER-GUIDE.md#starting-play-world). See the [change summary](docs/CHANGELOG.md).
+
+> **Project compatibility** — HANNES 1.10.1 uses project format 3 for JSON files, portable ZIPs and recovery. Keep earlier files and their original application version. Projects from 1.4.1 and earlier cannot be opened in 1.10.1. See the [User Guide](docs/USER-GUIDE.md) for saving, recovery and backups.
 
 **Heightmap Advanced Node Network Editing System**
 
@@ -102,11 +103,11 @@ A selection of calculated terrain previews from the built-in templates. Open the
 
 ## Project status
 
-Version: **1.10.0 Stable** (Playable Worlds). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
+Version: **1.10.1 Stable** (Playable Worlds). The [public demo](https://hannes-demo.frankysdevcorner.workers.dev/) is available for exploration.
 
 ## HANNES Game
 
-[HANNES Game](https://github.com/FrankysDevCorner/HANNES-Game) is our optional open-source Godot companion. Play your terrain in the browser, customize vegetation, assets, lighting, audio and game modes, and export an independent Godot project. Download Game separately for local use.
+[HANNES Game](https://github.com/FrankysDevCorner/HANNES-Game) is our optional open-source Godot companion. Play your terrain in the browser, customize vegetation, assets, lighting, audio and game modes, and export an independent Godot project. Download Game separately for local use. It includes six original low-poly asset packs and matching example worlds. You can also import your own static GLBs.
 
 ## Getting started locally
 

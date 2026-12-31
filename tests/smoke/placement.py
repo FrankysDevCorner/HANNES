@@ -645,25 +645,24 @@ class PlacementSmoke(SmokeCase):
               })];
             }""")
             self.assertTrue(result[0])
-            self.assertEqual(len(result[1]),7 if p.locator("#play-world").is_visible() else 6)
+            self.assertEqual(len(result[1]),6)
+            play=p.locator("#play-world")
+            if play.is_visible():
+                expect(play.locator("span")).to_be_visible()
+                self.assertTrue(play.evaluate("""el=>{
+                  const box=el.getBoundingClientRect(), heading=el.parentElement;
+                  const row=heading.getBoundingClientRect();
+                  return el.scrollWidth<=el.clientWidth && box.left>=row.left && box.right<=row.right+1 &&
+                    [...heading.children].every(c=>c===el || !c.offsetWidth ||
+                      c.getBoundingClientRect().right<=box.left || c.getBoundingClientRect().left>=box.right);
+                }"""))
             self.assertEqual(len(set(row[1] for row in result[1])),1)
             for row in result[1]:
                 self.assertEqual(row[3],32)
                 self.assertTrue(row[4])
-                if row[5]=='play-world':
-                    wide=tools.evaluate('bar=>bar.clientWidth-4>=380')
-                    self.assertEqual(row[2]>32,wide)
-                    self.assertEqual(p.locator('#play-world span').is_visible(),wide)
-                else:
-                    self.assertEqual(row[2],32)
-            # Ignore only the extra label width when checking tool positions.
-            # Narrow docks close the 4px gaps between tools.
-            gap=4 if tools.evaluate('bar=>bar.clientWidth-4>=248') else 0
-            shift=0
-            normalized=[]
-            for i,(x,y,w,h,title,key) in enumerate(result[1]):
-                normalized.append((x-round(shift)-i*gap,y,title,key))
-                if key=='play-world': shift=w-32
+                self.assertEqual(row[2],32)
+            gap=4 if tools.evaluate('bar=>bar.clientWidth-4>=212') else 0
+            normalized=[(x-i*gap,y,title,key) for i,(x,y,w,h,title,key) in enumerate(result[1])]
             if previous is not None:
                 self.assertEqual(previous,normalized)
             previous = normalized

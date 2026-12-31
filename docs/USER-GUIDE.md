@@ -1,4 +1,4 @@
-# HANNES 1.10.0 — User Guide
+# HANNES 1.10.1 Stable — User Guide
 
 **Development · English interface**
 
@@ -266,7 +266,7 @@ Install the optional [HANNES Game module](https://github.com/FrankysDevCorner/HA
 
 ### Starting Play World
 
-In **3D View**, choose **Play World** to start the active terrain. On a narrow panel, look for the gamepad. Hover over the button to see the output name. The game controls appear when HANNES Game is installed and enabled.
+Choose **Play World** in the **3D View** header to start the active terrain. The label stays visible on narrow panels. Hover over the button to see the output name. The game controls appear when HANNES Game is installed and enabled.
 
 - If the graph has no output, click **Add Terrain Output**. Connect the terrain to its **Heightmap** input. **Show node** selects the output and brings it into view. Inside a group, choose **Back to graph** first.
 - With several outputs, select the one you want in **Output** or click its node. Studio prefers a connected Terrain Output for the initial preview. Your explicit selection takes priority.
@@ -274,6 +274,10 @@ In **3D View**, choose **Play World** to start the active terrain. On a narrow p
 - Play World requires a single terrain. Use a regular Terrain Output instead of Seamless Terrain Output. Bake any connected Script Nodes first.
 
 Only **Add Terrain Output** inserts a node. Undo removes it. Selecting an output never edits your connections or starts a session automatically.
+
+In Game 0.88.0, **Play** starts Free Play. Press **Esc** for the menu. **Map Size & Height** opens directly. **Edit World** groups **Assets & Vegetation** (F2), **Environment** (F4) and **Audio** (F5). Use F3 for Game Modes.
+
+When Game relocates the automatic start to walkable ground, it can turn the player toward a clearer view across the terrain. Use a placed **Player Spawn** to keep a specific direction. Older saved worlds keep their previous heading.
 
 ### Terrain dimensions
 

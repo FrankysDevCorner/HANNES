@@ -219,27 +219,28 @@ main.preview-maximized .preview-analysis {
   pointer-events:none;
 }
 
-/* Keep the compact gamepad in narrow docks. The label is part of the same
-   action and appears only when the standard tool row has space for it. */
-#preview-panel > .view-actions { container: view-tools / inline-size; }
-#preview-panel #play-world > span { display:none; }
-#preview-panel #play-world:enabled { color:var(--accent); border-color:currentColor; }
-@container view-tools (min-width: 380px) {
-  #preview-panel #play-world {
-    display:flex;
-    flex:0 0 auto;
-    align-items:center;
-    width:auto;
-    padding:0 9px;
-    gap:6px;
-    white-space:nowrap;
-    font-size:var(--hannes-font-control);
-  }
-  #preview-panel #play-world > span { display:inline; }
+/* Keep the primary action readable even in the standard narrow dock.
+   Camera and placement controls retain their own horizontally scrollable row. */
+#preview-panel > .preview-panel-header { container: preview-heading / inline-size; }
+#preview-panel #play-world:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex:0 0 auto;
+  padding:0 8px;
+  height:var(--hannes-control-height);
+  width:auto;
+  font-size:var(--hannes-font-control);
+  white-space:nowrap;
 }
-/* Seven tools with their usual gaps need 248px. Close the gaps in narrower
-   docks so the last tool is not cut off when HANNES Game is installed. */
-@container view-tools (max-width: 247.98px) {
+#preview-panel #play-world:enabled { color:var(--accent); border-color:currentColor; }
+#preview-panel:has(> .preview-scroll-body[hidden]) #play-world:not([hidden]) { display:none; }
+@container preview-heading (max-width: 279px) {
+  #preview-panel #play-world > svg { display:none; }
+  #preview-panel #play-world:not([hidden]) { padding:0 5px; }
+}
+#preview-panel > .view-actions { container: view-tools / inline-size; }
+@container view-tools (max-width: 211.98px) {
   #preview-panel > .view-actions > :not(:first-child) { margin-left:-4px; }
 }
 #play-world-guide[hidden], #preview-panel:has(> .preview-scroll-body[hidden]) > #play-world-guide { display:none; }

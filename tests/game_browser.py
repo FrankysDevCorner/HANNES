@@ -84,6 +84,7 @@ class GameBrowser(unittest.TestCase):
             p.screenshot(path=os.environ['HANNES_WEB_PLAY_SCREENSHOT'])
         view.get_by_role('button',name='Return to Studio').click()
         expect(view).to_have_count(0)
+        expect(p.locator('#graph-status')).to_contain_text('Returned to Studio.')
         self.assertEqual(p.evaluate('playGraph()'),before)
         p.click('#play-world')
         expect(view).to_have_attribute('data-phase','playing',timeout=180000)

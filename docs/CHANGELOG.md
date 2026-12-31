@@ -2,6 +2,14 @@
 
 All notable user-facing changes to HANNES are documented here.
 
+## [1.10.1] — Stable · Build 42.1.0.58
+
+### Play World
+
+- The Play World label remains visible on narrow panels. When an output is missing or disconnected, the guide offers a next step and lets you switch to a playable output.
+- Automatic starts can face a clearer part of the landscape. Explicit Player Spawn directions and existing saved headings are preserved.
+- [HANNES Game 0.88.0](https://github.com/FrankysDevCorner/HANNES-Game/releases) includes six original low-poly packs, matching example worlds and in-game model previews. Install Game separately to play locally.
+
 ## [1.10.0] — Stable · Build 42.1.0.57
 
 ### Playable Worlds

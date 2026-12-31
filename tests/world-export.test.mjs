@@ -675,7 +675,7 @@ test('Web Play host transfers one archive, ignores unrelated replies and restore
   const origin='http://localhost:8000',protocol='hannes-web-play-v2';
   const el=tag=>{
     const node={tag,children:[],dataset:{},inert:false,append(...children){this.children.push(...children);},
-      setAttribute(){},focus(){},remove(){this.removed=true;},showModal(){this.open=true;},close(){this.open=false;},click(){return this.onclick();},addEventListener(key,fn){this[key]=fn;}};
+      setAttribute(){},focus(){document.activeElement=this;},remove(){this.removed=true;},showModal(){this.open=true;},close(){this.open=false;},click(){return this.onclick();},addEventListener(key,fn){this[key]=fn;}};
     if(tag==='iframe')node.contentWindow={postMessage:(msg,target,transfer)=>posted.push({msg,target,transfer})};
     elements.push(node);return node;
   };
@@ -739,7 +739,8 @@ test('Web Play host transfers one archive, ignores unrelated replies and restore
   elements.filter(e=>e.textContent==='Return to Studio').at(-1).onclick();assert.equal(main.inert,false);
   // R56 pairs with a session-aware game. Cover the same flow as a real user.
   const sourceGraph={};
-  const guarded=context.openView({savedWorlds:true,sourceGraph,sourceNode:'out'});
+  const returns=[];
+  const guarded=context.openView({savedWorlds:true,sourceGraph,sourceNode:'out',onReturn:text=>returns.push(text)});
   const started=guarded.play(new Blob([zip]));
   const last=tag=>elements.filter(e=>e.tag===tag).at(-1);
   const control=label=>elements.filter(e=>e.textContent===label).at(-1);
@@ -750,8 +751,13 @@ test('Web Play host transfers one archive, ignores unrelated replies and restore
   const base={name:'Nebel:tal',source:'c'.repeat(64),dimensions:'100 × 100 m · 34.42 m relief · 64 chunks',revision:'a'.repeat(64),editor:false,draft:false,busy:false};
   const modified={...base,dimensions:'200 × 200 m · 51.63 m relief · 64 chunks',revision:'b'.repeat(64)};
   const editing={...base,editor:true,draft:true};
-  reply('result',{id:posted.at(-1).msg.id,ok:true,message:'Ready',session:base});
+  const warning='Spawn moved to nearby walkable ground.';
+  reply('result',{id:posted.at(-1).msg.id,ok:true,warnings:1,message:'Now playing: Test · '+base.dimensions+' · Placement warnings: '+warning,session:base});
   await started;
+  assert.equal(document.activeElement,third);
+  const warningStatus=elements.filter(e=>e.className==='hannes-play-status').at(-1);
+  assert.equal(warningStatus.textContent,warning);
+  assert.ok(warningStatus.title.includes(base.dimensions));
   const header=elements.filter(e=>e.className==='hannes-play-dimensions').at(-1);
   assert.equal(header.textContent,base.dimensions);
   const updated={...base,source:'d'.repeat(64)};
@@ -764,7 +770,7 @@ test('Web Play host transfers one archive, ignores unrelated replies and restore
   assert.equal(context.guarded(),false);
   const session=(s,id='')=>reply('session',{id,session:s});
   const answer=s=>{const m=posted.at(-1).msg;assert.equal(m.type,'session-request');session(s,m.id);};
-  session(editing);assert.ok(save.disabled&&project.disabled&&context.guarded());
+  session(editing);assert.ok(back.disabled&&save.disabled&&project.disabled&&context.guarded());
   const leaving=context.dismiss();session(base,'old');assert.equal(guarded.closed,false);
   answer(editing);await leaving;assert.equal(guarded.closed,false);
   session({...base,busy:true});assert.ok(back.disabled&&project.disabled&&save.disabled);
@@ -792,9 +798,11 @@ test('Web Play host transfers one archive, ignores unrelated replies and restore
   session(base);assert.ok(context.guarded());
   const unsaved=back.click();answer(base);await unsaved;
   control('Return without saving').click();answer(editing);await tick();assert.equal(guarded.closed,false);
+  assert.deepEqual(returns,[]);
   session(base);const leave=back.click();answer(base);await leave;
   control('Return without saving').click();answer(base);await tick();
   assert.ok(guarded.closed&&!main.inert);
+  assert.deepEqual(returns,[warning]);
 
 });
 
@@ -1063,6 +1071,11 @@ test('Player Spawn exports exact position and facing without altering GLB, prese
   const dry=run(make(source,output)), authored=run(make(source,spawn,output));
   assert.deepEqual(dry.manifest.spawn,[.5,.5]);
   assert.equal(dry.manifest.spawn_yaw,0);
+  assert.equal(dry.manifest.auto_spawn_view,true);
+  assert.equal(authored.manifest.auto_spawn_view,undefined);
+  const centered=run(make(source,['player-spawn',{placed:true,x:.5,y:.5,yaw:0}],output));
+  assert.equal(centered.manifest.spawn_yaw,0);
+  assert.equal(centered.manifest.auto_spawn_view,undefined);
   assert.deepEqual(authored.manifest.spawn,[.75,.65]);
   assert.equal(authored.manifest.spawn_yaw,90);
   assert.deepEqual(authored.warnings,[]);

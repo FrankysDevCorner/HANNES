@@ -73,10 +73,14 @@ export async function playCurrentWorld() {
   return playWebWorld(nodeId);
 }
 
+function onReturn(warning){
+  setMessage(['Returned to Studio.',warning].filter(Boolean).join(' '),false,null,!!warning);
+}
+
 async function playWebWorld(nodeId) {
   if(document.getElementById('hannes-play-view'))return;
   const request=captureWorldRequest(nodeId,{...getProjectSettings().gameWorld,amplitude:currentAmplitude()},{root:true});
-  const view=openWebPlayView({sourceGraph:editorState.graph,sourceNode:nodeId});
+  const view=openWebPlayView({onReturn,sourceGraph:editorState.graph,sourceNode:nodeId});
   try{
     await withWorldBuild(async()=>{
       view.progress('Checking HANNES Game installation…');
@@ -107,7 +111,7 @@ export async function openSavedGameWorld(file){
   if(!file || document.getElementById('hannes-play-view'))return;
   if(worldBuildBusy())return setMessage('A HANNES Game World export is already in progress.');
   if(!file.size||file.size>MAX_SAVED_WORLD_BYTES)return setMessage('Choose a Game World file up to 200 MiB.',true);
-  const view=openWebPlayView();
+  const view=openWebPlayView({onReturn});
   try{
     const runtime=await checkGameRuntime();
     if(!runtime.features.includes('saved-world-v1'))throw Error('Install Game R45 (0.44.0) or newer.');

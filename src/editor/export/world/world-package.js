@@ -259,6 +259,8 @@ export function evaluateWorld(plan, { size, name = 'Terrain', amplitude = 1, wat
   if(!direct.spawns.length && tileSpawns.length>1)
     throw Error('Multiple Player Spawns in painted World tiles. Place one Player Spawn after the World node, or disable extra tile spawns.');
   const spawn=direct.spawns[0]??tileSpawns[0];
+  // Omission protects authored headings (including zero) and legacy saves.
+  if(!spawn)manifest.auto_spawn_view=true;
   if(spawn){
     manifest.spawn=spawn.point;
     manifest.spawn_yaw=spawn.yaw;
