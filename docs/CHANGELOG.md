@@ -10,6 +10,10 @@ All notable user-facing changes to HANNES are documented here.
 - Automatic starts can face a clearer part of the landscape. Explicit Player Spawn directions and existing saved headings are preserved.
 - [HANNES Game 0.88.0](https://github.com/FrankysDevCorner/HANNES-Game/releases) includes six original low-poly packs, matching example worlds and in-game model previews. Install Game separately to play locally.
 
+### Asset Library
+
+- Keep existing texture and PBR thumbnails in place while the browser decodes them.
+
 ## [1.10.0] — Stable · Build 42.1.0.57
 
 ### Playable Worlds

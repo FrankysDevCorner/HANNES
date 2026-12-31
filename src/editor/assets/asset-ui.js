@@ -524,24 +524,34 @@ export async function renderAssets(pane, query = '', options = {}) {
         mainCategory = category; void task(refresh); };
     order.onchange = () => { sort = order.value; if (!options.compact)
         mainSort = sort; void task(refresh); };
-    await task(async () => { db = await openAssetStore(); if (detached)
-        return; await refresh(); input.disabled = false; createPbr.disabled = false; importPbr.disabled = false; if (createPbrFromStudio)
-        createPbrFromStudio.disabled = false; if (importImagesForStudio)
-        importImagesForStudio.disabled = false; if (materialJsonButton)
-        materialJsonButton.disabled = false; for (const a of await db.list()) {
-        if (detached)
-            break;
-        if (a.kind === 'texture' && !a.thumbnail) {
+    await task(async () => {
+        db = await openAssetStore();
+        if (detached) return;
+        await refresh();
+        input.disabled = false;
+        createPbr.disabled = false;
+        importPbr.disabled = false;
+        if (createPbrFromStudio) createPbrFromStudio.disabled = false;
+        if (importImagesForStudio) importImagesForStudio.disabled = false;
+        if (materialJsonButton) materialJsonButton.disabled = false;
+
+        // A refresh revokes the current image URLs, even during decoding.
+        // Keep the first render intact unless we actually added thumbnails.
+        let addedThumbnail = false;
+        for (const a of await db.list()) {
+            if (detached) return;
+            if (a.kind !== 'texture' || a.thumbnail) continue;
             try {
                 const record = await db.get(a.id);
-                if (record)
-                    await db.setThumbnail(a.id, await makeThumbnail(record.blob));
-            }
-            catch (e) {
+                if (!record) continue;
+                await db.setThumbnail(a.id, await makeThumbnail(record.blob));
+                addedThumbnail = true;
+            } catch (e) {
                 console.warn('Asset thumbnail:', e);
             }
         }
-    } await refresh(); });
+        if (addedThumbnail && !detached) await refresh();
+    });
     pbrInput.onchange = () => void task(async () => {
         const files = Array.from(pbrInput.files);
         pbrInput.value = '';
