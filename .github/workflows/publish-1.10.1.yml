@@ -1,0 +1,104 @@
+name: Publish HANNES 1.10.1
+on:
+  push:
+    branches: ['publish/v1.10.1']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'FrankysDevCorner/HANNES' && github.ref == 'refs/heads/publish/v1.10.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 518e58ad14ef129fb8e40ad16913100971d276f0
+          persist-credentials: false
+      - name: Build from the reviewed commit and compare every packaged file
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "518e58ad14ef129fb8e40ad16913100971d276f0"
+          cat > "$RUNNER_TEMP/package.py" <<'PYTHON'
+          from pathlib import Path
+          import tempfile,hashlib,zipfile,subprocess,sys
+          root=Path(sys.argv[1]).resolve()
+          version=sys.argv[2]
+          dist=Path(sys.argv[3]).resolve()
+          dist.mkdir(exist_ok=True,parents=True)
+          base='HANNES-Game-v0.88.0' if version=='0.88.0' else 'HANNES-v1.10.1'
+          files=subprocess.check_output(['git','-C',root,'ls-files','-z']).decode().strip('\0').split('\0')
+          archives=[]
+          def create(name,folder,paths,prefix=''):
+           archive=dist/name
+           content=hashlib.sha256()
+           with zipfile.ZipFile(archive,'w') as z:
+            for n in sorted(paths):
+             assert not n.startswith(('.git/','/')) and '..' not in Path(n).parts
+             info=zipfile.ZipInfo(prefix+n,(2027,1,1,0,0,0))
+             info.external_attr=0o100644<<16
+             info.create_system=3
+             z.writestr(info,(folder/n).read_bytes(),zipfile.ZIP_DEFLATED,7)
+           with zipfile.ZipFile(archive) as z:
+            assert z.testzip()==None and len(z.namelist())==len(paths)
+            for n in sorted(paths):
+             data=z.read(prefix+n)
+             assert data==(folder/n).read_bytes()
+             content.update((prefix+n).encode()+b'\0'+hashlib.sha256(data).digest())
+           print(name,len(paths),content.hexdigest())
+           archives.append(archive)
+          if version=='0.88.0':
+           assert len(files)==796 and 'web-runtime/runtime.json' in files
+           create(base+'.zip',root,files,'game/')
+          else:
+           assert len(files)==999
+           create(base+'-Developer.zip',root,files,'HANNES-Studio/')
+           for kind,suffix,count in [('user','User',901),('itch','itch',865)]:
+            with tempfile.TemporaryDirectory() as tmp:
+             temp=Path(tmp)
+             target=temp/kind
+             subprocess.run([sys.executable,'-B',root/'tools/package_distribution.py',kind,temp/'stage.zip'],check=True)
+             with zipfile.ZipFile(temp/'stage.zip') as z:
+              assert len(z.namelist())==count
+              z.extractall(target)
+              create(base+'-'+suffix+'.zip',target,z.namelist(),'HANNES-Studio/' if kind=='user' else '')
+          (dist/(base+'-SHA256SUMS.txt')).write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in archives))
+          PYTHON
+          python3 -B "$RUNNER_TEMP/package.py" . 1.10.1 "$RUNNER_TEMP/dist" | tee "$RUNNER_TEMP/built"
+          grep '^HANNES-' "$RUNNER_TEMP/built" > "$RUNNER_TEMP/actual"
+          cat > "$RUNNER_TEMP/expected" <<'MANIFEST'
+          HANNES-v1.10.1-Developer.zip 999 56ae74e695d2c46372b4a89ee0d25a19b044840f3ce8f30805b0c92913f325f2
+          HANNES-v1.10.1-User.zip 901 f81c341e16c44f81ef7efc14be9be5992eb9eb8b2f43b9916901e4635ff3e14c
+          HANNES-v1.10.1-itch.zip 865 1666fc47350d312f48ca66cc463a5e230ceb850b9bb11d8f5d9f86243c77c341
+          MANIFEST
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          cd "$RUNNER_TEMP/dist"
+          sha256sum --check HANNES-v1.10.1-SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'RELEASE'
+          **Easy to learn. Powerful by design.**
+
+          Studio 1.10.1 makes it easier to get from your terrain graph to a playable world.
+
+          - **Play World** stays visible in narrow 3D View panels. If a connection is missing, Studio points you to the next step.
+          - When you have several terrain outputs, you can switch to a connected one without changing the graph.
+          - Automatic starts can face a clearer view across the terrain. A placed Player Spawn keeps its direction, including zero degrees.
+          - Studio keeps existing texture and PBR thumbnails in place while the browser decodes them.
+
+          For local play, [HANNES Game 0.88.0](https://github.com/FrankysDevCorner/HANNES-Game/releases) adds six original **low-poly** asset packs, matching example worlds, live model previews and an editable Godot export.
+
+          **Choose your download**
+
+          - **User** includes the local Studio launcher. Extract the ZIP, then put the optional Game folder inside HANNES-Studio.
+          - **Developer** includes Studio source, tools and tests.
+          - **itch** contains the browser edition of Studio for HTML5 hosting.
+
+          Keep a backup of your projects when upgrading. Studio 1.10.1 uses project format 3, as in 1.10.0.
+
+          [Studio repository](https://github.com/FrankysDevCorner/HANNES) · [Game repository](https://github.com/FrankysDevCorner/HANNES-Game)
+          RELEASE
+      - name: Publish v1.10.1 with verified ZIPs and SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/FrankysDevCorner/HANNES/commits/main --jq .sha)" = "518e58ad14ef129fb8e40ad16913100971d276f0"
+          gh release create v1.10.1 --repo FrankysDevCorner/HANNES --target 518e58ad14ef129fb8e40ad16913100971d276f0 --title 'HANNES Studio 1.10.1 · Play World' --latest --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/dist/"*
